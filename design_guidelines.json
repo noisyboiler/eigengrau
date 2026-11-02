@@ -1,0 +1,121 @@
+{
+  "project_name": "Eigengrau & Phosphene Visualizer",
+  "app_type": "3d_experience",
+  "archetype": "LUXURY_AND_DARK_SYNTHESIS",
+  "theme": "dark",
+  "typography": {
+    "font_family_heading": "Outfit, sans-serif",
+    "font_family_body": "JetBrains Mono, monospace",
+    "h1": "text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight",
+    "h2": "text-xl sm:text-3xl font-bold tracking-tight",
+    "h3": "text-lg sm:text-xl font-semibold",
+    "body": "text-sm sm:text-base font-normal leading-relaxed",
+    "label": "text-xs font-mono uppercase tracking-[0.2em]"
+  },
+  "colors": {
+    "eigengrau": "#151515",
+    "background": "#0a0a0c",
+    "surface_glass": "rgba(22, 22, 28, 0.75)",
+    "border_glow": "rgba(255, 255, 255, 0.12)",
+    "primary_glow": "#a855f7",
+    "accent_cyan": "#06b6d4",
+    "accent_amber": "#f59e0b",
+    "accent_rose": "#f43f5e",
+    "accent_emerald": "#10b981",
+    "text_main": "#f3f4f6",
+    "text_muted": "#9ca3af"
+  },
+  "visual_enhancers": {
+    "glassmorphism": "backdrop-blur-xl bg-black/60 border border-white/10 shadow-[0_8px_32px_rgba(0,0,0,0.5)]",
+    "subtle_glow": "drop-shadow-[0_0_15px_rgba(168,85,247,0.35)]",
+    "vignette": "radial-gradient(circle at center, transparent 40%, rgba(0,0,0,0.85) 100%)",
+    "noise_overlay": "opacity-20 pointer-events-none absolute inset-0 mix-blend-overlay"
+  },
+  "visual_effects_modes": [
+    {
+      "id": "eigengrau_noise",
+      "name": "Eigengrau Static",
+      "subtitle": "The Dark Noise of the Visual Cortex",
+      "description": "Intrinsic dark noise produced by random firing of optical nerve cells when eyes are closed in pitch darkness."
+    },
+    {
+      "id": "phosphene_blobs",
+      "name": "Pressure Phosphenes",
+      "subtitle": "Bioluminescent Plasma Clouds",
+      "description": "Luminous glowing orbs and undulating color ripples caused by gentle ocular mechanical pressure."
+    },
+    {
+      "id": "kaleidoscope_geo",
+      "name": "Entopic Kaleidoscope",
+      "subtitle": "Geometrical Visual Architecture",
+      "description": "Hypnagogic sacred geometry, crystalline tessellations, and fractal patterns emerging during deep relaxation."
+    },
+    {
+      "id": "pressure_tunnel",
+      "name": "Optical Tunnel",
+      "subtitle": "Hyper-Speed Vortex",
+      "description": "Concentric rings and convergent light tunnels pulling perception inward toward central void."
+    },
+    {
+      "id": "afterimage_glow",
+      "name": "Retinal Afterglow & Floaters",
+      "subtitle": "Muscae Volitantes & Photons",
+      "description": "Translucent floaters drifting organically alongside persistent ghostly light impressions."
+    },
+    {
+      "id": "synesthesia_wave",
+      "name": "Synesthetic Soundwaves",
+      "subtitle": "Audio-Visual Resonance",
+      "description": "Flowing chromatic waves responding dynamically to mouse movement, touch, and ambient sound/frequency."
+    }
+  ],
+  "layouts": {
+    "canvas_container": "fixed inset-0 w-screen h-screen bg-[#0a0a0c] overflow-hidden select-none",
+    "floating_control_bar": "fixed bottom-6 left-1/2 -translate-x-1/2 z-50 flex items-center gap-3 p-2 sm:p-3 rounded-full backdrop-blur-xl bg-black/70 border border-white/15 shadow-2xl transition-all duration-300",
+    "hud_top_bar": "fixed top-6 left-6 right-6 z-40 flex justify-between items-start pointer-events-none",
+    "info_panel": "fixed top-20 right-6 z-40 w-80 sm:w-96 p-6 rounded-2xl backdrop-blur-2xl bg-black/80 border border-white/10 shadow-2xl pointer-events-auto transition-all"
+  },
+  "motion": {
+    "transition": "transition-all duration-300 ease-out",
+    "button_hover": "hover:scale-105 active:scale-95 transition-transform",
+    "pulse_glow": "animate-pulse duration-1000"
+  },
+  "testing_and_accessibility": {
+    "data_testids": [
+      "canvas-experience",
+      "effect-cycle-button",
+      "effect-prev-button",
+      "effect-next-button",
+      "effect-name-label",
+      "fullscreen-toggle-button",
+      "info-toggle-button",
+      "audio-toggle-button",
+      "speed-slider",
+      "intensity-slider",
+      "color-palette-selector",
+      "keyboard-shortcut-badge"
+    ],
+    "keyboard_shortcuts": {
+      "space": "Cycle to next visual effect",
+      "f": "Toggle true full-screen mode",
+      "i": "Toggle scientific info & parameter controls modal",
+      "m": "Toggle ambient soundscape audio",
+      "c": "Randomize color palette matrix"
+    }
+  },
+  "instructions_to_main_agent": [
+    "Build a stunning, responsive HTML5 Canvas 2D + WebGL interactive renderer taking up 100% full screen.",
+    "Implement high performance 60FPS animation loops using requestAnimationFrame and double-buffered offscreen canvas where necessary.",
+    "Ensure interactive mouse / touch tracking causes dynamic ripples, phosphene blooms, and floater displacement.",
+    "Provide interactive customization sliders for speed, particle density, sensitivity, and blur level.",
+    "Use lucide-react icons for UI controls and sonner for brief status toasts (e.g., 'Full screen activated', 'Mode: Pressure Phosphenes').",
+    "Strictly follow JavaScript (.js) syntax as requested for React code.",
+    "Always attach clear data-testid attributes to buttons, toggles, labels, and sliders."
+  ],
+  "UNIVERSAL GUIDELINES FOR MAIN AGENT": [
+    "Never add center alignment to body or top wrapper that breaks standard flow.",
+    "Ensure high contrast on floating glass controls against dark visual canvas.",
+    "Micro-animations on hover and active click states are mandatory for tactile feel.",
+    "All controls must remain easily accessible on both mobile touch devices and desktop keybindings."
+  ]
+}
