@@ -11,18 +11,36 @@ export const glow = (ctx, x, y, r, color, alpha) => {
   ctx.fill();
 };
 
+export const pointer = { x: 0, y: 0, last: -1e9, mode: 1 };
+
 export const makeFish = (w, h) => ({
   x: rand(0, w), y: rand(h * 0.1, h * 0.9),
   size: rand(50, 120), speed: rand(0.15, 0.45) * (Math.random() < 0.5 ? -1 : 1),
   hue: rand(42, 58), ph: rand(0, TAU),
 });
 
-export const moveFish = (f, w, t, k) => {
+const steer = (f, k) => {
+  if (performance.now() - pointer.last > 4000) return;
+  const dx = pointer.x - f.x, dy = pointer.y - f.y;
+  const d = Math.hypot(dx, dy) || 1;
+  const reach = pointer.mode > 0 ? 1 : Math.max(0, 1 - d / 700);
+  if (pointer.mode > 0 && d < f.size) return;
+  const pull = (pointer.mode > 0 ? 3 : -9) * k * reach;
+  f.x += (dx / d) * pull;
+  f.y += (dy / d) * pull;
+  const want = Math.sign(dx) * pointer.mode;
+  if (reach > 0 && Math.abs(dx) > f.size && Math.sign(f.speed) !== want) f.speed = -f.speed;
+};
+
+export const moveFish = (f, w, h, t, k) => {
   f.x += f.speed * k;
   f.y += Math.sin(t * 0.4 + f.ph) * 0.25 * k;
+  steer(f, k);
   const m = f.size * 3;
-  if (f.speed > 0 && f.x > w + m) f.x = -m;
-  if (f.speed < 0 && f.x < -m) f.x = w + m;
+  if (f.x > w + m) f.x = -m;
+  if (f.x < -m) f.x = w + m;
+  if (f.y > h + m) f.y = -m;
+  if (f.y < -m) f.y = h + m;
 };
 
 export const drawFish = (ctx, f, t, alpha) => {
@@ -61,8 +79,8 @@ export const createVessels = (w, h) => Array.from({ length: 4 }, () => makeFish(
 
 export const drawVessels = (ctx, school, w, h, t, p, k) => {
   school.forEach((f) => {
-    moveFish(f, w, t, k);
-    drawFish(ctx, f, t, 0.025 + p * 0.03);
+    moveFish(f, w, h, t, k);
+    drawFish(ctx, f, t, 0.05 + p * 0.03);
   });
   if (p > 0.01) {
     ctx.globalCompositeOperation = "lighter";

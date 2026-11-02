@@ -25,7 +25,7 @@ const eigengrau = {
     const d = img.data;
     const breathe = Math.sin(t * 0.4) * 4 + p * 22;
     for (let i = 0; i < d.length; i += 4) {
-      const v = 16 + breathe + Math.random() * 18;
+      const v = 26 + breathe + Math.random() * 22;
       d[i] = v;
       d[i + 1] = v;
       d[i + 2] = v + 3;
@@ -35,13 +35,13 @@ const eigengrau = {
     ctx.globalCompositeOperation = "source-over";
     ctx.imageSmoothingEnabled = true;
     ctx.drawImage(c, 0, 0, w, h);
-    if (Math.random() < 0.06 + p * 0.5) {
-      s.sparks.push({ x: rand(0, w), y: rand(0, h), r: rand(4, 40 + p * 80), life: 1, hue: rand(180, 320) - p * 150 });
+    if (Math.random() < 0.12 + p * 0.5) {
+      s.sparks.push({ x: rand(0, w), y: rand(0, h), r: rand(10, 60 + p * 80), life: 1, hue: rand(180, 320) - p * 150 });
     }
     ctx.globalCompositeOperation = "lighter";
     s.sparks = s.sparks.filter((sp) => {
       sp.life -= 0.012 * k;
-      glow(ctx, sp.x, sp.y, sp.r, `${sp.hue},${40 + p * 40}%,60%`, sp.life * (0.12 + p * 0.15));
+      glow(ctx, sp.x, sp.y, sp.r, `${sp.hue},${50 + p * 40}%,60%`, sp.life * (0.25 + p * 0.15));
       return sp.life > 0;
     });
   },
@@ -93,7 +93,7 @@ const kaleidoscope = {
     ctx.translate(w / 2, h / 2);
     ctx.rotate(t * 0.05);
     ctx.globalCompositeOperation = "lighter";
-    ctx.lineWidth = 1.5;
+    ctx.lineWidth = 2.5;
     for (let i = 0; i < s.seg; i++) {
       ctx.save();
       ctx.rotate((i * TAU) / s.seg);
@@ -101,7 +101,7 @@ const kaleidoscope = {
       for (let k = 0; k < 7; k++) {
         const d = ((k / 7 + t * 0.04) % 1) * R;
         const hue = (t * 12 + k * 40) % 360;
-        const a = (0.35 + p * 0.4) * Math.sin((d / R) * Math.PI);
+        const a = (0.6 + p * 0.3) * Math.sin((d / R) * Math.PI);
         ctx.strokeStyle = `hsla(${hue},85%,60%,${a})`;
         ctx.beginPath();
         ctx.moveTo(d, 0);
@@ -172,7 +172,7 @@ const fish = {
   draw(ctx, w, h, t, s, p, k) {
     fade(ctx, w, h, 0.1);
     s.school.forEach((f) => {
-      moveFish(f, w, t, k * 1.5);
+      moveFish(f, w, h, t, k * 1.5);
       drawFish(ctx, f, t, 0.06 + p * 0.02);
     });
   },

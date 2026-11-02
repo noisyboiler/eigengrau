@@ -1,0 +1,28 @@
+{
+  "summary": "Round 3 follow-up re-verification, frontend only, desktop 1920x1080 and mobile 390x844. 6 of 7 checks pass; mobile settings chip wrapping fails. VISIBILITY: average brightness / max pixel value after 2s per effect: Eigengrau 39.4/80, Phosphenes 89.8/255, Kaleidoscope 18.9/255, Afterglow 29.7/255, Fluffy Fish 26.7/219. All effects are visibly rendered. FLEE: yellow fish weight within 250px of a parked pointer went 546k -> 148k (1s) -> 4.4k (2s) -> 1.7k (3s). The area clears in about 2s, well within the 3s target. FOLLOW: yellow weight near the pointer at (1500,250) rose 693k -> 787k -> 775k -> 844k. The toggle label switches between Fish flee and Fish follow. SLEEP: 1:00 set, and after about 65s the label reads 'Wake' with data-asleep=true, overlay opacity 1 and pointer-events none. The Wake button is still hit-testable. Clicking Wake gives 'Sleep off', data-asleep=false, data-active=false, and the overlay fades (opacity 0.77 after 4s, still transitioning). SQUEEZE: mouse down on the canvas adds is-squeezing and mouse up removes it. Touch pointerdown on the canvas does NOT squeeze. Touch pointerdown on squeeze-button does squeeze and releases on pointerup. REGRESSION: Space cycles all 5 effects and wraps. effect-cycle-button works. The Hum toggle sets the AudioContext to running and then closed. Speed End gives 2.50x and Home gives 0.10x. Fullscreen toggles on and off. Mobile has no horizontal overflow (scrollWidth 390). Zero console or page errors.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Mobile settings bar (390px)", "issues": ["Speed is correctly on its own full row and the 3 chips are in one row, BUT the 'Fish follow' and 'Sleep off' labels wrap onto 2 lines ('FISH / FOLLOW', 'SLEEP / OFF'). Those chips are 47px tall versus 31px for Hum. Each chip is only 104px wide and the uppercase, letter-spaced text plus icon doesn't fit. Suggested fix in the mobile media query: .chip { white-space: nowrap; padding: 0.45rem 0.25rem; gap: 0.3rem; letter-spacing smaller / font-size ~0.65rem } and/or reduce .settings padding"]},
+      {"screen": "Sleep state", "issues": ["Minor: when asleep, the overlay sits above the HUD, so the 'Wake' chip is invisible even though it is clickable. Users won't find it. Consider raising the settings/controls z-index above the sleep-fade when asleep (dimmed), or waking on tap or key"]}
+    ]
+  },
+  "test_report_links": [],
+  "action_items": [
+    "Fix mobile chip label wrapping (white-space: nowrap plus tighter padding/letter-spacing at <=480px)",
+    "Optional: make the 'Wake' control visible or discoverable while the sleep overlay is fully black"
+  ],
+  "critical_code_review_comments": [
+    "vessels.js steer: the 4s pointer expiry means a parked mouse stops influencing fish after 4s. Flee clears in about 2s so it's fine, but fish will drift back in after 4s of no movement. This is probably intended; confirm",
+    "useCanvasEffect: dt is capped at 0.1, so after a tab switch fish can jump by up to 6 frames' worth. Acceptable",
+    "Visualiser.js onFishMode: now computes the value outside the updater, which is correct. It uses a closure value of fishMode, which is fine for click events"
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A", "frontend": "93% (13 of 14 checks; mobile chip wrapping fails)"},
+  "seed_data_creation": "none",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "No backend. Measure fish by yellow weight (max(0,(r+g)/2-b)) near the pointer via getImageData. Simulate touch with a dispatched PointerEvent with pointerType 'touch' on the canvas or squeeze-button. The HUD goes idle (pointer-events none) 3s after the last mouse move, so move the mouse before every click; otherwise the canvas intercepts the click. The sleep test takes about 65s. Wrap AudioContext through add_init_script to check its state."
+}

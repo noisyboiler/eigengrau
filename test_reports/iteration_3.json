@@ -1,0 +1,30 @@
+{
+  "summary": "Round 3 frontend-only test on desktop (1920x1080) and mobile (390x844). Everything requested passes and there were no console or page errors. VISIBILITY BUG IS FIXED. Average canvas brightness after 2.5s / 5.5s on each effect: Eigengrau 39.6/41.3, Phosphenes 74/64.6, Kaleidoscope 17.2/17.7, Afterglow & Floaters 32.1/36.3, Fluffy Fish 24.8/25. Max pixel values reach 255 on every effect except Eigengrau (about 81). All 5 screenshots show clearly visible content. Kaleidoscope has a low average but bright, crisp lines on black. INTERACTIVE FISH: follow works, with the yellow centroid moving toward the pointer at bottom-right and then top-left. Flee works too: yellow weight within 150px of the pointer fell 429k -> 460k -> 78k -> 28k over 3/6/9s, leaving a visible empty hole, but fleeing is slow. The toggle label switches between 'Fish follow' and 'Fish flee'. The 4s expiry is checked in code only (steer returns when performance.now()-pointer.last > 4000). HUM: data-active is false by default. Clicking it creates an AudioContext (state running) and sets data-active true. Holding S while the hum is on adds is-squeezing with no errors. Clicking again closes the context (state closed). SPEED: the Radix thumb has aria min 0.1 and max 2.5 with default 1.00x. ArrowRight x4 gives 1.20x, End gives 2.50x, Home gives 0.10x. Frame-to-frame pixel change was 2.95 at 0.1x and 51.89 at 2.5x, so the visuals really do change speed. SLEEP: the button cycles Sleep off -> 1:00 -> 5:00 -> 15:00 -> 30:00 -> 60:00 -> Sleep off and ticks (1:00 -> 0:57 in 3s). With 1 minute set, after about 60s the overlay has data-asleep=true and class 'sleep-fade is-asleep', computed opacity is 1 after 13s, and the screen is fully black. REGRESSION: the cycle button wraps through 5 effects, and Space cycles effects even when the slider or a chip has focus. Space on a focused chip does not re-trigger the chip. Squeeze works via the button, holding on the canvas, and S. The fullscreen button and F key toggle. The HUD gets is-idle after 3.5s and comes back on mouse move. Mobile has no horizontal overflow and all controls are visible.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Mobile settings bar (390px)", "issues": ["The chips wrap unevenly: Fish follow sits on the left and Hum on the far right of row 2, with Sleep off alone on row 3. Consider a 3-column grid or centred wrap"]},
+      {"screen": "Flee mode", "issues": ["Flee is subtle and slow. Fish only scatter to about 300-450px and take about 6-9s at about 30fps. Users may think flee isn't working; consider a stronger push or a wider reach"]}
+    ]
+  },
+  "test_report_links": [],
+  "action_items": [
+    "Optional: make fish movement frame-rate independent. moveFish/steer apply k per frame rather than k*dt*60, so fish move twice as fast on 120Hz screens and half as fast on 30fps devices",
+    "Optional: strengthen flee (larger reach or stronger pull) so it is obvious",
+    "Optional: on touch, guiding fish with a finger always triggers squeeze, because canvas pointerdown squeezes. Consider whether that is intended"
+  ],
+  "critical_code_review_comments": [
+    "vessels.js steer/moveFish: displacement is per frame and not scaled by dt, so it depends on frame rate",
+    "Visualiser.js onFishMode: it mutates pointer.mode inside a setState updater. That is a side effect in an updater; it is idempotent here, but under StrictMode it is safer to compute the next value and set pointer.mode outside the updater",
+    "useHum.js: the cleanup schedules ac.close() after 1.5s. Toggling quickly creates overlapping contexts for a short time (harmless). Also, the second effect runs before the first on mount, which is fine because ref.current is set in the first effect, but it relies on effect ordering",
+    "useSleepTimer: after reaching sleep there is no automatic wake or reset. The user has to cycle the button through to 'Sleep off' to see visuals again, and the next click from 0:00 goes to 5:00. That is acceptable but could be clearer"
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A", "frontend": "100%"},
+  "seed_data_creation": "none",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "No backend. New testids: settings-bar, speed-slider (Radix; thumb is [role=slider]), speed-value, fish-mode-toggle, sound-toggle (data-active), sleep-timer-button (data-active), sleep-fade-overlay (data-asleep, class is-asleep). The fish pointer object is module-scoped and not reachable from window (there is no webpackChunk global), so measure fish movement by a yellow-weighted pixel centroid via getImageData. Headless runs at about 31fps. To check AudioContext, wrap window.AudioContext with add_init_script. Move the mouse before clicking HUD controls."
+}

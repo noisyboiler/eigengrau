@@ -21,6 +21,14 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 - All effects slowed (global time scale 0.4)
 - Squeeze (eyes shut hard): hold S, hold click on the canvas, or the squeeze button → brighter, faster, more sparks and saturation, tighter vignette, warm yellow wash
 
+## Round 3 (2026-11)
+- Interactive fish: follow or flee the mouse/finger (fish-mode-toggle), frame-rate independent
+- Ambient hum (Web Audio), off by default; pitch and filter deepen while squeezing
+- Speed slider 0.1×–2.5×
+- Sleep timer (1/5/15/30/60 min) → 12s fade to black; button shows "Wake" to reset
+- Visibility fix: brightened Eigengrau, Kaleidoscope and the fish overlay
+- Touch: canvas tap guides fish; squeeze on touch via the button only
+
 ## Backlog
 - P2: devicePixelRatio support for retina sharpness
 - P2: mouse/touch-reactive effects, speed/intensity sliders
