@@ -1,6 +1,7 @@
 import { glow, makeFish, moveFish, drawFish, spawnFatFish, moveFatFish, drawFatFish } from "@/vessels";
 import { microdot } from "@/microdot";
-import { snake, worm, cocktail } from "@/modes";
+import { snake, worm } from "@/modes";
+import { afx } from "@/afx";
 
 const rand = (a, b) => a + Math.random() * (b - a);
 const TAU = Math.PI * 2;
@@ -93,7 +94,6 @@ const kaleidoscope = {
     s.seg = p > 0.5 ? 16 : 12;
     ctx.save();
     ctx.translate(w / 2, h / 2);
-    ctx.rotate(t * 0.05);
     ctx.globalCompositeOperation = "lighter";
     ctx.lineWidth = 2.5;
     for (let i = 0; i < s.seg; i++) {
@@ -107,7 +107,7 @@ const kaleidoscope = {
         ctx.strokeStyle = `hsla(${hue},85%,60%,${a})`;
         ctx.beginPath();
         ctx.moveTo(d, 0);
-        ctx.quadraticCurveTo(d * 0.8, d * 0.25 * Math.sin(t + k), d * 0.6, d * Math.tan(Math.PI / s.seg) * 0.6);
+        ctx.lineTo(d * 0.6, d * Math.tan(Math.PI / s.seg) * 0.6);
         ctx.stroke();
         ctx.fillStyle = `hsla(${(hue + 120) % 360},90%,65%,${a * 0.6})`;
         ctx.beginPath();
@@ -201,4 +201,4 @@ const fatFish = {
   },
 };
 
-export const EFFECTS = [eigengrau, phosphenes, kaleidoscope, afterglow, fish, fatFish, microdot, snake, worm, cocktail];
+export const EFFECTS = [eigengrau, phosphenes, kaleidoscope, afterglow, fish, fatFish, microdot, snake, worm, afx];

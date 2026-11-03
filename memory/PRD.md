@@ -102,6 +102,13 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 - E2E verified (iteration 21): login → Donate 50p → Stripe test card → /payment/success → unlocked; memory and acid then work. Follow-ups: the Stripe product renamed to 50p, a 404 on the status poll goes straight to "failed", a checkout error message, Bearer logout, and the H1 triggers work while the HUD is idle
 - Stripe sandbox claim link: https://dashboard.stripe.com/onboard_sandbox/YWNjdF8xVVhmZ0lJY2pEU0VPZ1NHLDE3OTQzMTM2ODkv100tws7kk3m
 
+
+## Round 18 (Nov 2026)
+- Removed Cocktail mode; added AFX mode (acid techno strobe, scope waves, glitch blocks, AFX text) as last mode
+- Removed spiral/swirl: Kaleidoscope no longer rotates, rays are straight
+- Added "303" chip: random TB-303 style acid riffs at random intervals (acid.js, useAcidSounds.js); AFX visuals jolt on riff notes
+- Tested: iteration_22 frontend 100%
+
 ## Backlog
 - P2: devicePixelRatio support for retina sharpness
 - P2: mouse/touch-reactive effects, speed/intensity sliders

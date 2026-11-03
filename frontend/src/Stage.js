@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowUpRight, Volume2, VolumeX } from "lucide-react";
+import { ArrowUpRight, Volume2, VolumeX, Zap } from "lucide-react";
 import { playRandomNoise } from "@/noise";
 import { INSOMNIA_HELP_URL } from "@/config";
 import { AudioCluster } from "@/AudioCluster";
@@ -12,6 +12,7 @@ import { EFFECTS } from "@/effects";
 import { useCanvasEffect } from "@/useCanvasEffect";
 import { pointer, rave } from "@/vessels";
 import { useHum } from "@/useHum";
+import { useAcidSounds } from "@/useAcidSounds";
 import { useMemory } from "@/useMemory";
 import { api, useAuth } from "@/auth";
 import { SecretGate } from "@/SecretGate";
@@ -37,6 +38,7 @@ export const Stage = () => {
   const [index, setIndex] = useState(loadIndex);
   const [idle, setIdle] = useState(false);
   const [hum, setHum] = useState(false);
+  const [acidOn, setAcidOn] = useState(false);
   const [isFull, setIsFull] = useState(false);
   const toggleFull = () => {
     const p = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.();
@@ -52,6 +54,7 @@ export const Stage = () => {
   const secret = useSecret();
   useCanvasEffect(canvasRef, effect, pressureRef, speedRef);
   useHum(hum);
+  useAcidSounds(acidOn);
   const memory = useMemory(canvasRef);
   const auth = useAuth();
   const [gate, setGate] = useState(null);
@@ -172,6 +175,9 @@ export const Stage = () => {
           <div className="bottom-chips">
             <button className="chip chip-hum" onClick={() => setHum((h) => !h)} data-active={hum} data-testid="hum-button" aria-label="Hum forever">
               {hum ? <Volume2 size={14} /> : <VolumeX size={14} />} hum
+            </button>
+            <button className="chip chip-hum" onClick={() => setAcidOn((a) => !a)} data-active={acidOn} data-testid="acid-sounds-button" aria-label="Random acid sounds">
+              <Zap size={14} /> 303
             </button>
             <RaveModeButton onClick={next} />
           </div>

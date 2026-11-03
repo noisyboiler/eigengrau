@@ -1,0 +1,34 @@
+{
+  "summary": "Round 18 frontend-only test (no cocktail mode, new AFX mode, no spiral effects, random 303 acid sounds) plus regression checks. Every requested check passed.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Mobile 390px bottom chips", "issues": ["Cosmetic only: the chip row is spread with space-between, so the 303 chip sits alone in the middle between HUM and MODE instead of next to HUM. Nothing overlaps."]}
+    ]
+  },
+  "verified": [
+    "The Space key cycles through exactly these effects: eigengrau, phosphenes, kaleidoscope, afterglow, fish, fat-fish, microdot, snake, worm, afx, then back to eigengrau. Running grep for cocktail, spiral and swirl across src/ finds nothing.",
+    "The MODE button advances the effect (eigengrau to phosphenes).",
+    "A saved localStorage effectId of 'cocktail' falls back to eigengrau with no page errors.",
+    "AFX renders the cyan square wave, yellow saw wave, pink wave, grid, glitch blocks and a large yellow AFX text. Pixel sampling found 240 yellow, 57 pink and 53 cyan sampled pixels, and the screen is clearly not black.",
+    "Kaleidoscope: screenshots taken 3 seconds apart show the same ray orientation, so there is no whole-canvas rotation. Rays move outward along fixed angles.",
+    "The 303 chip switches data-active from false to true. window.__acidRiffs went 1 → 3 over about 19s. After switching it off the counter stayed at 3 for 15s.",
+    "Regression: the hum toggle works. The NHS link points to nhs.uk/conditions/insomnia. The full screen link toggles to 'exit full screen'. The Spotify iframe loads. The sleep story dialog opens. Typing 'acid' or 'memory' while logged out opens the 'Unlock secrets' login gate.",
+    "Mobile 390px: the 303 chip overlaps neither the player, MODE nor HUM, and there is no horizontal overflow (scrollWidth 390)."
+  ],
+  "test_report_links": [],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "acid.js: the per-step setTimeouts and the oscillator for a riff already in progress are not cancelled when 303 is switched off, so the current riff (up to about 2s) keeps playing. Acceptable, but useAcidSounds could return a stop handle and disconnect the gain node early.",
+    "acid.js builds a new WaveShaper curve (Float32Array) on every riff. This could be created once and cached.",
+    "Console shows two 401 errors from the anonymous /api/auth/me check. This is expected but noisy."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A", "frontend": "100%"},
+  "seed_data_creation": "none",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Round 18 verified. window.__acidRiffs counts riffs played. In Playwright, avoid calling set_viewport_size after clicking full screen (protocol error); use a fresh page instead."
+}

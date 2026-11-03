@@ -109,3 +109,9 @@
   - The user also wrote "same as acid". Clarified, user chose both:
     - "The memory donation should also unlock the acid secret / rave": the acid secret and rave only work after the visitor has logged in with Google and donated 30p. The same single donation unlocks both memory and acid.
     - "Memory should be hidden like the acid secret": the memory button is no longer visible on screen. It's found through a hidden trigger, like typing a secret word (builder's choice of trigger, similar to typing "acid").
+
+## Round 18 (user's words)
+- "remove cocktail mode"
+- "create AFX mode" (AFX is the acid techno alias of Aphex Twin, Richard D. James)
+- "remove spirql effects" (spiral effects: remove any spiral or swirling visuals)
+- "add random acid sounds" (acid as in acid house / acid techno sounds)
