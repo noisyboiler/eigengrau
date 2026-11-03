@@ -5,20 +5,24 @@ const WORD = "acid";
 
 export const useSecret = () => {
   const [open, setOpen] = useState(false);
+  const [raving, setRaving] = useState(false);
+  const [hits, setHits] = useState(0);
   const typed = useRef("");
   const taps = useRef([]);
+  const reveal = () => { setOpen(true); setRaving(true); setHits((h) => h + 1); };
 
   useEffect(() => {
-    if (!open) return;
-    const id = setTimeout(() => setOpen(false), 10000);
-    return () => clearTimeout(id);
-  }, [open]);
+    if (!hits) return;
+    const a = setTimeout(() => setOpen(false), 10000);
+    const b = setTimeout(() => setRaving(false), 5000);
+    return () => { clearTimeout(a); clearTimeout(b); };
+  }, [hits]);
 
   useEffect(() => {
     const onKey = (e) => {
       if (e.key.length !== 1) return;
       typed.current = (typed.current + e.key.toLowerCase()).slice(-WORD.length);
-      if (typed.current === WORD) setOpen(true);
+      if (typed.current === WORD) reveal();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -29,11 +33,11 @@ export const useSecret = () => {
     taps.current = [...taps.current.filter((t) => now - t < 2000), now];
     if (taps.current.length >= 5) {
       taps.current = [];
-      setOpen(true);
+      reveal();
     }
   };
 
-  return { open, tapLogo, close: () => setOpen(false) };
+  return { open, raving, hits, tapLogo, close: () => setOpen(false) };
 };
 
 export const SecretLink = ({ onClose }) => (

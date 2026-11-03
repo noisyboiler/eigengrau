@@ -165,7 +165,7 @@ export const Visualiser = () => {
     };
   }, [next, toggleFull, squeeze, exitBedtime]);
 
-  const cls = ["stage", "dark", idle && "is-idle", squeezing && "is-squeezing", bedtime && "is-bedtime", breathing && "is-breathing"].filter(Boolean).join(" ");
+  const cls = ["stage", "dark", idle && "is-idle", squeezing && "is-squeezing", bedtime && "is-bedtime", breathing && "is-breathing", secret.raving && "is-raving"].filter(Boolean).join(" ");
 
   return (
     <main className={cls} data-testid="visualiser-stage" data-bedtime={bedtime} onPointerDown={onStageDown}>
@@ -179,6 +179,7 @@ export const Visualiser = () => {
       )}
       {bedtime && !asleep && <div className="bedtime-hint" data-testid="bedtime-hint">Double-tap or Esc to show controls</div>}
       <div className={`sleep-fade ${asleep ? "is-asleep" : ""}`} data-testid="sleep-fade-overlay" data-asleep={asleep} onClick={wakeUp} />
+      {secret.raving && <div key={secret.hits} className="rave-layer" data-testid="rave-overlay" />}
       {secret.open && <SecretLink onClose={secret.close} />}
 
       <header className="hud hud-top">
@@ -217,7 +218,7 @@ export const Visualiser = () => {
         </div>
         <a className="help-link" href={INSOMNIA_HELP_URL || "#"} target={INSOMNIA_HELP_URL ? "_blank" : undefined}
           rel="noopener noreferrer" data-testid="insomnia-help-link" aria-disabled={!INSOMNIA_HELP_URL} onClick={(e) => !INSOMNIA_HELP_URL && e.preventDefault()}>
-          Can't sleep? Get help with insomnia <ArrowUpRight size={12} />
+          Can't sleep? NHS insomnia help <ArrowUpRight size={12} />
         </a>
         </div>
       </footer>

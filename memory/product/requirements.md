@@ -50,3 +50,8 @@
 - "add a "like" button middle bottom"
 - "add secret lnk to https://acidtechnoradio.dance"
 - The user hasn't said yet how the like button should behave or how the secret link is found. Builder's choice for both.
+
+## Round 9 (user's words)
+- "Rave Secret Mode: Make the visuals pulse in neon rave colours for a few seconds when someone finds the secret link"
+- "Insomnia Help Page: Connect the insomnia link to the NHS or Sleep Foundation insomnia guide so it actually helps people"
+- Decision: use the NHS insomnia page, https://www.nhs.uk/conditions/insomnia/ (the user is UK-based), opening in a new tab.

@@ -1,0 +1,23 @@
+{
+  "summary": "Iteration 13 (round 9), frontend only, desktop 1920x1080. RAVE: typing 'acid' adds is-raving to visualiser-stage and mounts rave-overlay. The canvas animationName is 'rave-canvas', and the computed filter changes on every sample (8 distinct hue-rotate/saturate/brightness values over about 1s). Screenshots show strong neon colour shifts (blue/yellow to magenta/green). At 4.6s it is still raving; at 5.5s is-raving and the overlay are gone and animation/filter are 'none'. secret-link is still shown at 9.4s and gone at 10.8s. Retrigger at +3.5s: still raving 2.2s after the second trigger (5.7s after the first), raving ends about 5s after the second trigger, and the secret is still shown 7.5s after the second trigger and gone at 10.8s, so both timers restart. With BREATHE on, 5 fast taps on app-title switch the animation from breathe to rave-canvas. The is-raving selector has higher specificity, so rave wins. After 5s the animation is 'breathe' again. INSOMNIA: insomnia-help-link text is \"Can't sleep? NHS insomnia help\", href https://www.nhs.uk/conditions/insomnia/, target _blank, rel 'noopener noreferrer', aria-disabled 'false'. Clicking opens a new tab at the NHS URL (title 'Insomnia - NHS'), and the app tab URL does not change. REGRESSION: MODE cycles 02, 03, 04, 05, 01; like toggles data-liked true then false; the Spotify embed iframe is present (open.spotify.com/embed/playlist/...). No console errors or pageerrors.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "rave-overlay (Visualiser.js line 182 + App.css .rave-layer)", "issue": "On a retrigger while already raving, the overlay stays mounted, so its 'rave-out 5s forwards' CSS animation does not restart. The overlay reaches opacity 0 5s after the FIRST trigger. Measured: retrigger at +3.5s, overlay opacity 0 from about +5.1s through the end of the rave at about +8.5s. The canvas rave-canvas pulse keeps running, so the visuals still pulse; only the neon gradient layer disappears early.", "selector": "[data-testid='rave-overlay']", "priority": "LOW"}
+    ],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [],
+  "action_items": ["(Low) Restart the overlay animation on retrigger. Expose 'hits' from useSecret and render <div key={secret.hits} className=\"rave-layer\" .../> so it remounts."],
+  "critical_code_review_comments": [
+    "The retrigger timer issue reported in iteration 12 is fixed: the useSecret effect now depends on hits.",
+    "Minor: in prefers-reduced-motion, animation-duration: 3s is applied to all three .rave-layer animations, including rave-out. The overlay then fades in 3s while is-raving lasts 5s. This is acceptable for reduced motion, but note it."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A", "frontend": "100% of requested checks (1 low-severity edge case found)"},
+  "seed_data_creation": "none",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Canvas element has class .stage-canvas inside [data-testid=visualiser-stage]. Rave lasts 5s, the secret link 10s, and both restart on retrigger. Toggle breathe with [data-testid=breathing-toggle]. The effect label is the .label element ('NN / 05'). Move the mouse before clicking, because the HUD idles after 3s."
+}

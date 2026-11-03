@@ -73,6 +73,25 @@ html, body, #root { height: 100%; background: #0a0a0c; overflow: hidden; }
 @keyframes secret-in { from { opacity: 0; transform: translate(-50%, -50%) scale(0.8); } to { opacity: 1; transform: translate(-50%, -50%) scale(1); } }
 @keyframes secret-pulse { 50% { box-shadow: 0 0 60px rgba(255,0,255,0.55); border-color: #ff00ff; } }
 .brand { cursor: default; user-select: none; align-self: flex-start; }
+
+.stage.is-raving .stage-canvas { animation: rave-canvas 0.9s linear infinite; }
+@keyframes rave-canvas {
+  0% { filter: hue-rotate(0deg) saturate(3) brightness(1.6); }
+  25% { filter: hue-rotate(90deg) saturate(3.5) brightness(2.2); }
+  50% { filter: hue-rotate(180deg) saturate(3) brightness(1.5); }
+  75% { filter: hue-rotate(270deg) saturate(3.5) brightness(2.2); }
+  100% { filter: hue-rotate(360deg) saturate(3) brightness(1.6); }
+}
+.rave-layer { position: absolute; inset: 0; z-index: 4; pointer-events: none; mix-blend-mode: screen;
+  background: radial-gradient(circle at 30% 40%, #ff00ff 0%, transparent 45%), radial-gradient(circle at 70% 60%, #39ff14 0%, transparent 45%),
+    radial-gradient(circle at 50% 50%, #00e5ff 0%, transparent 60%);
+  animation: rave-pulse 0.45s steps(2) infinite, rave-spin 1.8s linear infinite, rave-out 5s ease-in forwards; }
+@keyframes rave-pulse { 50% { opacity: 0.15; } }
+@keyframes rave-spin { to { filter: hue-rotate(360deg); } }
+@keyframes rave-out { 0%, 80% { opacity: 0.55; } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .stage.is-raving .stage-canvas, .rave-layer { animation-duration: 3s; }
+}
 .label.label-flash { animation: name-flash 1.2s ease-out both; }
 .label-flash .label-name { animation: name-glow 1.2s ease-out both; }
 @keyframes name-flash { 0% { opacity: 1; } 8% { opacity: 0.35; } 16%, 100% { opacity: 1; } }

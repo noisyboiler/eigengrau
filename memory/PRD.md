@@ -55,6 +55,10 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 - Like button at bottom centre: likes/unlikes the current effect, saved per visitor (localStorage `closed-eyes-likes`), heart burst animation
 - Secret link to https://acidtechnoradio.dance: type "acid" or tap the "Closed Eyes" logo 5 times within 2s to reveal a neon card for 10s
 
+## Round 9 (2026-11)
+- Rave Secret Mode: finding the secret (type "acid" or tap the logo 5 times) makes the visuals pulse in neon rave colours for 5s (canvas hue-rotate/saturate/brightness plus a flashing neon overlay); re-triggering restarts the timers
+- Insomnia link → NHS insomnia page https://www.nhs.uk/conditions/insomnia/ (new tab), label "Can't sleep? NHS insomnia help"
+
 ## Backlog
 - P2: devicePixelRatio support for retina sharpness
 - P2: mouse/touch-reactive effects, speed/intensity sliders
