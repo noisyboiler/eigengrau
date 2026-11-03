@@ -107,6 +107,12 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 - Removed Cocktail mode; added AFX mode (acid techno strobe, scope waves, glitch blocks, AFX text) as last mode
 - Removed spiral/swirl: Kaleidoscope no longer rotates, rays are straight
 - Added "303" chip: random TB-303 style acid riffs at random intervals (acid.js, useAcidSounds.js); AFX visuals jolt on riff notes
+
+## Round 19 (Nov 2026)
+- "acid raid" link to https://acidtechnoradio.dance/ (new tab): footer next to story/NHS, big button in AFX mode, and the 303 chip opens it when it's switched on
+- Acid secret is free again (no login or donation). Memory still needs Google login and the 50p donation
+- Tested: iteration_23 frontend 100%
+
 - Tested: iteration_22 frontend 100%
 
 ## Backlog

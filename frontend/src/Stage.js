@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowUpRight, Volume2, VolumeX, Zap } from "lucide-react";
 import { playRandomNoise } from "@/noise";
-import { INSOMNIA_HELP_URL } from "@/config";
+import { ACID_RAID_URL, INSOMNIA_HELP_URL } from "@/config";
 import { AudioCluster } from "@/AudioCluster";
 import { RaveModeButton } from "@/RaveModeButton";
 import { SecretLink, useSecret } from "@/SecretLink";
@@ -60,7 +60,7 @@ export const Stage = () => {
   const [gate, setGate] = useState(null);
   const unlocked = !!auth.user?.unlocked;
   const triggers = useHiddenTriggers({
-    onAcid: () => (unlocked ? secret.reveal() : setGate("locked")),
+    onAcid: () => secret.reveal(),
     onMemory: () => (unlocked ? memory.record() : setGate("locked")),
   });
 
@@ -159,6 +159,11 @@ export const Stage = () => {
       )}
       <SecretGate state={gate} user={auth.user} onOpenChange={(o) => !o && setGate(null)} />
 
+      {effect.id === "afx" && (
+        <a className="afx-link" href={ACID_RAID_URL} target="_blank" rel="noopener noreferrer" data-testid="afx-acid-raid-link">
+          acid raid <ArrowUpRight size={14} />
+        </a>
+      )}
       <header className="hud hud-top">
         <button className="fs-link" onClick={toggleFull} data-testid="fullscreen-link">
           {isFull ? "exit full screen" : "full screen"}
@@ -176,7 +181,7 @@ export const Stage = () => {
             <button className="chip chip-hum" onClick={() => setHum((h) => !h)} data-active={hum} data-testid="hum-button" aria-label="Hum forever">
               {hum ? <Volume2 size={14} /> : <VolumeX size={14} />} hum
             </button>
-            <button className="chip chip-hum" onClick={() => setAcidOn((a) => !a)} data-active={acidOn} data-testid="acid-sounds-button" aria-label="Random acid sounds">
+            <button className="chip chip-hum" onClick={() => { if (!acidOn) window.open(ACID_RAID_URL, "_blank", "noopener,noreferrer"); setAcidOn(!acidOn); }} data-active={acidOn} data-testid="acid-sounds-button" aria-label="Random acid sounds">
               <Zap size={14} /> 303
             </button>
             <RaveModeButton onClick={next} />
@@ -184,6 +189,9 @@ export const Stage = () => {
           <AudioCluster controllerRef={spotifyRef} initialUri={activeUri} onWake={() => setIdle(false)} />
           <div className="footer-links">
             <SleepStory onClose={playRandomNoise} />
+            <a className="help-link" href={ACID_RAID_URL} target="_blank" rel="noopener noreferrer" data-testid="acid-raid-link">
+              acid raid <ArrowUpRight size={12} />
+            </a>
             <a className="help-link" href={INSOMNIA_HELP_URL} target="_blank" rel="noopener noreferrer" data-testid="insomnia-help-link">
               Can't sleep? NHS insomnia help <ArrowUpRight size={12} />
             </a>

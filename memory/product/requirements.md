@@ -115,3 +115,12 @@
 - "create AFX mode" (AFX is the acid techno alias of Aphex Twin, Richard D. James)
 - "remove spirql effects" (spiral effects: remove any spiral or swirling visuals)
 - "add random acid sounds" (acid as in acid house / acid techno sounds)
+
+## Round 19 (user's words)
+- "link to https://acidtechnoradio.dance/"
+- User's choices, all of these:
+  - Show the link during AFX mode.
+  - A visible link at the bottom, next to the NHS and story links.
+  - Make the acid secret free again: no Google login or donation needed for the acid secret. Memory still needs login and the 50p donation.
+  - The "303" button also opens the link, and still plays the acid sounds.
+- Link text: "acid raid". Opens https://acidtechnoradio.dance/ in a new tab.

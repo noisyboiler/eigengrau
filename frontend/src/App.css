@@ -114,6 +114,11 @@ html, body, #root { height: 100%; background: #0a0a0c; overflow: hidden; }
 .bottom-right { display: flex; flex-direction: column; align-items: flex-end; gap: 0.75rem; }
 .bottom-chips { display: flex; align-items: center; gap: 0.75rem; }
 .title-main { cursor: default; user-select: none; }
+.afx-link { position: absolute; z-index: 30; left: 50%; top: 62%; transform: translateX(-50%); display: inline-flex; align-items: center; gap: 0.35rem;
+  font-family: "JetBrains Mono", monospace; font-weight: 700; font-size: 0.9rem; letter-spacing: 0.2em; text-transform: uppercase;
+  color: #050505; background: #ffef00; padding: 0.55rem 1.1rem; border: 2px solid #050505; box-shadow: 4px 4px 0 #ff2bd6;
+  transition: transform 0.15s ease, box-shadow 0.15s ease; }
+.afx-link:hover { transform: translateX(-50%) translateY(-2px); box-shadow: 6px 6px 0 #00ffd0; }
 .audio-cluster .spotify-login { font-size: 0.62rem; letter-spacing: 0.12em; text-transform: uppercase; white-space: nowrap; }
 
 .hud.hud-playlists { left: auto; right: 2.5rem; top: 5rem; bottom: auto; display: block; }
@@ -243,6 +248,8 @@ html, body, #root { height: 100%; background: #0a0a0c; overflow: hidden; }
   .bottom-right { width: 100%; align-items: stretch; }
   .bottom-chips { justify-content: flex-start; gap: 0.5rem; }
   .bottom-chips .btn-rave { margin-left: auto; }
+  .afx-link { top: 30%; font-size: 0.8rem; }
+  .footer-links { gap: 0.5rem; padding-right: 0.15rem; }
   .chip-memory { min-width: 6.6rem; }
   .bottom-chips .chip { padding: 0.45rem 0.6rem; letter-spacing: 0.08em; }
   .playlist-panel { width: calc(100vw - 2.5rem); max-height: calc(100vh - 4.5rem - 22rem); }

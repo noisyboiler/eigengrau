@@ -3,10 +3,10 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/compone
 import { api, loginWithGoogle } from "@/auth";
 
 const COPY = {
-  login: "A secret. Log in with Google and donate 50p to unlock memory and acid.",
-  donate: "Donate 50p to unlock memory and acid for good.",
+  login: "A secret. Log in with Google and donate 50p to unlock memory.",
+  donate: "Donate 50p to unlock memory for good.",
   checking: "Checking your donation…",
-  thanks: "Thank you. Memory and acid are unlocked. Type them again.",
+  thanks: "Thank you. Memory is unlocked. Type it again.",
   failed: "The donation didn't go through. You can try again.",
 };
 

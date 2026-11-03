@@ -1,0 +1,22 @@
+{
+  "summary": "Round 19 (acid raid link) frontend verification via Playwright on public URL. All 7 requested items pass. Footer link [acid-raid-link] 'acid raid' -> https://acidtechnoradio.dance/ target=_blank rel=noopener noreferrer, sits between story button and NHS link; click opens new tab at the URL. AFX mode (via Space cycling and via localStorage) shows [afx-acid-raid-link], opens URL in new tab, stays visible when HUD is idle, and disappears when switching to another mode (count 0 in non-AFX modes). 303 chip off->on opens one new tab to the URL, data-active=true, __acidRiffs 0->2 in 6s; on->off sets data-active=false, opens no tab, riffs stop increasing. Logged out: typing 'acid' and 5 title taps both show rave-overlay + secret-link with no gate. Logged out 'memory' typing and 2s title hold open secret-gate-dialog step=login with copy 'A secret. Log in with Google and donate 50p to unlock memory.' (no acid mention). Locked user: memory -> donate step; acid -> rave, no gate. Unlocked user: memory -> memory-indicator; acid -> rave. Mobile 390x844 in AFX: no horizontal overflow (scrollWidth 390), AFX button (y 338-378) does not overlap title, chips, player, footer links or playlists; footer links on one row below player.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Mobile 390px footer", "issues": ["NHS link ends at x=387 while other content ends at 370 (right padding 20px); its arrow almost touches the screen edge. No overflow, cosmetic only."]},
+      {"screen": "Mobile 390px AFX", "issues": ["ACID RAID button sits right on top of the large canvas 'AFX' word and almost touches it. It's readable, but a bit more gap would look cleaner (cosmetic)."]}
+    ]
+  },
+  "test_report_links": [],
+  "action_items": ["Optional cosmetic: tighten mobile footer-link spacing so the NHS link respects the 20px right padding."],
+  "critical_code_review_comments": ["303 onClick calls window.open with 'noopener', which returns null. That's fine here, but popup blockers could still block it on some browsers. Acceptable because the call happens inside the user's click.", "Footer and AFX link use rel=noopener noreferrer correctly."],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A (skipped)", "frontend": "100%"},
+  "test_credentials": "Used session_token cookies test_session_locked / test_session_unlocked from /app/memory/test_credentials.md; both valid.",
+  "seed_data_creation": "None",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Round 19 verified. Set localStorage closed-eyes-settings={effectId:'afx'} to jump straight to AFX. Auth: add cookie session_token for the public URL. Gate states: data-step on [secret-gate-dialog]. Acid is ungated; memory is gated."
+}
