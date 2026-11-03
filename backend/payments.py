@@ -12,7 +12,7 @@ from db import db
 payments_router = APIRouter()
 stripe.api_key = os.environ.get("STRIPE_SECRET_KEY") or "sk_test_emergent"
 STRIPE_WEBHOOK_SECRET = os.environ.get("STRIPE_WEBHOOK_SECRET", "")
-LOOKUP_KEY = "memory_unlock_30p"
+LOOKUP_KEY = "memory_unlock_50p"
 tax_mode = "full"
 
 

@@ -8,9 +8,9 @@ stripe.api_key = os.environ.get("STRIPE_SECRET_KEY") or "sk_test_emergent"
 
 CATALOG = [{
     "emergent_product_id": "memory_unlock",
-    "name": "Eigengrau memory unlock (30p donation)",
+    "name": "Eigengrau memory unlock (50p donation)",
     "tax_code": "txcd_10000000",
-    "prices": [{"lookup_key": "memory_unlock_30p", "amount": 30, "currency": "gbp"}],
+    "prices": [{"lookup_key": "memory_unlock_50p", "amount": 50, "currency": "gbp"}],
 }]
 
 
@@ -24,6 +24,8 @@ def get_or_create_product(entry):
 
 for entry in CATALOG:
     product = get_or_create_product(entry)
+    if product.name != entry["name"]:
+        product = stripe.Product.modify(product.id, name=entry["name"])
     for p in entry["prices"]:
         existing = stripe.Price.list(lookup_keys=[p["lookup_key"]], active=True, limit=1).data
         if existing and (existing[0].unit_amount != p["amount"] or existing[0].currency != p["currency"]):

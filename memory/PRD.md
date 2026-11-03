@@ -93,12 +93,14 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 - New modes 08 Snake (auto-playing neon grid snake that hunts pink food and grows), 09 Worm (pink segmented earthworms with peristaltic wriggle over dark soil), 10 Cocktail (swaying martini glass with colour-cycling liquid, wave surface, rising bubbles, cherry on a pick, lemon wheel, lounge bokeh)
 - Follow-ups: the loud noise has a 1s cooldown so rapid open/close can't stack blasts; the built-in Sleep playlist can't be added twice; the Spotify login link sits below the player
 
-## Round 17 (2026-11), IN PROGRESS
+## Round 17 (2026-11)
 - Backend added: Emergent Google Auth (auth.py: /api/auth/session, /me, /logout; users + user_sessions; cookie or Bearer), Stripe claimable sandbox Flow A (payments.py: /api/payments/checkout, /api/payments/status/{id}, /api/stripe/webhook; payment_transactions), db.py, setup_stripe.py (product memory_unlock, price lookup_key memory_unlock_30p)
 - users.unlocked=true after a paid donation unlocks BOTH memory and acid for good
 - The memory button was removed. Hidden triggers (useHiddenTriggers.js): type "memory" or hold the H1 for 2s → memory; type "acid" or 5 taps on the H1 → acid. When locked, the SecretGate dialog shows Log in with Google or Donate. A small red-dot countdown (top-left) shows while recording
 - Payment return: /payment/success?session_id polls status, then shows "thanks"; /payment/cancel reopens the gate
-- BLOCKER: Stripe minimum is 50 US cents; 30p ≈ $0.40 is rejected. Waiting on the user's choice (50p / 40p / another provider)
+- Donation set to 50p (the user's choice; Stripe's minimum is 50 US cents, so 30p was impossible). Price lookup_key memory_unlock_50p
+- E2E verified (iteration 21): login → Donate 50p → Stripe test card → /payment/success → unlocked; memory and acid then work. Follow-ups: the Stripe product renamed to 50p, a 404 on the status poll goes straight to "failed", a checkout error message, Bearer logout, and the H1 triggers work while the HUD is idle
+- Stripe sandbox claim link: https://dashboard.stripe.com/onboard_sandbox/YWNjdF8xVVhmZ0lJY2pEU0VPZ1NHLDE3OTQzMTM2ODkv100tws7kk3m
 
 ## Backlog
 - P2: devicePixelRatio support for retina sharpness

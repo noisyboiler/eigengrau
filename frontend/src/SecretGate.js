@@ -3,8 +3,8 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/compone
 import { api, loginWithGoogle } from "@/auth";
 
 const COPY = {
-  login: "A secret. Log in with Google and donate 30p to unlock memory and acid.",
-  donate: "Donate 30p to unlock memory and acid for good.",
+  login: "A secret. Log in with Google and donate 50p to unlock memory and acid.",
+  donate: "Donate 50p to unlock memory and acid for good.",
   checking: "Checking your donation…",
   thanks: "Thank you. Memory and acid are unlocked. Type them again.",
   failed: "The donation didn't go through. You can try again.",
@@ -12,14 +12,16 @@ const COPY = {
 
 export const SecretGate = ({ state, onOpenChange, user }) => {
   const [busy, setBusy] = useState(false);
+  const [error, setError] = useState(false);
   const step = state === "locked" ? (user ? "donate" : "login") : state;
 
   const donate = async () => {
     setBusy(true);
+    setError(false);
     const r = await api("/payments/checkout", { method: "POST", body: JSON.stringify({ origin_url: window.location.origin }) }).catch(() => null);
     const d = r && r.ok ? await r.json() : null;
     if (d?.checkout_url) window.location.href = d.checkout_url;
-    else setBusy(false);
+    else { setBusy(false); setError(true); }
   };
 
   return (
@@ -31,8 +33,9 @@ export const SecretGate = ({ state, onOpenChange, user }) => {
           <button className="gate-btn" onClick={loginWithGoogle} data-testid="gate-login-button">Log in with Google</button>
         )}
         {(step === "donate" || step === "failed") && (
-          <button className="gate-btn" onClick={donate} disabled={busy} data-testid="gate-donate-button">{busy ? "Opening Stripe…" : "Donate 30p"}</button>
+          <button className="gate-btn" onClick={donate} disabled={busy} data-testid="gate-donate-button">{busy ? "Opening Stripe…" : "Donate 50p"}</button>
         )}
+        {error && <p className="gate-error" data-testid="secret-gate-error">Couldn't open Stripe. Please try again.</p>}
       </DialogContent>
     </Dialog>
   );

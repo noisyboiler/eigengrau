@@ -1,0 +1,44 @@
+{
+  "summary": "Round 17: Google login and 50p Stripe donation unlock for memory and acid. BACKEND: 16/16 pytest pass. /api/auth/me returns 401 with no token or a bad token, and returns the user (no _id) with a Bearer token or a cookie. Logout deletes the session and clears the cookie. /auth/session with a bogus id returns 401. Checkout returns 401 without auth. For the locked user it returns a checkout.stripe.com URL and a cs_test_ id. A client sending amount/price fields is ignored: the DB row is amount 0.5 gbp, status initiated, payment_status pending, and the Stripe session amount_subtotal is 50 gbp. The unlocked user gets 400 'Already unlocked'. /payments/status returns pending before payment and 404 for an unknown id. The webhook returns 400 with a bad or missing signature. FRONTEND LOGGED OUT: memory-button count is 0. Typing acid, typing memory, 5 taps and a 2s hold each open secret-gate-dialog with data-step=login and 'Log in with Google'. No secret-link and no memory-indicator. Clicking login goes through auth.emergentagent.com to Google sign-in. LOCKED: the triggers open the donate step with 'DONATE 50P'. FULL E2E PAYMENT PASSED: on Stripe Checkout (chose GBP £0.50, paid with 4242 card, GB postcode) the app redirected to /payment/success?session_id=..., the first poll showed data-step=thanks, and the URL was cleaned to '/'. /api/auth/me then had unlocked=true. The DB has 1 record with payment_status paid, status completed and a payment_intent id, and it stayed a single paid record after 3 re-polls. Checkout then returned 'Already unlocked'. Typing acid right after paying showed secret-link and the rave with no gate. UNLOCKED: acid and 5 taps show secret-link and the rave. Typing memory shows memory-indicator counting from 23 and downloaded eigengrau-memory-*.webm (5.2MB). Holding the title 2s also starts recording. CANCEL: /payment/cancel opens the login step when logged out and the donate step when locked, and cleans the URL. REGRESSION: 10 modes in order, wraps to eigengrau. Hum toggles. The story dialog closes with noise (alarm). Fullscreen toggles. Spotify iframe and playlist panel are present. No JS errors. The locked user was reset to unlocked=false afterwards.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "Stripe product (setup_stripe.py)", "issue": "The Stripe Checkout line item still reads 'Eigengrau memory unlock (30p donation)' although the charge is £0.50. get_or_create_product finds the existing product by metadata and never updates its name. Fix with stripe.Product.modify(product.id, name=entry['name']) when the name differs, or rename it once."},
+      {"endpoint": "POST /api/auth/logout", "issue": "Only removes the session when it comes from the cookie. A request with an 'Authorization: Bearer' header still gets 200 but the session stays valid. Low impact because the frontend uses cookies."},
+      {"endpoint": "GET /api/auth/me", "issue": "Returns 401 for logged-out visitors, which logs 'Failed to load resource: 401' in the console twice per page load (React StrictMode double effect). This is expected auth behaviour, but the request asked for no console errors. Optionally return 200 with null for anonymous visitors."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "Hidden triggers on main-title while the HUD is idle", "issue": "After 3s idle the stage gets is-idle and elementFromPoint over the title returns stage-canvas, so the canvas catches the pointer. A 2s hold that starts from idle does nothing; the user must move the mouse or tap first. On touch, the first tap only wakes the HUD, so acid needs 6 taps and a hold needs a wake tap first. Verified: from idle the hold gives indicator 0; after a wake move the hold gives indicator 1.", "selector": "[data-testid='main-title']", "priority": "LOW"}
+    ],
+    "integration_issues": [
+      {"flow": "/payment/success with an unknown or invalid session_id", "issue": "Stage.js keeps polling when the status call returns 404 (d is null), so the user sees 'Checking your donation…' for about 30s before 'failed'. It should go to failed straight away on a 404.", "affected_selectors": ["[data-testid='secret-gate-dialog'][data-step='checking']"]},
+      {"flow": "Donate button failure", "issue": "If /payments/checkout fails (network or 500), SecretGate silently resets busy and shows no error message.", "affected_selectors": ["[data-testid='gate-donate-button']"]}
+    ],
+    "design_issues": [
+      {"screen": "Stripe Checkout", "issues": ["Defaults to USD $0.70 (adaptive pricing) with £0.50 as the second option, and the product name says 30p (see backend minor)."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_auth_payments.py", "/app/test_reports/pytest/pytest_results.xml"],
+  "action_items": [
+    "Rename the Stripe product to '... (50p donation)': setup_stripe.py should update the name of an existing product",
+    "Stage.js payment polling: treat a 404 from /payments/status as failed straight away",
+    "Optional: main-title hold and taps should work while the HUD is idle (e.g. give the title pointer-events/z-index above the canvas when idle, or count the waking tap)",
+    "Optional: show an error in SecretGate when checkout creation fails",
+    "Optional: logout should also remove the session sent as a Bearer header",
+    "Update the stale '30p' text in /app/memory/test_credentials.md"
+  ],
+  "critical_code_review_comments": [
+    "payments.py: the price is fixed server-side via lookup_key, the client only sends origin_url, mark_paid is idempotent ($ne paid), and the webhook verifies the signature. Good.",
+    "GET /api/payments/status/{id} is unauthenticated, so anyone with a session id can trigger the paid check. Acceptable, because it only unlocks the user who owns the record.",
+    "server.py creates a second Mongo client separate from db.py's. Minor duplication."
+  ],
+  "updated_files": ["/app/backend/tests/test_auth_payments.py"],
+  "success_rate": {"backend": "100%", "frontend": "95%"},
+  "test_credentials": "test_session_locked / test_session_unlocked from /app/memory/test_credentials.md (valid). Stripe card 4242.",
+  "seed_data_creation": "One real paid test transaction for user_test_locked (cs_test_a1YlaLgV...), then the user was reset to unlocked=false with mongosh. 4 pending payment_transactions rows left from the checkout tests (harmless). A temporary session TEST_tmp_sess was created and deleted by the logout test.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Run pytest /app/backend/tests/test_auth_payments.py. Stripe Checkout fields: #email, #cardNumber, #cardExpiry, #cardCvc, #billingName, #billingCountry (choose GB, then only #billingPostalCode is shown), uncheck #enableStripePass, and click button[type=submit]. Click the '£0.50' currency first. Always move the mouse away and wait about 300ms before a title hold or tap, because the idle HUD lets the canvas catch the pointer. After any E2E payment, reset user_test_locked to unlocked=false. The MODE button testid is mode-button."
+}

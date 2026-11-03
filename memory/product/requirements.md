@@ -102,7 +102,7 @@
 ## Round 17 (user's words)
 - "memory mode requires 10 pence donation and social medai login"
 - User's confirmed decisions:
-  - Donation: 30p fixed, via Stripe (Emergent-managed test mode, no keys).
+  - Donation: 50p fixed, via Stripe (Emergent-managed test mode, no keys). The user first chose 30p, then changed it to 50p after learning Stripe rejects payments under 50 US cents.
   - Login: Google login (managed by Emergent).
   - Before using the memory button, a visitor must log in with Google and donate 30p.
   - Default (the user skipped this question): one 30p donation unlocks memory for that logged-in account for good.

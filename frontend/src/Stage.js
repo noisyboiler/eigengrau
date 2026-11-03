@@ -72,6 +72,7 @@ export const Stage = () => {
     const poll = async () => {
       if (stop) return;
       const r = await api(`/payments/status/${sessionId}`).catch(() => null);
+      if (r && r.status === 404) { setGate("failed"); return; }
       const d = r && r.ok ? await r.json() : null;
       if (d?.payment_status === "paid") { await auth.refresh(); setGate("thanks"); return; }
       if (d && ["expired", "failed"].includes(d.payment_status)) { setGate("failed"); return; }
