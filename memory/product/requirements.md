@@ -98,3 +98,14 @@
 - "add worm mode"
 - "add cocktail mode"
 - Not yet specified by the user: how often the loud noise plays and what the new modes look like. Builder's choice.
+
+## Round 17 (user's words)
+- "memory mode requires 10 pence donation and social medai login"
+- User's confirmed decisions:
+  - Donation: 30p fixed, via Stripe (Emergent-managed test mode, no keys).
+  - Login: Google login (managed by Emergent).
+  - Before using the memory button, a visitor must log in with Google and donate 30p.
+  - Default (the user skipped this question): one 30p donation unlocks memory for that logged-in account for good.
+  - The user also wrote "same as acid". Clarified, user chose both:
+    - "The memory donation should also unlock the acid secret / rave": the acid secret and rave only work after the visitor has logged in with Google and donated 30p. The same single donation unlocks both memory and acid.
+    - "Memory should be hidden like the acid secret": the memory button is no longer visible on screen. It's found through a hidden trigger, like typing a secret word (builder's choice of trigger, similar to typing "acid").

@@ -13,6 +13,9 @@ import { useCanvasEffect } from "@/useCanvasEffect";
 import { pointer, rave } from "@/vessels";
 import { useHum } from "@/useHum";
 import { useMemory } from "@/useMemory";
+import { api, useAuth } from "@/auth";
+import { SecretGate } from "@/SecretGate";
+import { useHiddenTriggers } from "@/useHiddenTriggers";
 
 const EFFECT_KEY = "closed-eyes-settings";
 const URI_KEY = "closed-eyes-active-uri";
@@ -50,6 +53,35 @@ export const Stage = () => {
   useCanvasEffect(canvasRef, effect, pressureRef, speedRef);
   useHum(hum);
   const memory = useMemory(canvasRef);
+  const auth = useAuth();
+  const [gate, setGate] = useState(null);
+  const unlocked = !!auth.user?.unlocked;
+  const triggers = useHiddenTriggers({
+    onAcid: () => (unlocked ? secret.reveal() : setGate("locked")),
+    onMemory: () => (unlocked ? memory.record() : setGate("locked")),
+  });
+
+  useEffect(() => {
+    const { pathname, search } = window.location;
+    if (!pathname.startsWith("/payment/")) return;
+    const sessionId = new URLSearchParams(search).get("session_id");
+    window.history.replaceState(null, "", "/");
+    if (!pathname.includes("success") || !sessionId) { setGate("locked"); return; }
+    setGate("checking");
+    let tries = 0, stop = false;
+    const poll = async () => {
+      if (stop) return;
+      const r = await api(`/payments/status/${sessionId}`).catch(() => null);
+      const d = r && r.ok ? await r.json() : null;
+      if (d?.payment_status === "paid") { await auth.refresh(); setGate("thanks"); return; }
+      if (d && ["expired", "failed"].includes(d.payment_status)) { setGate("failed"); return; }
+      if (++tries < 15) setTimeout(poll, 2000);
+      else setGate("failed");
+    };
+    poll();
+    return () => { stop = true; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   useEffect(() => { rave.on = secret.raving; }, [secret.raving]);
   useEffect(() => {
@@ -118,6 +150,10 @@ export const Stage = () => {
       <div key={effect.id} className="effect-flash" data-testid="effect-flash" data-effect={effect.id} />
       {secret.raving && <div key={secret.hits} className="rave-layer" data-testid="rave-overlay" />}
       {secret.open && <SecretLink onClose={secret.close} />}
+      {memory.recording && (
+        <div className="memory-indicator" data-testid="memory-indicator"><span className="rec-dot" /> {memory.left}</div>
+      )}
+      <SecretGate state={gate} user={auth.user} onOpenChange={(o) => !o && setGate(null)} />
 
       <header className="hud hud-top">
         <button className="fs-link" onClick={toggleFull} data-testid="fullscreen-link">
@@ -130,13 +166,9 @@ export const Stage = () => {
       </div>
 
       <footer className="hud hud-bottom">
-        <h1 className="label-name title-main" data-testid="main-title" onClick={secret.tapLogo}>Eigengrau</h1>
+        <h1 className="label-name title-main" data-testid="main-title" {...triggers.titleProps}>Eigengrau</h1>
         <div className="bottom-right">
           <div className="bottom-chips">
-            <button className="chip chip-hum chip-memory" onClick={memory.record} disabled={!memory.supported || memory.recording}
-              data-recording={memory.recording} data-testid="memory-button" aria-label="Record a 23 second memory">
-              <span className="rec-dot" /> {memory.recording ? `memory ${memory.left}` : "memory"}
-            </button>
             <button className="chip chip-hum" onClick={() => setHum((h) => !h)} data-active={hum} data-testid="hum-button" aria-label="Hum forever">
               {hum ? <Volume2 size={14} /> : <VolumeX size={14} />} hum
             </button>

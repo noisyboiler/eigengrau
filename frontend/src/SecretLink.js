@@ -1,14 +1,11 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 
 export const SECRET_URL = "https://acidtechnoradio.dance";
-const WORD = "acid";
 
 export const useSecret = () => {
   const [open, setOpen] = useState(false);
   const [raving, setRaving] = useState(false);
   const [hits, setHits] = useState(0);
-  const typed = useRef("");
-  const taps = useRef([]);
   const reveal = () => { setOpen(true); setRaving(true); setHits((h) => h + 1); };
 
   useEffect(() => {
@@ -18,26 +15,7 @@ export const useSecret = () => {
     return () => { clearTimeout(a); clearTimeout(b); };
   }, [hits]);
 
-  useEffect(() => {
-    const onKey = (e) => {
-      if (e.key.length !== 1 || document.querySelector('[role="dialog"]')) return;
-      typed.current = (typed.current + e.key.toLowerCase()).slice(-WORD.length);
-      if (typed.current === WORD) reveal();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, []);
-
-  const tapLogo = () => {
-    const now = Date.now();
-    taps.current = [...taps.current.filter((t) => now - t < 2000), now];
-    if (taps.current.length >= 5) {
-      taps.current = [];
-      reveal();
-    }
-  };
-
-  return { open, raving, hits, tapLogo, close: () => setOpen(false) };
+  return { open, raving, hits, reveal, close: () => setOpen(false) };
 };
 
 export const SecretLink = ({ onClose }) => (
