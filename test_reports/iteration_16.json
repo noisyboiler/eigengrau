@@ -1,0 +1,31 @@
+{
+  "summary": "Round 12 frontend test (Playwright, desktop 1920x1080 + mobile 390x844, localStorage cleared). Rave fish dance in mode 06 WORKS: canvas hue sampling showed yellow-dominant pixels before (yel 10921 / non-yellow 2991), neon during the rave (0.5s: 2617/10662, 2s: 3579/11566 with green/cyan/blue/purple bins, 4s: 280/14854), and plain yellow again after 7s (19821/2634). Frame-diff motion went from about 2.2 before to 7-11 during the rave, so the shimmy and wiggle are clearly stronger. Overlay fish in other modes also dance: Eigengrau's yellow pixel count dropped from 481 to 0 during the rave and came back to 493 afterwards; Kaleidoscope went from 3206 to 1040 and back to 3302. Sleep story on desktop WORKS: the button says 'Why I built Zepto World' and sits left of the insomnia link on the same row. The dialog has the right title and both required sentences, and it closes with X, Escape and an outside click. Regression passes: MODE moves 01 to 02, like toggles true/false, the playlist panel is visible with 1 item, typing 'acid' shows the secret link (acidtechnoradio.dance), there is no horizontal overflow on mobile, and no console errors appeared in any run. Mode 06 on mobile is not washed out (avg max-channel 87.6, 13.8% near-white pixels, fish clearly visible). One mobile layout bug: the LIKE pill overlaps the footer-links row.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "Mobile footer links / Like button (390x844)", "issue": "like-button (y 747-781) overlaps insomnia-help-link (y 771-803). On mobile both 'My story' and 'Can't sleep? NHS insomnia help' wrap onto 2 lines, which makes the row 32px tall and pushes it up under the LIKE pill (.hud.hud-like bottom: 3.9rem). The screenshot shows LIKE covering part of the 'Can't sleep? NHS' text.", "selector": "[data-testid=like-button], [data-testid=insomnia-help-link], [data-testid=sleep-story-button]", "priority": "MEDIUM"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Mobile footer", "issues": ["Story link and insomnia link each wrap to 2 lines; add white-space: nowrap and/or reduce the font size or letter spacing so they fit on one line, then raise .hud.hud-like (for example bottom ~4.8rem) or give it a reserved row above the links"]},
+      {"screen": "Mobile sleep story dialog", "issues": ["The dialog is the full 390px wide (x=0) with no side margin, so the rounded border touches the screen edges; consider width: calc(100% - 2.5rem)"]},
+      {"screen": "Sleep story dialog (all sizes)", "issues": ["Global key handlers still run while the dialog is open: Space changed the mode from 01 to 02 behind the modal, and typing 'acid' would start the rave. Minor; consider skipping global shortcuts while a dialog is open"]}
+    ]
+  },
+  "test_report_links": [],
+  "action_items": [
+    "Fix the mobile overlap between the LIKE button and the footer-links row (stop the links wrapping and/or move the like button up)",
+    "Optional: add a side margin to the mobile story dialog; ignore Space/secret keys while the dialog is open"
+  ],
+  "critical_code_review_comments": [
+    "vessels.js: the dancing check (hue 40-62) also matches yellow fish in the varied palette ([50..],[44..]), which is fine and intended. Fat fish combine the rotation shimmy with the drawFish dance, as designed",
+    "drawFish uses performance.now() for the rave timing instead of t, so the dance ignores the speed slider. That is acceptable, but note it",
+    "Motion after the rave (about 6) was higher than before (about 2.2). This is most likely because more fat fish had accumulated by then; brightness and hue went back to normal"
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A", "frontend": "93%"},
+  "seed_data_creation": "none",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Effect ids in order: eigengrau, phosphenes, kaleidoscope, afterglow, fish, fat-fish. MODE testid is 'mode-button' (not rave-mode-button). Rave lasts 5s (SecretLink.js) and the secret card lasts 10s. Canvas getImageData hue histograms work for checking the rave colours, because the CSS hue-rotate on the canvas does not affect getImageData. sleep-story-dialog's close X is the last button inside the dialog. Mobile overlap check: compare the like-button and insomnia-help-link bounding boxes."
+}

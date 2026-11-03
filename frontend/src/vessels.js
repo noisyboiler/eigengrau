@@ -12,6 +12,7 @@ export const glow = (ctx, x, y, r, color, alpha) => {
 };
 
 export const pointer = { x: 0, y: 0, last: -1e9, mode: 1 };
+export const rave = { on: false };
 
 export const makeFish = (w, h, varied = false) => {
   const pal = varied ? PALETTE[Math.floor(Math.random() * PALETTE.length)] : [rand(42, 58), 95, 62];
@@ -64,7 +65,8 @@ export const drawFatFish = (ctx, f, t, alpha) => {
   ctx.save();
   ctx.translate(f.x, f.y);
   const flip = Math.cos(f.angle) < 0;
-  ctx.rotate(flip ? f.angle + Math.PI : f.angle);
+  const shimmy = rave.on ? Math.sin(performance.now() / 1000 * 9 + f.ph) * 0.35 : 0;
+  ctx.rotate((flip ? f.angle + Math.PI : f.angle) + shimmy);
   drawFish(ctx, { ...f, x: 0, y: 0, speed: flip ? -1 : 1 }, t, alpha);
   ctx.restore();
 };
@@ -73,13 +75,18 @@ export const drawFish = (ctx, f, t, alpha) => {
   const dir = Math.sign(f.speed) || 1;
   const s = f.size;
   const K = KINDS[f.kind];
-  const col = `${f.hue},${f.sat}%,${f.light}%`;
-  const wag = Math.sin(t * 2.2 + f.ph);
+  const dancing = rave.on && f.hue >= 40 && f.hue <= 62;
+  const rt = performance.now() / 1000;
+  const wt = dancing ? rt * 11 : t * 2.2;
+  const amp = dancing ? 4 : 1;
+  const col = dancing ? `${Math.floor(rt * 420 + f.ph * 57) % 360},100%,60%` : `${f.hue},${f.sat}%,${f.light}%`;
+  if (dancing) alpha *= Math.sin(rt * 24 + f.ph) > 0 ? 1.7 : 0.9;
+  const wag = Math.sin(wt + f.ph) * (dancing ? 1.6 : 1);
   ctx.globalCompositeOperation = "lighter";
   let tailX = f.x, tailY = f.y;
   for (let k = 0; k < K.segs; k++) {
     tailX = f.x - dir * k * s * K.step;
-    tailY = f.y + Math.sin(t * 2.2 + f.ph - k * 0.6) * k * K.wave;
+    tailY = f.y + Math.sin(wt + f.ph - k * 0.6) * k * K.wave * amp + (dancing ? Math.sin(wt * 0.5) * s * 0.08 : 0);
     glow(ctx, tailX, tailY, s * K.r * Math.max(0.2, 1 - k * K.shrink), col, alpha);
   }
   const tx = tailX - dir * s * 0.6;

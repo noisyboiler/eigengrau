@@ -1,0 +1,25 @@
+{
+  "summary": "Round 13: tested the new 7th mode 'Microdot' (frontend only) on desktop 1920x1080 and mobile 390x844, and re-checked 3 fixes from round 12. Everything requested passes and there were no console errors. Microdot opens after 6 Space presses from a cleared localStorage. The label reads '07 / 07 | Microdot | 80s acid house plasma, printed with tiny black dots' and MODE wraps from 07 back to 01 Eigengrau. Canvas pixel sampling at 1080p: about 17% near-black dot pixels and 63% vivid pixels. The vivid pixels span orange, yellow, lime, green, cyan and magenta hues. Movement: 84% of sampled pixels changed over 1.5s. The speed slider works (mean pixel change over 0.5s was 7.9 at 0.10x and 155 at 2.50x). Holding S raises mean brightness from 90 to 129, and the squeeze button shows data-active=true. Typing 'acid' while on Microdot shows the rave overlay and secret card, and the mode stays Microdot. Persistence works: settings save effectId 'microdot', a reload returns to Microdot, and the like button stores ['microdot'] and stays liked after reload (Eigengrau is not liked). FPS in headless Chromium: desktop Microdot 28-37 fps, with Eigengrau at 27.6 fps in the same session, so Microdot is no slower than existing modes and the low desktop number comes from the headless software renderer. Mobile Microdot: 60 fps. Mobile: no overflow (scroll size 390x844) and the canvas is 390x844. Re-verified: (1) the mobile footer links are on one row (y=800) below the like button (bottom 793.6) and inside the viewport; (2) the story dialog has 20px side margins (350px wide); (3) with the dialog open, the 'acid' secret, F and S are ignored, and Space does not change the mode.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "SleepStory dialog", "issue": "Radix focuses the close X when the dialog opens, so pressing Space closes the dialog through normal button activation. The mode does not change, so the shortcut block works. This is expected browser behaviour and is only noted for awareness.", "selector": "[data-testid=sleep-story-dialog] button:last-child", "priority": "LOW"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Microdot", "issues": ["The 0.72 base brightness makes the pink stop look more magenta/purple and the yellow somewhat olive when not squeezing. Pink appears in only about 3% of vivid samples. This is optional tuning, not a bug."]}
+    ]
+  },
+  "test_report_links": [],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "microdot.draw calls cx.createImageData every frame. Allocating it once in init and reusing it would reduce GC pressure. Optional.",
+    "The plasma math calls Math.hypot for every low-res pixel (about 20k per frame at 1080p). It is fine now, and the radial term could be precomputed in init if needed."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A", "frontend": "100%"},
+  "seed_data_creation": "none",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Effect ids in order: eigengrau, phosphenes, kaleidoscope, afterglow, fish, fat-fish, microdot (7 total). Settings key: 'closed-eyes-settings'; likes key: 'closed-eyes-likes'. You can jump straight to a mode by setting localStorage closed-eyes-settings effectId and reloading. FPS in headless desktop 1080p is about 28-37 for all modes because of software rendering; mobile is 60. Canvas getImageData sampling works for colour and black-dot checks. The dialog's focused X button catches Space."
+}

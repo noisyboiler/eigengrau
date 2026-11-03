@@ -6,10 +6,11 @@ import { RaveModeButton } from "@/RaveModeButton";
 import { LikeButton } from "@/LikeButton";
 import { SecretLink, useSecret } from "@/SecretLink";
 import { PlaylistPanel } from "@/PlaylistPanel";
+import { SleepStory } from "@/SleepStory";
 import { SLEEP_PLAYLIST } from "@/SpotifyPlayer";
 import { EFFECTS } from "@/effects";
 import { useCanvasEffect } from "@/useCanvasEffect";
-import { pointer } from "@/vessels";
+import { pointer, rave } from "@/vessels";
 import { useHum } from "@/useHum";
 import { SLEEP_OPTIONS, useSleepTimer } from "@/useSleepTimer";
 import { SettingsBar } from "@/SettingsBar";
@@ -119,6 +120,7 @@ export const Visualiser = () => {
 
   const next = useCallback(() => { setFlash(true); setIndex((i) => (i + 1) % EFFECTS.length); }, [setIndex]);
   const secret = useSecret();
+  useEffect(() => { rave.on = secret.raving; }, [secret.raving]);
   const toggleFull = useCallback(() => {
     const p = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.();
     p?.catch(() => {});
@@ -136,7 +138,7 @@ export const Visualiser = () => {
     };
     const onKey = (e) => {
       wake();
-      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.ctrlKey || e.metaKey || e.altKey || document.querySelector('[role="dialog"]')) return;
       if (e.key === "Escape") exitBedtime();
       if (e.code === "Space") { e.preventDefault(); next(); }
       if (e.key === "f" || e.key === "F") toggleFull();
@@ -234,10 +236,13 @@ export const Visualiser = () => {
             {isFull ? <Minimize size={18} /> : <Maximize size={18} />}
           </button>
         </div>
-        <a className="help-link" href={INSOMNIA_HELP_URL || "#"} target={INSOMNIA_HELP_URL ? "_blank" : undefined}
-          rel="noopener noreferrer" data-testid="insomnia-help-link" aria-disabled={!INSOMNIA_HELP_URL} onClick={(e) => !INSOMNIA_HELP_URL && e.preventDefault()}>
-          Can't sleep? NHS insomnia help <ArrowUpRight size={12} />
-        </a>
+        <div className="footer-links">
+          <SleepStory />
+          <a className="help-link" href={INSOMNIA_HELP_URL || "#"} target={INSOMNIA_HELP_URL ? "_blank" : undefined}
+            rel="noopener noreferrer" data-testid="insomnia-help-link" aria-disabled={!INSOMNIA_HELP_URL} onClick={(e) => !INSOMNIA_HELP_URL && e.preventDefault()}>
+            Can't sleep? NHS insomnia help <ArrowUpRight size={12} />
+          </a>
+        </div>
         </div>
       </footer>
     </main>

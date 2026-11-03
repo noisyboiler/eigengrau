@@ -20,7 +20,7 @@ export const useSecret = () => {
 
   useEffect(() => {
     const onKey = (e) => {
-      if (e.key.length !== 1) return;
+      if (e.key.length !== 1 || document.querySelector('[role="dialog"]')) return;
       typed.current = (typed.current + e.key.toLowerCase()).slice(-WORD.length);
       if (typed.current === WORD) reveal();
     };

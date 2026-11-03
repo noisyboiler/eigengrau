@@ -74,6 +74,18 @@ html, body, #root { height: 100%; background: #0a0a0c; overflow: hidden; }
 @keyframes secret-pulse { 50% { box-shadow: 0 0 60px rgba(255,0,255,0.55); border-color: #ff00ff; } }
 .brand { cursor: default; user-select: none; align-self: flex-start; }
 
+.footer-links { display: flex; gap: 1.25rem; align-items: center; justify-content: flex-end; flex-wrap: wrap; }
+.story-link { display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.68rem; letter-spacing: 0.1em; color: #fde047; cursor: pointer;
+  text-decoration: underline; text-underline-offset: 3px; transition: color 0.2s ease; }
+.story-link:hover { color: #fff; }
+.story-short { display: none; }
+.story-dialog { background: #0d0d10; border: 1px solid rgba(253,224,71,0.3); color: #f3f4f6; border-radius: 1.25rem; max-width: 26rem;
+  font-family: "JetBrains Mono", monospace; box-shadow: 0 0 60px rgba(253,224,71,0.12); }
+.story-dialog > button { color: #9ca3af; }
+.story-kicker { font-size: 0.62rem; letter-spacing: 0.3em; text-transform: uppercase; color: #9ca3af; }
+.story-title { font-family: "Outfit", sans-serif; font-weight: 300; font-size: 1.75rem; color: #fde047; letter-spacing: -0.01em; }
+.story-body { display: flex; flex-direction: column; gap: 0.8rem; font-size: 0.85rem; line-height: 1.7; color: #d1d5db; }
+
 .hud.hud-playlists { left: auto; right: 2.5rem; top: 8rem; bottom: auto; display: block; }
 .is-idle .hud.hud-playlists { opacity: 0; }
 .playlist-tab, .playlist-panel { font-family: "JetBrains Mono", monospace; color: #d1d5db; background: rgba(0,0,0,0.55);
@@ -192,6 +204,11 @@ html, body, #root { height: 100%; background: #0a0a0c; overflow: hidden; }
   .speed-slider { flex: 1; width: auto; }
   .chip { justify-content: center; white-space: nowrap; padding: 0.45rem 0.3rem; letter-spacing: 0.06em; }
   .breath-cue { top: 14rem; }
+  .story-long { display: none; }
+  .story-short { display: inline; }
+  .footer-links { flex-wrap: nowrap; justify-content: space-between; gap: 0.75rem; }
+  .footer-links a, .footer-links button { white-space: nowrap; letter-spacing: 0.02em; font-size: 0.64rem; }
+  .story-dialog { width: calc(100% - 2.5rem); }
   .hud.hud-playlists { right: 1.25rem; top: 13rem; }
   .playlist-panel { width: calc(100vw - 2.5rem); max-height: calc(100vh - 13rem - 15rem); }
   .hud.hud-like { bottom: 3.9rem; }

@@ -67,6 +67,13 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 ## Round 11 (2026-11)
 - New 6th mode "Fat Fish Swarm": really fat yellow fish (new "fatty" shape) entering from all four sides and swimming across at angles, rotated to face their direction, with soggy fat lips. Fish that leave are respawned from a random side. Size and count scale with the viewport (5-11 fish), and swim targets are spread wide to avoid a central pile-up
 
+## Round 12 (2026-11)
+- Rave Fish Dance: during the secret rave, yellow fish (including the fat swarm) wiggle hard, shimmy and flash through neon colours (shared `rave.on` flag)
+- Sleep story: a "Why I built Zepto World" link (shown as "My story" on phones) next to the insomnia link opens a dialog with the maker's note: "I can't sleep, so I want to help others sleep. I made Zepto World to help people fall asleep…"
+
+## Round 13 (2026-11)
+- New 7th mode "Microdot" (80s acid pill): a classic demo-scene plasma in acid-house colours (acid yellow, hot pink, cyan, lime, orange) overlaid with a grid of small black dots that warp and pulse in ripples from the centre. Squeeze brightens it, and the speed slider applies
+
 ## Backlog
 - P2: devicePixelRatio support for retina sharpness
 - P2: mouse/touch-reactive effects, speed/intensity sliders

@@ -63,3 +63,13 @@
 
 ## Round 11 (user's words)
 - "add a mode of really fat yellow fish swiming from all sides"
+
+## Round 12 (user's words)
+- "Rave Fish Dance: Make the fat yellow fish wiggle and flash neon during the secret rave mode"
+- "Your Sleep Story: Add a short note on why you built Zepto World for people who can't sleep"
+- The user's own words on why they built it: "i cnnot sleep, so i want to help others sleep" and "to help people fall asleep". Base the note on these (tidy the spelling, keep the meaning and the user's voice).
+
+## Round 13 (user's words)
+- "add "microdot" acid mode"
+- User's context: "microdot is 80s acid pill". So the mode should look like 80s acid-house-era psychedelic visuals, named "Microdot". Visuals only.
+- User's description of the look: "small black dots"
