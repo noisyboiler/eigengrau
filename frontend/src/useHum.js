@@ -29,8 +29,13 @@ export const useHum = (on, squeezing, asleep) => {
     lfo.connect(lfoGain).connect(master.gain);
     lfo.start();
     master.gain.setTargetAtTime(0.06, ac.currentTime, 1.2);
+    const keepAlive = () => ac.state !== "running" && ac.state !== "closed" && ac.resume().catch(() => {});
+    ac.addEventListener("statechange", keepAlive);
+    document.addEventListener("visibilitychange", keepAlive);
     ref.current = { ac, master, filter, oscs };
     return () => {
+      ac.removeEventListener("statechange", keepAlive);
+      document.removeEventListener("visibilitychange", keepAlive);
       master.gain.setTargetAtTime(0, ac.currentTime, 0.3);
       setTimeout(() => ac.close(), 1500);
       ref.current = null;

@@ -12,8 +12,8 @@ export const SettingsBar = ({ speed, onSpeed, sound, onSound, fishMode, onFishMo
     <button className="chip" onClick={onFishMode} data-testid="fish-mode-toggle">
       <Fish size={14} /> {fishMode > 0 ? "Follow" : "Flee"}
     </button>
-    <button className="chip" onClick={onSound} data-active={sound} data-testid="sound-toggle" aria-label="Toggle ambient hum">
-      {sound ? <Volume2 size={14} /> : <VolumeX size={14} />} Hum
+    <button className="chip" onClick={onSound} data-active={sound} data-testid="sound-toggle" aria-label="Hum forever">
+      {sound ? <Volume2 size={14} /> : <VolumeX size={14} />} hum
     </button>
     <button className="chip" onClick={onSleep} data-active={sleepMin > 0} data-testid="sleep-timer-button">
       <Moon size={14} /> {asleep ? "Wake" : sleepMin ? formatTime(remaining) : "Sleep"}

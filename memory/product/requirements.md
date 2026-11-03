@@ -33,3 +33,20 @@
 ## Round 5 (user's words)
 - "in the top right iof he page have a button titled "MODE" and that changes the background sleepless art. Once pressed, in the boottom left, instnatly flash the name of the mode."
 - "have a link in the bottom right to help people with insomnia"
+
+## Round 6 (user's words)
+- "spotify login in top left but small. ausio on off button next to it."
+- User's answers: once logged in, their music plays over the visuals and the app shows what's playing, with controls. The audio on/off button switches both the Spotify music and the hum together. The user does NOT want to set up a Spotify developer account / Client ID ("No, keep it simpler").
+- Agreed approach given no developer account: use Spotify's own embedded player (no keys needed), kept small in the top left. Visitors who are logged into Spotify in their browser hear full tracks; others hear previews. Load a sleep/calm playlist by default. Put the audio on/off button next to it.
+
+## Round 7 (user's words)
+- "add a button that says "hum" and when pressed it plays a low level hum noiuse forever"
+- Context: a Hum button already exists (off by default; its pitch changes while squeezing, and it fades out when the sleep timer ends). The user wants a button labelled "hum" that, once pressed, plays a low-level hum continuously, with no end.
+- "give yellow fish soggy fat lips" (the yellow blood-vessel fish with big mouths)
+- Note: after Round 6 the hum always follows Spotify play/pause. The user's "hum" button above should play the hum forever, even when Spotify is paused.
+
+## Round 8 (user's words)
+- "remove "chane effect" button and only have "mode" in yop right. make the "mode" button flash random rave colours,"
+- "add a "like" button middle bottom"
+- "add secret lnk to https://acidtechnoradio.dance"
+- The user hasn't said yet how the like button should behave or how the secret link is found. Builder's choice for both.

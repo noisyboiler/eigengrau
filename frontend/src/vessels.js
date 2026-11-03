@@ -72,6 +72,30 @@ export const drawFish = (ctx, f, t, alpha) => {
   ctx.arc(0, 0, mr, 0, TAU);
   ctx.fill();
   ctx.restore();
+  if (f.hue >= 40 && f.hue <= 62) drawLips(ctx, f, mx, f.y + s * 0.05, mr, open, t, alpha, dir);
+};
+
+const blob = (ctx, x, y, rx, ry, color, alpha) => {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(1, ry / rx);
+  glow(ctx, 0, 0, rx, color, alpha);
+  ctx.restore();
+};
+
+const drawLips = (ctx, f, mx, my, mr, open, t, alpha, dir) => {
+  const hh = mr * (0.25 + open * 0.75) * 0.45;
+  const sag = mr * 0.12 * (1 + Math.sin(t * 0.9 + f.ph));
+  const wob = Math.sin(t * 2.6 + f.ph) * mr * 0.04;
+  const lip = "352,72%,60%";
+  const a = Math.min(0.6, alpha * 3.2);
+  ctx.globalCompositeOperation = "lighter";
+  blob(ctx, mx + dir * mr * 0.05, my - hh - mr * 0.08 + wob, mr * 0.62, mr * 0.28, lip, a);
+  blob(ctx, mx + dir * mr * 0.1, my + hh + mr * 0.14 + sag, mr * 0.72, mr * 0.38 + sag * 0.4, lip, a * 1.1);
+  glow(ctx, mx + dir * mr * 0.25, my + hh + mr * 0.05 + sag, mr * 0.12, "0,0%,100%", a * 0.9);
+  const ph = (t * 0.3 + f.ph) % 1;
+  const dy = my + hh + mr * 0.45 + sag + ph * f.size * 0.9;
+  blob(ctx, mx + dir * mr * 0.15, dy, mr * 0.09, mr * 0.13, "200,60%,75%", a * (1 - ph));
 };
 
 const steer = (f, k) => {

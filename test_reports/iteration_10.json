@@ -1,0 +1,29 @@
+{
+  "summary": "Iteration 10 (round 6 follow-up), frontend only. Both FIX items work. FIX HIGH: .spotify-embed and its iframe are 300x80 on desktop (x 40 to 340) and mobile (x 20 to 320). Spotify's play-pause-button sits inside the iframe (desktop x 302 to 334; mobile x 282 to 314) and can be clicked with a REAL mouse click. On desktop and mobile, a real click on play set audio-toggle to On, Hum to On and the state to Playing. A real click on pause set Off, Hum Off and Paused. FIX LOW: an external pause turns off both audio-toggle and the Hum chip (sound-toggle data-active=false). Playing from the iframe turns both on. Mobile 390x844: the embed is at y 74 to 154, below MODE (bottom 69, so no overlap). The audio row (toggle, login, state) is at y 162 to 193 on one line. The breathing cue is at y 224, below the cluster (bottom 193). scrollWidth is 390. Regression passes: the app toggle On/Off switches Spotify and the hum; MODE flashes (label-flash) and cycles; Space after an iframe click changes the effect (Eigengrau to Phosphenes); bedtime starts and Esc exits. REMAINING: the uncaught 'Cannot perform operation; no list was loaded.' still appeared once in about 8 sessions, during rapid audio-toggle clicks right after load. try/catch has not removed it, so it is probably raised asynchronously inside the Spotify iframe API. Rapid toggling (5 clicks at 250ms) can also leave the UI stuck at On/Playing with the hum running while the embed shows Spotify's 'Get Spotify' preview upsell. No playback_update with isPaused arrives, so the app state goes stale.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "Spotify error 'no list was loaded'", "issue": "There was 1 uncaught pageerror 'Cannot perform operation; no list was loaded.' in about 8 sessions. It happened in a session with rapid audio-toggle clicks starting 300ms after load, before or just as the controller became ready. It had no app stack, so it is likely thrown asynchronously by the Spotify iframe API (postMessage handler or promise), and the synchronous try/catch in onAudio cannot catch it. It is harmless to the UI, but it still appears.", "selector": "[data-testid='audio-toggle']", "priority": "LOW"},
+      {"component": "Audio state vs Spotify upsell after rapid toggling", "issue": "After 5 quick audio-toggle clicks, Spotify (unauthenticated preview) switches to its 'Listen to these tracks... Get Spotify' upsell. This happened in 2 of 3 sessions. The UI stayed at audio=On / Playing / Hum on with no Spotify audio, because no paused playback_update is sent. The upsell also hides Spotify's play button, so iframe clicks do nothing until reload or until the X is closed.", "selector": "[data-testid='audio-toggle'], [data-testid='spotify-playing-state']", "priority": "LOW"},
+      {"component": "Idle HUD vs iframe", "issue": "Edge case: if the cursor is already resting over the embed area when the HUD idles after 3s, the HUD gets pointer-events:none and opacity 0. Mouse movement inside the iframe does not send mousemove to the parent window, so the HUD never wakes and the first click on the (invisible) Spotify play button is swallowed. Normal pointer movement from the page into the embed works.", "selector": "[data-testid='spotify-embed']", "priority": "LOW"}
+    ],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [],
+  "action_items": [
+    "Optional: to silence 'no list was loaded', disable audio-toggle until the controller is ready (and the first 'ready' or playback_update event arrives), or debounce toggle clicks. Also wrap the returned promise if there is one (Promise.resolve(c.pause()).catch(() => {})).",
+    "Optional: debounce audio-toggle (for example 600ms). Consider a watchdog: if audioOn stays true but no playback_update arrives with a position change for several seconds, fall back to Off.",
+    "Optional: wake the HUD on pointerenter/mouseover of .audio-cluster (or a transparent hit area) so the idle HUD over the iframe isn't click-dead."
+  ],
+  "critical_code_review_comments": [
+    "The useEffect([playing]) sync now sets both audioOn and sound from playing. Because of this, a user who turns on only the Hum chip and then plays or pauses Spotify will have the hum forced to follow Spotify. That matches the requested behaviour, but it couples the two.",
+    "onAudio returns early when the controller isn't ready, after it has already set audioOn and sound. Toggling before the iframe API loads therefore shows On with only the hum and Spotify never starts. Consider disabling the toggle until the controller exists."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A", "frontend": "95%"},
+  "seed_data_creation": "none",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Real clicks on the iframe play button only work if the HUD is awake. Move the mouse in steps from the page into the iframe, because a direct jump into the iframe leaves .is-idle with pointer-events:none. Use fr.locator('[data-testid=play-pause-button]').first, since after the upsell there are 2 matches. Spotify preview mode shows the 'Get Spotify' upsell after a pause/resume or rapid toggles. The breathing cue is off by default; enable it with [data-testid=breathing-toggle]."
+}

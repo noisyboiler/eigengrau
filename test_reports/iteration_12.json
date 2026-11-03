@@ -1,0 +1,23 @@
+{
+  "summary": "Iteration 12 (round 8), frontend only. localStorage was cleared first. All requested features pass on desktop 1920x800 and mobile 390x844. MODE: effect-cycle-button is gone (count 0). mode-button sits top right; 5 clicks cycle 02, 03, 04, 05, 01, each with label-flash, and Space also moves to the next effect. Rave: over 10 samples about 200ms apart, --rave, color, border-color and box-shadow each gave 10 different values. Like (desktop): the button is centred at x=960.0. Clicking sets data-liked=true and the text to Liked, shows .like-burst, and stores [\"phosphenes\"] in closed-eyes-likes. Switching MODE shows the next effect as not liked. After a reload, only Phosphenes is liked. Like (mobile): centred at x=195. It sits between the squeeze and fullscreen icons and overlaps none of the settings bar, insomnia link or label; a hit test at its centre returns like-button. Secret link: typing 'acid' shows it, and the effect, squeeze and fullscreen do not change. href is https://acidtechnoradio.dance, target _blank, rel 'noopener noreferrer'. It is still shown at 9.4s and gone at 10.9s. 4 logo taps do nothing, 5 fast taps show it, and 5 taps spread over 2.75s do nothing. Clicking it opens acidtechnoradio.dance in a new tab and hides it. It also works on mobile. Idle and bedtime: after 3s idle and in bedtime, the like and MODE HUDs have opacity 0, and pointer-events are none in bedtime; Esc exits. Regression: the squeeze button and the S key each set true then false; the fullscreen button works; all settings chips are present; the Spotify embed iframe loads. No console errors or pageerrors.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Mobile 390", "issues": ["On mobile, the like-burst hearts fly up over the settings bar (the BREATHE/BEDTIME row). This is cosmetic only, because pointer-events are none.", "On mobile, app-title's bounding box is 350px wide, the full row. Any tap on that row counts toward the 5-tap secret. This is harmless."]}
+    ]
+  },
+  "test_report_links": [],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "useSecret: if the secret is triggered again while it is already open, the 10s auto-hide timer does not restart, because open stays true and the effect does not re-run. This is minor.",
+    "LikeButton keeps likes in local state. Two tabs or instances will not sync (there is no storage event listener). This is fine for the MVP."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A", "frontend": "100%"},
+  "seed_data_creation": "none",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Likes are stored in localStorage 'closed-eyes-likes' as an array of effect ids. The effect index persists across reloads. CSS text-transform makes like-button inner_text 'LIKE'/'LIKED'. Move the mouse before clicking, because the HUD idles after 3s."
+}

@@ -1,6 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowUpRight, Eye, EyeOff, Maximize, Minimize } from "lucide-react";
 import { INSOMNIA_HELP_URL } from "@/config";
+import { AudioCluster } from "@/AudioCluster";
+import { RaveModeButton } from "@/RaveModeButton";
+import { LikeButton } from "@/LikeButton";
+import { SecretLink, useSecret } from "@/SecretLink";
 import { EFFECTS } from "@/effects";
 import { useCanvasEffect } from "@/useCanvasEffect";
 import { pointer } from "@/vessels";
@@ -16,9 +20,33 @@ export const Visualiser = () => {
   const [idle, setIdle] = useState(false);
   const [squeezing, setSqueezing] = useState(false);
   const [sound, setSound] = useState(false);
+  const [humForever, setHumForever] = useState(false);
   const [sleepMin, setSleepMin] = useState(0);
   const [bedtime, setBedtime] = useState(false);
   const [flash, setFlash] = useState(false);
+  const [audioOn, setAudioOn] = useState(false);
+  const [playing, setPlaying] = useState(false);
+  const spotifyRef = useRef(null);
+  const startedRef = useRef(false);
+  const lastAudioClick = useRef(0);
+  const [spotifyReady, setSpotifyReady] = useState(false);
+  const onAudio = () => {
+    const now = Date.now();
+    if (now - lastAudioClick.current < 600) return;
+    lastAudioClick.current = now;
+    const on = !audioOn;
+    setAudioOn(on);
+    setSound(on);
+    const c = spotifyRef.current;
+    if (!c) return;
+    try {
+      if (!on) c.pause();
+      else if (startedRef.current) c.resume();
+      else { c.play(); startedRef.current = true; }
+    } catch {
+      startedRef.current = false;
+    }
+  };
   const [sleepRun, setSleepRun] = useState(0);
   const prevBreathing = useRef(breathing);
   const pressureRef = useRef(0);
@@ -27,7 +55,17 @@ export const Visualiser = () => {
   const effect = EFFECTS[index];
   useCanvasEffect(canvasRef, effect, pressureRef, speedRef);
   const { remaining, asleep } = useSleepTimer(sleepMin, sleepRun);
-  useHum(sound, squeezing, asleep);
+  useHum(sound || humForever, squeezing, asleep && !humForever);
+
+  useEffect(() => {
+    setAudioOn(playing);
+    setSound(playing);
+  }, [playing]);
+  useEffect(() => {
+    if (asleep && playing) {
+      try { spotifyRef.current?.pause(); } catch { /* no list loaded */ }
+    }
+  }, [asleep, playing]);
 
   useEffect(() => { speedRef.current = bedtime ? 0.1 : speed; }, [bedtime, speed]);
   useEffect(() => { pointer.mode = fishMode; }, [fishMode]);
@@ -64,8 +102,8 @@ export const Visualiser = () => {
     setSqueezing(on);
   }, []);
 
-  const next = useCallback(() => { setFlash(false); setIndex((i) => (i + 1) % EFFECTS.length); }, [setIndex]);
-  const nextMode = () => { setFlash(true); setIndex((i) => (i + 1) % EFFECTS.length); };
+  const next = useCallback(() => { setFlash(true); setIndex((i) => (i + 1) % EFFECTS.length); }, [setIndex]);
+  const secret = useSecret();
   const toggleFull = useCallback(() => {
     const p = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.();
     p?.catch(() => {});
@@ -76,7 +114,10 @@ export const Visualiser = () => {
     const wake = () => {
       setIdle(false);
       clearTimeout(timer);
-      timer = setTimeout(() => setIdle(true), 3000);
+      timer = setTimeout(function idleCheck() {
+        if (document.querySelector(".audio-cluster:hover")) timer = setTimeout(idleCheck, 1000);
+        else setIdle(true);
+      }, 3000);
     };
     const onKey = (e) => {
       wake();
@@ -90,6 +131,12 @@ export const Visualiser = () => {
       if (e.key === "s" || e.key === "S") squeeze(false);
     };
     const release = () => squeeze(false);
+    const onBlur = () => {
+      release();
+      setTimeout(() => {
+        if (document.activeElement?.tagName === "IFRAME") document.activeElement.blur();
+      }, 400);
+    };
     const track = (e) => { pointer.x = e.clientX; pointer.y = e.clientY; pointer.last = performance.now(); };
     const onFs = () => setIsFull(!!document.fullscreenElement);
     wake();
@@ -101,7 +148,7 @@ export const Visualiser = () => {
     window.addEventListener("keyup", onKeyUp);
     window.addEventListener("pointerup", release);
     window.addEventListener("pointercancel", release);
-    window.addEventListener("blur", release);
+    window.addEventListener("blur", onBlur);
     document.addEventListener("fullscreenchange", onFs);
     return () => {
       clearTimeout(timer);
@@ -113,7 +160,7 @@ export const Visualiser = () => {
       window.removeEventListener("keyup", onKeyUp);
       window.removeEventListener("pointerup", release);
       window.removeEventListener("pointercancel", release);
-      window.removeEventListener("blur", release);
+      window.removeEventListener("blur", onBlur);
       document.removeEventListener("fullscreenchange", onFs);
     };
   }, [next, toggleFull, squeeze, exitBedtime]);
@@ -132,14 +179,23 @@ export const Visualiser = () => {
       )}
       {bedtime && !asleep && <div className="bedtime-hint" data-testid="bedtime-hint">Double-tap or Esc to show controls</div>}
       <div className={`sleep-fade ${asleep ? "is-asleep" : ""}`} data-testid="sleep-fade-overlay" data-asleep={asleep} onClick={wakeUp} />
+      {secret.open && <SecretLink onClose={secret.close} />}
 
       <header className="hud hud-top">
-        <span className="brand" data-testid="app-title"><Eye size={14} /> Closed Eyes</span>
+        <div className="hud-top-left">
+          <span className="brand" data-testid="app-title" onClick={secret.tapLogo}><Eye size={14} /> Closed Eyes</span>
+          <AudioCluster controllerRef={spotifyRef} onPlayback={setPlaying} onReady={setSpotifyReady} ready={spotifyReady}
+            audioOn={audioOn} onAudio={onAudio} playing={playing} onWake={() => setIdle(false)} />
+        </div>
         <div className="hud-top-right">
-          <span className="hint" data-testid="keyboard-shortcut-badge">SPACE change · hold S or click to squeeze · move to guide fish · F full screen</span>
-          <button className="btn-mode" onClick={nextMode} data-testid="mode-button">MODE</button>
+          <span className="hint" data-testid="keyboard-shortcut-badge">SPACE mode · hold S or click to squeeze · move to guide fish · F full screen</span>
+          <RaveModeButton onClick={next} />
         </div>
       </header>
+
+      <div className="hud hud-like">
+        <LikeButton effectId={effect.id} effectName={effect.name} />
+      </div>
 
       <footer className="hud hud-bottom">
         <div key={`${effect.id}-${flash}`} className={`label ${flash ? "label-flash" : ""}`} data-testid="effect-name-label">
@@ -148,14 +204,13 @@ export const Visualiser = () => {
           <p className="label-sub">{effect.subtitle}</p>
         </div>
         <div className="panel">
-        <SettingsBar speed={speed} onSpeed={setSpeed} sound={sound} onSound={() => setSound((s) => !s)}
+        <SettingsBar speed={speed} onSpeed={setSpeed} sound={humForever} onSound={() => setHumForever((s) => !s)}
           fishMode={fishMode} onFishMode={onFishMode} sleepMin={sleepMin} onSleep={onSleep} remaining={remaining} asleep={asleep}
           breathing={breathing} onBreathing={() => setBreathing((b) => !b)} onBedtime={startBedtime} />
         <div className="controls">
           <button className="btn-icon btn-squeeze" onPointerDown={() => squeeze(true)} aria-label="Hold to squeeze eyes shut" data-testid="squeeze-button" data-active={squeezing}>
             <EyeOff size={18} />
           </button>
-          <button className="btn-main" onClick={next} data-testid="effect-cycle-button">Change effect</button>
           <button className="btn-icon" onClick={toggleFull} aria-label="Toggle full screen" data-testid="fullscreen-toggle-button">
             {isFull ? <Minimize size={18} /> : <Maximize size={18} />}
           </button>

@@ -39,6 +39,22 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 - MODE button top-right: cycles to the next effect and instantly flashes the effect name bottom-left (yellow glow)
 - Insomnia help link bottom-right; URL PENDING from user (set INSOMNIA_HELP_URL in src/config.js)
 
+## Round 6 (2026-11)
+- Spotify embedded player (iFrame API, no keys), compact 80px, top-left; default Spotify "Sleep" playlist (37i9dQZF1DWZd79rJ6a7lp)
+- Small "Spotify login" link (accounts.spotify.com, new tab); logged-in browsers get full tracks, others get previews
+- Audio on/off button next to it toggles BOTH the Spotify music and the hum; Playing/Paused state shown; the embed shows the track and controls
+- Embed 300px wide so Spotify's own play/pause shows; the audio button follows play/pause from inside the embed; music pauses when the sleep timer ends
+- Audio button disabled until Spotify is ready; 600ms debounce; focus returns to the page after iframe clicks so shortcuts keep working
+
+## Round 7 (2026-11)
+- "hum" chip: plays a low hum continuously, independent of Spotify, the audio button and the sleep timer (AudioContext auto-resumes); press again to stop
+- Yellow fish (hue 30-62, including the overlay fish) get soggy fat lips: pink sagging upper and lower lips that wobble, a wet glint, and a slow drip
+
+## Round 8 (2026-11)
+- Removed the Change effect button; MODE (top right) is the only effect switcher (Space does the same), and it flashes random rave colours every 180ms
+- Like button at bottom centre: likes/unlikes the current effect, saved per visitor (localStorage `closed-eyes-likes`), heart burst animation
+- Secret link to https://acidtechnoradio.dance: type "acid" or tap the "Closed Eyes" logo 5 times within 2s to reveal a neon card for 10s
+
 ## Backlog
 - P2: devicePixelRatio support for retina sharpness
 - P2: mouse/touch-reactive effects, speed/intensity sliders
