@@ -74,6 +74,12 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 ## Round 13 (2026-11)
 - New 7th mode "Microdot" (80s acid pill): a classic demo-scene plasma in acid-house colours (acid yellow, hot pink, cyan, lime, orange) overlaid with a grid of small black dots that warp and pulse in ripples from the centre. Squeeze brightens it, and the speed slider applies
 
+## Round 14 (2026-11): big declutter
+- Kept only: MODE (rave colours, top right), "hum" button (next to MODE), the Spotify player + "Spotify login" link (top left), the playlists box (right), the NHS insomnia link and the "Why I built Zepto World" story link (bottom right)
+- Big H1 "Eigengrau" bottom-left on every mode (no mode name, counter, subtitle or flash). Tab title and logo are "Eigengrau"
+- Story note now says only "sleepless patience"
+- Removed: Like, audio On/Off, Playing/Paused text, sleep timer, bedtime, speed slider, breathe, follow/flee, squeeze, full screen, keyboard hint. Deleted Visualiser.js, SettingsBar, LikeButton, useSleepTimer, useSettings; the new root component is Stage.js. Kept the hidden features: Space = MODE, the "acid"/5-tap secret and rave, fish follow the pointer, and the remembered mode and playlist
+
 ## Backlog
 - P2: devicePixelRatio support for retina sharpness
 - P2: mouse/touch-reactive effects, speed/intensity sliders

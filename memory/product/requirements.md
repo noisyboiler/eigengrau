@@ -73,3 +73,13 @@
 - "add "microdot" acid mode"
 - User's context: "microdot is 80s acid pill". So the mode should look like 80s acid-house-era psychedelic visuals, named "Microdot". Visuals only.
 - User's description of the look: "small black dots"
+
+## Round 14 (user's words)
+- "there are too many unesasary burrons. keep "mode" and "hum"  and spotify links only. remove all other text. keep the german sleep word and make it a H!. change title to that word."
+- User's confirmed decisions:
+  - The German word is "Eigengrau". Show it as a big H1 heading that always says "Eigengrau" on every mode. It does not change to the mode name when MODE is pressed.
+  - Change the site title (browser tab and logo) to "Eigengrau".
+  - Keep: the MODE button, the "hum" button, and the Spotify parts (the small player, the Spotify login link and the playlists box).
+  - Also keep: the NHS insomnia link and the "Why I built Zepto World" story link.
+  - Story change, user's words: "change story to "i cannot sleep"", then updated: "change story to "sleepless patience"". The story note should now say only "sleepless patience", replacing "i cannot sleep".
+  - Remove all other buttons and text, including Like, the audio On/Off button, sleep timer, bedtime, speed slider, breathe, follow/flee, squeeze, full screen, the keyboard hint text, mode counter/descriptions and the mode-name flash.

@@ -92,7 +92,6 @@ export const PlaylistPanel = ({ activeUri, onPlay }) => {
           </li>
         ))}
       </ul>
-      <p className="pl-note">Logged into Spotify in this browser? You'll hear full tracks.</p>
     </aside>
   );
 };

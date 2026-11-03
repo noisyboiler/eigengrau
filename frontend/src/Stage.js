@@ -1,0 +1,137 @@
+import { useCallback, useEffect, useRef, useState } from "react";
+import { ArrowUpRight, Eye, Volume2, VolumeX } from "lucide-react";
+import { INSOMNIA_HELP_URL } from "@/config";
+import { AudioCluster } from "@/AudioCluster";
+import { RaveModeButton } from "@/RaveModeButton";
+import { SecretLink, useSecret } from "@/SecretLink";
+import { PlaylistPanel } from "@/PlaylistPanel";
+import { SleepStory } from "@/SleepStory";
+import { SLEEP_PLAYLIST } from "@/SpotifyPlayer";
+import { EFFECTS } from "@/effects";
+import { useCanvasEffect } from "@/useCanvasEffect";
+import { pointer, rave } from "@/vessels";
+import { useHum } from "@/useHum";
+
+const EFFECT_KEY = "closed-eyes-settings";
+const URI_KEY = "closed-eyes-active-uri";
+
+const loadIndex = () => {
+  try {
+    const id = JSON.parse(localStorage.getItem(EFFECT_KEY))?.effectId;
+    return Math.max(0, EFFECTS.findIndex((e) => e.id === id));
+  } catch {
+    return 0;
+  }
+};
+
+export const Stage = () => {
+  const canvasRef = useRef(null);
+  const spotifyRef = useRef(null);
+  const pressureRef = useRef(0);
+  const speedRef = useRef(1);
+  const [index, setIndex] = useState(loadIndex);
+  const [idle, setIdle] = useState(false);
+  const [hum, setHum] = useState(false);
+  const [activeUri, setActiveUri] = useState(() => localStorage.getItem(URI_KEY) || SLEEP_PLAYLIST);
+  const effect = EFFECTS[index];
+  const secret = useSecret();
+  useCanvasEffect(canvasRef, effect, pressureRef, speedRef);
+  useHum(hum, false, false);
+
+  useEffect(() => { rave.on = secret.raving; }, [secret.raving]);
+  useEffect(() => {
+    localStorage.setItem(EFFECT_KEY, JSON.stringify({ effectId: effect.id }));
+  }, [effect.id]);
+
+  const next = useCallback(() => setIndex((i) => (i + 1) % EFFECTS.length), []);
+
+  const playUri = (uri) => {
+    const c = spotifyRef.current;
+    if (!c) return;
+    setActiveUri(uri);
+    localStorage.setItem(URI_KEY, uri);
+    try {
+      c.loadUri(uri);
+      setTimeout(() => {
+        try { c.play(); } catch { /* not loaded yet */ }
+      }, 900);
+    } catch { /* controller not ready */ }
+  };
+
+  useEffect(() => {
+    let timer;
+    const wake = () => {
+      setIdle(false);
+      clearTimeout(timer);
+      timer = setTimeout(function idleCheck() {
+        if (document.querySelector(".audio-cluster:hover, .playlist-panel:focus-within")) timer = setTimeout(idleCheck, 1000);
+        else setIdle(true);
+      }, 3000);
+    };
+    const onKey = (e) => {
+      wake();
+      if (e.ctrlKey || e.metaKey || e.altKey || document.querySelector('[role="dialog"]')) return;
+      if (e.code === "Space") { e.preventDefault(); next(); }
+    };
+    const onBlur = () => setTimeout(() => {
+      if (document.activeElement?.tagName === "IFRAME") document.activeElement.blur();
+    }, 400);
+    const track = (e) => { pointer.x = e.clientX; pointer.y = e.clientY; pointer.last = performance.now(); };
+    wake();
+    window.addEventListener("mousemove", wake);
+    window.addEventListener("touchstart", wake);
+    window.addEventListener("pointermove", track);
+    window.addEventListener("pointerdown", track);
+    window.addEventListener("keydown", onKey);
+    window.addEventListener("blur", onBlur);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener("mousemove", wake);
+      window.removeEventListener("touchstart", wake);
+      window.removeEventListener("pointermove", track);
+      window.removeEventListener("pointerdown", track);
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("blur", onBlur);
+    };
+  }, [next]);
+
+  const cls = ["stage", "dark", idle && "is-idle", secret.raving && "is-raving"].filter(Boolean).join(" ");
+
+  return (
+    <main className={cls} data-testid="visualiser-stage">
+      <canvas ref={canvasRef} className="stage-canvas" data-testid="canvas-experience" />
+      <div className="vignette" />
+      <div className="grain" />
+      <div key={effect.id} className="effect-flash" data-testid="effect-flash" data-effect={effect.id} />
+      {secret.raving && <div key={secret.hits} className="rave-layer" data-testid="rave-overlay" />}
+      {secret.open && <SecretLink onClose={secret.close} />}
+
+      <header className="hud hud-top">
+        <div className="hud-top-left">
+          <span className="brand" data-testid="app-title" onClick={secret.tapLogo}><Eye size={14} /> Eigengrau</span>
+          <AudioCluster controllerRef={spotifyRef} initialUri={activeUri} onWake={() => setIdle(false)} />
+        </div>
+        <div className="hud-top-right">
+          <button className="chip chip-hum" onClick={() => setHum((h) => !h)} data-active={hum} data-testid="hum-button" aria-label="Hum forever">
+            {hum ? <Volume2 size={14} /> : <VolumeX size={14} />} hum
+          </button>
+          <RaveModeButton onClick={next} />
+        </div>
+      </header>
+
+      <div className="hud hud-playlists">
+        <PlaylistPanel activeUri={activeUri} onPlay={playUri} />
+      </div>
+
+      <footer className="hud hud-bottom">
+        <h1 className="label-name title-main" data-testid="main-title">Eigengrau</h1>
+        <div className="footer-links">
+          <SleepStory />
+          <a className="help-link" href={INSOMNIA_HELP_URL} target="_blank" rel="noopener noreferrer" data-testid="insomnia-help-link">
+            Can't sleep? NHS insomnia help <ArrowUpRight size={12} />
+          </a>
+        </div>
+      </footer>
+    </main>
+  );
+};

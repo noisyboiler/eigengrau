@@ -1,8 +1,8 @@
 import "@/App.css";
-import { Visualiser } from "@/Visualiser";
+import { Stage } from "@/Stage";
 
 function App() {
-  return <Visualiser />;
+  return <Stage />;
 }
 
 export default App;

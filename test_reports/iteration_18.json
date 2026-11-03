@@ -1,0 +1,24 @@
+{
+  "summary": "Round 14 (stripped-down Eigengrau) frontend test with Playwright on desktop 1920x1080 and mobile 390x844, starting from empty localStorage. All 9 requested features PASS. document.title and app-title are 'Eigengrau'. main-title is the only H1, reads 'Eigengrau' and sits at the bottom left. It stays 'Eigengrau' on every mode. None of the 15 removed test IDs exist in the DOM. The visible interactive elements are only: Spotify iframe, spotify-login-link, hum-button, mode-button, the playlist panel controls, sleep-story-button and insomnia-help-link. MODE cycles phosphenes, kaleidoscope, afterglow, fish, fat-fish, microdot, eigengrau and wraps; the canvas changed every time. Space also advances the mode, and the mode persists after reload. hum: data-active=true and AudioContext 'running'; clicking again gives data-active=false and the AudioContext 'closed'. Story dialog: only 'sleepless patience' is visible (title and Close are sr-only); Escape closes it. Desktop label 'Why I built Zepto World', mobile 'My story'. The NHS link opens https://www.nhs.uk/conditions/insomnia/ in a new tab. The Spotify login link goes to accounts.spotify.com/login with target=_blank. The embed loads. Pasting playlist 37i9dQZF1DX4sWSpwq3LiO adds 'Peaceful Piano' as the active item, changes the iframe src and starts playback (pause icon showing). Typing 'acid' shows secret-link and rave-overlay. Mobile: no horizontal overflow (scrollWidth 390), no overlapping elements, playlists collapse to a tab. No console errors.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Playlist panel", "issues": ["The playlist box still has two bits of text: the 'Your playlists' heading and the note 'Logged into Spotify in this browser? You'll hear full tracks.' (.pl-note in PlaylistPanel.js). The user said 'remove all other text'. Both sit inside the playlists box, which was kept, so this is a judgement call. Consider removing the .pl-note."]}
+    ]
+  },
+  "test_report_links": [],
+  "action_items": ["Optional: remove the .pl-note text in PlaylistPanel.js to fully match 'remove all other text'"],
+  "critical_code_review_comments": [
+    "Stage.js: pressureRef and speedRef are fixed at 0 and 1 and never change (squeeze and speed were removed). They could be inlined.",
+    "useHum is called with squeezing=false and asleep=false. The second effect's squeeze and asleep branches are now dead code.",
+    "effects.js: the name and subtitle fields are no longer rendered anywhere (harmless)."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A", "frontend": "100%"},
+  "seed_data_creation": "none",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Stripped UI: Stage.js is the root. Test IDs in use: app-title, main-title (H1), audio-cluster, spotify-login-link, hum-button, mode-button, playlist-panel(-toggle/-close), playlist-link-input, playlist-add-button, playlist-item-<id>, sleep-story-button, sleep-story-dialog, insomnia-help-link, effect-flash[data-effect], secret-link, rave-overlay. The HUD idles after 3s, so move the mouse before clicking. On first load the mobile playlist panel is collapsed (width <= 640)."
+}

@@ -85,6 +85,10 @@ html, body, #root { height: 100%; background: #0a0a0c; overflow: hidden; }
 .story-kicker { font-size: 0.62rem; letter-spacing: 0.3em; text-transform: uppercase; color: #9ca3af; }
 .story-title { font-family: "Outfit", sans-serif; font-weight: 300; font-size: 1.75rem; color: #fde047; letter-spacing: -0.01em; }
 .story-body { display: flex; flex-direction: column; gap: 0.8rem; font-size: 0.85rem; line-height: 1.7; color: #d1d5db; }
+.story-dialog .story-body { font-family: "Outfit", sans-serif; font-weight: 200; font-size: 2rem; color: #fde047; text-align: center; padding: 1.5rem 0; }
+.title-main { font-size: clamp(2.75rem, 8vw, 6rem); margin: 0; animation: rise 1.2s cubic-bezier(.2,.8,.2,1) both; }
+.chip-hum { background: rgba(0,0,0,0.45); border: 1px solid rgba(255,255,255,0.14); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); font-size: 0.68rem; }
+.audio-cluster .spotify-login { font-size: 0.62rem; letter-spacing: 0.12em; text-transform: uppercase; white-space: nowrap; }
 
 .hud.hud-playlists { left: auto; right: 2.5rem; top: 8rem; bottom: auto; display: block; }
 .is-idle .hud.hud-playlists { opacity: 0; }
