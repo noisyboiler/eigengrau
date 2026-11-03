@@ -1,0 +1,27 @@
+{
+  "summary": "Round 23, frontend only. I ran standalone Playwright scripts against the public URL. All requested items pass. (1) Name: document.title is 'Sleepy Heaven' and [main-title] reads 'Sleepy Heaven' in italic Cormorant Garamond. Tapping it 5 times opens [rave-overlay] (stage gets the is-raving class). Holding it for 2.3s while logged out opens [secret-gate-dialog] with data-step=login and [gate-login-button]. (2) Clouds mode: Space from eigengrau goes phosphenes, kaleidoscope, afterglow, fish, fat-fish, microdot, snake, worm, afx, clouds, then back to eigengrau. Clouds is 11th and the cycle wraps. MODE also cycles. With localStorage effectId 'clouds', effect-flash has data-effect=clouds. The canvas averages RGB about (104,89,128), which is lavender, not black. About 5-6.6% of sampled pixels are yellow (fish) and about 19% are bright pastel cloud. The screenshots show pastel clouds, yellow fish, and clouds both in front of and behind the fish. The numbers stayed stable over 25s as things respawned. The only console errors were the expected /auth/me 401s. (3) Hum fade-in: I patched AudioParam.linearRampToValueAtTime and sampled the master gain. Clicking the big hum-start-button gives a ramp to 0.06 over 5s starting from 0. Samples: t0.17=0.0017, 1.18=0.0138, 2.2=0.026, 3.24=0.0385, 4.26=0.0507, 5.28=0.06. It is linear with no jump. Turning HUM off and back on with the toggle runs a second 5s ramp from 0 (0.0018, then 0.0115, then 0.0212, and so on up to 0.06). (4) Regression: I re-ran round22_hum.py and round22_regress.py and both pass. HUM on/off works, and the big button behaves correctly with autoplay both blocked and allowed. Music goes play, stop, play. The 303 button opens acidtechnoradio.dance and turns off again. The acid strip is 10px at the bottom. On mobile (390x844), the title is at y=526 (184x36) and the chips/MODE are at y=602-604, so nothing overlaps and there is no horizontal overflow. Footer links are present.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Heavenly Clouds mode (desktop 1920x1080)", "issues": [
+        "Performance, medium-low confidence (headless software rendering): clouds runs at about 10-11 fps, against fat-fish at 20 fps and afx at 23 fps in the same environment. Each frame draws 63 large radial gradients for the cloud puffs, plus a full-screen offscreen clear and drawImage for the fish layer. A real GPU browser will probably be smooth, but this is about twice the cost of the other modes. Options: pre-render each cloud to its own small sprite canvas once in makeCloud and drawImage it each frame, or drop the separate fishLayer canvas and draw the fish directly to ctx.",
+        "The fish are drawn at alpha 0.35, so behind the cloud glows they look like soft yellow blobs. The 'big mouth' is hard to make out at a glance. This is subjective; consider a slightly higher alpha."
+      ]}
+    ]
+  },
+  "test_report_links": ["/app/tests/round23_clouds.py", "/app/tests/round23_fps.py", "/app/tests/round22_hum.py", "/app/tests/round22_regress.py"],
+  "action_items": ["Optional: improve clouds-mode render cost by caching cloud sprites or removing the per-frame offscreen fish canvas."],
+  "critical_code_review_comments": [
+    "clouds.js: s.fishLayer is created lazily with the init w/h. This is safe because useCanvasEffect calls init again on resize, which produces a fresh state.",
+    "useHum.js: the ramp is scheduled while the context is still 'suspended' (big-button path). currentTime is frozen while suspended, so the ramp still starts at about t=0 once the context resumes. I confirmed this with the samples.",
+    "useHum.js: the LFO (±0.015) feeds into master.gain during the ramp, so in the first ~0.5s the effective gain can briefly go slightly negative (a phase flip). This is inaudible, but scaling the LFO depth with the fade would make it cleaner."
+  ],
+  "updated_files": ["/app/tests/round23_clouds.py", "/app/tests/round23_fps.py"],
+  "success_rate": {"backend": "N/A", "frontend": "100%"},
+  "seed_data_creation": "none",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Run with /usr/local/bin/python3. round23_clouds.py has an INIT script that records linearRampToValueAtTime calls in window.__ramps and the params in window.__rp, so you can sample .value. Its main is guarded by __name__, so it is importable. There are 11 modes, and clouds is last. Testids: main-title, rave-overlay, secret-gate-dialog, gate-login-button, effect-flash[data-effect], hum-start-button, hum-button, hum-button-state."
+}

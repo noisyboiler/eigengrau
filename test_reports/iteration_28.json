@@ -1,0 +1,34 @@
+{
+  "summary": "Round 24 (sinking hum plus surprise chime) was tested frontend-only with Playwright, using real headless Chromium audio and an OscillatorNode.start/stop hook that records each oscillator in window.__oscs. Sinking, the surprise, the 45s cycle, the second surprise, OFF stopping the oscillators, ON restarting from the original pitch, autoplay-allowed mode and the regression checks all PASS. One bug: OFF does not cancel the pending surprise-counter timer, so window.__humSurprises still goes up after the hum is off. The scheduled chime oscillators also still start, but the user cannot hear them.",
+  "verified": [
+    "Hum frequencies sampled at ctx time 6/10/20/30/38/39.6/40.4/40.9: 99.9, 93.2, 78.4, 65.9, 57.4, 55.9, 55.2, 55.0 (55.4 Hz voice ending at 27.7, 82.6 Hz voice ending at 41.3). This is an exponential sink to exactly half over 40s.",
+    "Surprise: 4 chime sine oscillators, 0.18s apart (e.g. 698/880/1046/1397 or 880/1108/1318/1760 or 784/988/1175/1568), start at about 40.6s. __humSurprises goes 0 to 1 at about 40.9s. Pitch holds at half for 0.4s, is at 96.5 by 41.6s and back at 110/55.4/82.6 by 43s.",
+    "Cycle 2 starts sinking again from 110 at about 45s (109.09 at 46.1s). The second chime is at 85.66s and __humSurprises is 2 at 85.7s, then the pitch swoops back up (91.6 at 86.6s).",
+    "OFF: all 3 hum oscillators and the LFO stopped (0 alive after 2.5s) and the state shows 'off'. ON again: a fresh cycle at 108.9 Hz 0.6s later, still sinking 5s later.",
+    "Autoplay-allowed mode: the hum starts by itself (state on, already sinking).",
+    "Regression (round22_regress.py): music play/stop, 303 open/off, acid strip, mobile layout and HUM toggle all work. The only console errors are the 2 expected /auth/me 401s."
+  ],
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "humSurprise.js runSinkingHum", "issue": "The setTimeout that increments window.__humSurprises (line 35) is never stored or cleared. The returned cleanup only clears `timer` (the next cycle). Reproduced: hum ON, OFF at 10s, wait until 47s, and __humSurprises still goes 0 to 1. The chime oscillators are scheduled at cycle start with o.start(t0+40) and are not stopped on OFF. They are inaudible only because fadeIn is disconnected after 1.5s. If OFF is pressed less than about 1.5s before the surprise, a faint chime can still be heard during the fade-out (inferred from the code, not measured).", "selector": "[data-testid=hum-button]", "priority": "MEDIUM"}
+    ],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": ["/app/tests/round24_sink.py", "/app/tests/round24_off.py", "/app/tests/round22_regress.py"],
+  "action_items": [
+    "In runSinkingHum: store the surprise setTimeout id and clear it in the returned cleanup.",
+    "Track the 4 chime oscillators per cycle and stop them (or disconnect their gains) in the cleanup, so no chime can play after OFF."
+  ],
+  "critical_code_review_comments": [
+    "humSurprise.js: the surprise timeout leaks after cleanup. Chime nodes are scheduled up to 40s ahead with no handle to cancel them.",
+    "useHum.js: chimeGain connects to fadeIn, and so does master. Fine, but chimeGain is never disconnected itself (it goes when fadeIn is disconnected)."
+  ],
+  "updated_files": ["/app/tests/round24_sink.py", "/app/tests/round24_off.py"],
+  "success_rate": {"backend": "N/A", "frontend": "92% (one bug: the surprise timer is not cancelled on OFF)"},
+  "seed_data_creation": "none",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Run with /usr/local/bin/python3 -u. Long scripts must be detached (setsid nohup ... &), otherwise the tool timeout kills them. round24_sink.py samples about 90s of the cycle; round24_off.py checks the OFF behaviour (about 50s). round22_hum.py uses the outdated testid music-button; the correct ones are music-play-stop-button and acid-sounds-button (see round22_regress.py). Hum oscillators: f0 110/55.4/82.6. Chimes: f0 >= 698."
+}

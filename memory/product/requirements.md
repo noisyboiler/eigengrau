@@ -143,3 +143,13 @@
 ## Round 22 (user's words)
 - "start "hum" instantly if user alloqs else put massive play buttoon somewhere you choose"
 - Meaning: when the page opens, try to start the hum straight away. If the browser blocks sound until the visitor interacts, show a massive play button (placement is the builder's choice) that starts the hum when pressed.
+
+## Round 23 (user's words)
+- "Heavenly Clouds Mode: Add a mode of soft drifting pastel clouds with fat yellow fish floating through"
+- "Gentle Hum Fade-In: Make the hum swell in softly over a few seconds instead of starting suddenly"
+- "Sleepy Heaven Name: Rename the site and big heading to "Sleepy Heaven" to match the new look" (this replaces "Eigengrau" as the site title and big heading; the domain stays eigengrau.life)
+- "Stripe Go Live: Claim your Stripe account so the 50p memory donations become real money". The user claims the account via the claim link. If anything in the app needs to change for live payments once it's claimed, tell me what.
+
+## Round 24 (user's words)
+- "mix up the hum noise"
+- User's follow-up: "keep going lower then.suprise the listener". The hum slowly keeps sinking lower and lower in pitch, then surprises the listener (the surprise is the builder's choice), then starts again.

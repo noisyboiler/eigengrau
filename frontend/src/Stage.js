@@ -194,7 +194,7 @@ export const Stage = () => {
       </div>
 
       <footer className="hud hud-bottom">
-        <h1 className="label-name title-main" data-testid="main-title" {...triggers.titleProps}>Eigengrau</h1>
+        <h1 className="label-name title-main" data-testid="main-title" {...triggers.titleProps}>Sleepy Heaven</h1>
         <div className="bottom-right">
           <div className="bottom-chips">
             <AudioToggle on={hum} onClick={() => setHum((h) => !h)} testId="hum-button" ariaLabel="Hum forever"

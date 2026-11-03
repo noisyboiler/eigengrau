@@ -1,0 +1,26 @@
+{
+  "summary": "Frontend-only retest of round 24 (sinking hum plus surprise chime), using real headless Chromium audio and the OscillatorNode start/stop hook (round24_off.py, round24_sink.py). The iteration_28 bug is fixed. All requested checks pass.",
+  "verified": [
+    "OFF at 10s: after 2.5s, 0 hum oscillators are still alive. At ctx time 46s, __humSurprises is still 0 and no chime oscillators (f0>=698) have started.",
+    "Second OFF test at about 92s, then wait 40s: surprises stay at 2 and the oscillator count stays at 16, so no new chimes.",
+    "Hum left ON: exponential sink 99.95 -> 57.5 (38s) -> 55.0 (40.9s). At about 40.2s, 4 chime oscillators start 0.18s apart (880/1108.7/1318.5/1760) and __humSurprises goes to 1. Pitch swoops up: 95.6 at 41.6s, back at 110/55.4/82.6 by 43s.",
+    "Cycle repeats: sinking again at 46s (108.25). Second surprise at about 85.2s (698/880/1046.5/1397), __humSurprises=2, then the pitch returns to 110.",
+    "OFF then ON: a fresh cycle starts from 110 (109.1 or 108.9 Hz 0.5s later) and keeps sinking (99.85 5s later).",
+    "Autoplay-allowed mode: the hum starts by itself and is already sinking.",
+    "Console errors: only the 2 expected /auth/me 401s."
+  ],
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {"ui_bugs": [], "integration_issues": [], "design_issues": []},
+  "test_report_links": ["/app/tests/round24_off.py", "/app/tests/round24_sink.py"],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "humSurprise.js: the chime is now created inside the surprise timeout, and both timers are cleared in cleanup. This looks correct.",
+    "If the tab is backgrounded, setTimeout throttling can delay the chime a little relative to the audio-clock swoop. This is minor and acceptable."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A", "frontend": "100%"},
+  "seed_data_creation": "none",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Run detached: setsid nohup /usr/local/bin/python3 -u round24_*.py > log &, then poll. The music-button and acid-303-button testids in these scripts are outdated (use music-play-stop-button and acid-sounds-button from round22_regress.py); those steps time out harmlessly. Chimes now start at the surprise moment (about 40.2s), not pre-scheduled."
+}

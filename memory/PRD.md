@@ -132,6 +132,18 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 - Tested: iteration_26 frontend 100%
 
 
+## Round 23 (Nov 2026)
+- Heavenly Clouds mode (clouds.js, 11th mode): twilight-lavender sky, pre-rendered pastel cloud sprites drifting, fat yellow fish floating through
+- Hum fades in linearly over 5s (separate fade gain node, so the LFO wobble is scaled too)
+- Renamed site title and big heading to "Sleepy Heaven". Stripe product renamed "Sleepy Heaven memory unlock (50p donation)"
+- Stripe go-live: user claims the account. Live needs the live secret key in production, the product/price created in live mode, and a live webhook
+- Tested: iteration_27 frontend 100%
+
+## Round 24 (Nov 2026)
+- The hum sinks an octave lower over 40s, then a surprise: a soft heavenly chime arpeggio (random chord) while the hum swoops back up. Repeats every 45s (humSurprise.js)
+
+
+
 - Tested: iteration_22 frontend 100%
 
 ## Backlog

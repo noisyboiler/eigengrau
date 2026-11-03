@@ -8,7 +8,7 @@ stripe.api_key = os.environ.get("STRIPE_SECRET_KEY") or "sk_test_emergent"
 
 CATALOG = [{
     "emergent_product_id": "memory_unlock",
-    "name": "Eigengrau memory unlock (50p donation)",
+    "name": "Sleepy Heaven memory unlock (50p donation)",
     "tax_code": "txcd_10000000",
     "prices": [{"lookup_key": "memory_unlock_50p", "amount": 50, "currency": "gbp"}],
 }]
