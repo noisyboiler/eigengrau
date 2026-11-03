@@ -5,6 +5,8 @@ import { AudioCluster } from "@/AudioCluster";
 import { RaveModeButton } from "@/RaveModeButton";
 import { LikeButton } from "@/LikeButton";
 import { SecretLink, useSecret } from "@/SecretLink";
+import { PlaylistPanel } from "@/PlaylistPanel";
+import { SLEEP_PLAYLIST } from "@/SpotifyPlayer";
 import { EFFECTS } from "@/effects";
 import { useCanvasEffect } from "@/useCanvasEffect";
 import { pointer } from "@/vessels";
@@ -30,6 +32,19 @@ export const Visualiser = () => {
   const startedRef = useRef(false);
   const lastAudioClick = useRef(0);
   const [spotifyReady, setSpotifyReady] = useState(false);
+  const [activeUri, setActiveUri] = useState(() => localStorage.getItem("closed-eyes-active-uri") || SLEEP_PLAYLIST);
+  const playUri = (uri) => {
+    const c = spotifyRef.current;
+    if (!c) return;
+    setActiveUri(uri);
+    localStorage.setItem("closed-eyes-active-uri", uri);
+    try {
+      c.loadUri(uri);
+      setTimeout(() => {
+        try { c.play(); startedRef.current = true; } catch { /* not loaded yet */ }
+      }, 900);
+    } catch { /* controller not ready */ }
+  };
   const onAudio = () => {
     const now = Date.now();
     if (now - lastAudioClick.current < 600) return;
@@ -184,8 +199,8 @@ export const Visualiser = () => {
 
       <header className="hud hud-top">
         <div className="hud-top-left">
-          <span className="brand" data-testid="app-title" onClick={secret.tapLogo}><Eye size={14} /> Closed Eyes</span>
-          <AudioCluster controllerRef={spotifyRef} onPlayback={setPlaying} onReady={setSpotifyReady} ready={spotifyReady}
+          <span className="brand" data-testid="app-title" onClick={secret.tapLogo}><Eye size={14} /> Zepto World</span>
+          <AudioCluster controllerRef={spotifyRef} initialUri={activeUri} onPlayback={setPlaying} onReady={setSpotifyReady} ready={spotifyReady}
             audioOn={audioOn} onAudio={onAudio} playing={playing} onWake={() => setIdle(false)} />
         </div>
         <div className="hud-top-right">
@@ -196,6 +211,9 @@ export const Visualiser = () => {
 
       <div className="hud hud-like">
         <LikeButton effectId={effect.id} effectName={effect.name} />
+      </div>
+      <div className="hud hud-playlists">
+        <PlaylistPanel activeUri={activeUri} onPlay={playUri} />
       </div>
 
       <footer className="hud hud-bottom">

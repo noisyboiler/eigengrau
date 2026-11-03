@@ -1,0 +1,25 @@
+{
+  "summary": "Iteration 14 (round 10), frontend only. TITLE: document.title is 'Zepto World', app-title reads 'ZEPTO WORLD', and the 5-tap secret still triggers rave and the secret-link. DESKTOP 1920x800: playlist-panel is open at x1610 y128 (270x192). It sits below MODE (bottom ~104) and above the settings bar (top 658), with no overlap. 'Sleep' is the only item by default, data-active=true, with no remove button. ADD: the ?si=abc URL adds 'Peaceful Piano' with an i.scdn.co cover at the top (active), the input clears, the iframe src switches to embed/playlist/37i9dQZF1DX4sWSpwq3LiO, the embed shows 'Peaceful Piano', state is PLAYING and audio-toggle is on. Also passed: the spotify:playlist URI, an intl-de URL ('Today's Top Hits') and an album link ('Global Warming', embed/album). A duplicate link moves the existing entry to the top instead of adding a second copy. ERRORS: 'not a link' shows 'Paste a Spotify playlist or album link'. An unknown ID shows 'Couldn't find that on Spotify'. LIST: clicking Sleep switches the embed (it shows 'Sleep') and plays it, and highlighting moves to Sleep. Removing the album works. The list survives a reload (localStorage closed-eyes-playlists). TYPING 'acid sf ' and holding 's' in the input does not trigger the secret, rave, MODE, fullscreen or squeeze. COLLAPSE: close shows the 'PLAYLISTS' toggle and reopening works. Idle 3s sets opacity 0; moving the mouse restores it. Bedtime sets opacity 0 and pointer-events none. MOBILE 390x844: collapsed by default (toggle at y208). Opened, the panel is 350px wide at x20-370 and y208-443, scrollWidth is 390 (no overflow), and it sits below MODE (y32-69) and above the label (y512) and settings (y639). REGRESSION: MODE cycles 02 to 01, like toggles true then false, and audio-toggle switches on/PLAYING and off/PAUSED. There are no app console errors.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [
+      {"flow": "Add unknown playlist ID", "issue": "Spotify oEmbed returns 404 without CORS headers. The browser logs a CORS console error ('blocked by CORS policy') plus net::ERR_FAILED. The UI error message is still correct, so this is cosmetic console noise only.", "affected_selectors": ["[data-testid='playlist-error']"]}
+    ],
+    "design_issues": []
+  },
+  "test_report_links": [],
+  "action_items": [
+    "(Optional/Low) activeUri is not persisted. After a reload, Sleep is highlighted and loaded again even if the user was last playing a saved playlist. Consider persisting the last active URI."
+  ],
+  "critical_code_review_comments": [
+    "PlaylistPanel stops keydown propagation on the input, but not keyup. That is harmless now (keyup 's' only releases squeeze).",
+    "The playUri play() call relies on a fixed 900ms timeout after loadUri. It worked in tests, but it could be flaky on slow networks. A more robust option is to start playback from the controller's ready or playback_update event."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A", "frontend": "100%"},
+  "seed_data_creation": "none (localStorage only)",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Testids: playlist-panel, playlist-panel-toggle, playlist-panel-close, playlist-link-input, playlist-add-button, playlist-error, playlist-list, playlist-item-<id>, playlist-remove-<id>. The MODE testid is mode-button (not rave-mode-button). Sleep id is 37i9dQZF1DWZd79rJ6a7lp. Active state is data-active on the li. The iframe is iframe[src*=spotify]. Move the mouse before clicking (HUD idles after 3s)."
+}

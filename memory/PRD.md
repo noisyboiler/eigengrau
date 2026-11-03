@@ -59,6 +59,14 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 - Rave Secret Mode: finding the secret (type "acid" or tap the logo 5 times) makes the visuals pulse in neon rave colours for 5s (canvas hue-rotate/saturate/brightness plus a flashing neon overlay); re-triggering restarts the timers
 - Insomnia link → NHS insomnia page https://www.nhs.uk/conditions/insomnia/ (new tab), label "Can't sleep? NHS insomnia help"
 
+## Round 10 (2026-11)
+- Right-hand "Your playlists" panel: paste any Spotify playlist/album link (URL or spotify: URI). Titles and covers come from Spotify oEmbed (no keys). Clicking an item loads it into the embed and plays it. The list is saved per visitor (localStorage `closed-eyes-playlists`); the built-in Sleep playlist is always listed. The panel can be collapsed (collapsed by default on phones)
+- Site renamed to "Zepto World" (page title plus top-left logo)
+- The last-played playlist is remembered (localStorage `closed-eyes-active-uri`) and loaded into the embed on the next visit
+
+## Round 11 (2026-11)
+- New 6th mode "Fat Fish Swarm": really fat yellow fish (new "fatty" shape) entering from all four sides and swimming across at angles, rotated to face their direction, with soggy fat lips. Fish that leave are respawned from a random side. Size and count scale with the viewport (5-11 fish), and swim targets are spread wide to avoid a central pile-up
+
 ## Backlog
 - P2: devicePixelRatio support for retina sharpness
 - P2: mouse/touch-reactive effects, speed/intensity sliders

@@ -55,3 +55,11 @@
 - "Rave Secret Mode: Make the visuals pulse in neon rave colours for a few seconds when someone finds the secret link"
 - "Insomnia Help Page: Connect the insomnia link to the NHS or Sleep Foundation insomnia guide so it actually helps people"
 - Decision: use the NHS insomnia page, https://www.nhs.uk/conditions/insomnia/ (the user is UK-based), opening in a new tab.
+
+## Round 10 (user's words)
+- "allow spotify signed in useres to see their playtlists on the right hand side of the page"
+- Decision (user chose the simpler option, no developer account): a box on the right-hand side of the page where visitors paste any Spotify playlist link to play it.
+- "change site title to "Zepto World""
+
+## Round 11 (user's words)
+- "add a mode of really fat yellow fish swiming from all sides"

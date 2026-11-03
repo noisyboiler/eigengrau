@@ -1,0 +1,27 @@
+{
+  "summary": "Iteration 15 (round 11, Fat Fish Swarm), frontend only, localStorage cleared at start. MODE: clicking mode-button from 01 steps through 02 Phosphenes, 03 Kaleidoscope, 04 Afterglow & Floaters, 05 Fluffy Fish, 06 'Fat Fish Swarm' (subtitle 'Really fat yellow fish swimming in from every side'), then wraps 06 -> 01. Space x5 also reaches 06 / 06. All labels show /06. VISUAL (desktop 1920x1080): big, fat yellow glow-fish with pink lips, a dark open mouth and drool bubbles. They are rotated to face their direction of travel: screenshots show vertical lip pairs on fish entering from the top/bottom and horizontal ones on fish from the left/right, coming from all edges. They move between screenshots. Over 35s, the yellow-pixel share stayed between 11% and 21% (the screen never emptied, so respawn works), mean brightness was 52-65, and near-white pixels stayed at or below 1.1% (not washed out). SQUEEZE: holding S raised mean brightness from 60 to 80. SPEED: setting it to 2.50x raised the 300ms frame-diff from about 10.7 to about 15.9 (faster motion). PERSIST: closed-eyes-settings becomes {effectId:'fat-fish', speed:2.5}. After a reload it is back on 06 Fat Fish Swarm at 2.50x. LIKE: like-button sets data-liked=true and closed-eyes-likes becomes ['fat-fish']. This survives a reload, and unliking sets it back to false. REGRESSION: the other 5 modes render (screenshots), and the MODE button colour changes per mode. There are 0 console or page errors across all runs. MOBILE 390x844: the swarm renders with no overflow (scrollWidth 390), but in the first ~16s the screen is very crowded and bright (see design issue).",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Fat Fish Swarm on mobile 390x844", "issues": ["Fish size (80-170px, with glow radius about 1.65x that) and count (11) are not scaled to the viewport. In the first ~16s, init places the fish 0-60% of the way toward the centre. They overlap with 'lighter' blending, so 16-27% of pixels are near-white and about 60% are bright. The screen looks largely washed-out yellow/white before it settles (about 1-2% white after 20s). Suggest scaling size by Math.min(w,h)/1080 (with a floor) and/or reducing the count on small screens."]},
+      {"screen": "Fat Fish Swarm desktop", "issues": ["(Minor) Every fish targets a point within ±35% of the centre, so they periodically pile up into one bright central blob (seen around 35s). The near-white share is still low (about 0.1-1%). Optionally aim some fish across or past the centre, or widen the targets."]}
+    ]
+  },
+  "test_report_links": [],
+  "action_items": [
+    "(Low/Medium) Scale fat-fish size/count to the viewport so mobile is not washed out in the first ~15s",
+    "(Optional) Spread swim targets to reduce clustering in the centre"
+  ],
+  "critical_code_review_comments": [
+    "vessels.js: KINDS.fatty is added after KIND_NAMES is computed. This is intentional (it keeps fatty out of the Fluffy Fish random kinds), but it is fragile. Add a comment, or define fatty separately.",
+    "drawFatFish spreads {...f} into a new object every frame for 11 fish. This is fine for performance, but it allocates every frame."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A", "frontend": "100% functional (1 mobile design issue)"},
+  "seed_data_creation": "none (localStorage only)",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Effect ids, in order: eigengrau, phosphenes, kaleidoscope, afterglow, fish, fat-fish. like-button uses the data-liked attribute. The speed slider is a shadcn Slider: click '[data-testid=speed-slider] [role=slider]' then press End to get 2.5x. Each browser_automation call is a fresh context, so seed localStorage closed-eyes-settings then reload to start in a mode. Canvas getImageData works for brightness/motion checks."
+}

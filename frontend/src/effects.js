@@ -1,4 +1,4 @@
-import { glow, makeFish, moveFish, drawFish } from "@/vessels";
+import { glow, makeFish, moveFish, drawFish, spawnFatFish, moveFatFish, drawFatFish } from "@/vessels";
 
 const rand = (a, b) => a + Math.random() * (b - a);
 const TAU = Math.PI * 2;
@@ -178,4 +178,25 @@ const fish = {
   },
 };
 
-export const EFFECTS = [eigengrau, phosphenes, kaleidoscope, afterglow, fish];
+const fatFish = {
+  id: "fat-fish",
+  name: "Fat Fish Swarm",
+  subtitle: "Really fat yellow fish swimming in from every side",
+  init(w, h) {
+    const count = Math.round(Math.min(11, Math.max(5, ((w * h) / (1920 * 1080)) * 11)));
+    const school = Array.from({ length: count }, () => spawnFatFish(w, h));
+    school.forEach((f) => {
+      const p = Math.random() * 0.45;
+      f.x += (w / 2 - f.x) * p;
+      f.y += (h / 2 - f.y) * p;
+    });
+    return { school };
+  },
+  draw(ctx, w, h, t, s, p, k) {
+    fade(ctx, w, h, 0.12);
+    s.school = s.school.map((f) => (moveFatFish(f, w, h, t, k * 1.6) ? f : spawnFatFish(w, h)));
+    s.school.forEach((f) => drawFatFish(ctx, f, t, 0.05 + p * 0.02));
+  },
+};
+
+export const EFFECTS = [eigengrau, phosphenes, kaleidoscope, afterglow, fish, fatFish];

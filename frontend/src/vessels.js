@@ -33,6 +33,41 @@ const KINDS = {
   moon: { segs: 5, step: 0.28, shrink: 0.1, r: 1.0, wave: 2, tail: 0.75, fins: 0.6, mouth: 0.9 },
 };
 const KIND_NAMES = Object.keys(KINDS);
+KINDS.fatty = { segs: 4, step: 0.26, shrink: 0.06, r: 1.65, wave: 1.2, tail: 0.5, fins: 0.35, mouth: 0.85 };
+
+const SIDES = ["left", "right", "top", "bottom"];
+
+export const spawnFatFish = (w, h) => {
+  const side = SIDES[Math.floor(Math.random() * 4)];
+  const size = rand(80, 170) * Math.min(1, Math.max(0.45, Math.min(w, h) / 900));
+  const m = size * 3;
+  const start = {
+    left: [-m, rand(0, h)], right: [w + m, rand(0, h)],
+    top: [rand(0, w), -m], bottom: [rand(0, w), h + m],
+  }[side];
+  const tx = w / 2 + rand(-w * 0.6, w * 0.6), ty = h / 2 + rand(-h * 0.6, h * 0.6);
+  return {
+    x: start[0], y: start[1], angle: Math.atan2(ty - start[1], tx - start[0]),
+    v: rand(0.5, 1.2), size, hue: rand(44, 58), sat: 98, light: rand(58, 66), ph: rand(0, TAU), kind: "fatty", speed: 1,
+  };
+};
+
+export const moveFatFish = (f, w, h, t, k) => {
+  f.angle += Math.sin(t * 0.5 + f.ph) * 0.002 * k;
+  f.x += Math.cos(f.angle) * f.v * k;
+  f.y += Math.sin(f.angle) * f.v * k;
+  const m = f.size * 3.5;
+  return f.x > -m && f.x < w + m && f.y > -m && f.y < h + m;
+};
+
+export const drawFatFish = (ctx, f, t, alpha) => {
+  ctx.save();
+  ctx.translate(f.x, f.y);
+  const flip = Math.cos(f.angle) < 0;
+  ctx.rotate(flip ? f.angle + Math.PI : f.angle);
+  drawFish(ctx, { ...f, x: 0, y: 0, speed: flip ? -1 : 1 }, t, alpha);
+  ctx.restore();
+};
 
 export const drawFish = (ctx, f, t, alpha) => {
   const dir = Math.sign(f.speed) || 1;

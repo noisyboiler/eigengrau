@@ -18,8 +18,9 @@ const loadApi = (cb) => {
   }
 };
 
-export const SpotifyPlayer = ({ controllerRef, onPlayback, onReady }) => {
+export const SpotifyPlayer = ({ controllerRef, initialUri, onPlayback, onReady }) => {
   const wrapRef = useRef(null);
+  const uriRef = useRef(initialUri || SLEEP_PLAYLIST);
 
   useEffect(() => {
     let cancelled = false;
@@ -27,7 +28,7 @@ export const SpotifyPlayer = ({ controllerRef, onPlayback, onReady }) => {
     wrapRef.current.appendChild(host);
     loadApi((api) => {
       if (cancelled) return;
-      api.createController(host, { width: "100%", height: 80, uri: SLEEP_PLAYLIST }, (c) => {
+      api.createController(host, { width: "100%", height: 80, uri: uriRef.current }, (c) => {
         if (cancelled) return c.destroy?.();
         controllerRef.current = c;
         c.addListener("ready", () => onReady(true));

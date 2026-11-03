@@ -1,9 +1,9 @@
 import { Headphones, VolumeX } from "lucide-react";
 import { SpotifyPlayer } from "@/SpotifyPlayer";
 
-export const AudioCluster = ({ controllerRef, onPlayback, onReady, ready, audioOn, onAudio, playing, onWake }) => (
+export const AudioCluster = ({ controllerRef, initialUri, onPlayback, onReady, ready, audioOn, onAudio, playing, onWake }) => (
   <div className="audio-cluster" data-testid="audio-cluster" onPointerEnter={onWake}>
-    <SpotifyPlayer controllerRef={controllerRef} onPlayback={onPlayback} onReady={onReady} />
+    <SpotifyPlayer controllerRef={controllerRef} initialUri={initialUri} onPlayback={onPlayback} onReady={onReady} />
     <div className="audio-side">
       <button className="btn-audio" onClick={onAudio} disabled={!ready} data-active={audioOn} data-testid="audio-toggle" aria-label="Audio on or off">
         {audioOn ? <Headphones size={15} /> : <VolumeX size={15} />}
