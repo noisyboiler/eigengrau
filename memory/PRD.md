@@ -143,6 +143,10 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 - The hum sinks an octave lower over 40s, then a surprise: a soft heavenly chime arpeggio (random chord) while the hum swoops back up. Repeats every 45s (humSurprise.js)
 
 
+## Round 25 (Nov 2026)
+- Space now toggles the random acid sounds (303) on/off. It doesn't open the acid raid tab. MODE button still changes mode
+
+
 
 - Tested: iteration_22 frontend 100%
 

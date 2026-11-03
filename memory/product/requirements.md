@@ -153,3 +153,12 @@
 ## Round 24 (user's words)
 - "mix up the hum noise"
 - User's follow-up: "keep going lower then.suprise the listener". The hum slowly keeps sinking lower and lower in pitch, then surprises the listener (the surprise is the builder's choice), then starts again.
+
+## Round 25 (user's words)
+- "spacebar to turn random acid noise on and off"
+- Defaults unless the user says otherwise: Space now switches the random acid sounds (the 303 button) on and off instead of changing mode; the MODE button still changes mode. Pressing Space does not open the acid raid tab; only clicking the 303 button does.
+
+## Round 26 (user's words)
+- "every few minutes put warm beeeze effect over page" (a warm breeze effect that drifts across the whole page every few minutes, over any mode)
+- "allow sleep without acid"
+- Pending: clarifying with the user what this should change.

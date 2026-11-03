@@ -138,7 +138,7 @@ export const Stage = () => {
     const onKey = (e) => {
       wake();
       if (e.ctrlKey || e.metaKey || e.altKey || document.querySelector('[role="dialog"]')) return;
-      if (e.code === "Space") { e.preventDefault(); next(); }
+      if (e.code === "Space") { e.preventDefault(); if (!e.repeat) setAcidOn((a) => !a); }
     };
     const onBlur = () => setTimeout(() => {
       if (document.activeElement?.tagName === "IFRAME") document.activeElement.blur();
