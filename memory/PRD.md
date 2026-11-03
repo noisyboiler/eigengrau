@@ -156,7 +156,9 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 - After the crash, a soft generated lullaby (web audio, gain 0.05, 6s fade-in, 2 min) plays. Spotify can't be made soft
 
 ## Round 28 (Nov 2026)
-- Snake: 3 glowing purple dots alongside the pink food. Eating one grows the snake by 2 and plays a sound: a ping (50%) or a random one of boop/chirp/zap/bubble/sparkle/wobble (eatSounds.js). The snake hunts the nearest food
+- Snake: 3 glowing purple dots alongside the pink food. Eating one grows the snake by 2. The snake hunts the nearest food
+- Round 31: the only snake sound is a ping, played whenever the snake eats any dot (pink or purple). Random sounds removed
+- Round 32: every 2–4 min an orange pulsing dot appears. Eating it plays a scary noise (dissonant sinking saw drone, vibrato scream, noise rumble, ~3s) instead of the ping. While SLEEP is on it pings instead
 
 ## Round 29 (Nov 2026)
 - Mode list on the left (ModeList.js): every mode in italic serif, tap to jump straight to it, active mode in a gold pill. AFX is hidden until acid is unlocked. The MODE button stays. Mobile: a 2-column grid under the playlists. The acid popup moves to the top on mobile so it doesn't cover the list

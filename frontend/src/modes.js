@@ -1,5 +1,7 @@
 import { glow } from "@/vessels";
-import { playEatSound } from "@/eatSounds";
+import { playEatSound, playScarySound } from "@/eatSounds";
+import { humFlags } from "@/humSurprise";
+const orangeGap = () => 120000 + Math.random() * 120000;
 const PURPLE = 3;
 
 const TAU = Math.PI * 2;
@@ -96,7 +98,8 @@ const stepSnake = (s) => {
     crash(s);
     return;
   }
-  const target = [s.food, ...s.purple.filter((f) => f.x >= 0)].reduce((best, f) => {
+  if (!s.orange && performance.now() > s.nextOrange) s.orange = placeFood(s);
+  const target = [s.food, ...s.purple, s.orange].filter((f) => f && f.x >= 0).reduce((best, f) => {
     const d = Math.abs(head.x - f.x) + Math.abs(head.y - f.y);
     return d < best.d ? { f, d } : best;
   }, { f: s.food, d: Infinity }).f;
@@ -108,6 +111,15 @@ const stepSnake = (s) => {
   if (p.x === s.food.x && p.y === s.food.y) {
     s.snake.grow += 4;
     s.food = placeFood(s);
+    playEatSound();
+  }
+  if (s.orange && p.x === s.orange.x && p.y === s.orange.y) {
+    s.snake.grow += 3;
+    s.orange = null;
+    s.nextOrange = performance.now() + orangeGap();
+    window.__orangeEaten = (window.__orangeEaten || 0) + 1;
+    if (humFlags.quiet) playEatSound();
+    else playScarySound();
   }
   const pi = s.purple.findIndex((f) => f.x === p.x && f.y === p.y);
   if (pi >= 0) {
@@ -130,7 +142,10 @@ export const snake = {
     s.snake = newSnake(s.cols, s.rows);
     s.food = placeFood(s);
     s.purple = Array.from({ length: PURPLE }, () => placeFood(s));
+    s.orange = null;
+    s.nextOrange = performance.now() + orangeGap();
     window.__snakeCrash = () => crash(s);
+    window.__spawnOrange = () => { s.orange = placeFood(s); };
     window.__snakeState = s;
     return s;
   },
@@ -149,6 +164,16 @@ export const snake = {
     ctx.globalCompositeOperation = "source-over";
     ctx.fillStyle = "#ff4fd8";
     ctx.fillRect(fx - cell * 0.25, fy - cell * 0.25, cell * 0.5, cell * 0.5);
+    if (s.orange && s.orange.x >= 0) {
+      const ox2 = ox + (s.orange.x + 0.5) * cell, oy2 = oy + (s.orange.y + 0.5) * cell;
+      ctx.globalCompositeOperation = "lighter";
+      glow(ctx, ox2, oy2, cell * (1.4 + 0.5 * Math.abs(Math.sin(t * 7))), "24,100%,55%", 0.7);
+      ctx.globalCompositeOperation = "source-over";
+      ctx.fillStyle = "#ff7a00";
+      ctx.beginPath();
+      ctx.arc(ox2, oy2, cell * 0.34, 0, TAU);
+      ctx.fill();
+    }
     s.purple.forEach((pf, i) => {
       if (pf.x < 0) return;
       const px = ox + (pf.x + 0.5) * cell, py = oy + (pf.y + 0.5) * cell;

@@ -189,3 +189,11 @@
 - Aptos is a Microsoft font and isn't freely available to load on websites. So show Aptos for visitors who have it installed (e.g. Microsoft 365 users), with the closest similar font as a fallback for everyone else.
 - "add "mayday" mode that plays blistering harcore techno" (a new mode called "Mayday". While it's on, the site plays blistering hardcore techno made by the site itself, not copyrighted tracks. Visuals to match are the builder's choice. The SLEEP button silences it like other site sounds.)
 - User confirmed: Mayday is hidden until someone types "acid" (or taps the title 5 times), like AFX. This applies to the MODE button and the mode list on the left.
+
+## Round 31 (user's words)
+- "only ping if the snake eats a dot"
+- Meaning: in Snake mode, remove the random sounds (boop, chirp, zap, bubble, sparkle, wobble). The only sound is a ping, and it plays only when the snake eats a dot. Default: every dot it eats, pink or purple, pings.
+
+## Round 32 (user's words)
+- "every few minutes add an orange dot with a scary noise when it is easten"
+- Meaning: in Snake mode, every few minutes an orange dot appears. When the snake eats it, a scary noise plays instead of the ping. Pink and purple dots keep their ping.
