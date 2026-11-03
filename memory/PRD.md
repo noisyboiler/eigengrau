@@ -113,6 +113,25 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 - Acid secret is free again (no login or donation). Memory still needs Google login and the 50p donation
 - Tested: iteration_23 frontend 100%
 
+
+## Round 20 (Nov 2026)
+- Own Spotify control under the player: "play music"/"stop music" pill (green fill when playing), synced with Spotify's playback events
+- HUM and 303 are now on/off toggles: off = dashed grey + hollow LED + OFF badge; on = solid lime + pulsing LED + ON badge
+- Tested: iteration_24 frontend 100%
+
+
+## Round 21 (Nov 2026)
+- Invisible full-width 10px strip at the very bottom turns yellow on hover/tap and opens acidtechnoradio.dance in a new tab
+- Removed falling white floaters (Afterglow) and the droplets from the fish lips. Fish lips are now pale pink
+- Fuzzier circles (softer 4-stop glow gradient). Kaleidoscope dots are soft glows
+- "Sleepy heaven" theme: twilight indigo, italic Cormorant Garamond title, Mulish UI text, lavender/pearl/pale-gold controls, haloed MODE
+- Tested: iteration_25 frontend 100%
+
+## Round 22 (Nov 2026)
+- Hum tries to start on page open. If the browser blocks sound, a massive glowing "tap to start the hum" button appears in the centre (HumStartButton.js) and starts the hum
+- Tested: iteration_26 frontend 100%
+
+
 - Tested: iteration_22 frontend 100%
 
 ## Backlog

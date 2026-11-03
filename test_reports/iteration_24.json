@@ -1,0 +1,26 @@
+{
+  "summary": "Round 20 (clearer play/stop and toggle controls). Frontend tested with Playwright on the public URL; all 5 requested items pass. Music button [music-play-stop-button]: became enabled with 'PLAY MUSIC' and a lucide-play icon within about 2.5s of load. Clicking it switched to 'STOP MUSIC' with a lucide-square icon, green fill (rgb 30,215,96, dark text), data-playing=true and aria-pressed=true, and the Spotify iframe button changed to 'Pause'. Clicking again set 'PLAY MUSIC', data-playing=false and the iframe to 'Play'. Two full play/stop cycles were checked second by second and the state stayed stable. Sync is confirmed: pressing Spotify's own play/pause inside the iframe flipped our label to STOP and then back to PLAY. HUM and 303 AudioToggles: off state is a dashed rgba(255,255,255,.22) border, transparent LED, 'OFF' badge, data-active=false and aria-pressed=false. On state is solid #a3ff12 fill and border, dark LED with the at-pulse animation, 'ON' badge, data-active=true and aria-pressed=true. Both toggle both ways. Switching 303 on opened exactly 1 new tab at https://acidtechnoradio.dance/ and __acidRiffs went up. Switching it off opened no tab and the riffs stopped (2 -> 2 over 4s). Switching HUM on started 4 oscillators; switching it off stopped all 4. Layout at 1920x800 and 390x844: the music button and the Spotify login link sit on one row under the embed. No bounding-box overlaps between the embed, the button, the login link, the chips, MODE, the footer links and the title. scrollWidth equals viewport width in both sizes (1920 and 390). Regression: MODE click and Space cycle modes (eigengrau -> phosphenes -> kaleidoscope). Logged out, typing 'acid' shows rave-overlay with no gate, and typing 'memory' opens the gate at step=login. Footer links have the correct hrefs with target=_blank, and the story button opens its dialog.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Spotify embed after pausing (headless/free preview)", "issues": ["Spotify's own 'Listen to these tracks... Get Spotify' upsell dialog covers the embed after a pause and blocks the iframe's own play button. This comes from Spotify and is outside our control. Our music button keeps working underneath it (verified), which is a plus."]},
+      {"screen": "AudioToggle off state", "issues": ["Off text is #6b7280 on a 55% black pill over the canvas, which is fairly low contrast. It's still readable and the dashed outline makes the off state clear, so this is cosmetic only."]}
+    ]
+  },
+  "test_report_links": [],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "AudioCluster/SpotifyPlayer: onPlayback and onReady are the stable setState functions, so the controller isn't re-created. This is fine.",
+    "The 'loading music' state is only visible briefly because the embed was ready within about 2.5s. The code path (disabled + label) is correct.",
+    "The HUD idle fade sets pointer-events so that the canvas catches clicks when the HUD is idle. This is expected, but tests must move the mouse before each click."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A (skipped)", "frontend": "100%"},
+  "test_credentials": "Not needed (logged-out flows only).",
+  "seed_data_creation": "None",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Round 20 verified. Move the mouse to a new spot before every click (the HUD fades and the canvas catches clicks). Spotify iframe: frame_locator('[data-testid=spotify-embed] iframe').locator('[data-testid=play-pause-button]'); its aria-label is Play/Pause. After the first pause, Spotify's upsell [role=dialog] blocks the iframe button. Mode button testid is mode-button. Hum can be checked by patching OscillatorNode.prototype.start/stop in an init script."
+}

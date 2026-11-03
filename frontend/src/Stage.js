@@ -3,6 +3,7 @@ import { ArrowUpRight, Volume2, VolumeX, Zap } from "lucide-react";
 import { playRandomNoise } from "@/noise";
 import { ACID_RAID_URL, INSOMNIA_HELP_URL } from "@/config";
 import { AudioCluster } from "@/AudioCluster";
+import { AudioToggle } from "@/AudioToggle";
 import { RaveModeButton } from "@/RaveModeButton";
 import { SecretLink, useSecret } from "@/SecretLink";
 import { PlaylistPanel } from "@/PlaylistPanel";
@@ -12,6 +13,8 @@ import { EFFECTS } from "@/effects";
 import { useCanvasEffect } from "@/useCanvasEffect";
 import { pointer, rave } from "@/vessels";
 import { useHum } from "@/useHum";
+import { getAudio } from "@/audio";
+import { HumStartButton } from "@/HumStartButton";
 import { useAcidSounds } from "@/useAcidSounds";
 import { useMemory } from "@/useMemory";
 import { api, useAuth } from "@/auth";
@@ -55,6 +58,21 @@ export const Stage = () => {
   useCanvasEffect(canvasRef, effect, pressureRef, speedRef);
   useHum(hum);
   useAcidSounds(acidOn);
+  const [humBlocked, setHumBlocked] = useState(false);
+  useEffect(() => {
+    const { ctx } = getAudio();
+    const sync = () => {
+      const running = ctx.state === "running";
+      setHumBlocked(!running);
+      if (!running) return;
+      setHum(true);
+      ctx.removeEventListener("statechange", sync);
+    };
+    const t = setTimeout(sync, 400);
+    ctx.addEventListener("statechange", sync);
+    return () => { clearTimeout(t); ctx.removeEventListener("statechange", sync); };
+  }, []);
+  const startHum = () => { getAudio(); setHum(true); setHumBlocked(false); };
   const memory = useMemory(canvasRef);
   const auth = useAuth();
   const [gate, setGate] = useState(null);
@@ -158,6 +176,7 @@ export const Stage = () => {
         <div className="memory-indicator" data-testid="memory-indicator"><span className="rec-dot" /> {memory.left}</div>
       )}
       <SecretGate state={gate} user={auth.user} onOpenChange={(o) => !o && setGate(null)} />
+      {humBlocked && <HumStartButton onStart={startHum} />}
 
       {effect.id === "afx" && (
         <a className="afx-link" href={ACID_RAID_URL} target="_blank" rel="noopener noreferrer" data-testid="afx-acid-raid-link">
@@ -178,12 +197,10 @@ export const Stage = () => {
         <h1 className="label-name title-main" data-testid="main-title" {...triggers.titleProps}>Eigengrau</h1>
         <div className="bottom-right">
           <div className="bottom-chips">
-            <button className="chip chip-hum" onClick={() => setHum((h) => !h)} data-active={hum} data-testid="hum-button" aria-label="Hum forever">
-              {hum ? <Volume2 size={14} /> : <VolumeX size={14} />} hum
-            </button>
-            <button className="chip chip-hum" onClick={() => { if (!acidOn) window.open(ACID_RAID_URL, "_blank", "noopener,noreferrer"); setAcidOn(!acidOn); }} data-active={acidOn} data-testid="acid-sounds-button" aria-label="Random acid sounds">
-              <Zap size={14} /> 303
-            </button>
+            <AudioToggle on={hum} onClick={() => setHum((h) => !h)} testId="hum-button" ariaLabel="Hum forever"
+              icon={hum ? <Volume2 size={14} /> : <VolumeX size={14} />} label="hum" />
+            <AudioToggle on={acidOn} testId="acid-sounds-button" ariaLabel="Random acid sounds" icon={<Zap size={14} />} label="303"
+              onClick={() => { if (!acidOn) window.open(ACID_RAID_URL, "_blank", "noopener,noreferrer"); setAcidOn(!acidOn); }} />
             <RaveModeButton onClick={next} />
           </div>
           <AudioCluster controllerRef={spotifyRef} initialUri={activeUri} onWake={() => setIdle(false)} />
@@ -198,6 +215,7 @@ export const Stage = () => {
           </div>
         </div>
       </footer>
+      <a className="acid-strip" href={ACID_RAID_URL} target="_blank" rel="noopener noreferrer" aria-label="acid raid" data-testid="acid-strip-link" />
     </main>
   );
 };

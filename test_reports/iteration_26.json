@@ -1,0 +1,25 @@
+{
+  "summary": "Round 22 (hum autoplay with a big play-button fallback), frontend only. I ran standalone Playwright scripts on the public URL, with an init script that counts OscillatorNode.start calls and keeps a handle on the AudioContext. All 6 requested items pass. (1) Autoplay blocked (--autoplay-policy=document-user-activation-required): at 0.3s and at 1.5s, [hum-start-button] is present, the AudioContext is 'suspended', no oscillators have started, and HUM reads off. On desktop the button is 360x360, centred at x=780-1140 and y=274-634, and it is the top element at its centre. It stays visible while the stage has the is-idle class. Clicking it removes it, HUM reads on, 4 oscillators start (3 hum voices + 1 LFO), and the context is 'running'. (2) Autoplay allowed (--autoplay-policy=no-user-gesture-required): the context runs, 4 oscillators start, and HUM reads on. I polled 10 times over 2s and the big button never appeared. (3) Mobile 390x844, blocked: the big button is 242x242 at (74,183). The title is at y=526 and HUM/MODE at y=602, so nothing overlaps. Pressing the small [hum-button] turned HUM on, started 4 oscillators, set the context to running and removed the big button. (4) After the hum started, turning HUM off stayed off for 2.5s+. Further interactions (Space, music) did not turn it back on, the big button did not come back, and no new oscillators were created. (5) The only console errors were the expected 401s from /auth/me. (6) Regression: Space cycles all 10 modes and wraps. Music: play music -> stop music -> play music. The 303 button opened acidtechnoradio.dance in a new tab, and 303 off works. The acid strip is 10px high at the bottom edge with the correct href.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Desktop, blocked state", "issues": ["Low confidence: in the headless screenshot, a faint darker square (about 415px) shows behind the circular glow of .hum-start. This could be a compositing artefact of the large box-shadow plus the hum-breathe animation in software rendering. Worth checking in a real browser."]}
+    ]
+  },
+  "test_report_links": ["/app/tests/round22_hum.py", "/app/tests/round22_regress.py"],
+  "action_items": [
+    "Optional (product decision): while autoplay is blocked, any interaction that calls getAudio() also unlocks the context, and the Stage statechange sync then turns HUM on automatically. In testing, a visitor whose first action was the 303 toggle got the hum as well (final HUM=on, oscillators=5). This fits 'start hum if user allows', but it may surprise someone who only wanted the 303."
+  ],
+  "critical_code_review_comments": [
+    "Stage.js humBlocked effect: there is no ordering problem with the 400ms setTimeout check. The statechange listener is removed once the context is running, so turning HUM off later is respected. That is correct.",
+    "audio.js keepAlive resumes on every 'suspended' statechange. This is fine, but it means the hum cannot be paused by suspending the context. This is not a current requirement."
+  ],
+  "updated_files": ["/app/tests/round22_hum.py", "/app/tests/round22_regress.py"],
+  "success_rate": {"backend": "N/A", "frontend": "100%"},
+  "seed_data_creation": "none",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Run the scripts with /usr/local/bin/python3 (it has Playwright). round22_regress.py imports round22_hum, which also runs that script's main. Testids: hum-start-button, hum-button, hum-button-state (text 'on'/'off'), acid-sounds-button (text '303on'/'303off'), music-play-stop-button/label, mode-button. Mode id is in localStorage 'closed-eyes-settings'.effectId. Space does not unlock audio. The 303 toggle does, and it auto-starts the hum."
+}

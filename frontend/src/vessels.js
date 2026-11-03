@@ -2,12 +2,14 @@ const TAU = Math.PI * 2;
 const rand = (a, b) => a + Math.random() * (b - a);
 
 export const glow = (ctx, x, y, r, color, alpha) => {
-  const g = ctx.createRadialGradient(x, y, 0, x, y, r);
-  g.addColorStop(0, `hsla(${color},${alpha})`);
+  const g = ctx.createRadialGradient(x, y, 0, x, y, r * 1.25);
+  g.addColorStop(0, `hsla(${color},${alpha * 0.85})`);
+  g.addColorStop(0.3, `hsla(${color},${alpha * 0.6})`);
+  g.addColorStop(0.65, `hsla(${color},${alpha * 0.2})`);
   g.addColorStop(1, `hsla(${color},0)`);
   ctx.fillStyle = g;
   ctx.beginPath();
-  ctx.arc(x, y, r, 0, TAU);
+  ctx.arc(x, y, r * 1.25, 0, TAU);
   ctx.fill();
 };
 
@@ -129,15 +131,12 @@ const drawLips = (ctx, f, mx, my, mr, open, t, alpha, dir) => {
   const hh = mr * (0.25 + open * 0.75) * 0.45;
   const sag = mr * 0.12 * (1 + Math.sin(t * 0.9 + f.ph));
   const wob = Math.sin(t * 2.6 + f.ph) * mr * 0.04;
-  const lip = "352,72%,60%";
+  const lip = "350,90%,82%";
   const a = Math.min(0.6, alpha * 3.2);
   ctx.globalCompositeOperation = "lighter";
   blob(ctx, mx + dir * mr * 0.05, my - hh - mr * 0.08 + wob, mr * 0.62, mr * 0.28, lip, a);
   blob(ctx, mx + dir * mr * 0.1, my + hh + mr * 0.14 + sag, mr * 0.72, mr * 0.38 + sag * 0.4, lip, a * 1.1);
   glow(ctx, mx + dir * mr * 0.25, my + hh + mr * 0.05 + sag, mr * 0.12, "0,0%,100%", a * 0.9);
-  const ph = (t * 0.3 + f.ph) % 1;
-  const dy = my + hh + mr * 0.45 + sag + ph * f.size * 0.9;
-  blob(ctx, mx + dir * mr * 0.15, dy, mr * 0.09, mr * 0.13, "200,60%,75%", a * (1 - ph));
 };
 
 const steer = (f, k) => {

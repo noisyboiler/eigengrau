@@ -1,0 +1,21 @@
+{
+  "summary": "Round 21 frontend-only test with Playwright on the public URL. All 5 requested items pass. (1) The acid strip [acid-strip-link] is an <a> at the very bottom, full width and 10px high: x=0, y=790-800 at 1920x800 and y=834-844 at 390x844. It links to https://acidtechnoradio.dance/ with target=_blank. Its opacity is 0 at rest and 1 on hover, with background rgb(255,230,0). It is the top element at the bottom edge, and it stays present and visible while the HUD is idle (stage has the is-idle class). A click on desktop and a click/tap at 390px each opened a new tab at acidtechnoradio.dance. It does not overlap any footer link: the footer ends at y=760 on desktop and y=804 on mobile. (2) Afterglow (localStorage effectId 'afterglow') shows only soft drifting colour blobs and no falling white threads; its code now draws only 3 glows. Fish and fat-fish show no droplets. drawLips uses hsl(350,90%,82%), which looks pale pink in the screenshots. (3) glow() now has a 4-stop gradient out to 1.25r, and the blobs look fuzzy. All 10 modes are visible. Canvas max luminance is 255 in the colour modes. Eigengrau is the dimmest (avg 42, max 86), as its grey-noise design intends. (4) Theme: body is rgb(18,15,42), the title 'Eigengrau' is italic Cormorant Garamond with a lavender 28px glow, and the stage font is Mulish (both fonts load per document.fonts.check). HUM/303 off: dashed border with an OFF badge. On: pale gold rgb(255,231,163), solid border, ON badge. The music button is lavender rgb(201,184,255), and MODE has the sh-halo animation. No bounding-box overlaps between the HUD elements at either size, and scrollWidth equals the viewport width. (5) Regression: Space cycles eigengrau -> phosphenes -> kaleidoscope -> afterglow -> fish -> fat-fish -> microdot -> snake -> worm -> afx and wraps back to eigengrau, with no page errors. The only console errors are expected 401s from /auth/me while logged out. Music: PLAY MUSIC -> STOP MUSIC (data-playing=true) -> PLAY MUSIC. HUM on/off works. 303 on opens 1 tab at acidtechnoradio.dance, and 303 off works. Footer hrefs (acid raid, NHS insomnia) are correct with _blank. The story dialog opens and closes with Esc. Typing 'acid' shows rave-overlay. Typing 'memory' while logged out opens secret-gate-dialog at data-step=login.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Secret gate dialog", "issues": ["The gate-btn ('LOG IN WITH GOOGLE') still renders in JetBrains Mono even though .gate-btn is in the Mulish list of the Sleepy heaven block. A more specific or later rule overrides it. This is a small style mismatch with the new theme."]},
+      {"screen": "Eigengrau mode", "issues": ["This is the dimmest mode: canvas max luminance 86, with only faint sparks. That is in keeping with the grey-noise concept, but the sparks could be a little brighter if the user wants every mode clearly visible."]}
+    ]
+  },
+  "test_report_links": [],
+  "action_items": ["Optional: make .gate-btn use Mulish in the Sleepy heaven theme (raise selector specificity)."],
+  "critical_code_review_comments": ["The acid strip relies on .stage being position:relative/fixed; it is correct now. It is an empty anchor with aria-label='acid raid', which is fine for a11y."],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A", "frontend": "100%"},
+  "seed_data_creation": "none",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Round 21 verified. Mode ids are stored in localStorage 'closed-eyes-settings' {effectId}. [main-title] always says 'Eigengrau' (the app title), not the mode name. The HUD fades after 3s idle, so move the mouse before clicks. Logged-out 401s on /auth/me are expected."
+}

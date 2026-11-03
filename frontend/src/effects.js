@@ -109,10 +109,9 @@ const kaleidoscope = {
         ctx.moveTo(d, 0);
         ctx.lineTo(d * 0.6, d * Math.tan(Math.PI / s.seg) * 0.6);
         ctx.stroke();
-        ctx.fillStyle = `hsla(${(hue + 120) % 360},90%,65%,${a * 0.6})`;
-        ctx.beginPath();
-        ctx.arc(d * 0.85, d * 0.12, 2 + (d / R) * 8, 0, TAU);
-        ctx.fill();
+        ctx.globalCompositeOperation = "lighter";
+        glow(ctx, d * 0.85, d * 0.12, 6 + (d / R) * 18, `${(hue + 120) % 360},90%,65%`, a * 0.45);
+        ctx.globalCompositeOperation = "lighter";
       }
       ctx.restore();
     }
@@ -122,17 +121,12 @@ const kaleidoscope = {
 
 const afterglow = {
   id: "afterglow",
-  name: "Afterglow & Floaters",
-  subtitle: "Ghost images and drifting vitreous threads",
-  init(w, h) {
-    return {
-      floaters: Array.from({ length: 7 }, () => ({
-        x: rand(0, w), y: rand(0, h), len: Math.floor(rand(6, 18)),
-        size: rand(3, 8), ph: rand(0, TAU), vy: rand(0.1, 0.4),
-      })),
-    };
+  name: "Afterglow",
+  subtitle: "Ghost images that linger behind the eyelids",
+  init() {
+    return {};
   },
-  draw(ctx, w, h, t, s, p, k) {
+  draw(ctx, w, h, t, s, p) {
     fade(ctx, w, h, 0.08);
     ctx.globalCompositeOperation = "lighter";
     const hue = (180 + t * 15) % 360;
@@ -147,20 +141,6 @@ const afterglow = {
       glow(ctx, 0, 0, bh * (0.6 + i * 0.25), `${(hue + i * 40) % 360},70%,55%`, a * 4);
       ctx.restore();
     }
-    s.floaters.forEach((f) => {
-      f.y += f.vy * k;
-      f.x += Math.sin(t * 0.4 + f.ph) * 0.3 * k;
-      if (f.y > h + 100) f.y = -100;
-      for (let k = 0; k < f.len; k++) {
-        const px = f.x + Math.sin(k * 0.6 + t * 0.5 + f.ph) * 14 + k * 4;
-        const py = f.y + k * f.size * 0.9;
-        ctx.strokeStyle = "rgba(220,230,255,0.06)";
-        ctx.lineWidth = 1.5;
-        ctx.beginPath();
-        ctx.arc(px, py, f.size, 0, TAU);
-        ctx.stroke();
-      }
-    });
   },
 };
 

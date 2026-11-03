@@ -124,3 +124,22 @@
   - Make the acid secret free again: no Google login or donation needed for the acid secret. Memory still needs login and the 50p donation.
   - The "303" button also opens the link, and still plays the acid sounds.
 - Link text: "acid raid". Opens https://acidtechnoradio.dance/ in a new tab.
+
+## Round 20 (user's words)
+- "stop and play buttom is not clesar enough"
+- User's answer: all of them are unclear: the Spotify player's play/pause, the HUM button and the 303 button.
+- The Spotify player's own buttons are drawn inside Spotify's player and can't be restyled, so add a clear play/stop control of our own for the Spotify music next to the player.
+- Make HUM and 303 obviously on or off at a glance.
+- The user skipped how it should look, so the look is the builder's choice.
+
+## Round 21 (user's words)
+- "add full width small buttonm on bottom pf site to https://acidtechnoradio.dance/ and make it yellow and invisible"
+- Default interpretation unless the user says otherwise: a thin, full-width strip along the very bottom of the site that is invisible until the mouse hovers over it (or it's tapped on a phone), then shows yellow. Clicking it opens https://acidtechnoradio.dance/ in a new tab.
+- "remove falling whjite wworms" (probably the pale drifting threads/floaters, e.g. in Afterglow & Floaters, or the pale droplets dripping from fish lips; remove whatever shows as falling white worm-like shapes)
+- "make circles moer fuzzy" (the round colour blobs/dots drifting in the modes)
+- "make fish lips lighter" (the pink lips on the yellow fish)
+- "make the theme "sleepy heaven"" (the overall look and feel of the site: buttons, links, colours and fonts around the visuals. Default unless the user says otherwise: keep the name Eigengrau and change only the look)
+
+## Round 22 (user's words)
+- "start "hum" instantly if user alloqs else put massive play buttoon somewhere you choose"
+- Meaning: when the page opens, try to start the hum straight away. If the browser blocks sound until the visitor interacts, show a massive play button (placement is the builder's choice) that starts the hum when pressed.
