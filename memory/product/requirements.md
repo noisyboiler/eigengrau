@@ -97,3 +97,4 @@
 - "add snake mode"
 - "add worm mode"
 - "add cocktail mode"
+- Not yet specified by the user: how often the loud noise plays and what the new modes look like. Builder's choice.

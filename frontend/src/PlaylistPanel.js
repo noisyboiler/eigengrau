@@ -53,7 +53,7 @@ export const PlaylistPanel = ({ activeUri, onPlay }) => {
     setBusy(false);
     if (!meta) return setError("Couldn't find that on Spotify");
     const item = { uri, ...meta };
-    persist([item, ...saved.filter((p) => p.uri !== uri)]);
+    if (uri !== DEFAULT.uri) persist([item, ...saved.filter((p) => p.uri !== uri)]);
     setText("");
     onPlay(uri);
   };

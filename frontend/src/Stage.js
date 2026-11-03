@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowUpRight, Eye, Volume2, VolumeX } from "lucide-react";
+import { ArrowUpRight, Volume2, VolumeX } from "lucide-react";
+import { playRandomNoise } from "@/noise";
 import { INSOMNIA_HELP_URL } from "@/config";
 import { AudioCluster } from "@/AudioCluster";
 import { RaveModeButton } from "@/RaveModeButton";
@@ -33,6 +34,16 @@ export const Stage = () => {
   const [index, setIndex] = useState(loadIndex);
   const [idle, setIdle] = useState(false);
   const [hum, setHum] = useState(false);
+  const [isFull, setIsFull] = useState(false);
+  const toggleFull = () => {
+    const p = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.();
+    p?.catch(() => {});
+  };
+  useEffect(() => {
+    const onFs = () => setIsFull(!!document.fullscreenElement);
+    document.addEventListener("fullscreenchange", onFs);
+    return () => document.removeEventListener("fullscreenchange", onFs);
+  }, []);
   const [activeUri, setActiveUri] = useState(() => localStorage.getItem(URI_KEY) || SLEEP_PLAYLIST);
   const effect = EFFECTS[index];
   const secret = useSecret();
@@ -109,20 +120,9 @@ export const Stage = () => {
       {secret.open && <SecretLink onClose={secret.close} />}
 
       <header className="hud hud-top">
-        <div className="hud-top-left">
-          <span className="brand" data-testid="app-title" onClick={secret.tapLogo}><Eye size={14} /> Eigengrau</span>
-          <AudioCluster controllerRef={spotifyRef} initialUri={activeUri} onWake={() => setIdle(false)} />
-        </div>
-        <div className="hud-top-right">
-          <button className="chip chip-hum chip-memory" onClick={memory.record} disabled={!memory.supported || memory.recording}
-            data-recording={memory.recording} data-testid="memory-button" aria-label="Record a 23 second memory">
-            <span className="rec-dot" /> {memory.recording ? `memory ${memory.left}` : "memory"}
-          </button>
-          <button className="chip chip-hum" onClick={() => setHum((h) => !h)} data-active={hum} data-testid="hum-button" aria-label="Hum forever">
-            {hum ? <Volume2 size={14} /> : <VolumeX size={14} />} hum
-          </button>
-          <RaveModeButton onClick={next} />
-        </div>
+        <button className="fs-link" onClick={toggleFull} data-testid="fullscreen-link">
+          {isFull ? "exit full screen" : "full screen"}
+        </button>
       </header>
 
       <div className="hud hud-playlists">
@@ -130,12 +130,25 @@ export const Stage = () => {
       </div>
 
       <footer className="hud hud-bottom">
-        <h1 className="label-name title-main" data-testid="main-title">Eigengrau</h1>
-        <div className="footer-links">
-          <SleepStory />
-          <a className="help-link" href={INSOMNIA_HELP_URL} target="_blank" rel="noopener noreferrer" data-testid="insomnia-help-link">
-            Can't sleep? NHS insomnia help <ArrowUpRight size={12} />
-          </a>
+        <h1 className="label-name title-main" data-testid="main-title" onClick={secret.tapLogo}>Eigengrau</h1>
+        <div className="bottom-right">
+          <div className="bottom-chips">
+            <button className="chip chip-hum chip-memory" onClick={memory.record} disabled={!memory.supported || memory.recording}
+              data-recording={memory.recording} data-testid="memory-button" aria-label="Record a 23 second memory">
+              <span className="rec-dot" /> {memory.recording ? `memory ${memory.left}` : "memory"}
+            </button>
+            <button className="chip chip-hum" onClick={() => setHum((h) => !h)} data-active={hum} data-testid="hum-button" aria-label="Hum forever">
+              {hum ? <Volume2 size={14} /> : <VolumeX size={14} />} hum
+            </button>
+            <RaveModeButton onClick={next} />
+          </div>
+          <AudioCluster controllerRef={spotifyRef} initialUri={activeUri} onWake={() => setIdle(false)} />
+          <div className="footer-links">
+            <SleepStory onClose={playRandomNoise} />
+            <a className="help-link" href={INSOMNIA_HELP_URL} target="_blank" rel="noopener noreferrer" data-testid="insomnia-help-link">
+              Can't sleep? NHS insomnia help <ArrowUpRight size={12} />
+            </a>
+          </div>
         </div>
       </footer>
     </main>

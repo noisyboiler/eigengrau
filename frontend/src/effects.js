@@ -1,5 +1,6 @@
 import { glow, makeFish, moveFish, drawFish, spawnFatFish, moveFatFish, drawFatFish } from "@/vessels";
 import { microdot } from "@/microdot";
+import { snake, worm, cocktail } from "@/modes";
 
 const rand = (a, b) => a + Math.random() * (b - a);
 const TAU = Math.PI * 2;
@@ -200,4 +201,4 @@ const fatFish = {
   },
 };
 
-export const EFFECTS = [eigengrau, phosphenes, kaleidoscope, afterglow, fish, fatFish, microdot];
+export const EFFECTS = [eigengrau, phosphenes, kaleidoscope, afterglow, fish, fatFish, microdot, snake, worm, cocktail];

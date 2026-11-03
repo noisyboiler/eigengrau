@@ -1,0 +1,29 @@
+{
+  "summary": "Round 16 frontend test with Playwright (desktop 1920x800, mobile 390x844). HEADER: header.hud-top holds only one element, fullscreen-link ('FULL SCREEN'). Clicking it entered fullscreen (document.fullscreenElement was set) and the label changed to 'EXIT FULL SCREEN'; clicking again changed it back. No errors. app-title count is 0. SECRET: 5 taps on main-title show secret-link and rave-overlay, which go away after 10s; typing 'acid' also shows secret-link. BOTTOM LAYOUT desktop: main-title bottom-left at (40,680); memory, hum and MODE in a row at the bottom right (y 605-640); Spotify iframe (1479-1779, y 652-732) with spotify-login-link next to it on the right (1787, y 684), not below it; then sleep-story-button and insomnia-help-link at y 744. The playlist panel (y 80-230) does not overlap the bottom block. scrollWidth 1920. Mobile: title at y 549, chips at y 627 (memory at the left, hum in the middle, mode at the right), iframe at 674-754, spotify-login at 762, story and help links at 789. The overlap check over all elements finds 0 overlaps, both idle and while recording, and scrollWidth is 390. The memory/app-title overlap from iteration 19 is fixed. LOUD NOISE: closed the 'sleepless patience' dialog 9 times (3 each via Escape, the X button and an outside click). Every close set window.__lastNoise. The sequence was alarm, boom, alarm, static, horn, siren, alarm, crash, static, so all 6 types appeared. AudioContext state was 'running' and there were no errors. MODES: from a cleared localStorage, 7 MODE clicks reach snake; Space then goes to worm, cocktail, and wraps to eigengrau (10 modes). Screenshots 2s apart show each mode animating. Snake: a neon-green grid snake moves and grows (4 segments to about 12) toward pink food. Worm: pink segmented worms that change shape between frames on dark speckled soil. Cocktail: a martini glass that sways, with orange-to-yellow liquid that shifts colour, a wavy surface, rising bubbles, a cherry on a pick, a lemon wheel and a bokeh background. REGRESSIONS: hum toggles true/false. Memory (on mobile, hum on, noise triggered during recording) downloaded eigengrau-memory-*.webm, 4.58MB. Playlist add works. One console error: adding the URL of the built-in Sleep playlist (37i9dQZF1DWZd79rJ6a7lp) creates a second 'Sleep' row and a React duplicate-key warning.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "PlaylistPanel", "issue": "Adding the built-in Sleep playlist URL (spotify:playlist:37i9dQZF1DWZd79rJ6a7lp) adds a duplicate 'Sleep' row next to the DEFAULT entry. React logs 'Encountered two children with the same key'. The cause is that add() only removes duplicates from `saved` (line 56) and never checks DEFAULT.uri, and line 83 uses key={p.uri}.", "selector": "[data-testid=playlist-item-37i9dQZF1DWZd79rJ6a7lp]", "priority": "LOW"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Desktop bottom-right", "issues": ["spotify-login-link sits next to the Spotify iframe on the right, not below it as the request described. It does not overlap anything, so this is cosmetic or a matter of intent."]},
+      {"screen": "Snake / worm / cocktail modes", "issues": ["The faint yellow and red glow-fish vessels from the shared vessel layer still render behind these new modes. This may be intended, but it muddies the clean neon snake grid."]}
+    ]
+  },
+  "test_report_links": [],
+  "action_items": [
+    "PlaylistPanel: skip (or show 'already added' for) a URI that matches DEFAULT.uri, so the built-in Sleep playlist cannot be added twice and the duplicate-key warning goes away.",
+    "Optional: put spotify-login-link below the iframe on desktop if that layout was intended."
+  ],
+  "critical_code_review_comments": [
+    "noise.js: there is no rate-limit. Opening and closing the dialog quickly stacks several loud sounds at gain 0.7 through a compressor that is created for each sound. Consider a short cooldown.",
+    "noise.js: getAudio() is called on dialog close (a user gesture), so the context resumes. That is fine. The setTimeout disconnect of g runs after osc.stop, and that is also fine."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A", "frontend": "97%"},
+  "seed_data_creation": "none",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Header has only fullscreen-link. 5 taps on main-title trigger the secret. Modes order: eigengrau, phosphenes, kaleidoscope, afterglow, fish, fat-fish, microdot, snake, worm, cocktail. The HUD idles after 3s; when it is idle the canvas intercepts clicks, so call mouse.move before every click. Noise type is in window.__lastNoise. To capture the AudioContext, use add_init_script and subclass window.AudioContext."
+}

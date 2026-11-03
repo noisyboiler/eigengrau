@@ -86,6 +86,13 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 - Limitation: Spotify audio and the CSS overlays (vignette, grain, rave tint) aren't in the recording; Spotify's player is cross-origin and DRM-protected
 - Phones: the chip row (memory/hum/MODE) sits on the top line, the Spotify player below it, then the login link and the "Eigengrau" logo; the memory chip has a fixed width with tabular digits so the countdown doesn't shift the layout
 
+## Round 16 (2026-11)
+- Header shows only a "full screen" link (top right; label switches to "exit full screen"). The top logo is removed; the 5-tap secret moved to the big "Eigengrau" H1
+- Bottom right now holds memory/hum/MODE chips, the Spotify player plus login link, and the story/NHS links. The playlists box stays at the right (top 5rem)
+- Closing the "sleepless patience" popup (X, Esc or outside click) plays a random loud noise EVERY time, picked from horn, siren, crash, boom, alarm and static (Web Audio, compressed, through the shared output so memory recordings capture it)
+- New modes 08 Snake (auto-playing neon grid snake that hunts pink food and grows), 09 Worm (pink segmented earthworms with peristaltic wriggle over dark soil), 10 Cocktail (swaying martini glass with colour-cycling liquid, wave surface, rising bubbles, cherry on a pick, lemon wheel, lounge bokeh)
+- Follow-ups: the loud noise has a 1s cooldown so rapid open/close can't stack blasts; the built-in Sleep playlist can't be added twice; the Spotify login link sits below the player
+
 ## Backlog
 - P2: devicePixelRatio support for retina sharpness
 - P2: mouse/touch-reactive effects, speed/intensity sliders
