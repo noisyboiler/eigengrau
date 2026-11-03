@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowUpRight, Moon, Volume2, VolumeX, Zap } from "lucide-react";
 import { WarmBreeze } from "@/WarmBreeze";
+import { ModeList } from "@/ModeList";
 import { startLullaby } from "@/lullaby";
 import { SleepFade, SleepPicker } from "@/SleepFade";
 import { humFlags } from "@/humSurprise";
@@ -13,13 +14,14 @@ import { SecretLink, useSecret } from "@/SecretLink";
 import { PlaylistPanel } from "@/PlaylistPanel";
 import { SleepStory } from "@/SleepStory";
 import { SLEEP_PLAYLIST } from "@/SpotifyPlayer";
-import { EFFECTS } from "@/effects";
+import { EFFECTS, ACID_MODES } from "@/effects";
 import { useCanvasEffect } from "@/useCanvasEffect";
 import { pointer, rave } from "@/vessels";
 import { useHum } from "@/useHum";
 import { getAudio } from "@/audio";
 import { HumStartButton } from "@/HumStartButton";
 import { useAcidSounds } from "@/useAcidSounds";
+import { useMayday } from "@/mayday";
 import { useMemory } from "@/useMemory";
 import { api, useAuth } from "@/auth";
 import { SecretGate } from "@/SecretGate";
@@ -31,7 +33,7 @@ const URI_KEY = "closed-eyes-active-uri";
 const loadIndex = () => {
   try {
     const id = JSON.parse(localStorage.getItem(EFFECT_KEY))?.effectId;
-    return id === "afx" ? 0 : Math.max(0, EFFECTS.findIndex((e) => e.id === id));
+    return ACID_MODES.includes(id) ? 0 : Math.max(0, EFFECTS.findIndex((e) => e.id === id));
   } catch {
     return 0;
   }
@@ -68,6 +70,7 @@ export const Stage = () => {
   useCanvasEffect(canvasRef, effect, pressureRef, speedRef);
   useHum(hum);
   useAcidSounds(acidOn);
+  useMayday(effect.id === "mayday" && acidUnlocked);
   const [humBlocked, setHumBlocked] = useState(false);
   useEffect(() => {
     const { ctx } = getAudio();
@@ -143,7 +146,7 @@ export const Stage = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sleep]);
   useEffect(() => {
-    if (!acidUnlocked && effect.id === "afx") setIndex(0);
+    if (!acidUnlocked && ACID_MODES.includes(effect.id)) setIndex(0);
   }, [acidUnlocked, effect.id]);
   useEffect(() => {
     localStorage.setItem(EFFECT_KEY, JSON.stringify({ effectId: effect.id }));
@@ -151,7 +154,7 @@ export const Stage = () => {
 
   const next = useCallback(() => setIndex((i) => {
     let n = (i + 1) % EFFECTS.length;
-    if (!acidRef.current && EFFECTS[n].id === "afx") n = (n + 1) % EFFECTS.length;
+    while (!acidRef.current && ACID_MODES.includes(EFFECTS[n].id)) n = (n + 1) % EFFECTS.length;
     return n;
   }), []);
 
@@ -237,9 +240,10 @@ export const Stage = () => {
       <div className="hud hud-playlists">
         <PlaylistPanel activeUri={activeUri} onPlay={playUri} />
       </div>
+      <ModeList activeId={effect.id} showAcid={acidUnlocked} onSelect={setIndex} />
 
       <footer className="hud hud-bottom">
-        <h1 className="label-name title-main" data-testid="main-title" {...triggers.titleProps}>Sleepy Heaven</h1>
+        <h1 className="label-name title-main" data-testid="main-title" {...triggers.titleProps}>sleep site</h1>
         <div className="bottom-right">
           {sleepPick && !sleep && <SleepPicker onPick={(m) => { setSleepMins(m); setSleepPick(false); }} onCancel={() => setSleepPick(false)} />}
           <div className="bottom-chips">

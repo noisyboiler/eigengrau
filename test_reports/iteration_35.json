@@ -1,0 +1,28 @@
+{
+  "summary": "Round 30, frontend only. Everything requested passes. Title/rename: document.title and main-title both read 'sleep site'. Title font-style is normal (no italic). Computed font-family on the title, MODE button, hum button, mode-list items and the story dialog plus its text is 'Aptos, \"Aptos Display\", Figtree, \"Segoe UI\", sans-serif'. document.fonts.check('300 48px Figtree') is true. Locked state: no mode-list-item-mayday or afx (10 items). The MODE cycle over 13 clicks skips afx and mayday. localStorage effectId 'mayday' loads as eigengrau. Typing 'acid' unlocks 12 items with mayday last. Five taps on the title also unlock. Clicking Mayday sets effect-flash to 'mayday' and window.__maydayOn to true. The canvas shows hazard stripes, red bars and MAYDAY text (screenshot). Hooked OscillatorNode/AudioBufferSourceNode.start calls: 87 sources in 2s (66 osc, 21 buffer), with buffer start-time deltas of 0.0833s, i.e. 16ths at 180 BPM. Unlocked, MODE also reaches mayday. Leaving via MODE: __maydayOn goes false and 0 new sources are scheduled over 1.5s. Leaving via a list click (snake): false, with 3 sources from snake eat sounds and none from mayday. SLEEP then sleep-pick-20 while in mayday: falls back to eigengrau, __maydayOn false, 0 new sources, mayday and afx hidden. Typing acid or tapping the title 5x during sleep doesn't unlock. With sleep off, acid brings both back. Mobile 390x844 unlocked: 2-column grid of 12 items at 228-414px with the title at 498 and the playlists tab at 72-104. scrollWidth is 390. All 12 items pass the elementFromPoint self-hit after the secret popup closes (10.5s), and tapping mayday on mobile works. Regressions pass: hum ON/OFF toggle, music label 'PLAY MUSIC', snake purple eaten 0 to 4 in 15s, warm breeze renders via __triggerBreeze, no page errors.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Mayday mobile 390x844", "issues": ["The large red MAYDAY canvas text and red bars sit right behind the bottom rows of the mode list (Heavenly Clouds / Mayday), so the unselected items are hard to read. Consider a darker backing for the list in mayday or moving the text lower on narrow screens."]},
+      {"screen": "Footer", "issues": ["The story link still reads 'Why I built Zepto World' while the site is now 'sleep site'. It may need renaming if the brand change should cover it."]}
+    ]
+  },
+  "test_report_links": [],
+  "action_items": [
+    "Optional: improve the mode-list legibility over the Mayday visuals on mobile.",
+    "Optional: decide whether the 'Zepto World' story-link text should match the new 'sleep site' name."
+  ],
+  "critical_code_review_comments": [
+    "mayday.js: the per-kick setTimeout callbacks (maydayClock.kick) are not cleared on stop. They are harmless because at most about 120ms is queued, but they leave the clock updating briefly after leaving.",
+    "mayday.js: bus.disconnect() runs after 400ms. Sources already scheduled in the 120ms lookahead are faded by setTargetAtTime, which works.",
+    "Aptos isn't served as a webfont, so on Linux/Android it always falls back to Figtree. This is expected per the spec. document.fonts.check('Aptos') returns true trivially because there's no face, so don't rely on it."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A", "frontend": "100%"},
+  "seed_data_creation": "none",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Mayday testing: use add_init_script to hook OscillatorNode/AudioBufferSourceNode.prototype.start, then page.reload() so it applies. Click hum-start-button first. The MODE button testid is 'mode-button'. The story button is 'sleep-story-button'. window.__triggerBreeze() forces a breeze. With acid unlocked there are now 12 list items. Wait 10.5s after unlocking before mobile clicks because of the secret popup."
+}

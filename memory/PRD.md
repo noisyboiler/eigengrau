@@ -158,6 +158,11 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 ## Round 28 (Nov 2026)
 - Snake: 3 glowing purple dots alongside the pink food. Eating one grows the snake by 2 and plays a sound: a ping (50%) or a random one of boop/chirp/zap/bubble/sparkle/wobble (eatSounds.js). The snake hunts the nearest food
 
+## Round 29 (Nov 2026)
+- Mode list on the left (ModeList.js): every mode in italic serif, tap to jump straight to it, active mode in a gold pill. AFX is hidden until acid is unlocked. The MODE button stays. Mobile: a 2-column grid under the playlists. The acid popup moves to the top on mobile so it doesn't cover the list
+- Tested: iteration_33/34 (fixes: list above footer z-index, mobile grid)
+
+
 
 - Sleep button: pick a 20 or 60 min fade (SleepFade.js). Visuals fade to black, and web-audio (hum, 303, noises) fades to zero over that time. Spotify is paused at the end (the embed has no volume API). Sleep also turns off acid, the loud noise when the story closes and the hum's bell chime
 
@@ -169,3 +174,8 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 ## Backlog
 - P2: devicePixelRatio support for retina sharpness
 - P2: mouse/touch-reactive effects, speed/intensity sliders
+
+## Round 30 (Nov 2026)
+- Renamed to "sleep site" (tab and heading). Aptos font everywhere for visitors who have it, Figtree (Google Fonts) fallback
+- Mayday mode (hidden until acid, like AFX): 180 BPM generated hardcore techno (distorted kick, open/closed hats, claps, detuned saw hoover riff) in mayday.js. Visuals: red kick strobes, scrolling hazard stripes, VU bars, shaking MAYDAY text. Stops when you leave the mode; SLEEP removes it
+

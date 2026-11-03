@@ -1,0 +1,36 @@
+{
+  "summary": "Round 29 retest of the iteration_33 HIGH bugs, frontend only. Both are FIXED. With acid unlocked (11 items), at 1920x800 and 1366x768, every item including clouds and afx passes the elementFromPoint check at 3 points per item ('self'), and clicking each item switches effect-flash data-effect and moves the single active highlight (11/11 at both sizes). Mobile 390x844: the list is a 2-column grid at top 228px. It ends at 386 (locked) or 414 (unlocked), and main-title starts at 486, so the gap is 72px or more. Items are 26px tall, there is no horizontal scroll, and the list doesn't overlap the playlists tab. All 11 items are clickable once the 'acid' secret popup has closed. One remaining MEDIUM UX issue on mobile: for the 10s after typing 'acid', the centred secret-link popup (z-index 20, box 68-322 x 361-483) sits on top of the AFX and Heavenly Clouds items, so they can't be tapped straight after unlocking. Regressions pass: the highlight follows the MODE button (11/11), sleep removes afx and drops back to eigengrau, the list fades to opacity 0 when idle (desktop and mobile), music label, snake purple counter, and no page errors.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "Mobile 390x844, ModeList + SecretLink", "issue": "Right after typing 'acid', the .secret-link popup (absolute, centred, z-index 20, about 254x122 at y 361-483) covers mode-list-item-afx (y 360-386, x 131+) and most of mode-list-item-clouds (y 388-414) for 10s until it closes itself. elementFromPoint returns secret-link and Playwright click fails. Once it closes, both work. So the newly unlocked AFX item can't be tapped at the moment the user unlocks it. On desktop and laptop the popup is centred far from the list, so there's no issue there. Possible fixes: on mobile, move the popup lower or higher (e.g. top ~70% or above the list), or close it when the user taps outside it.", "selector": "[data-testid=secret-link]", "priority": "MEDIUM"}
+    ],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "passed": [
+    "Desktop 1920x800, unlocked: list y 124-555, items 35px tall. All 11 items are 'self' at 3 hit points. Click on each of the 11 changes data-effect and gives exactly one data-active=true. 125px gap to the title, no overlaps, no horizontal scroll.",
+    "Laptop 1366x768, unlocked: list y 108-539. All 11 items pass the hit test and all 11 clicks work. 109px gap to the title. Footer no longer intercepts clouds.",
+    "Mobile 390x844: 2-column grid (cols ~112px/108px), top 228. Locked bottom 386, unlocked bottom 414, title top 486 (no overlap). Items 26px tall, scrollWidth 390, no overlap with the playlists tab (72-104).",
+    "Mobile, after the secret popup closes: clouds, afx, worm and the other 8 items click correctly. Sleep-pick-20 removes afx.",
+    "Locked list has 10 items in the correct order. No afx before acid.",
+    "MODE button cycle: the highlight follows on 11/11 presses.",
+    "Idle fade: is-idle is set and opacity goes 0 to 1 when woken (desktop). Opacity is 0 when idle on mobile.",
+    "Acid adds afx. Clicking it switches to afx. Sleep 20 gives 'SLEEP 20M ON', afx is removed and the effect falls back to eigengrau (highlighted). Sleep can be turned off.",
+    "PLAY MUSIC label correct. Snake __purpleEaten goes 1 to 8 in 15s. No page errors at any size."
+  ],
+  "test_report_links": ["/app/tests/round29_retest.py", "/app/tests/round29_mobile_after_secret.py", "/app/tests/round29_modelist.py", "/app/tests/round29_diag.py"],
+  "action_items": [
+    "MEDIUM: Mobile: stop the 'acid' secret-link popup covering the AFX and Clouds list items during its 10s display. Reposition it on mobile, or close it when the user taps outside it."
+  ],
+  "critical_code_review_comments": [
+    "The .hud-modes z-index of 11 sits above the footer (10) but below secret-link (20). That's fine on desktop, but the centred popup collides with the list on narrow screens.",
+    "The desktop list still uses top:50% with translateY(-64%) and no max-height. It works at 768px and taller, but very short landscape viewports (<650px) could collide with the chips row again. Consider max-height with overflow:auto."
+  ],
+  "updated_files": ["/app/tests/round29_retest.py (new)", "/app/tests/round29_mobile_after_secret.py (new)"],
+  "success_rate": {"backend": "N/A", "frontend": "~96% (both iteration_33 HIGH bugs fixed; one MEDIUM mobile popup-overlap issue for 10s after unlock)"},
+  "seed_data_creation": "none",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Run /app/tests/round29_retest.py (~2 min, /usr/local/bin/python3). It checks all sizes: hit tests, clicks for all 11 items, and geometry. Its mobile clicks of afx/clouds fail only because of the secret popup that is open for 10s after 'acid'. round29_mobile_after_secret.py waits 10.5s and then verifies. The mobile section of round29_modelist.py uses round26_sleep.wake (500,400, outside the 390 viewport), so the HUD goes idle and the click times out on the canvas. That is a test artefact."
+}

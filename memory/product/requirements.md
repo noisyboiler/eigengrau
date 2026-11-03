@@ -177,3 +177,15 @@
 ## Round 28 (user's words)
 - "ping when the snake easts sa purple dot. or play random sound."
 - Meaning: in Snake mode, add purple dots for the snake to eat. Each time it eats a purple dot, play either a ping or a random sound, picked at random each time. The existing pink food stays as it is unless the builder thinks purple should replace it.
+
+## Round 29 (user's words)
+- "put mode selection on the left"
+- User's choice: a list of all the modes on the left side of the screen; tap one to jump straight to it. Keep the MODE button as well, where it is now.
+- The user skipped where on the left, so placement is the builder's choice. AFX stays hidden in the list until acid is unlocked, the same as with the MODE button.
+
+## Round 30 (user's words)
+- "change "sleepy heaven" to "sleep site" and change font to aptos"
+- Meaning: the site title (browser tab) and the big heading change from "Sleepy Heaven" to "sleep site". Use the Aptos font across the site, including the heading.
+- Aptos is a Microsoft font and isn't freely available to load on websites. So show Aptos for visitors who have it installed (e.g. Microsoft 365 users), with the closest similar font as a fallback for everyone else.
+- "add "mayday" mode that plays blistering harcore techno" (a new mode called "Mayday". While it's on, the site plays blistering hardcore techno made by the site itself, not copyrighted tracks. Visuals to match are the builder's choice. The SLEEP button silences it like other site sounds.)
+- User confirmed: Mayday is hidden until someone types "acid" (or taps the title 5 times), like AFX. This applies to the MODE button and the mode list on the left.
