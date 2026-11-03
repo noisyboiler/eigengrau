@@ -80,6 +80,12 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 - Story note now says only "sleepless patience"
 - Removed: Like, audio On/Off, Playing/Paused text, sleep timer, bedtime, speed slider, breathe, follow/flee, squeeze, full screen, keyboard hint. Deleted Visualiser.js, SettingsBar, LikeButton, useSleepTimer, useSettings; the new root component is Stage.js. Kept the hidden features: Space = MODE, the "acid"/5-tap secret and rave, fish follow the pointer, and the remembered mode and playlist
 
+## Round 15 (2026-11)
+- "memory" button (top right, before hum): records the canvas visuals plus the app's own audio (the hum) for 23 seconds with MediaRecorder, shows a blinking red dot and countdown, then auto-downloads `eigengrau-memory-<time>.webm` (mp4 on Safari)
+- Audio refactor: a shared AudioContext (audio.js) with an output bus to the speakers and a MediaStream destination, so the hum can be recorded
+- Limitation: Spotify audio and the CSS overlays (vignette, grain, rave tint) aren't in the recording; Spotify's player is cross-origin and DRM-protected
+- Phones: the chip row (memory/hum/MODE) sits on the top line, the Spotify player below it, then the login link and the "Eigengrau" logo; the memory chip has a fixed width with tabular digits so the countdown doesn't shift the layout
+
 ## Backlog
 - P2: devicePixelRatio support for retina sharpness
 - P2: mouse/touch-reactive effects, speed/intensity sliders

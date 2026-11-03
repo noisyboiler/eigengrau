@@ -83,3 +83,17 @@
   - Also keep: the NHS insomnia link and the "Why I built Zepto World" story link.
   - Story change, user's words: "change story to "i cannot sleep"", then updated: "change story to "sleepless patience"". The story note should now say only "sleepless patience", replacing "i cannot sleep".
   - Remove all other buttons and text, including Like, the audio On/Off button, sleep timer, bedtime, speed slider, breathe, follow/flee, squeeze, full screen, the keyboard hint text, mode counter/descriptions and the mode-name flash.
+
+## Round 15 (user's words)
+- "add a button labeleed "memory" that records visuals and audio for 23 seconds"
+
+## Round 16 (user's words)
+- "only have "full screen" link on header"
+- User's confirmed decisions:
+  - The top of the page shows only a "full screen" link. The Eigengrau logo at the top is removed (the big Eigengrau heading stays).
+  - Move the Spotify player, Spotify login link, the hum button and the MODE button to the bottom of the screen.
+  - The memory button from Round 15 stays, but not in the header.
+- "when close "sleepless patience" popup play random loud noise"
+- "add snake mode"
+- "add worm mode"
+- "add cocktail mode"

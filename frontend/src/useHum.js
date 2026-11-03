@@ -1,54 +1,41 @@
-import { useEffect, useRef } from "react";
+import { useEffect } from "react";
+import { getAudio } from "@/audio";
 
-export const useHum = (on, squeezing, asleep) => {
-  const ref = useRef(null);
-
+export const useHum = (on) => {
   useEffect(() => {
     if (!on) return;
-    const ac = new (window.AudioContext || window.webkitAudioContext)();
-    const master = ac.createGain();
+    const { ctx, out } = getAudio();
+    const master = ctx.createGain();
     master.gain.value = 0;
-    const filter = ac.createBiquadFilter();
+    const filter = ctx.createBiquadFilter();
     filter.type = "lowpass";
     filter.frequency.value = 420;
-    filter.connect(master).connect(ac.destination);
-    const oscs = [[110, "sine", 0.5], [55.4, "sine", 0.6], [82.6, "triangle", 0.15]].map(([f, type, g]) => {
-      const o = ac.createOscillator();
-      const og = ac.createGain();
+    filter.connect(master).connect(out);
+    const nodes = [[110, "sine", 0.5], [55.4, "sine", 0.6], [82.6, "triangle", 0.15]].map(([f, type, g]) => {
+      const o = ctx.createOscillator();
+      const og = ctx.createGain();
       o.type = type;
       o.frequency.value = f;
       og.gain.value = g;
       o.connect(og).connect(filter);
       o.start();
-      return { o, base: f };
+      return o;
     });
-    const lfo = ac.createOscillator();
-    const lfoGain = ac.createGain();
+    const lfo = ctx.createOscillator();
+    const lfoGain = ctx.createGain();
     lfo.frequency.value = 0.08;
     lfoGain.gain.value = 0.015;
     lfo.connect(lfoGain).connect(master.gain);
     lfo.start();
-    master.gain.setTargetAtTime(0.06, ac.currentTime, 1.2);
-    const keepAlive = () => ac.state !== "running" && ac.state !== "closed" && ac.resume().catch(() => {});
-    ac.addEventListener("statechange", keepAlive);
-    document.addEventListener("visibilitychange", keepAlive);
-    ref.current = { ac, master, filter, oscs };
+    nodes.push(lfo);
+    master.gain.setTargetAtTime(0.06, ctx.currentTime, 1.2);
     return () => {
-      ac.removeEventListener("statechange", keepAlive);
-      document.removeEventListener("visibilitychange", keepAlive);
-      master.gain.setTargetAtTime(0, ac.currentTime, 0.3);
-      setTimeout(() => ac.close(), 1500);
-      ref.current = null;
+      master.gain.cancelScheduledValues(ctx.currentTime);
+      master.gain.setTargetAtTime(0, ctx.currentTime, 0.3);
+      setTimeout(() => {
+        nodes.forEach((n) => n.stop());
+        master.disconnect();
+      }, 1500);
     };
   }, [on]);
-
-  useEffect(() => {
-    const a = ref.current;
-    if (!a) return;
-    const now = a.ac.currentTime;
-    const f = squeezing ? 0.62 : 1;
-    a.oscs.forEach(({ o, base }) => o.frequency.setTargetAtTime(base * f, now, 0.8));
-    a.filter.frequency.setTargetAtTime(squeezing ? 180 : 420, now, 0.8);
-    a.master.gain.setTargetAtTime(asleep ? 0 : squeezing ? 0.09 : 0.06, now, asleep ? 4 : 0.8);
-  }, [on, squeezing, asleep]);
 };

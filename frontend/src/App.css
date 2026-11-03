@@ -88,6 +88,14 @@ html, body, #root { height: 100%; background: #0a0a0c; overflow: hidden; }
 .story-dialog .story-body { font-family: "Outfit", sans-serif; font-weight: 200; font-size: 2rem; color: #fde047; text-align: center; padding: 1.5rem 0; }
 .title-main { font-size: clamp(2.75rem, 8vw, 6rem); margin: 0; animation: rise 1.2s cubic-bezier(.2,.8,.2,1) both; }
 .chip-hum { background: rgba(0,0,0,0.45); border: 1px solid rgba(255,255,255,0.14); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); font-size: 0.68rem; }
+.chip-memory { min-width: 7.6rem; justify-content: center; font-variant-numeric: tabular-nums; }
+.chip-memory:disabled { cursor: default; }
+.chip-memory:disabled:not([data-recording="true"]) { opacity: 0.4; }
+.rec-dot { width: 8px; height: 8px; border-radius: 50%; background: #ef4444; box-shadow: 0 0 6px rgba(239,68,68,0.7); }
+.chip-memory[data-recording="true"] { color: #fca5a5; border-color: rgba(239,68,68,0.6); }
+.chip-memory[data-recording="true"] .rec-dot { animation: rec-blink 1s steps(2) infinite; }
+@keyframes rec-blink { 50% { opacity: 0.2; } }
+.stage.is-idle .hud-top:has(.chip-memory[data-recording="true"]) { opacity: 1; }
 .audio-cluster .spotify-login { font-size: 0.62rem; letter-spacing: 0.12em; text-transform: uppercase; white-space: nowrap; }
 
 .hud.hud-playlists { left: auto; right: 2.5rem; top: 8rem; bottom: auto; display: block; }
@@ -97,7 +105,7 @@ html, body, #root { height: 100%; background: #0a0a0c; overflow: hidden; }
 .playlist-tab { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.45rem 0.9rem; border-radius: 999px; cursor: pointer;
   font-size: 0.65rem; letter-spacing: 0.15em; text-transform: uppercase; transition: background-color 0.2s ease, color 0.2s ease; }
 .playlist-tab:hover { color: #1ed760; }
-.playlist-panel { width: 270px; max-height: calc(100vh - 8rem - 18rem); min-height: 12rem; display: flex; flex-direction: column; gap: 0.6rem;
+.playlist-panel { width: 270px; max-height: calc(100vh - 8rem - 18rem); display: flex; flex-direction: column; gap: 0.6rem;
   padding: 0.9rem; border-radius: 1rem; animation: rise 0.5s cubic-bezier(.2,.8,.2,1) both; }
 .pl-head { display: flex; justify-content: space-between; align-items: center; font-size: 0.65rem; letter-spacing: 0.18em; text-transform: uppercase; color: #9ca3af; }
 .pl-head span { display: inline-flex; gap: 0.4rem; align-items: center; color: #1ed760; }
@@ -213,7 +221,12 @@ html, body, #root { height: 100%; background: #0a0a0c; overflow: hidden; }
   .footer-links { flex-wrap: nowrap; justify-content: space-between; gap: 0.75rem; }
   .footer-links a, .footer-links button { white-space: nowrap; letter-spacing: 0.02em; font-size: 0.64rem; }
   .story-dialog { width: calc(100% - 2.5rem); }
-  .hud.hud-playlists { right: 1.25rem; top: 13rem; }
+  .hud.hud-playlists { right: 1.25rem; top: 14.5rem; }
+  .hud-top-left .brand { order: 2; margin-top: 0.4rem; }
+  .hud-top-left .audio-cluster { margin-top: 2.9rem; }
+  .hud-top-right { gap: 0.5rem; }
+  .chip-memory { min-width: 6.6rem; }
+  .hud-top-right .chip { padding: 0.45rem 0.6rem; letter-spacing: 0.08em; }
   .playlist-panel { width: calc(100vw - 2.5rem); max-height: calc(100vh - 13rem - 15rem); }
   .hud.hud-like { bottom: 3.9rem; }
   .btn-like { padding: 0.45rem 1rem; }

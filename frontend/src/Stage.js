@@ -11,6 +11,7 @@ import { EFFECTS } from "@/effects";
 import { useCanvasEffect } from "@/useCanvasEffect";
 import { pointer, rave } from "@/vessels";
 import { useHum } from "@/useHum";
+import { useMemory } from "@/useMemory";
 
 const EFFECT_KEY = "closed-eyes-settings";
 const URI_KEY = "closed-eyes-active-uri";
@@ -36,7 +37,8 @@ export const Stage = () => {
   const effect = EFFECTS[index];
   const secret = useSecret();
   useCanvasEffect(canvasRef, effect, pressureRef, speedRef);
-  useHum(hum, false, false);
+  useHum(hum);
+  const memory = useMemory(canvasRef);
 
   useEffect(() => { rave.on = secret.raving; }, [secret.raving]);
   useEffect(() => {
@@ -112,6 +114,10 @@ export const Stage = () => {
           <AudioCluster controllerRef={spotifyRef} initialUri={activeUri} onWake={() => setIdle(false)} />
         </div>
         <div className="hud-top-right">
+          <button className="chip chip-hum chip-memory" onClick={memory.record} disabled={!memory.supported || memory.recording}
+            data-recording={memory.recording} data-testid="memory-button" aria-label="Record a 23 second memory">
+            <span className="rec-dot" /> {memory.recording ? `memory ${memory.left}` : "memory"}
+          </button>
           <button className="chip chip-hum" onClick={() => setHum((h) => !h)} data-active={hum} data-testid="hum-button" aria-label="Hum forever">
             {hum ? <Volume2 size={14} /> : <VolumeX size={14} />} hum
           </button>

@@ -1,0 +1,28 @@
+{
+  "summary": "Round 15 memory button frontend test with Playwright (desktop 1920x800, mobile 390x844). Desktop: memory-button (MEMORY plus red dot rgb(239,68,68)) sits left of hum and mode with gaps of about 20px and no overlap. Clicking it sets data-recording=true, disables the button, starts the rec-blink animation on the dot and counts down (seen 23, 20, 18, 15, 12, 6, 1). The HUD stays visible while recording even after 3s idle. page.expect_download got eigengrau-memory-2026-11-03T12-09-37-368Z.webm, 6.2MB. Afterwards data-recording=false, the label is back to MEMORY and the button is enabled again. File checks: PyAV finds a vp9 video stream at 1920x800 and an opus audio stream. The browser reads a duration of 22.96s. The decoded audio is 22.98s, stereo, with RMS 0.034 and peak 0.096, so the hum is really in it. Frames from the decoded video show different modes (phosphenes, then afterglow/fish, kaleidoscope, etc.) after MODE was clicked 4 times during recording. AudioContext (captured through an init script) is 'running' during recording with hum on, and stays 'running' after 6 hum on/off toggles (no longer 'closed'). Regressions pass: story dialog shows 'sleepless patience' and Escape closes it, the NHS link has the right href and target=_blank, the Spotify embed iframe is present, the playlist toggle is present on mobile, scrollWidth is 390 and there are no console errors. One FAIL: on mobile the memory button overlaps the top-left EIGENGRAU app-title. It overlaps by about 8px when idle, and while recording the wider 'MEMORY 22' label covers most of the title.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "Stage hud-top on mobile 390x844", "issue": "memory-button overlaps the app-title 'EIGENGRAU'. Idle: memory x=117.7 while the title ends at x=125.2. Recording: the button grows to x=94.75..189.6 (label 'MEMORY 22') and covers most of the title text. hum and mode do not overlap each other.", "selector": "[data-testid=memory-button], [data-testid=app-title]", "priority": "MEDIUM"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Mobile top bar", "issues": ["Three chips plus the title do not fit in one row at 390px. Options: icon-only memory chip on <=640px (dot + countdown number), smaller chip padding, a fixed min-width so the countdown does not resize the chip, or move the chips to their own row under the title."]}
+    ]
+  },
+  "test_report_links": [],
+  "action_items": [
+    "Fix the mobile (390px) overlap between memory-button and app-title, both idle and while recording (the countdown label widens the chip). Using tabular-nums with a fixed chip width would also stop the layout shifting as the countdown runs."
+  ],
+  "critical_code_review_comments": [
+    "useMemory: the setInterval id is not stored or cleared on unmount. The unmount cleanup stops the recorder, which triggers onstop and download plus setLeft on an unmounted component. Minor.",
+    "useMemory: if MediaRecorder construction throws (unsupported mimeType edge case), there is no try/catch and no user feedback.",
+    "audio.js: the shared AudioContext is created on first hum. If memory is pressed before hum is ever on, getAudio() creates a context just for the recording. That is fine but gives a silent audio track (expected)."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A", "frontend": "95%"},
+  "seed_data_creation": "none",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Recording test: hum on, then click memory-button inside page.expect_download(timeout=40000) and save to /tmp. Analyse with PyAV (pip install av): a stream list of vp9 + opus is expected. Headless Chromium drawImage from a <video> of the webm gave constant frames (a headless decode artifact), so use PyAV for frame checks. Capture AudioContext with add_init_script subclassing window.AudioContext to read .state. Only remaining issue: mobile memory/app-title overlap."
+}
