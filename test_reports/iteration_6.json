@@ -1,0 +1,26 @@
+{
+  "summary": "Round 5 frontend-only test on desktop (1920x800) and mobile (390x844), starting from cleared localStorage. One functional bug: the MODE label flash is not instant. Everything else passes, with zero console or page errors. MODE: the button sits top-right on desktop (x 1794-1880, y 32) and mobile (x 285-370, y 32). Clicking it cycles all 5 effects and wraps (Phosphenes > Kaleidoscope > Afterglow & Floaters > Fluffy Fish > Eigengrau > Phosphenes). The label gets class 'label label-flash' and the new name, and the yellow glow works (.label-name animation name-glow, text-shadow #fde047). BUG: the label container still runs the slow 'rise' animation instead of name-flash. 30ms after a click, the computed animationName is 'rise' (1s), opacity is 0.07-0.13, the blur is 5.6px and translateY is 15px. A screenshot confirms the name is nearly invisible and blurred right after pressing MODE. Change effect and Space use the 'label ' class (no flash) with the normal rise animation. INSOMNIA LINK: visible at bottom-right under the controls on both viewports (desktop x 1580-1880, y 744; mobile x 70-370, y 788). Clicking it leaves the URL unchanged (no #), opens no new page and does not change the effect. HIDE: after 3.6s idle, the HUDs holding MODE and the link have opacity 0 and pointer-events none. In bedtime they are opacity 0 with pointer-events none. REGRESSION: the breathing toggle shows the cue and persists across reload, along with the effect. The sleep timer button goes to 1:00. S squeeze toggles data-active true/false. Bedtime sets data-bedtime true with the cue showing. Esc exits and restores breathing off (cue count 0). Mobile scrollWidth is 390 (no overflow).",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "effect-name-label .label-flash", "issue": "The flash is not instant. In App.css, '.label { animation: rise ... }' (line 75) has the same specificity as '.label-flash { animation: name-flash ... }' (line 32) and comes later, so it overrides it. The label still fades and rises from opacity 0 with a blur for 1s after MODE. Only the inner .label-name glow works.", "selector": "[data-testid='effect-name-label']", "priority": "HIGH"}
+    ],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [],
+  "action_items": [
+    "App.css: raise the specificity of the flash rule, e.g. '.label.label-flash { animation: name-flash 1.2s ease-out both; }', or move the .label-flash rules after '.label' at line 75. Then confirm that the computed animationName on effect-name-label is 'name-flash' and opacity is about 1 within 30ms of a MODE click"
+  ],
+  "critical_code_review_comments": [
+    "CSS cascade-order bug on .label-flash versus .label (see ui_bugs)",
+    "The label key `${effect.id}-${flash}` is fine for consecutive MODE presses because the effect id changes each time",
+    "insomnia-help-link with an empty URL renders href='#' and uses preventDefault. Once the URL is set, it opens in a new tab with rel noopener. OK. While pending, consider aria-disabled to signal that it does nothing"
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A", "frontend": "90% (all checks pass except the instant flash)"},
+  "seed_data_creation": "none",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "No backend. The breathing toggle testid is 'breathing-toggle' (not -button). To verify the flash, evaluate getComputedStyle(effect-name-label).animationName and opacity about 30ms after clicking mode-button. Move the mouse before clicking the HUD."
+}

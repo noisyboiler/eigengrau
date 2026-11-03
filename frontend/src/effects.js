@@ -165,9 +165,9 @@ const afterglow = {
 const fish = {
   id: "fish",
   name: "Fluffy Fish",
-  subtitle: "Fuzzy yellow vessel-fish with big hungry mouths",
+  subtitle: "Puffers, eels, angels and moon-mouths, fuzzy and hungry",
   init(w, h) {
-    return { school: Array.from({ length: 8 }, () => makeFish(w, h)) };
+    return { school: Array.from({ length: 10 }, () => makeFish(w, h, true)) };
   },
   draw(ctx, w, h, t, s, p, k) {
     fade(ctx, w, h, 0.1);

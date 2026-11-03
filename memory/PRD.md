@@ -29,6 +29,16 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 - Visibility fix: brightened Eigengrau, Kaleidoscope and the fish overlay
 - Touch: canvas tap guides fish; squeeze on touch via the button only
 
+## Round 4 (2026-11)
+- Bedtime mode (one tap): hides all controls, speed 0.1×, dims 50%, turns breathing on, starts the saved sleep timer (default 30 min). Exit with double-tap or Esc; tapping the black sleep screen wakes and exits
+- Breathing guide: 10s cycle (4s in / 6s out); canvas brightness and saturation swell and fade; faint "breathe in / out" cue
+- Remember settings (localStorage `closed-eyes-settings`): effect, speed, sleep timer preference, breathing, fish mode
+- Fish variety in Fluffy Fish: puff, puffer, eel, angel and moon-mouth shapes; yellow/amber/orange/coral/lime/pink/lilac/teal palette. The overlay on every effect stays yellow
+
+## Round 5 (2026-11)
+- MODE button top-right: cycles to the next effect and instantly flashes the effect name bottom-left (yellow glow)
+- Insomnia help link bottom-right; URL PENDING from user (set INSOMNIA_HELP_URL in src/config.js)
+
 ## Backlog
 - P2: devicePixelRatio support for retina sharpness
 - P2: mouse/touch-reactive effects, speed/intensity sliders

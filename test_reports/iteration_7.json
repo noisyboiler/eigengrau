@@ -1,0 +1,23 @@
+{
+  "summary": "Iteration 7 frontend-only retest. The HIGH bug from iteration 6 (the MODE label flash was not instant) is FIXED. Desktop 1920x1080: on each of 6 MODE clicks, 30ms after the click effect-name-label had class 'label label-flash', animationName 'name-flash', opacity 1, filter none and transform none. The inner .label-name ran 'name-glow'. A screenshot right after the click shows 'Phosphenes' crisp with a yellow glow. MODE cycles all 5 effects and wraps (Phosphenes > Kaleidoscope > Afterglow & Floaters > Fluffy Fish > Eigengrau > Phosphenes). Change effect and Space still use class 'label ' with the 'rise' animation (opacity about 0, blur 6px at 30ms). insomnia-help-link: visible bottom-right (desktop x 1580, y 1023; mobile x 70, y 787) with aria-disabled='true'. A force click leaves the URL unchanged, opens no new page and keeps the same effect. Mobile 390x844: MODE is top-right (x 285, y 32) and the flash also gives name-flash. Zero console or page errors.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "MODE button", "issues": ["Minor: in screenshots the MODE text is dim yellow on a yellow-tinted pill, so contrast is fairly low (may be the hover or active state). Consider a brighter label color."]}
+    ]
+  },
+  "test_report_links": [],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "Playwright (and assistive tech) treat aria-disabled='true' as disabled, so automated tests need force=True to click insomnia-help-link while the URL is pending. This is expected.",
+    "The name-flash keyframe dips to 0.35 opacity at 8% (about 0.1s), so there is a short flicker. That is intended."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A", "frontend": "100%"},
+  "seed_data_creation": "none",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "No backend. To verify the flash, evaluate getComputedStyle(effect-name-label).animationName about 30ms after clicking mode-button. The insomnia link has aria-disabled, so use click(force=True). The default effect after clearing localStorage is Eigengrau (01/05). Move the mouse before HUD clicks."
+}

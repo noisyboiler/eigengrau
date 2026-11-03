@@ -1,8 +1,8 @@
-import { Fish, Moon, Volume2, VolumeX } from "lucide-react";
+import { Fish, Moon, Volume2, VolumeX, Wind, BedDouble } from "lucide-react";
 import { Slider } from "@/components/ui/slider";
 import { formatTime } from "@/useSleepTimer";
 
-export const SettingsBar = ({ speed, onSpeed, sound, onSound, fishMode, onFishMode, sleepMin, onSleep, remaining, asleep }) => (
+export const SettingsBar = ({ speed, onSpeed, sound, onSound, fishMode, onFishMode, sleepMin, onSleep, remaining, asleep, breathing, onBreathing, onBedtime }) => (
   <div className="settings" data-testid="settings-bar">
     <label className="speed">
       <span className="speed-label">Speed</span>
@@ -17,6 +17,12 @@ export const SettingsBar = ({ speed, onSpeed, sound, onSound, fishMode, onFishMo
     </button>
     <button className="chip" onClick={onSleep} data-active={sleepMin > 0} data-testid="sleep-timer-button">
       <Moon size={14} /> {asleep ? "Wake" : sleepMin ? formatTime(remaining) : "Sleep"}
+    </button>
+    <button className="chip" onClick={onBreathing} data-active={breathing} data-testid="breathing-toggle">
+      <Wind size={14} /> Breathe
+    </button>
+    <button className="chip chip-bedtime" onClick={onBedtime} data-testid="bedtime-button">
+      <BedDouble size={14} /> Bedtime
     </button>
   </div>
 );

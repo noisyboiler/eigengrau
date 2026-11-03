@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 
 export const SLEEP_OPTIONS = [0, 1, 5, 15, 30, 60];
 
-export const useSleepTimer = (minutes) => {
+export const useSleepTimer = (minutes, run) => {
   const [remaining, setRemaining] = useState(0);
 
   useEffect(() => {
@@ -15,7 +15,7 @@ export const useSleepTimer = (minutes) => {
       if (!left) clearInterval(id);
     }, 1000);
     return () => clearInterval(id);
-  }, [minutes]);
+  }, [minutes, run]);
 
   return { remaining, asleep: minutes > 0 && remaining === 0 };
 };

@@ -13,11 +13,66 @@ export const glow = (ctx, x, y, r, color, alpha) => {
 
 export const pointer = { x: 0, y: 0, last: -1e9, mode: 1 };
 
-export const makeFish = (w, h) => ({
-  x: rand(0, w), y: rand(h * 0.1, h * 0.9),
-  size: rand(50, 120), speed: rand(0.15, 0.45) * (Math.random() < 0.5 ? -1 : 1),
-  hue: rand(42, 58), ph: rand(0, TAU),
-});
+export const makeFish = (w, h, varied = false) => {
+  const pal = varied ? PALETTE[Math.floor(Math.random() * PALETTE.length)] : [rand(42, 58), 95, 62];
+  return {
+    x: rand(0, w), y: rand(h * 0.1, h * 0.9),
+    size: rand(50, 120), speed: rand(0.15, 0.45) * (Math.random() < 0.5 ? -1 : 1),
+    hue: pal[0], sat: pal[1], light: pal[2], ph: rand(0, TAU),
+    kind: varied ? KIND_NAMES[Math.floor(Math.random() * KIND_NAMES.length)] : "puff",
+  };
+};
+
+const PALETTE = [[50, 95, 62], [44, 100, 58], [32, 95, 60], [14, 85, 64], [75, 80, 60], [345, 70, 72], [270, 55, 72], [185, 60, 62]];
+
+const KINDS = {
+  puff: { segs: 6, step: 0.35, shrink: 0.12, r: 1.05, wave: 3, tail: 0.6, fins: 0, mouth: 0.55 },
+  puffer: { segs: 3, step: 0.22, shrink: 0.1, r: 1.35, wave: 1, tail: 0.35, fins: 0, mouth: 0.75 },
+  eel: { segs: 18, step: 0.22, shrink: 0.04, r: 0.6, wave: 5, tail: 0.25, fins: 0, mouth: 0.42 },
+  angel: { segs: 4, step: 0.3, shrink: 0.12, r: 0.9, wave: 2, tail: 0.5, fins: 1, mouth: 0.45 },
+  moon: { segs: 5, step: 0.28, shrink: 0.1, r: 1.0, wave: 2, tail: 0.75, fins: 0.6, mouth: 0.9 },
+};
+const KIND_NAMES = Object.keys(KINDS);
+
+export const drawFish = (ctx, f, t, alpha) => {
+  const dir = Math.sign(f.speed) || 1;
+  const s = f.size;
+  const K = KINDS[f.kind];
+  const col = `${f.hue},${f.sat}%,${f.light}%`;
+  const wag = Math.sin(t * 2.2 + f.ph);
+  ctx.globalCompositeOperation = "lighter";
+  let tailX = f.x, tailY = f.y;
+  for (let k = 0; k < K.segs; k++) {
+    tailX = f.x - dir * k * s * K.step;
+    tailY = f.y + Math.sin(t * 2.2 + f.ph - k * 0.6) * k * K.wave;
+    glow(ctx, tailX, tailY, s * K.r * Math.max(0.2, 1 - k * K.shrink), col, alpha);
+  }
+  const tx = tailX - dir * s * 0.6;
+  glow(ctx, tx, tailY + wag * s * 0.4 - s * 0.32, s * K.tail, col, alpha * 0.85);
+  glow(ctx, tx, tailY + wag * s * 0.4 + s * 0.32, s * K.tail, col, alpha * 0.85);
+  if (K.fins) {
+    const fx = f.x - dir * s * 0.4;
+    glow(ctx, fx, f.y - s * (0.9 + wag * 0.1), s * 0.55 * K.fins, `${(f.hue + 20) % 360},${f.sat}%,${f.light + 8}%`, alpha * 0.9);
+    glow(ctx, fx, f.y + s * (0.9 + wag * 0.1), s * 0.55 * K.fins, `${(f.hue + 20) % 360},${f.sat}%,${f.light + 8}%`, alpha * 0.9);
+  }
+  glow(ctx, f.x + dir * s * 0.1, f.y - s * 0.4, s * 0.12, "0,0%,100%", alpha * 1.6);
+  const open = 0.55 + 0.45 * Math.sin(t * 1.6 + f.ph);
+  const mx = f.x + dir * s * 0.75 * Math.max(1, K.r);
+  const mr = s * K.mouth;
+  ctx.globalCompositeOperation = "source-over";
+  ctx.save();
+  ctx.translate(mx, f.y + s * 0.05);
+  ctx.scale(0.7, 0.25 + open * 0.75);
+  const g = ctx.createRadialGradient(0, 0, 0, 0, 0, mr);
+  g.addColorStop(0, `rgba(8,6,4,${Math.min(1, alpha * 9)})`);
+  g.addColorStop(0.6, `rgba(20,12,4,${Math.min(1, alpha * 6)})`);
+  g.addColorStop(1, "rgba(20,12,4,0)");
+  ctx.fillStyle = g;
+  ctx.beginPath();
+  ctx.arc(0, 0, mr, 0, TAU);
+  ctx.fill();
+  ctx.restore();
+};
 
 const steer = (f, k) => {
   if (performance.now() - pointer.last > 4000) return;
@@ -41,38 +96,6 @@ export const moveFish = (f, w, h, t, k) => {
   if (f.x < -m) f.x = w + m;
   if (f.y > h + m) f.y = -m;
   if (f.y < -m) f.y = h + m;
-};
-
-export const drawFish = (ctx, f, t, alpha) => {
-  const dir = Math.sign(f.speed) || 1;
-  const s = f.size;
-  const col = `${f.hue},95%,62%`;
-  const wag = Math.sin(t * 2.2 + f.ph);
-  ctx.globalCompositeOperation = "lighter";
-  for (let k = 0; k < 6; k++) {
-    const bx = f.x - dir * k * s * 0.35;
-    const by = f.y + Math.sin(t * 2.2 + f.ph - k * 0.6) * k * 3;
-    glow(ctx, bx, by, s * (1.05 - k * 0.12), col, alpha);
-  }
-  const tx = f.x - dir * s * 2.3;
-  glow(ctx, tx, f.y + wag * s * 0.4 - s * 0.32, s * 0.6, col, alpha * 0.85);
-  glow(ctx, tx, f.y + wag * s * 0.4 + s * 0.32, s * 0.6, col, alpha * 0.85);
-  glow(ctx, f.x + dir * s * 0.1, f.y - s * 0.4, s * 0.12, "0,0%,100%", alpha * 1.6);
-  const open = 0.55 + 0.45 * Math.sin(t * 1.6 + f.ph);
-  const mx = f.x + dir * s * 0.75;
-  ctx.globalCompositeOperation = "source-over";
-  ctx.save();
-  ctx.translate(mx, f.y + s * 0.05);
-  ctx.scale(0.7, 0.25 + open * 0.75);
-  const g = ctx.createRadialGradient(0, 0, 0, 0, 0, s * 0.55);
-  g.addColorStop(0, `rgba(8,6,4,${Math.min(1, alpha * 9)})`);
-  g.addColorStop(0.6, `rgba(20,12,4,${Math.min(1, alpha * 6)})`);
-  g.addColorStop(1, "rgba(20,12,4,0)");
-  ctx.fillStyle = g;
-  ctx.beginPath();
-  ctx.arc(0, 0, s * 0.55, 0, TAU);
-  ctx.fill();
-  ctx.restore();
 };
 
 export const createVessels = (w, h) => Array.from({ length: 4 }, () => makeFish(w, h));
