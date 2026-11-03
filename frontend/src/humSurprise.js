@@ -1,3 +1,4 @@
+export const humFlags = { quiet: false };
 const CYCLE = 45;
 const SINK = 40;
 const CHORDS = [[880, 1108.7, 1318.5, 1760], [783.99, 987.77, 1174.66, 1567.98], [698.46, 880, 1046.5, 1396.91]];
@@ -31,6 +32,7 @@ export const runSinkingHum = (ctx, voices, dest) => {
     });
     window.__humCycleStart = performance.now();
     surprise = setTimeout(() => {
+      if (humFlags.quiet) return;
       chime(ctx, dest, ctx.currentTime + 0.02);
       window.__humSurprises = (window.__humSurprises || 0) + 1;
     }, (t0 + SINK - ctx.currentTime) * 1000);

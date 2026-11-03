@@ -1,0 +1,102 @@
+{
+ "A_absent_acid-sounds-button": true,
+ "A_absent_acid-raid-link": true,
+ "A_absent_acid-strip-link": true,
+ "A_absent_afx-acid-raid-link": true,
+ "A_space_acidRiffs": 0,
+ "A_mode_seen": [
+  "phosphenes",
+  "kaleidoscope",
+  "afterglow",
+  "fish",
+  "fat-fish",
+  "microdot",
+  "snake",
+  "worm",
+  "clouds",
+  "eigengrau",
+  "phosphenes"
+ ],
+ "A_afx_never": true,
+ "B_secret_link": 1,
+ "B_rave": 1,
+ "B_present_acid-sounds-button": 1,
+ "B_present_acid-raid-link": 1,
+ "B_present_acid-strip-link": 1,
+ "B_303_initial": {
+  "aria-pressed": "false",
+  "cls": "audio-toggle",
+  "text": "303\nOFF"
+ },
+ "B_303_after_space": {
+  "aria-pressed": "true",
+  "cls": "audio-toggle"
+ },
+ "B_mode_reaches_afx": true,
+ "B_in_afx": "afx",
+ "B_afx_link": 1,
+ "B_riffs_while_on": 1,
+ "B_rave_before_sleep": 1,
+ "C_breeze1_visible": 1,
+ "C_breeze_pe": "none",
+ "C_hud_clickable_during_breeze": true,
+ "C_breeze1_gone_after_15s": true,
+ "C_breeze2_visible": 0,
+ "C_breeze3_visible(after another trigger)": 1,
+ "C_breezes_count": 3,
+ "D_sleep-picker": true,
+ "D_sleep-pick-20": true,
+ "D_sleep-pick-60": true,
+ "D_sleep-pick-cancel": true,
+ "D_cancel_hides_picker": true,
+ "D_sleep_label": "SLEEP 20M\nON",
+ "D_sleep_btn_attrs": {
+  "aria-pressed": "true",
+  "cls": "audio-toggle"
+ },
+ "D_hidden_acid-sounds-button": true,
+ "D_hidden_acid-raid-link": true,
+ "D_hidden_acid-strip-link": true,
+ "D_hidden_afx-acid-raid-link": true,
+ "D_hidden_rave-overlay": true,
+ "D_hidden_secret-link": true,
+ "D_effect_after_sleep": "eigengrau",
+ "D_overlay": 1,
+ "D_overlay_style": {
+  "t": "opacity 12s linear",
+  "o": "1",
+  "comp": "0.0222238",
+  "z": "9"
+ },
+ "D_ramps": [
+  "0@55.2",
+  "1@45.2",
+  "0@55.2"
+ ],
+ "D_acid_typed_in_sleep_no_reveal": true,
+ "D_overlay_mid_opacity": "0.501374",
+ "D_overlay_end_opacity": "1",
+ "D_fadeDone": true,
+ "D_riffs_since_sleep": 0,
+ "E_dialog_open": 1,
+ "E_lastNoise_unchanged": true,
+ "E_humSurprises_during_sleep": [
+  0,
+  0
+ ],
+ "F_overlay_removed": true,
+ "F_label": "SLEEP\nOFF",
+ "F_ramps": [
+  "1@111.0"
+ ],
+ "F_fadeDone": false,
+ "F_acid_after_sleep_off": 1,
+ "F_60_label": "SLEEP 60M\nON",
+ "F_60_transition": "opacity 3600s linear",
+ "A_ls_afx_loads_as": "eigengrau",
+ "ERRORS": [
+  "Failed to load resource: the server responded with a status of 401 ()",
+  "Failed to load resource: the server responded with a status of 401 ()",
+  "PAGEERR Cannot perform operation; no list was loaded."
+ ]
+}

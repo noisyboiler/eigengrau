@@ -15,7 +15,7 @@ export const useSecret = () => {
     return () => { clearTimeout(a); clearTimeout(b); };
   }, [hits]);
 
-  return { open, raving, hits, reveal, close: () => setOpen(false) };
+  return { open, raving, hits, reveal, close: () => setOpen(false), calm: () => { setOpen(false); setRaving(false); } };
 };
 
 export const SecretLink = ({ onClose }) => (

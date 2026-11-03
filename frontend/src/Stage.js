@@ -1,5 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowUpRight, Volume2, VolumeX, Zap } from "lucide-react";
+import { ArrowUpRight, Moon, Volume2, VolumeX, Zap } from "lucide-react";
+import { WarmBreeze } from "@/WarmBreeze";
+import { startLullaby } from "@/lullaby";
+import { SleepFade, SleepPicker } from "@/SleepFade";
+import { humFlags } from "@/humSurprise";
 import { playRandomNoise } from "@/noise";
 import { ACID_RAID_URL, INSOMNIA_HELP_URL } from "@/config";
 import { AudioCluster } from "@/AudioCluster";
@@ -27,7 +31,7 @@ const URI_KEY = "closed-eyes-active-uri";
 const loadIndex = () => {
   try {
     const id = JSON.parse(localStorage.getItem(EFFECT_KEY))?.effectId;
-    return Math.max(0, EFFECTS.findIndex((e) => e.id === id));
+    return id === "afx" ? 0 : Math.max(0, EFFECTS.findIndex((e) => e.id === id));
   } catch {
     return 0;
   }
@@ -42,6 +46,12 @@ export const Stage = () => {
   const [idle, setIdle] = useState(false);
   const [hum, setHum] = useState(false);
   const [acidOn, setAcidOn] = useState(false);
+  const [acidUnlocked, setAcidUnlocked] = useState(false);
+  const [sleepMins, setSleepMins] = useState(0);
+  const [sleepPick, setSleepPick] = useState(false);
+  const sleep = sleepMins > 0;
+  const acidRef = useRef(false);
+  acidRef.current = acidUnlocked;
   const [isFull, setIsFull] = useState(false);
   const toggleFull = () => {
     const p = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.();
@@ -78,7 +88,11 @@ export const Stage = () => {
   const [gate, setGate] = useState(null);
   const unlocked = !!auth.user?.unlocked;
   const triggers = useHiddenTriggers({
-    onAcid: () => secret.reveal(),
+    onAcid: () => {
+      if (sleep) return;
+      setAcidUnlocked(true);
+      secret.reveal();
+    },
     onMemory: () => (unlocked ? memory.record() : setGate("locked")),
   });
 
@@ -105,12 +119,41 @@ export const Stage = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  useEffect(() => {
+    let quake;
+    const onCrash = () => {
+      const el = document.querySelector('[data-testid="visualiser-stage"]');
+      clearTimeout(quake);
+      el?.classList.remove("is-exploding");
+      void el?.offsetWidth;
+      el?.classList.add("is-exploding");
+      quake = setTimeout(() => el?.classList.remove("is-exploding"), 900);
+      startLullaby();
+    };
+    window.addEventListener("snake-crash", onCrash);
+    return () => { clearTimeout(quake); window.removeEventListener("snake-crash", onCrash); };
+  }, []);
   useEffect(() => { rave.on = secret.raving; }, [secret.raving]);
+  useEffect(() => {
+    humFlags.quiet = sleep;
+    if (!sleep) return;
+    setAcidOn(false);
+    setAcidUnlocked(false);
+    secret.calm();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sleep]);
+  useEffect(() => {
+    if (!acidUnlocked && effect.id === "afx") setIndex(0);
+  }, [acidUnlocked, effect.id]);
   useEffect(() => {
     localStorage.setItem(EFFECT_KEY, JSON.stringify({ effectId: effect.id }));
   }, [effect.id]);
 
-  const next = useCallback(() => setIndex((i) => (i + 1) % EFFECTS.length), []);
+  const next = useCallback(() => setIndex((i) => {
+    let n = (i + 1) % EFFECTS.length;
+    if (!acidRef.current && EFFECTS[n].id === "afx") n = (n + 1) % EFFECTS.length;
+    return n;
+  }), []);
 
   const playUri = (uri) => {
     const c = spotifyRef.current;
@@ -138,7 +181,7 @@ export const Stage = () => {
     const onKey = (e) => {
       wake();
       if (e.ctrlKey || e.metaKey || e.altKey || document.querySelector('[role="dialog"]')) return;
-      if (e.code === "Space") { e.preventDefault(); if (!e.repeat) setAcidOn((a) => !a); }
+      if (e.code === "Space") { e.preventDefault(); if (!e.repeat && acidRef.current) setAcidOn((a) => !a); }
     };
     const onBlur = () => setTimeout(() => {
       if (document.activeElement?.tagName === "IFRAME") document.activeElement.blur();
@@ -176,6 +219,8 @@ export const Stage = () => {
         <div className="memory-indicator" data-testid="memory-indicator"><span className="rec-dot" /> {memory.left}</div>
       )}
       <SecretGate state={gate} user={auth.user} onOpenChange={(o) => !o && setGate(null)} />
+      <WarmBreeze />
+      {sleep && <SleepFade mins={sleepMins} spotifyRef={spotifyRef} />}
       {humBlocked && <HumStartButton onStart={startHum} />}
 
       {effect.id === "afx" && (
@@ -196,26 +241,33 @@ export const Stage = () => {
       <footer className="hud hud-bottom">
         <h1 className="label-name title-main" data-testid="main-title" {...triggers.titleProps}>Sleepy Heaven</h1>
         <div className="bottom-right">
+          {sleepPick && !sleep && <SleepPicker onPick={(m) => { setSleepMins(m); setSleepPick(false); }} onCancel={() => setSleepPick(false)} />}
           <div className="bottom-chips">
+            <AudioToggle on={sleep} onClick={() => (sleep ? setSleepMins(0) : setSleepPick((p) => !p))} testId="sleep-button"
+              ariaLabel="Sleep: no acid or loud surprises, fade to black" icon={<Moon size={14} />} label={sleep ? `sleep ${sleepMins}m` : "sleep"} />
             <AudioToggle on={hum} onClick={() => setHum((h) => !h)} testId="hum-button" ariaLabel="Hum forever"
               icon={hum ? <Volume2 size={14} /> : <VolumeX size={14} />} label="hum" />
-            <AudioToggle on={acidOn} testId="acid-sounds-button" ariaLabel="Random acid sounds" icon={<Zap size={14} />} label="303"
-              onClick={() => { if (!acidOn) window.open(ACID_RAID_URL, "_blank", "noopener,noreferrer"); setAcidOn(!acidOn); }} />
+            {acidUnlocked && (
+              <AudioToggle on={acidOn} testId="acid-sounds-button" ariaLabel="Random acid sounds" icon={<Zap size={14} />} label="303"
+                onClick={() => { if (!acidOn) window.open(ACID_RAID_URL, "_blank", "noopener,noreferrer"); setAcidOn(!acidOn); }} />
+            )}
             <RaveModeButton onClick={next} />
           </div>
           <AudioCluster controllerRef={spotifyRef} initialUri={activeUri} onWake={() => setIdle(false)} />
           <div className="footer-links">
-            <SleepStory onClose={playRandomNoise} />
-            <a className="help-link" href={ACID_RAID_URL} target="_blank" rel="noopener noreferrer" data-testid="acid-raid-link">
-              acid raid <ArrowUpRight size={12} />
-            </a>
+            <SleepStory onClose={() => !sleep && playRandomNoise()} />
+            {acidUnlocked && (
+              <a className="help-link" href={ACID_RAID_URL} target="_blank" rel="noopener noreferrer" data-testid="acid-raid-link">
+                acid raid <ArrowUpRight size={12} />
+              </a>
+            )}
             <a className="help-link" href={INSOMNIA_HELP_URL} target="_blank" rel="noopener noreferrer" data-testid="insomnia-help-link">
               Can't sleep? NHS insomnia help <ArrowUpRight size={12} />
             </a>
           </div>
         </div>
       </footer>
-      <a className="acid-strip" href={ACID_RAID_URL} target="_blank" rel="noopener noreferrer" aria-label="acid raid" data-testid="acid-strip-link" />
+      {acidUnlocked && <a className="acid-strip" href={ACID_RAID_URL} target="_blank" rel="noopener noreferrer" aria-label="acid raid" data-testid="acid-strip-link" />}
     </main>
   );
 };

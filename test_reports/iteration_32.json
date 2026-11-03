@@ -1,0 +1,37 @@
+{
+  "summary": "Round 27 frontend test of the Snake features: unlimited length, no timer, whole-screen crash explosion and the soft lullaby after a crash, plus regressions. Ran detached Playwright scripts, ~5 min, desktop 1920 and mobile 390. Everything requested works. Two minor issues: respawn takes ~8s, not ~3s, and real careless crashes keep the snake from getting long in practice.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "modes.js drawBoom", "issue": "Respawn happens ~8.0s after a crash, not ~3s (measured 7955ms; dt-normalised, so fps doesn't matter). The cause is kf = 0.4*speed*dt*60 ≈ 24 units/s while boom.age > 190, so ~7.9s. For ~3s use a threshold of ~72 or advance age by dt.", "selector": "window.__snakeLength", "priority": "LOW"},
+      {"component": "modes.js stepSnake careless crash", "issue": "There is no length cap. But the 'rare careless move' (0.002 per step once length > 40, at ~24 steps/s) caused real crashes at length 82 (~62s) and 70 (~2.5 min later). In practice the snake rarely gets past ~80-100, which works against 'unlimited length'. Consider a much lower chance, or only crashing when trapped or the grid is full.", "selector": "window.__snakeCrashes", "priority": "LOW"}
+    ],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "passed": [
+    "localStorage {effectId:'snake'} loads snake mode. Length grew steadily 10 -> 82 over 61s with no drop before a crash and no timer reset. The only drops were to 6 after crashes.",
+    "__snakeCrash(): __snakeCrashes goes up. At 80ms all 336 canvas sample points are lit (whole screen flashes white) and the HUD is blurred. At 600ms shards cover all 4 quadrants (screenshot confirms they fly outward across the screen). The stage gets is-exploding for 0.89-0.90s (MutationObserver). The snake respawns at length 6 and keeps going.",
+    "Lullaby: the first (natural) crash set __lullabyOn=true and __lullabies=1, and created ~177 oscillators. Bus ramp to 0.05 confirmed. The lowpass connects to the shared out gain (which goes to destination), so the sleep fade covers it. Two more crashes while it played, one during a boom, kept __lullabies at 1. It stopped after ~2 min (__lullabyOn false). The next crash started a second one (__lullabies=2).",
+    "MODE cycles worm, clouds, eigengrau, phosphenes, kaleidoscope, afterglow, fish, fat-fish, microdot, snake, then wraps. Breeze shows. The sleep picker opens; SLEEP 20M ON, then OFF.",
+    "Mobile 390: snake renders (length 26 at 8s), the crash explosion and HUD blur show, the lullaby starts, no horizontal scroll.",
+    "No page errors. Only 2 console 401s, which come from the auth check while logged out and were seen before."
+  ],
+  "test_report_links": ["/app/tests/round27_snake.py", "/app/tests/round27_respawn.py", "/app/tests/r27.log"],
+  "action_items": [
+    "Optional: shorten the boom to match the ~3s respawn (age threshold ~72 at the current kf scale).",
+    "Optional: lower or remove the careless-crash chance so the snake can actually get very long."
+  ],
+  "critical_code_review_comments": [
+    "Stage.js onCrash: the 900ms setTimeout from an earlier crash can remove is-exploding early from a later crash that happens within 0.9s. Keep the timer id and clear it.",
+    "crash() during an active boom replaces the explosion with one built from the same stale snake body. Harmless.",
+    "startLullaby schedules all ~170 oscillators up front for 120s. Fine, but they can't be cancelled; the bus is disconnected only after 120.5s.",
+    "__snakeLength isn't updated during a boom, so it shows the pre-crash length until respawn."
+  ],
+  "updated_files": ["/app/tests/round27_snake.py", "/app/tests/round27_respawn.py"],
+  "success_rate": {"backend": "N/A", "frontend": "100% of the requested checks work (2 minor issues: ~8s respawn and practical length limit)"},
+  "seed_data_creation": "none",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Run /app/tests/round27_snake.py detached with /usr/local/bin/python3 (~5 min, log in r27.log), and round27_respawn.py (~25s). Click hum-start-button first. Snake via localStorage closed-eyes-settings {effectId:'snake'}."
+}

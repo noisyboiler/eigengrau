@@ -161,4 +161,19 @@
 ## Round 26 (user's words)
 - "every few minutes put warm beeeze effect over page" (a warm breeze effect that drifts across the whole page every few minutes, over any mode)
 - "allow sleep without acid"
-- Pending: clarifying with the user what this should change.
+- User's choices, all three:
+  - Hide all acid things (the 303 button, the acid raid links, the AFX mode and the rave) unless someone types "acid".
+  - Acid sounds always start off, and only play if someone turns them on.
+  - Add a "sleep" button that turns off all acid and loud surprises in one tap (including the random loud noise when the story note closes).
+- The user skipped whether sleep should also quieten the gentle bell chime in the hum. Builder's choice.
+- "sleep button closes visuals to black and noise to zero over210 minutes". Asked to confirm the time, the user picked 20 minutes and also typed 60. So the sleep button offers both: fade over 20 minutes or over 60 minutes. Over that time the visuals fade slowly to black and all sound fades to silence.
+
+## Round 27 (user's words)
+- "make the snake go unlimited length" (Snake mode: the snake keeps growing without any length limit)
+- "no time limit on snake screen" (Snake mode never stops, resets or ends on a timer; it keeps going for as long as it's on screen)
+- "when snak crashes make entire screen explode" (when the snake crashes into itself, the whole screen explodes; what happens after the explosion is the builder's choice)
+- "after crash, star nusic really softly" (after the explosion, music starts playing really softly. The Spotify player's volume can't be controlled from the site, so the builder chooses which music; if it can't be soft, tell me)
+
+## Round 28 (user's words)
+- "ping when the snake easts sa purple dot. or play random sound."
+- Meaning: in Snake mode, add purple dots for the snake to eat. Each time it eats a purple dot, play either a ping or a random sound, picked at random each time. The existing pink food stays as it is unless the builder thinks purple should replace it.

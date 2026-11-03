@@ -146,6 +146,22 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 ## Round 25 (Nov 2026)
 - Space now toggles the random acid sounds (303) on/off. It doesn't open the acid raid tab. MODE button still changes mode
 
+## Round 26 (Nov 2026)
+- Warm breeze: amber/peach blurred bands sweep across the page every 2.5–4.5 min (WarmBreeze.js), over any mode
+- Acid things (303, acid raid links, acid strip, AFX mode in the cycle, rave) hidden until "acid" is typed or the title is tapped 5 times (session only). Acid sounds always start off
+
+## Round 27 (Nov 2026)
+- Snake: no length limit, no reset timer. It crashes only when trapped, when the grid is full, or on a very rare careless move once over 150 long (0.03%/step)
+- Crash: the whole screen explodes (white flash, shockwave glow, 700+ shards plus body cells flying out, page quake and HUD blur). The snake respawns after ~3s
+- After the crash, a soft generated lullaby (web audio, gain 0.05, 6s fade-in, 2 min) plays. Spotify can't be made soft
+
+## Round 28 (Nov 2026)
+- Snake: 3 glowing purple dots alongside the pink food. Eating one grows the snake by 2 and plays a sound: a ping (50%) or a random one of boop/chirp/zap/bubble/sparkle/wobble (eatSounds.js). The snake hunts the nearest food
+
+
+- Sleep button: pick a 20 or 60 min fade (SleepFade.js). Visuals fade to black, and web-audio (hum, 303, noises) fades to zero over that time. Spotify is paused at the end (the embed has no volume API). Sleep also turns off acid, the loud noise when the story closes and the hum's bell chime
+
+
 
 
 - Tested: iteration_22 frontend 100%

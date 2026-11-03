@@ -1,4 +1,6 @@
 import { glow } from "@/vessels";
+import { playEatSound } from "@/eatSounds";
+const PURPLE = 3;
 
 const TAU = Math.PI * 2;
 const rand = (a, b) => a + Math.random() * (b - a);
@@ -15,7 +17,66 @@ const newSnake = (cols, rows) => {
   return { body: Array.from({ length: 6 }, (_, i) => ({ x: x - i, y })), dir: [1, 0], grow: 0 };
 };
 
+const crash = (s) => {
+  const { cell, cols, rows } = s;
+  const ox = (s.w - cols * cell) / 2, oy = (s.h - rows * cell) / 2;
+  const hd = s.snake.body[0];
+  const cx = ox + (hd.x + 0.5) * cell, cy = oy + (hd.y + 0.5) * cell;
+  const parts = s.snake.body.map((b, i) => ({ x: ox + (b.x + 0.5) * cell, y: oy + (b.y + 0.5) * cell, hue: 120 + (i % 40), size: cell * 0.8 }));
+  for (let i = 0; i < 700; i++) parts.push({ x: rand(0, s.w), y: rand(0, s.h), hue: [120, 330, 55, 190][i % 4], size: rand(3, cell * 0.6) });
+  parts.forEach((pt) => {
+    const a = Math.atan2(pt.y - cy, pt.x - cx) + rand(-0.3, 0.3);
+    const v = rand(6, 22);
+    pt.vx = Math.cos(a) * v;
+    pt.vy = Math.sin(a) * v;
+    pt.spin = rand(-0.3, 0.3);
+    pt.rot = 0;
+  });
+  s.boom = { age: 0, cx, cy, parts, length: s.snake.body.length };
+  window.__snakeCrashes = (window.__snakeCrashes || 0) + 1;
+  window.__snakeLastLength = s.snake.body.length;
+  window.dispatchEvent(new CustomEvent("snake-crash"));
+};
+
+const drawBoom = (ctx, w, h, s, k) => {
+  const b = s.boom;
+  b.age += k;
+  const flash = Math.max(0, 1 - b.age / 10);
+  ctx.globalCompositeOperation = "source-over";
+  ctx.fillStyle = `rgba(4,10,6,${0.25 + (1 - flash) * 0.1})`;
+  ctx.fillRect(0, 0, w, h);
+  if (flash > 0) {
+    ctx.fillStyle = `rgba(255,255,240,${flash * 0.9})`;
+    ctx.fillRect(0, 0, w, h);
+    ctx.globalCompositeOperation = "lighter";
+    glow(ctx, b.cx, b.cy, Math.max(w, h) * (0.2 + b.age / 12), "45,100%,60%", flash);
+  }
+  ctx.globalCompositeOperation = "lighter";
+  const life = Math.max(0, 1 - b.age / 70);
+  b.parts.forEach((pt) => {
+    pt.x += pt.vx * k;
+    pt.y += pt.vy * k;
+    pt.vx *= 0.985;
+    pt.vy = pt.vy * 0.985 + 0.12 * k;
+    pt.rot += pt.spin * k;
+    ctx.save();
+    ctx.translate(pt.x, pt.y);
+    ctx.rotate(pt.rot);
+    ctx.fillStyle = `hsla(${pt.hue},100%,60%,${life})`;
+    ctx.fillRect(-pt.size / 2, -pt.size / 2, pt.size, pt.size);
+    ctx.restore();
+  });
+  if (b.age > 75) {
+    s.boom = null;
+    s.snake = newSnake(s.cols, s.rows);
+    s.food = placeFood(s);
+    s.purple = Array.from({ length: PURPLE }, () => placeFood(s));
+  }
+};
+
 const placeFood = (s) => {
+  const free = s.cols * s.rows - s.snake.body.length;
+  if (free <= 0) return { x: -1, y: -1 };
   let f;
   do f = { x: Math.floor(rand(0, s.cols)), y: Math.floor(rand(0, s.rows)) };
   while (s.snake.body.some((b) => b.x === f.x && b.y === f.y));
@@ -26,15 +87,20 @@ const stepSnake = (s) => {
   const { body, dir } = s.snake;
   const head = body[0];
   const wrap = (x, n) => (x + n) % n;
-  const opts = DIRS.filter(([dx, dy]) => dx !== -dir[0] || dy !== -dir[1])
-    .map(([dx, dy]) => ({ d: [dx, dy], p: { x: wrap(head.x + dx, s.cols), y: wrap(head.y + dy, s.rows) } }))
-    .filter(({ p }) => !body.slice(0, -1).some((b) => b.x === p.x && b.y === p.y));
-  if (!opts.length || body.length > 140) {
-    s.snake = newSnake(s.cols, s.rows);
-    s.food = placeFood(s);
+  const all = DIRS.filter(([dx, dy]) => dx !== -dir[0] || dy !== -dir[1])
+    .map(([dx, dy]) => ({ d: [dx, dy], p: { x: wrap(head.x + dx, s.cols), y: wrap(head.y + dy, s.rows) } }));
+  const hits = (p) => body.slice(0, -1).some((b) => b.x === p.x && b.y === p.y);
+  const opts = all.filter(({ p }) => !hits(p));
+  const careless = body.length > 150 && Math.random() < 0.0003;
+  if (!opts.length || s.food.x < 0 || (careless && all.some(({ p }) => hits(p)))) {
+    crash(s);
     return;
   }
-  const dist = (p) => Math.abs(p.x - s.food.x) + Math.abs(p.y - s.food.y);
+  const target = [s.food, ...s.purple.filter((f) => f.x >= 0)].reduce((best, f) => {
+    const d = Math.abs(head.x - f.x) + Math.abs(head.y - f.y);
+    return d < best.d ? { f, d } : best;
+  }, { f: s.food, d: Infinity }).f;
+  const dist = (p) => Math.abs(p.x - target.x) + Math.abs(p.y - target.y);
   opts.sort((a, b) => dist(a.p) - dist(b.p) + (Math.random() - 0.5) * 0.6);
   const { d, p } = opts[0];
   s.snake.dir = d;
@@ -42,6 +108,13 @@ const stepSnake = (s) => {
   if (p.x === s.food.x && p.y === s.food.y) {
     s.snake.grow += 4;
     s.food = placeFood(s);
+  }
+  const pi = s.purple.findIndex((f) => f.x === p.x && f.y === p.y);
+  if (pi >= 0) {
+    s.snake.grow += 2;
+    s.purple[pi] = placeFood(s);
+    window.__purpleEaten = (window.__purpleEaten || 0) + 1;
+    playEatSound();
   }
   if (s.snake.grow > 0) s.snake.grow--;
   else body.pop();
@@ -53,15 +126,21 @@ export const snake = {
   subtitle: "A neon snake hunting glowing snacks",
   init(w, h) {
     const cell = Math.max(18, Math.round(Math.min(w, h) / 30));
-    const s = { cell, cols: Math.floor(w / cell), rows: Math.floor(h / cell), acc: 0 };
+    const s = { w, h, cell, cols: Math.floor(w / cell), rows: Math.floor(h / cell), acc: 0, boom: null };
     s.snake = newSnake(s.cols, s.rows);
     s.food = placeFood(s);
+    s.purple = Array.from({ length: PURPLE }, () => placeFood(s));
+    window.__snakeCrash = () => crash(s);
+    window.__snakeState = s;
     return s;
   },
   draw(ctx, w, h, t, s, p, k) {
+    if (s.boom) { drawBoom(ctx, w, h, s, k); return; }
     fade(ctx, w, h, 0.35, "4,10,6");
     s.acc += k * 0.4;
-    while (s.acc >= 1) { s.acc -= 1; stepSnake(s); }
+    while (s.acc >= 1 && !s.boom) { s.acc -= 1; stepSnake(s); }
+    if (s.boom) return;
+    window.__snakeLength = s.snake.body.length;
     const { cell } = s;
     const ox = (w - s.cols * cell) / 2, oy = (h - s.rows * cell) / 2;
     ctx.globalCompositeOperation = "lighter";
@@ -70,6 +149,17 @@ export const snake = {
     ctx.globalCompositeOperation = "source-over";
     ctx.fillStyle = "#ff4fd8";
     ctx.fillRect(fx - cell * 0.25, fy - cell * 0.25, cell * 0.5, cell * 0.5);
+    s.purple.forEach((pf, i) => {
+      if (pf.x < 0) return;
+      const px = ox + (pf.x + 0.5) * cell, py = oy + (pf.y + 0.5) * cell;
+      ctx.globalCompositeOperation = "lighter";
+      glow(ctx, px, py, cell * (1 + 0.25 * Math.sin(t * 4 + i * 2)), "275,100%,62%", 0.55);
+      ctx.globalCompositeOperation = "source-over";
+      ctx.fillStyle = "#b44dff";
+      ctx.beginPath();
+      ctx.arc(px, py, cell * 0.28, 0, TAU);
+      ctx.fill();
+    });
     const n = s.snake.body.length;
     s.snake.body.forEach((b, i) => {
       const l = 62 - (i / n) * 30;

@@ -1,0 +1,44 @@
+{
+  "summary": "Round 26 frontend-only test (desktop 1920x1080 + mobile 390x844, headless Chromium with autoplay blocked, hum-start clicked first). Hidden acid by default, unlock via 'acid' and 5 title taps, 303 OFF by default, Space gating, MODE skipping afx, localStorage afx->eigengrau, sleep picker 20/60/cancel, sleep side effects, overlay and gain ramps, the end state, story-close noise, hum chime suppression, sleep off, and regressions all PASS. 2 bugs: (1) WarmBreeze: every 2nd breeze never shows (state bug). (2) Mobile: the bottom chip row overflows, so MODE is clipped and with 303 unlocked both 303 and MODE are pushed off screen.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "WarmBreeze.js", "issue": "Every 2nd breeze is invisible. After a gust ends, state becomes -Math.abs(g), e.g. -1. The next blow() does g+1 = 0, so it returns null and the effect bails out on !gust. The 1st, 3rd, 5th... breezes render; the 2nd, 4th... don't, but window.__breezes still counts them. Reproduced: trigger 1 visible, gone after 15s; trigger 2 -> [data-testid=warm-breeze] count 0; trigger 3 -> visible. So the automatic timer shows a breeze only about every 5-9 min instead of every 2.5-4.5 min. Fix: in blow use setGust(g => Math.abs(g) + 1).", "selector": "[data-testid=warm-breeze]", "priority": "HIGH"},
+      {"component": "Stage bottom-chips (mobile 390px)", "issue": "The chip row does not wrap. Locked: sleep 20-159, hum 167-296, MODE 304-398, so MODE's right edge (398) is past the 390 viewport and clipped. Unlocked (303 visible): 303 is at 304-429 and MODE at 437-532, so both are fully or partly off screen. MODE can't be tapped and the 303 state badge is hidden. The review spec says these must fit without overflow. Fix: flex-wrap on .bottom-chips at the mobile breakpoint, smaller chips, or icon-only sleep/hum labels.", "selector": ".bottom-chips [data-testid=mode-button]", "priority": "HIGH"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Mobile picker", "issues": ["The sleep picker (top 545) sits right under the 'you found it' secret card (z20). They overlap the title area right after unlocking. Minor."]},
+      {"screen": "Sleep fade", "issues": ["Spotify music is not faded. It is paused abruptly at the end of the fade, while web audio ramps smoothly. If the user plays Spotify, 'all sound fades to silence' is only partly true. The headless run also logged a pageerror 'Cannot perform operation; no list was loaded.' from spotifyRef.pause() when nothing was loaded."]}
+    ]
+  },
+  "passed_tests": [
+    "Fresh load: acid-sounds-button, acid-raid-link, acid-strip-link and afx-acid-raid-link are absent; Space leaves __acidRiffs at 0; 11 MODE clicks never reach afx; localStorage effectId 'afx' loads as eigengrau",
+    "Typing 'acid' shows secret-link and rave-overlay, plus the 303 button, footer acid raid link and strip. 303 starts OFF (aria-pressed false), Space toggles it ON (riffs play), MODE reaches afx, afx link shown. 5 title taps also unlock (mobile)",
+    "Breeze: __triggerBreeze shows warm-breeze, pointer-events none, hum button clickable during it, gone after ~14s, __breezes counts",
+    "Sleep picker shows 20/60/cancel; cancel hides it",
+    "Picking 20 (scale 0.01): label 'SLEEP 20M ON', aria-pressed true. 303, raid links, strip, afx link, rave and secret are removed; effect leaves afx to eigengrau. Overlay transition 'opacity 12s linear', target 1; out gain linearRamp to 0 over 12s. Overlay ~0.5 at mid, 1 at end; __sleepFadeDone true; no acid riffs; typing 'acid' during sleep does nothing",
+    "60 option: transition 'opacity 3600s linear', label 'SLEEP 60M'",
+    "Sleep on: story dialog Escape leaves __lastNoise unchanged (control without sleep sets 'boom'); __humSurprises stays 0 over a 47s window (control without sleep: 1)",
+    "Sleep off: overlay removed, gain ramp to 1 over 2s, __sleepFadeDone false, 'acid' unlocks again",
+    "Regression: hum-start, music-play-stop-button present (desktop), story button, NHS link href, memory gate dialog on typing 'memory'"
+  ],
+  "test_report_links": ["/app/tests/round26_sleep.py", "/app/tests/round26_control_mobile.py", "/app/tests/r26_results.json"],
+  "action_items": [
+    "Fix WarmBreeze blow(): setGust(g => Math.abs(g) + 1) so every breeze renders",
+    "Fix mobile 390px bottom-chips overflow (wrap or compact chips) so sleep, hum, 303 and MODE all fit and are tappable",
+    "Optional: guard spotifyRef.pause() when no list is loaded; consider fading Spotify volume or documenting the abrupt pause"
+  ],
+  "critical_code_review_comments": [
+    "WarmBreeze negative-state toggle trick is fragile; use separate active boolean + key counter",
+    "SleepFade computes secs from window.__sleepFadeScale at render time; fine for tests, but it should be removed from or guarded in production",
+    "Sleep state is not persisted across reloads; a reload mid-fade resets to full brightness and volume (acceptable, just noting)"
+  ],
+  "updated_files": ["/app/tests/round26_sleep.py", "/app/tests/round26_control_mobile.py"],
+  "success_rate": {"backend": "N/A", "frontend": "~92% (2 bugs out of ~25 checks)"},
+  "seed_data_creation": "none",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Run scripts with /usr/local/bin/python3 (has playwright) detached: nohup python3 round26_sleep.py (~2.5 min) and round26_control_mobile.py (~1.2 min). The init script hooks AudioParam.linearRampToValueAtTime into window.__ramps. The music testid is music-play-stop-button. The hum surprise fires 40s after hum (re)start; toggling hum restarts the cycle.",
+  "rca of the issue": "Breeze: the gust state goes 1 -> -1 at end. The next blow gives 0 (falsy), so nothing renders. Mobile: .bottom-chips is flex with no wrap, and 3 to 4 chips plus MODE add up to more than 350px of content width."
+}

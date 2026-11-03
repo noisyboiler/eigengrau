@@ -1,0 +1,28 @@
+{
+  "summary": "Round 26 retest (frontend only, headless Chromium, hum-start clicked first). Both iteration_30 bugs are FIXED. Breeze: 3 triggers via __triggerBreeze, warm-breeze count 1 after each, 0 after ~15s, __breezes 1/2/3. Mobile 390x844: chips wrap, scrollWidth 390, no horizontal scroll. Locked: sleep [20-147], hum [155-274], MODE [275-370, row 2]. Unlocked: 303 [20-135] and MODE [275-370] on row 2. All are inside the viewport and pass the elementFromPoint check. Real taps work: MODE eigengrau->phosphenes, 303 aria-pressed false->true. No overlap with spotify-embed (top 651) or music-play-stop-button (top 737). Regression: with __sleepFadeScale=0.01, sleep-pick-20 gives 'SLEEP 20M ON', sleep-fade-overlay opacity 1, __sleepFadeDone true. Sleep off removes the overlay and the label goes back to OFF. Desktop 1920x800 keeps the single chip row (sleep/hum/MODE at y~559) above the Spotify embed.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Sleep fade (pre-existing, minor)", "issues": ["A pageerror 'Cannot perform operation; no list was loaded.' still fires from spotify pause when sleep runs with nothing loaded in Spotify. Guard the pause call or wrap it in try/catch."]},
+      {"screen": "Mobile unlocked (minor)", "issues": ["The 'you found it' secret card sits just above the title and chip rows. Nothing overlaps."]}
+    ]
+  },
+  "passed_tests": [
+    "Breeze shows on all 3 consecutive triggers and hides after ~14s",
+    "Mobile locked: sleep, hum and MODE in the viewport and tappable, no hscroll",
+    "Mobile unlocked: sleep, hum, 303 and MODE in the viewport, MODE and 303 tap works, no overlap with spotify-embed or music button",
+    "Sleep 20 fade to opacity 1, __sleepFadeDone true, sleep off restores",
+    "Desktop 1920x800 layout unchanged (single row)"
+  ],
+  "test_report_links": ["/app/tests/round26_retest.py", "/app/tests/r26b.log"],
+  "action_items": ["Optional: guard the spotifyRef.pause() call when no list is loaded (pageerror)"],
+  "critical_code_review_comments": ["WarmBreeze blow uses Math.abs(g)+1, which is correct now"],
+  "updated_files": ["/app/tests/round26_retest.py"],
+  "success_rate": {"backend": "N/A", "frontend": "100%"},
+  "seed_data_creation": "none",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "The music button testid is music-play-stop-button and the sleep overlay testid is sleep-fade-overlay. Run /app/tests/round26_retest.py detached with /usr/local/bin/python3 (~100s)."
+}
