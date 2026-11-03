@@ -197,3 +197,11 @@
 ## Round 32 (user's words)
 - "every few minutes add an orange dot with a scary noise when it is easten"
 - Meaning: in Snake mode, every few minutes an orange dot appears. When the snake eats it, a scary noise plays instead of the ping. Pink and purple dots keep their ping.
+
+## Round 33 (user's words)
+- "add more colurs the longer a user is on the site"
+- Meaning: the longer a visitor stays on the site, the more colours the visuals show, building up gradually over time, across all modes. How fast it builds up is the builder's choice.
+- Default: while SLEEP is fading to black, the fade wins and the colour build-up doesn't brighten the screen.
+
+## Round 34 (user's words)
+- "make ping softer and rounder" (the ping in Snake mode when the snake eats a dot)

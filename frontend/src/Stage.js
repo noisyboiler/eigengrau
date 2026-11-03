@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowUpRight, Moon, Volume2, VolumeX, Zap } from "lucide-react";
 import { WarmBreeze } from "@/WarmBreeze";
+import { ColourBloom } from "@/ColourBloom";
 import { ModeList } from "@/ModeList";
 import { startLullaby } from "@/lullaby";
 import { SleepFade, SleepPicker } from "@/SleepFade";
@@ -223,6 +224,7 @@ export const Stage = () => {
       )}
       <SecretGate state={gate} user={auth.user} onOpenChange={(o) => !o && setGate(null)} />
       <WarmBreeze />
+      <ColourBloom />
       {sleep && <SleepFade mins={sleepMins} spotifyRef={spotifyRef} />}
       {humBlocked && <HumStartButton onStart={startHum} />}
 

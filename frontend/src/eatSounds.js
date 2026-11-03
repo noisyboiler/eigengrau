@@ -1,21 +1,28 @@
 import { getAudio } from "@/audio";
 
-const blip = (ctx, dest, f0, f1, dur, type = "sine", peak = 0.12, at = ctx.currentTime) => {
-  const o = ctx.createOscillator();
-  const g = ctx.createGain();
-  o.type = type;
-  o.frequency.setValueAtTime(f0, at);
-  o.frequency.exponentialRampToValueAtTime(f1, at + dur);
-  g.gain.setValueAtTime(0.0001, at);
-  g.gain.exponentialRampToValueAtTime(peak, at + 0.01);
-  g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
-  o.connect(g).connect(dest);
-  o.start(at);
-  o.stop(at + dur + 0.05);
+const softPing = (c, d) => {
+  const t = c.currentTime;
+  const lp = c.createBiquadFilter();
+  lp.type = "lowpass";
+  lp.frequency.value = 1400;
+  const g = c.createGain();
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(0.1, t + 0.035);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + 1.4);
+  lp.connect(g).connect(d);
+  [[880, 1], [440, 0.45], [1320, 0.08]].forEach(([f, a]) => {
+    const o = c.createOscillator();
+    const og = c.createGain();
+    o.frequency.value = f;
+    og.gain.value = a;
+    o.connect(og).connect(lp);
+    o.start(t);
+    o.stop(t + 1.5);
+  });
 };
 
 const SOUNDS = {
-  ping: (c, d) => { blip(c, d, 1568, 1560, 1.2, "sine", 0.16); blip(c, d, 3136, 3130, 0.5, "sine", 0.04); },
+  ping: softPing,
 };
 
 export const playEatSound = () => {
