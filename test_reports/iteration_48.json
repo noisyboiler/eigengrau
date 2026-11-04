@@ -1,0 +1,34 @@
+{
+  "summary": "Round 53 (GA G-WBPD43XXSK + Consent Mode + cookie note) frontend test in fresh Playwright contexts at 1280x720 and 390x844. GA wiring, consent default/update, accept/decline persistence, cookies and gcs all work. One bug: the cookie note is NOT hidden during SLEEP, and its 0.75 resting opacity never applies, because the sp-in animation's fill-mode 'both' keeps opacity at 1.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "CookieNote during SLEEP", "issue": ".cookie-note has 'animation: sp-in 0.6s ease 2s both'. The forwards fill keeps the keyframe opacity:1, which overrides '.stage.is-sleeping .cookie-note { opacity: 0 }' and the resting 'opacity: 0.75' (CSS animations beat normal declarations). Verified: with stage class 'stage dark is-sleeping', computed opacity is 1 (pointer-events none does apply) and the note is plainly visible in the screenshot.", "selector": "[data-testid='cookie-note']", "priority": "MEDIUM"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Mobile 390x844", "issues": ["When the HUD is visible, the note (top y=809) clears the footer links (bottom y=804) by only about 5px. While the HUD slides in or out, the links (y 800-816) briefly overlap the note, but elementFromPoint still hits the links. Acceptable, but tight."]}
+    ]
+  },
+  "test_report_links": [],
+  "action_items": [
+    "Fix the SLEEP hide and the resting opacity on .cookie-note. Either change the fill mode to 'backwards' (e.g. 'animation: sp-in 0.6s ease 2s backwards'), or animate a wrapper or a different property, so that 'opacity: 0.75' and '.stage.is-sleeping .cookie-note { opacity: 0 }' take effect."
+  ],
+  "critical_code_review_comments": [
+    "CookieNote read(): if localStorage throws, it returns 'unknown', so the note is hidden and consent stays denied. That is a safe default.",
+    "index.html: consent default comes before js/config, and the gtag.js id is substituted from REACT_APP_GA_ID. Correct."
+  ],
+  "verified_passing": [
+    "dataLayer[0] = consent default with ad_storage, ad_user_data and ad_personalization denied and analytics_storage denied, followed by js and then config G-WBPD43XXSK. gtag.js requested with id=G-WBPD43XXSK.",
+    "Fresh visitor: note visible bottom-centre at 1280x720 (x 489-791, y 670-704), with no overlap with footer links. No _ga cookies. Collect gcs=G100.",
+    "Accept: note gone, localStorage 'granted', dataLayer consent update analytics_storage granted, _ga and _ga_WBPD43XXSK cookies set. Reload: note count 0, consent default analytics_storage granted, gcs=G101.",
+    "Decline (fresh 390x844 context): note gone, localStorage 'denied', no _ga cookies. Reload: note hidden, gcs=G100.",
+    "Console errors: only the pre-existing 401s."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A", "frontend": "90%"},
+  "seed_data_creation": "none",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Use browser.new_context() per scenario (page.context.browser). Capture GA requests matching /g/collect and parse gcs. SLEEP: click sleep-countdown, then sleep-panel-toggle; the stage gets the is-sleeping class. Check getComputedStyle(cookie-note).opacity, which should be 0 after the fix."
+}

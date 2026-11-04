@@ -249,3 +249,7 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 - Ambient beat reworked in a dark SAW Vol II style: low detuned drone, cold clustered pads, wind noise, swells, generated reverb, faint slow thump every ~8s; level stays 0.34; no bells.
 - Site-wide 3 flashes/s limit: scary flicker, rave canvas/layer, grain, secret pulse, Mayday kick visuals/stripes, AFX acid pulse, rave-dancing fish; crash-rain tint toned down (0.14 -> 0.04).
 - Tested: iteration_46 (beat) + iteration_47 (measured flash rates all <= 3/s).
+
+## Round 53 (Nov 2026)
+- Google Analytics G-WBPD43XXSK (REACT_APP_GA_ID) in index.html with Consent Mode: denied by default, cookie note (accept/decline) remembered in localStorage sleep-site-consent; hidden during sleep.
+- Tested: iteration_48 (sleep-hide fix applied after).

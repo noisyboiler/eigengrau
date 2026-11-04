@@ -9,6 +9,7 @@ import { SleepFade, SleepPanel, NIGHT_RAIN } from "@/SleepFade";
 import { DawnGlow } from "@/Dawn";
 import { RainLayer } from "@/RainLayer";
 import { playCrashRain } from "@/rainSound";
+import { CookieNote } from "@/CookieNote";
 import { humFlags } from "@/humSurprise";
 import { playRandomNoise } from "@/noise";
 import { ACID_RAID_URL, ACID_SITE_URL, INSOMNIA_HELP_URL } from "@/config";
@@ -258,6 +259,7 @@ export const Stage = () => {
       <SleepPanel sleep={sleep} mins={sleepMins} setMins={setSleepMins} leftMs={sleepLeft} onToggle={() => setSleepOn((s) => !s)}
         onPickPlaylist={(uri) => { playUri(uri); setSleepOn(true); }} />
       {humBlocked && <HumStartButton onStart={startHum} />}
+      <CookieNote />
 
       {effect.id === "afx" && (
         <a className="afx-link" href={ACID_RAID_URL} target="_blank" rel="noopener noreferrer" data-testid="afx-acid-raid-link">
