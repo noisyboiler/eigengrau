@@ -173,6 +173,7 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 - Round 38: drippier crash blood: 48 splats (some from the top edge), each with 1–3 slow wobbly tapering drips that slow over time and run up to 75% of the screen, with glossy bulbs. The crash lasts ~5.4s (BOOM_LENGTH 130) and is-crashing 5.6s
 - Round 39: darker, thicker blood (rgb 48,0,2, wider drips with a sheen stripe). Sleep lullaby: in the last minute of the sleep fade, a soft lullaby plays straight to the speakers (bypassing the faded master) and fades linearly to silence exactly at the end. Wake stops it
 - Round 40: crash confetti and flying chunks removed (no debris). The explosion is just fire, smoke and blood over the storm drain. The only other confetti-like visual on the site is AFX mode's coloured glitch blocks (left as is)
+- Round 42: a soft "goodnight" (lowercase, pale gold, glow) appears in the middle of the screen during the last 30s of the sleep fade. Its opacity rises and falls on a sine curve and reaches 0 exactly at full black
 - Round 41: Spotify tries to play on entry once ready, and if blocked it plays on the first tap or key anywhere (once only, so a manual pause is respected). An AFX-style ambient beat (ambientBeat.js: 92 BPM soft kick, ticks, detuned triangle pads, FM bells with delay) fades in over 40s starting 60s after arrival, for everyone, through the master so SLEEP fades it
 
 ## Round 36 (Nov 2026)

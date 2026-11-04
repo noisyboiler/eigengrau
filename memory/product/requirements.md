@@ -238,3 +238,11 @@
 - "after 60 secibds, fade in slowly an afx style ambient beat"
 - Meaning: when a visitor arrives, music starts straight away (the Spotify player). If the browser or Spotify blocks it, start it on the visitor's first tap, the same way as the hum's big play button.
 - 60 seconds after arriving, an ambient beat in the style of AFX / Aphex Twin's ambient work, made by the site itself (not copyrighted tracks), fades in slowly. It's for everyone, not hidden behind "acid". SLEEP fades it out like the other sounds.
+
+## Round 42 (user's words)
+- "Goodnight Message: Show a soft "goodnight" in your words just before the site fades fully to black"
+- The user hasn't given other words, so the message is simply "goodnight", in lowercase like "sleep site". It appears softly near the end of the sleep fade and fades away into the black with everything else.
+
+## Round 43 (user's words)
+- "create seperate "hum" and "birf" buttons. "bird" twitches spotify. "hum" is a sleepy hum instruction."
+- Pending: clarifying with the user what "bird" and "hum" should each do.

@@ -12,6 +12,7 @@ export const fmtLeft = (ms) => {
 
 export const SleepFade = ({ mins, spotifyRef, onTick }) => {
   const [op, setOp] = useState(0);
+  const [night, setNight] = useState(0);
   const opRef = useRef(0);
   const secs = mins * 60 * (window.__sleepFadeScale || 1);
 
@@ -32,6 +33,8 @@ export const SleepFade = ({ mins, spotifyRef, onTick }) => {
       setOp(opRef.current);
       const left = Math.max(0, end - Date.now());
       onTick(left);
+      const nightWindow = 30000 * (window.__sleepFadeScale || 1);
+      setNight(left > 0 && left <= nightWindow ? Math.sin(Math.PI * (1 - left / nightWindow)) : 0);
       const lastMinute = 60000 * (window.__sleepFadeScale || 1);
       if (!lullabyStarted && left > 0 && left <= lastMinute && window.__lullabyMode !== "sleep") {
         lullabyStarted = true;
@@ -57,7 +60,11 @@ export const SleepFade = ({ mins, spotifyRef, onTick }) => {
     window.__sleepFadeDone = false;
   }, []);
 
-  return <div className="sleep-night" data-testid="sleep-fade-overlay" data-mins={mins} style={{ opacity: op, transition: "opacity 0.5s linear" }} />;
+  return (
+    <div className="sleep-night" data-testid="sleep-fade-overlay" data-mins={mins} style={{ opacity: op, transition: "opacity 0.5s linear" }}>
+      <span className="goodnight" data-testid="goodnight-message" style={{ opacity: night }}>goodnight</span>
+    </div>
+  );
 };
 
 export const SleepPanel = ({ sleep, mins, setMins, leftMs, onToggle }) => (
