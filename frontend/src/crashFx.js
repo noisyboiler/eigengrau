@@ -1,6 +1,6 @@
 const rand = (a, b) => a + Math.random() * (b - a);
 const TAU = Math.PI * 2;
-export const BOOM_LENGTH = 85;
+export const BOOM_LENGTH = 130;
 
 const paintCanal = (w, h) => {
   const c = Object.assign(document.createElement("canvas"), { width: w, height: h });
@@ -47,7 +47,17 @@ export const makeBoom = (w, h, cx, cy, cells) => {
     const a = rand(0, TAU), v = rand(4, 30);
     return { x: cx, y: cy, vx: Math.cos(a) * v, vy: Math.sin(a) * v - rand(0, 8), r: rand(2, 9), stuck: false };
   });
-  const splats = Array.from({ length: 26 }, () => ({ x: rand(0, w), y: rand(0, h), r: rand(20, 90), at: rand(2, 14), drip: rand(30, 160) }));
+  const splats = Array.from({ length: 48 }, () => {
+    const r = rand(10, 46);
+    return {
+      x: rand(0, w), y: Math.random() < 0.25 ? rand(-20, h * 0.08) : rand(0, h * 0.85), r, at: rand(2, 22),
+      lobes: Array.from({ length: 6 }, () => ({ dx: rand(-0.7, 0.7) * r, dy: rand(-0.5, 0.4) * r, r: rand(0.35, 0.75) * r })),
+      specks: Array.from({ length: 8 }, () => ({ dx: rand(-2.2, 2.2) * r, dy: rand(-1.6, 1.6) * r, r: rand(1, 4) })),
+      drips: Array.from({ length: 1 + Math.floor(Math.random() * 3) }, () => ({
+        dx: rand(-0.5, 0.5) * r, wd: rand(0.12, 0.26) * r, speed: rand(1.2, 4), max: rand(h * 0.15, h * 0.75), ph: rand(0, TAU),
+      })),
+    };
+  });
   return { age: 0, cx, cy, canal: paintCanal(w, h), fire: [], smoke: [], debris, blood, splats };
 };
 
@@ -103,12 +113,31 @@ export const drawBoom = (ctx, w, h, b, k) => {
   ctx.restore();
   b.splats.forEach((s) => {
     if (b.age < s.at) return;
-    const grow = Math.min(1, (b.age - s.at) / 4);
-    const drip = Math.min(s.drip, (b.age - s.at) * 2);
-    ctx.fillStyle = "rgba(120,0,0,0.78)";
-    ctx.beginPath(); ctx.arc(s.x, s.y, s.r * grow, 0, TAU); ctx.fill();
-    ctx.fillRect(s.x - s.r * 0.12, s.y, s.r * 0.24, drip);
-    ctx.beginPath(); ctx.arc(s.x, s.y + drip, s.r * 0.16, 0, TAU); ctx.fill();
+    const since = b.age - s.at;
+    const grow = Math.min(1, since / 4);
+    ctx.fillStyle = "rgb(96,0,0)";
+    ctx.beginPath(); ctx.arc(s.x, s.y, s.r * 0.6 * grow, 0, TAU); ctx.fill();
+    s.lobes.forEach((l) => { ctx.beginPath(); ctx.arc(s.x + l.dx * grow, s.y + l.dy * grow, l.r * grow, 0, TAU); ctx.fill(); });
+    s.specks.forEach((p) => { ctx.beginPath(); ctx.arc(s.x + p.dx * grow, s.y + p.dy * grow, p.r, 0, TAU); ctx.fill(); });
+    ctx.fillStyle = "rgba(255,110,110,0.18)";
+    ctx.beginPath(); ctx.ellipse(s.x - s.r * 0.2, s.y - s.r * 0.25, s.r * 0.25 * grow, s.r * 0.12 * grow, -0.5, 0, TAU); ctx.fill();
+    ctx.fillStyle = "rgb(96,0,0)";
+    s.drips.forEach((d) => {
+      const len = Math.min(d.max, since * d.speed * (1 - 0.35 * Math.min(1, since / 90)));
+      if (len <= 0) return;
+      const x = s.x + d.dx;
+      ctx.beginPath();
+      ctx.moveTo(x - d.wd, s.y);
+      for (let y = 0; y <= len; y += 12) ctx.lineTo(x - d.wd * (1 - 0.4 * (y / d.max)) + Math.sin(y * 0.05 + d.ph) * 1.5, s.y + y);
+      ctx.lineTo(x + d.wd * 0.6, s.y + len);
+      for (let y = len; y >= 0; y -= 12) ctx.lineTo(x + d.wd * (1 - 0.4 * (y / d.max)) + Math.sin(y * 0.05 + d.ph) * 1.5, s.y + y);
+      ctx.closePath();
+      ctx.fill();
+      ctx.beginPath(); ctx.ellipse(x, s.y + len, d.wd * 1.15, d.wd * 1.5, 0, 0, TAU); ctx.fill();
+      ctx.fillStyle = "rgba(255,120,120,0.25)";
+      ctx.beginPath(); ctx.ellipse(x - d.wd * 0.35, s.y + len - d.wd * 0.4, d.wd * 0.3, d.wd * 0.45, 0, 0, TAU); ctx.fill();
+      ctx.fillStyle = "rgb(96,0,0)";
+    });
   });
   const flash = Math.max(0, 1 - b.age / 8);
   if (flash) { ctx.fillStyle = `rgba(255,250,230,${flash})`; ctx.fillRect(0, 0, w, h); }

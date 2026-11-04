@@ -217,3 +217,10 @@
 - Asked which part of Terminator 2, the user said: "bikes along the suwer". That's the motorbike chase through the storm drain (the concrete canal), where the truck smashes down into the drain and crashes in a fireball. The crash effect should take its mood from that scene (concrete canal, smashing crash, fire, plus bloodier red), made by the site itself, without copying film footage.
 - "create a "sleep countdown" on the right side and a slider that controls how slowly the site goes to sleep"
 - Meaning: on the right side of the screen, show a "sleep countdown" of the time left until the site has fully gone to sleep (faded to black and silent). Add a slider that sets how slowly the site goes to sleep, i.e. the length of the sleep fade. The slider's range is the builder's choice, and it can replace the current 20/60 minute choice if that's simpler.
+
+## Round 37 (user's words)
+- "remove the annoying beep com[l;etly"
+- User confirmed it's the ping when the snake eats a dot. Remove that ping completely: pink and purple dots make no sound. The orange dot keeps its scary noise. While SLEEP is on (when the orange dot used to ping), it's silent.
+
+## Round 38 (user's words)
+- "make the bood effect drippiere" (the blood in the Snake crash effect: more, slower, longer drips running down the screen)

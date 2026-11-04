@@ -1,5 +1,5 @@
 import { glow } from "@/vessels";
-import { playEatSound, playScarySound } from "@/eatSounds";
+import { playScarySound } from "@/eatSounds";
 import { humFlags } from "@/humSurprise";
 import { makeBoom, drawBoom } from "@/crashFx";
 const orangeGap = () => 120000 + Math.random() * 120000;
@@ -77,15 +77,13 @@ const stepSnake = (s) => {
   if (p.x === s.food.x && p.y === s.food.y) {
     s.snake.grow += 4;
     s.food = placeFood(s);
-    playEatSound();
   }
   if (s.orange && p.x === s.orange.x && p.y === s.orange.y) {
     s.snake.grow += 3;
     s.orange = null;
     s.nextOrange = performance.now() + orangeGap();
     window.__orangeEaten = (window.__orangeEaten || 0) + 1;
-    if (humFlags.quiet) playEatSound();
-    else {
+    if (!humFlags.quiet) {
       playScarySound();
       window.dispatchEvent(new CustomEvent("scary-flash"));
     }
@@ -95,7 +93,6 @@ const stepSnake = (s) => {
     s.snake.grow += 2;
     s.purple[pi] = placeFood(s);
     window.__purpleEaten = (window.__purpleEaten || 0) + 1;
-    playEatSound();
   }
   if (s.snake.grow > 0) s.snake.grow--;
   else body.pop();

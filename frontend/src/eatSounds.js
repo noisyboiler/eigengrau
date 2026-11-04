@@ -1,37 +1,5 @@
 import { getAudio } from "@/audio";
 
-const softPing = (c, d) => {
-  const t = c.currentTime;
-  const lp = c.createBiquadFilter();
-  lp.type = "lowpass";
-  lp.frequency.value = 1400;
-  const g = c.createGain();
-  g.gain.setValueAtTime(0.0001, t);
-  g.gain.exponentialRampToValueAtTime(0.1, t + 0.035);
-  g.gain.exponentialRampToValueAtTime(0.0001, t + 1.4);
-  lp.connect(g).connect(d);
-  [[880, 1], [440, 0.45], [1320, 0.08]].forEach(([f, a]) => {
-    const o = c.createOscillator();
-    const og = c.createGain();
-    o.frequency.value = f;
-    og.gain.value = a;
-    o.connect(og).connect(lp);
-    o.start(t);
-    o.stop(t + 1.5);
-  });
-};
-
-const SOUNDS = {
-  ping: softPing,
-};
-
-export const playEatSound = () => {
-  const { ctx, out } = getAudio();
-  SOUNDS.ping(ctx, out);
-  window.__eatSounds = [...(window.__eatSounds || []), "ping"].slice(-50);
-  return "ping";
-};
-
 
 export const playScarySound = () => {
   const { ctx, out } = getAudio();

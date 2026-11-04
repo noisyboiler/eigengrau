@@ -135,7 +135,7 @@ export const Stage = () => {
       clearTimeout(blood);
       setCrashFx({ exploding: true, crashing: true });
       quake = setTimeout(() => setCrashFx((c) => ({ ...c, exploding: false })), 900);
-      blood = setTimeout(() => setCrashFx({ exploding: false, crashing: false }), 3800);
+      blood = setTimeout(() => setCrashFx({ exploding: false, crashing: false }), 5600);
       startLullaby();
     };
     window.addEventListener("snake-crash", onCrash);
