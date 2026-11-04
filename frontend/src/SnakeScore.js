@@ -1,43 +1,42 @@
 import { useEffect, useRef, useState } from "react";
 import { snakeRecord } from "@/modes";
+import { RecordName } from "@/RecordName";
 
-const API = `${process.env.REACT_APP_BACKEND_URL}/api/snake/record`;
+const API = `${process.env.REACT_APP_BACKEND_URL}/api/snake`;
 
 const useWorldRecord = (now) => {
-  const [world, setWorld] = useState(0);
+  const [world, setWorld] = useState({ length: 0, name: "" });
+  const [token, setToken] = useState(null);
   const sent = useRef(0);
+  const tokenRef = useRef(null);
+  const send = (length) => {
+    sent.current = length;
+    fetch(`${API}/record`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ length, token: tokenRef.current }) })
+      .then((r) => r.json()).then((j) => { setWorld({ length: j.length || length, name: j.name || "" }); if (j.token) { tokenRef.current = j.token; setToken(j.token); } })
+      .catch(() => {});
+  };
   useEffect(() => {
-    const load = () => fetch(API).then((r) => r.json()).then((j) => setWorld(j.length || 0)).catch(() => {});
+    const load = () => fetch(`${API}/record`).then((r) => r.json()).then((j) => setWorld((w) => ({ length: j.length || 0, name: j.name || "" }))).catch(() => {});
     load();
     const id = setInterval(load, 20000);
     return () => clearInterval(id);
   }, []);
   useEffect(() => {
-    if (now <= world || now <= sent.current) return;
-    const t = setTimeout(() => {
-      sent.current = now;
-      fetch(API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ length: now }) })
-        .then((r) => r.json()).then((j) => setWorld(j.length || now)).catch(() => {});
-    }, 1200);
+    if (now <= world.length || now <= sent.current) return;
+    const t = setTimeout(() => send(now), 1200);
     return () => clearTimeout(t);
-  }, [now, world]);
+  }, [now, world.length]);
   useEffect(() => () => {
     const best = window.__snakeLength || 0;
-    if (best > sent.current) navigator.sendBeacon?.(API, new Blob([JSON.stringify({ length: best })], { type: "application/json" }));
+    if (best > sent.current) navigator.sendBeacon?.(`${API}/record`, new Blob([JSON.stringify({ length: best, token: tokenRef.current })], { type: "application/json" }));
   }, []);
-  const onCrash = () => {
-    const best = window.__snakeLastLength || 0;
-    if (best > sent.current) {
-      sent.current = best;
-      fetch(API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ length: best }) })
-        .then((r) => r.json()).then((j) => setWorld(j.length || best)).catch(() => {});
-    }
-  };
   useEffect(() => {
+    const onCrash = () => { const best = window.__snakeLastLength || 0; if (best > sent.current) send(best); };
     window.addEventListener("snake-crash", onCrash);
     return () => window.removeEventListener("snake-crash", onCrash);
-  });
-  return Math.max(world, now);
+  }, []);
+  const holder = token && sent.current >= world.length;
+  return { length: Math.max(world.length, now), name: now > world.length && !holder ? "" : world.name, token: holder ? token : null, setWorld };
 };
 
 export const SnakeScore = () => {
@@ -68,7 +67,9 @@ export const SnakeScore = () => {
       <span className="ss-num ss-record" data-testid="snake-record">{record}</span>
       <span className="ss-sep" />
       <span className="ss-label">world best</span>
-      <span className="ss-num ss-world" data-testid="snake-world-record">{world}</span>
+      <span className="ss-num ss-world" data-testid="snake-world-record">{world.length}</span>
+      {world.name && <span className="ss-holder" data-testid="snake-world-name">{world.name}</span>}
+      {world.token && <RecordName api={API} token={world.token} current={world.name} onSaved={world.setWorld} />}
     </div>
   );
 };

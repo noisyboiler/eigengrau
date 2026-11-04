@@ -1,0 +1,32 @@
+{
+  "summary": "Round 45 retest. All retest items pass. (1) HIGH fixed: the holder's nickname now stays. With the record set to 1 in mongo, I opened Snake and saved 'TEST_Luna'. The snake then grew from 8 to 36 over 20s, and each POST /record carried the same token. The DB name stayed TEST_Luna, snake-world-name stayed visible, and the button showed 'edit name'. A second browser saw TEST_Luna and no add-name button. A challenger POST without a token cleared the name. After the 20s poll, the old holder saw no name and no add-name button. (2) MEDIUM fixed: at 1280x720 and 1366x768 the open controls sit to the left of the countdown (controls right edge 1020 < countdown left 1156; 1106 < 1242). They do not overlap BEAT, MODE, Spotify or the playlist panel, and elementFromPoint reaches the BEAT and MODE buttons. An outside click sets data-open=false. The picker buttons start sleep (by design), and start sleep / wake up work. (3) Backend: 57/57 pytest pass (new test_snake_holder.py plus the older name and record tests). Essex, Sussex, Peacock, Hitchcock, Scunthorpe and Dickens are accepted. 'big dick', 'BIG DICK', 'c0ck', 'sh1t', 'fuckface' and 'd1ck' are rejected. (4) Regression: waking with the SLEEP chip shows dawn-glow (__dawnChirps 22), and it is gone after about 14s. Mobile 390x844 has no horizontal overflow.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "POST /api/snake/name", "issue": "Rude compounds with no separator get past the filter: 'bigdick' returns 200. Short roots (dick, cock, sex, cunt) are only matched as whole words or as the whole squashed name. 'sexy.girl', 'cock_a' and 'my-cunt' are rejected correctly. Low priority."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Mobile 390x844 (pre-existing since the mode-list round, not new in Round 45)", "issues": ["The hum orb (.secret-link, z-index 20, top 15%) sits on top of the 2-column mode list (top 228px). The whole second column (Phosphenes, Afterglow, Fat Fish Swarm, Snake, Heavenly Clouds) is hidden and cannot be tapped: elementFromPoint returns the orb. Only the left column can be reached."]},
+      {"screen": "1280x720 with the sleep popover open", "issues": ["The popover covers the right edge of the hum orb. This is cosmetic only and is fine."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_snake_holder.py", "/app/backend/tests/test_snake_name.py", "/app/backend/tests/test_snake_record.py", "/app/test_reports/pytest/pytest_round45b.xml"],
+  "action_items": [
+    "Mobile (pre-existing): move the mode list below the orb, or the orb below the list, or lower the orb's z-index, so every mode item can be tapped at 390x844. Snake mode cannot be reached on mobile right now.",
+    "Optional: catch squashed compounds such as 'bigdick' (for example, check the short roots with a prefix or suffix plus an allowlist like essex, sussex, peacock, hitchcock, scunthorpe, dickens)."
+  ],
+  "critical_code_review_comments": [
+    "post_record: when the token matches but the length is not higher, the code falls through to make a new token. Then update_one matches nothing, insert_one hits a duplicate error, and current() is returned with no token. The result is correct, but it costs one extra DB write that is bound to fail. Consider returning early.",
+    "useWorldRecord: holder = token && sent.current >= world.length works. A challenger's higher record from another browser only shows up after the 20s poll, so for up to 20s the old holder sees a stale 'edit name' button. Saving in that window gives 403 and the error 'Someone has beaten this record', which is acceptable."
+  ],
+  "updated_files": ["/app/backend/tests/test_snake_holder.py"],
+  "success_rate": {"backend": "100% (57/57)", "frontend": "100% of retest items (holder persistence, other browser view, challenger clear, popover at 1280 and 1366, outside close, picker and start sleep, dawn, mobile overflow)"},
+  "seed_data_creation": "db.snake_record had no document before testing. Tests created and changed {_id:'global'}. At the end it was deleted with deleteOne({_id:'global'}) as requested, and GET now returns {length:0, name:''}.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Run the snake tests with -n 0. To test the holder flow, set db.snake_record length to 1 and unset token, then open mode-list-item-snake (the snake auto-plays). Clicking any sleep-playlist-* button starts sleep right away, so a toggle click after that wakes it. The poll interval for the world record is 20s."
+}

@@ -5,10 +5,12 @@ import { ColourBloom } from "@/ColourBloom";
 import { SnakeScore, ScaryFlash } from "@/SnakeScore";
 import { ModeList } from "@/ModeList";
 import { startLullaby } from "@/lullaby";
-import { SleepFade, SleepPanel } from "@/SleepFade";
+import { SleepFade, SleepPanel, NIGHT_RAIN } from "@/SleepFade";
+import { DawnGlow } from "@/Dawn";
+import { RainLayer } from "@/RainLayer";
 import { humFlags } from "@/humSurprise";
 import { playRandomNoise } from "@/noise";
-import { ACID_RAID_URL, INSOMNIA_HELP_URL } from "@/config";
+import { ACID_RAID_URL, ACID_SITE_URL, INSOMNIA_HELP_URL } from "@/config";
 import { AudioCluster } from "@/AudioCluster";
 import { AudioToggle } from "@/AudioToggle";
 import { RaveModeButton } from "@/RaveModeButton";
@@ -61,6 +63,18 @@ export const Stage = () => {
   const [beatOn, setBeatOn] = useState(() => localStorage.getItem("sleep-site-beat") !== "0");
   const toggleBeat = () => setBeatOn((b) => { localStorage.setItem("sleep-site-beat", b ? "0" : "1"); return !b; });
   const sleep = sleepOn;
+  const [dawn, setDawn] = useState(0);
+  const wasAsleep = useRef(false);
+  useEffect(() => {
+    if (wasAsleep.current && !sleepOn) setDawn((d) => d + 1);
+    wasAsleep.current = sleepOn;
+  }, [sleepOn]);
+  const endDawn = useCallback(() => setDawn(0), []);
+  const [musicOn, setMusicOn] = useState(false);
+  useEffect(() => {
+    const id = setInterval(() => setMusicOn(!!spotifyRef.current?.__playing), 700);
+    return () => clearInterval(id);
+  }, []);
   const acidRef = useRef(false);
   acidRef.current = acidUnlocked;
   const [isFull, setIsFull] = useState(false);
@@ -236,7 +250,9 @@ export const Stage = () => {
       <canvas ref={fishRef} className="fish-canvas" data-testid="fish-canvas" />
       <ScaryFlash />
       {effect.id === "snake" && <SnakeScore />}
-      {sleep && <SleepFade mins={sleepMins} spotifyRef={spotifyRef} onTick={setSleepLeft} />}
+      {activeUri === NIGHT_RAIN && musicOn && <RainLayer />}
+      {sleep && <SleepFade mins={sleepMins} spotifyRef={spotifyRef} onTick={setSleepLeft} onWake={() => setSleepOn(false)} />}
+      {dawn > 0 && !sleep && <DawnGlow key={dawn} onDone={endDawn} />}
       <SleepPanel sleep={sleep} mins={sleepMins} setMins={setSleepMins} leftMs={sleepLeft} onToggle={() => setSleepOn((s) => !s)}
         onPickPlaylist={(uri) => { playUri(uri); setSleepOn(true); }} />
       {humBlocked && <HumStartButton onStart={startHum} />}
@@ -246,6 +262,7 @@ export const Stage = () => {
           acid raid <ArrowUpRight size={14} />
         </a>
       )}
+      <a className="label-name title-main acid-site-link" href={ACID_SITE_URL} target="_blank" rel="noopener noreferrer" data-testid="acid-site-link">acid site</a>
       <header className="hud hud-top">
         <button className="fs-link" onClick={toggleFull} data-testid="fullscreen-link">
           {isFull ? "exit full screen" : "full screen"}

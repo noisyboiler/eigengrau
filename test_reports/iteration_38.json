@@ -1,0 +1,38 @@
+{
+  "summary": "Round 45 tested. Backend snake record + nickname API: 38/38 pytest pass (token only on a new record, a new record clears the name, rude words and leetspeak blocked, length and symbol rules give 400, an old or wrong token gives 403, GET never shows the token). Frontend: Dawn glow and birdsong work from the SLEEP chip, the panel 'wake up' button and a tap on the overlay. The overlay tap only works once opacity is above 0.6. The glow is gone after about 12s and __dawnChirps goes up. Night Rain: the rain-layer canvas shows only when the Night Rain uri is set and Spotify is playing (the embed did play in headless), and it was absent before. Nickname: other browsers see snake-world-name and no add-name button. The holder sees the add-name button and form, and a rude name shows snake-name-error. But a saved name is wiped while the holder's snake keeps growing. Layout: with the sleep panel folded there is no overlap at 1280x720, 1366x768 or 1920x1080. At 1920 the controls always show. When unfolded on short screens the popover covers the BEAT and MODE chips.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "POST /api/snake/name", "issue": "The rude filter strips everything but letters and then matches substrings, so normal names are blocked: 'Essex', 'Sussex' (sex), 'Peacock', 'Hitchcock' (cock), 'Scunthorpe' (cunt), 'Dickens' (dick) all return 400 'Please pick a kinder name'. Consider word-boundary or allowlist matching for short roots like sex, cock and dick."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "SnakeScore / useWorldRecord", "issue": "The holder's nickname is wiped while their snake keeps growing. Each time the length goes up past the world best, after a 1.2s debounce, it calls POST /api/snake/record again. The backend then sets name '' and a new token. Reproduced: set the record to 1, the snake auto-grew from 10 to 46, the holder saved 'TEST_Luna' (200), then the DB showed length 44 and name ''. snake-world-name never showed for the holder. The name only lasts if it is saved after the run stops growing.", "selector": "[data-testid='snake-world-name']", "priority": "HIGH"},
+      {"component": "SleepPanel (short laptop screens)", "issue": "On 1280x720 and 1366x768, tapping sleep-countdown unfolds the controls (288-550px tall). The popover then covers the BEAT chip and the MODE button: elementFromPoint returns the panel, so those clicks are blocked. At 1280 it also covers the top of the Spotify player. Clicking outside does not close it; only tapping the countdown again does. It is fine at 1440x900 and 1920x1080.", "selector": "[data-testid='sleep-panel'][data-open='true']", "priority": "MEDIUM"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Mobile 390x844 with the sleep panel open", "issues": ["The open sleep popover overlaps the mode list (it sits on top of it). It is fine when folded. This mobile behaviour was probably there before this round."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_snake_record.py", "/app/backend/tests/test_snake_name.py", "/app/test_reports/pytest/pytest_round45.xml"],
+  "action_items": [
+    "Keep the holder's nickname when they extend their own record. Option 1: the frontend sends its current token with POST /record, and the backend keeps the name and token when the token matches. Option 2: re-save the name after each send. Also stop setting name to '' in the UI when now > world.length for the holder.",
+    "Short screens (height <= 920): make the unfolded sleep controls not cover the bottom chips. Open the popover upward or to the left, or limit its height and position it above the chips. Also close it on an outside click or on Escape.",
+    "Optional: cut false positives in is_rude (Essex, Peacock, Scunthorpe, Dickens)."
+  ],
+  "critical_code_review_comments": [
+    "snake.py post_record: every POST above the current record makes a new token and clears the name. It cannot tell the same holder extending their own run from a new person (this is the root cause of the HIGH bug).",
+    "SnakeScore: name shows '' whenever now > world.length. That is fine for a challenger, but the holder sees their name flicker away during the run.",
+    "Dawn: after a sleep fade that finished, out.gain ramps from 0 to 1 over 2s while chirps start at +0.4s, so the first chirps are very quiet. Minor and probably fine.",
+    "The old test_snake_record.py asserted GET keys == {'length'}. I updated it to {'length','name'} and added token assertions."
+  ],
+  "updated_files": ["/app/backend/tests/test_snake_record.py", "/app/backend/tests/test_snake_name.py"],
+  "success_rate": {"backend": "100% (38/38)", "frontend": "80% (Dawn x3, Rain, other-browser name view, rude error, folded layout pass; holder name persistence and unfolded short-screen layout fail)"},
+  "seed_data_creation": "Edited db.snake_record {_id:'global'} directly for testing (length 1, then 5000 with name TEST_Nova). Reset at the end to {length:0, name:''} with the token unset, as requested.",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "The snake auto-plays and window.__snakeLength is overwritten every frame, so lower the record in mongo to test holder flows. window.__sleepFadeScale=0.002 or 0.01 speeds up the fade. The Spotify embed does play in headless, so rain-layer can be checked directly via sleep-playlist-night-rain. While the HUD is idle, chips have pointer-events none: move the mouse before clicking. Run the snake tests with -n 0 (they share the global record).",
+  "rca of the issue": "Name wipe: useWorldRecord sends POST /record whenever now > world.length, and the backend $set name:'' with a new token on every higher length. Repro: set db.snake_record length 1, open Snake, add a name, then watch the DB name go back to ''. Fix: make record extension by the holder token-aware."
+}

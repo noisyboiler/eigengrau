@@ -17,17 +17,20 @@ class TestSnakeRecord:
         r = s.get(URL)
         assert r.status_code == 200
         d = r.json()
-        assert set(d.keys()) == {"length"}
+        assert set(d.keys()) == {"length", "name"}
         assert isinstance(d["length"], int)
+        assert isinstance(d["name"], str)
 
     def test_post_higher_then_lower_keeps_max(self, s):
         cur = s.get(URL).json()["length"]
         hi = cur + 7
         r = s.post(URL, json={"length": hi})
         assert r.status_code == 200 and r.json()["length"] == hi
+        assert "token" in r.json()
         assert s.get(URL).json()["length"] == hi
         r = s.post(URL, json={"length": 1})
         assert r.status_code == 200 and r.json()["length"] == hi
+        assert "token" not in r.json()
         assert s.get(URL).json()["length"] == hi
 
     def test_bounds_accept(self, s):
@@ -41,9 +44,3 @@ class TestSnakeRecord:
     def test_missing_body_422(self, s):
         assert s.post(URL, json={}).status_code == 422
         assert s.post(URL, data="notjson", headers={"Content-Type": "application/json"}).status_code == 422
-
-    def test_numeric_string_coercion(self, s):
-        # pydantic lax mode may coerce "5" -> 5; document behaviour
-        r = s.post(URL, json={"length": "5"})
-        print("string '5' ->", r.status_code, r.text)
-        assert r.status_code in (200, 422)

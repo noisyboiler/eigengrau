@@ -1,6 +1,5 @@
 const rand = (a, b) => a + Math.random() * (b - a);
 const TAU = Math.PI * 2;
-const BLOOD = "rgb(48,0,2)";
 export const BOOM_LENGTH = 130;
 
 const paintCanal = (w, h) => {
@@ -37,23 +36,38 @@ const paintCanal = (w, h) => {
   return c;
 };
 
+const RAIN_START = 25;
+const makeDrop = (w, h, y = rand(-h, 0)) => ({ x: rand(-w * 0.1, w * 1.1), y, len: rand(14, 34), v: rand(14, 24), a: rand(0.25, 0.55), floor: rand(h * 0.78, h) });
+
 export const makeBoom = (w, h, cx, cy) => {
-  const blood = Array.from({ length: 260 }, () => {
-    const a = rand(0, TAU), v = rand(4, 30);
-    return { x: cx, y: cy, vx: Math.cos(a) * v, vy: Math.sin(a) * v - rand(0, 8), r: rand(2, 9), stuck: false };
+  const rain = Array.from({ length: 320 }, () => makeDrop(w, h));
+  return { age: 0, cx, cy, canal: paintCanal(w, h), fire: [], smoke: [], rain, ripples: [] };
+};
+
+const drawRain = (ctx, w, h, b, k) => {
+  const on = Math.min(1, (b.age - RAIN_START) / 20);
+  if (on <= 0) return;
+  ctx.fillStyle = `rgba(20,30,45,${on * 0.3})`;
+  ctx.fillRect(0, 0, w, h);
+  ctx.lineCap = "round";
+  ctx.lineWidth = 1.3;
+  b.rain.forEach((d, i) => {
+    d.y += d.v * k; d.x -= d.v * 0.15 * k;
+    if (d.y > d.floor) {
+      if (b.ripples.length < 120) b.ripples.push({ x: d.x, y: d.floor, r: 1, life: 1 });
+      b.rain[i] = makeDrop(w, h, rand(-60, -10));
+      return;
+    }
+    ctx.strokeStyle = `rgba(190,210,235,${d.a * on})`;
+    ctx.beginPath(); ctx.moveTo(d.x, d.y); ctx.lineTo(d.x + d.len * 0.15, d.y - d.len); ctx.stroke();
   });
-  const splats = Array.from({ length: 48 }, () => {
-    const r = rand(10, 46);
-    return {
-      x: rand(0, w), y: Math.random() < 0.25 ? rand(-20, h * 0.08) : rand(0, h * 0.85), r, at: rand(2, 22),
-      lobes: Array.from({ length: 6 }, () => ({ dx: rand(-0.7, 0.7) * r, dy: rand(-0.5, 0.4) * r, r: rand(0.35, 0.75) * r })),
-      specks: Array.from({ length: 8 }, () => ({ dx: rand(-2.2, 2.2) * r, dy: rand(-1.6, 1.6) * r, r: rand(1, 4) })),
-      drips: Array.from({ length: 1 + Math.floor(Math.random() * 3) }, () => ({
-        dx: rand(-0.5, 0.5) * r, wd: rand(0.2, 0.38) * r, speed: rand(1, 3.2), max: rand(h * 0.15, h * 0.75), ph: rand(0, TAU),
-      })),
-    };
+  ctx.lineWidth = 1;
+  b.ripples = b.ripples.filter((r) => {
+    r.r += 1.2 * k; r.life -= 0.06 * k;
+    ctx.strokeStyle = `rgba(190,210,235,${Math.max(0, r.life) * 0.4 * on})`;
+    ctx.beginPath(); ctx.ellipse(r.x, r.y, r.r, r.r * 0.3, 0, 0, TAU); ctx.stroke();
+    return r.life > 0;
   });
-  return { age: 0, cx, cy, canal: paintCanal(w, h), fire: [], smoke: [], blood, splats };
 };
 
 const drawFire = (ctx, b, k) => {
@@ -90,50 +104,14 @@ export const drawBoom = (ctx, w, h, b, k) => {
   ctx.fillStyle = `rgba(255,90,20,${heat * 0.25})`;
   ctx.fillRect(-30, -30, w + 60, h + 60);
   drawFire(ctx, b, k);
-  b.blood.forEach((p) => {
-    if (!p.stuck) {
-      p.x += p.vx * k; p.y += p.vy * k; p.vy += 0.8 * k;
-      if (p.y > h * 0.8 && Math.random() < 0.3) p.stuck = true;
-    }
-    ctx.fillStyle = p.stuck ? "rgba(40,0,2,0.92)" : "rgba(70,0,4,0.95)";
-    ctx.beginPath(); ctx.ellipse(p.x, p.y, p.stuck ? p.r * 2.2 : p.r, p.r, 0, 0, TAU); ctx.fill();
-  });
   ctx.restore();
   ctx.globalCompositeOperation = "source-over";
-  b.splats.forEach((s) => {
-    if (b.age < s.at) return;
-    const since = b.age - s.at;
-    const grow = Math.min(1, since / 4);
-    ctx.fillStyle = BLOOD;
-    ctx.beginPath(); ctx.arc(s.x, s.y, s.r * 0.6 * grow, 0, TAU); ctx.fill();
-    s.lobes.forEach((l) => { ctx.beginPath(); ctx.arc(s.x + l.dx * grow, s.y + l.dy * grow, l.r * grow, 0, TAU); ctx.fill(); });
-    s.specks.forEach((p) => { ctx.beginPath(); ctx.arc(s.x + p.dx * grow, s.y + p.dy * grow, p.r, 0, TAU); ctx.fill(); });
-    ctx.fillStyle = "rgba(160,30,30,0.22)";
-    ctx.beginPath(); ctx.ellipse(s.x - s.r * 0.2, s.y - s.r * 0.25, s.r * 0.25 * grow, s.r * 0.12 * grow, -0.5, 0, TAU); ctx.fill();
-    ctx.fillStyle = BLOOD;
-    s.drips.forEach((d) => {
-      const len = Math.min(d.max, since * d.speed * (1 - 0.35 * Math.min(1, since / 90)));
-      if (len <= 0) return;
-      const x = s.x + d.dx;
-      ctx.beginPath();
-      ctx.moveTo(x - d.wd, s.y);
-      for (let y = 0; y <= len; y += 12) ctx.lineTo(x - d.wd * (1 - 0.4 * (y / d.max)) + Math.sin(y * 0.05 + d.ph) * 1.5, s.y + y);
-      ctx.lineTo(x + d.wd * 0.6, s.y + len);
-      for (let y = len; y >= 0; y -= 12) ctx.lineTo(x + d.wd * (1 - 0.4 * (y / d.max)) + Math.sin(y * 0.05 + d.ph) * 1.5, s.y + y);
-      ctx.closePath();
-      ctx.fill();
-      ctx.beginPath(); ctx.ellipse(x, s.y + len, d.wd * 1.15, d.wd * 1.5, 0, 0, TAU); ctx.fill();
-      ctx.fillStyle = "rgba(170,40,40,0.25)";
-      ctx.fillRect(x - d.wd * 0.55, s.y + d.wd, d.wd * 0.22, Math.max(0, len - d.wd * 2));
-      ctx.beginPath(); ctx.ellipse(x - d.wd * 0.35, s.y + len - d.wd * 0.4, d.wd * 0.3, d.wd * 0.45, 0, 0, TAU); ctx.fill();
-      ctx.fillStyle = BLOOD;
-    });
-  });
+  drawRain(ctx, w, h, b, k);
   const flash = Math.max(0, 1 - b.age / 8);
   if (flash) { ctx.fillStyle = `rgba(255,250,230,${flash})`; ctx.fillRect(0, 0, w, h); }
   const vg = ctx.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.3, w / 2, h / 2, Math.max(w, h) * 0.75);
-  vg.addColorStop(0, "rgba(80,0,0,0)");
-  vg.addColorStop(1, `rgba(80,0,0,${0.55 + 0.25 * Math.sin(b.age * 0.4)})`);
+  vg.addColorStop(0, "rgba(8,12,20,0)");
+  vg.addColorStop(1, "rgba(8,12,20,0.6)");
   ctx.fillStyle = vg;
   ctx.fillRect(0, 0, w, h);
   return b.age > BOOM_LENGTH;

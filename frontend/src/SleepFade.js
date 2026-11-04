@@ -10,7 +10,7 @@ export const fmtLeft = (ms) => {
   return h ? `${h}:${mm}:${ss}` : `${mm}:${ss}`;
 };
 
-export const SleepFade = ({ mins, spotifyRef, onTick }) => {
+export const SleepFade = ({ mins, spotifyRef, onTick, onWake }) => {
   const [op, setOp] = useState(0);
   const [night, setNight] = useState(0);
   const opRef = useRef(0);
@@ -61,23 +61,32 @@ export const SleepFade = ({ mins, spotifyRef, onTick }) => {
   }, []);
 
   return (
-    <div className="sleep-night" data-testid="sleep-fade-overlay" data-mins={mins} style={{ opacity: op, transition: "opacity 0.5s linear" }}>
+    <div className="sleep-night" data-testid="sleep-fade-overlay" data-mins={mins}
+      style={{ opacity: op, transition: "opacity 0.5s linear", pointerEvents: op > 0.6 ? "auto" : "none" }} onPointerDown={() => op > 0.6 && onWake()}>
       <span className="goodnight" data-testid="goodnight-message" style={{ opacity: night }}>goodnight</span>
     </div>
   );
 };
 
+export const NIGHT_RAIN = "spotify:playlist:37i9dQZF1DXbcPC6Vvqudd";
 const CALM = [
   { name: "Sleep", uri: "spotify:playlist:37i9dQZF1DWZd79rJ6a7lp" },
   { name: "Peaceful Piano", uri: "spotify:playlist:37i9dQZF1DX4sWSpwq3LiO" },
   { name: "Deep Sleep", uri: "spotify:playlist:37i9dQZF1DWYcDQ1hSjOpY" },
-  { name: "Night Rain", uri: "spotify:playlist:37i9dQZF1DXbcPC6Vvqudd" },
+  { name: "Night Rain", uri: NIGHT_RAIN },
 ];
 
 export const SleepPanel = ({ sleep, mins, setMins, leftMs, onToggle, onPickPlaylist }) => {
   const [open, setOpen] = useState(false);
+  const ref = useRef(null);
+  useEffect(() => {
+    if (!open) return;
+    const away = (e) => { if (!ref.current?.contains(e.target)) setOpen(false); };
+    document.addEventListener("pointerdown", away);
+    return () => document.removeEventListener("pointerdown", away);
+  }, [open]);
   return (
-  <aside className="sleep-panel" data-sleeping={sleep} data-open={open} data-testid="sleep-panel">
+  <aside ref={ref} className="sleep-panel" data-sleeping={sleep} data-open={open} data-testid="sleep-panel">
     <span className="spn-label">{sleep ? "asleep in" : "sleep countdown"}</span>
     <button className="spn-time" onClick={() => setOpen((o) => !o)} aria-expanded={open} data-testid="sleep-countdown">{fmtLeft(sleep ? leftMs : mins * 60000)}</button>
     <div className="spn-controls">

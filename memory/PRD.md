@@ -203,3 +203,18 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 - Renamed to "sleep site" (tab and heading). Aptos font everywhere for visitors who have it, Figtree (Google Fonts) fallback
 - Mayday mode (hidden until acid, like AFX): 180 BPM generated hardcore techno (distorted kick, open/closed hats, claps, detuned saw hoover riff) in mayday.js. Visuals: red kick strobes, scrolling hazard stripes, VU bars, shaking MAYDAY text. Stops when you leave the mode; SLEEP removes it
 
+
+## Round 45 (Nov 2026)
+- Tidy right panel: on short laptop screens (≤920px tall) playlists capped, sleep controls fold behind the countdown and open as a popover to its left; outside click closes.
+- Dawn birdsong: waking from sleep (SLEEP chip, wake up, tap on black overlay once >60% dark) plays synthesized chirps + 12s pink dawn glow (Dawn.js).
+- World record nickname: POST /api/snake/record returns holder token; POST /api/snake/name sets ≤12-char name; rude filter; holder extending own record keeps name (RecordName.js).
+- Night Rain visuals: RainLayer canvas when Night Rain playlist is active and playing.
+- Tested: iteration_38/39 pass.
+- Backlog: mobile hum-start orb covers 2nd column of mode list until tapped (pre-existing); rude filter misses joined short-root compounds like "bigdick".
+
+## Round 46 (Nov 2026)
+- "acid site" link top-left (same font/size as "sleep site"), opens https://acidtechnoradio.dance/ in new tab, visible to all; mode list moved below it.
+- Snake crash: all blood removed; now storm drain + fire then rain with ripples (crashFx.js).
+- Mobile: hum-start orb is now a pill above the mode list; all modes tappable.
+- Rude nickname filter blocks joined words (bigdick etc.) with a safe-word allowlist (Essex, Peacock, Sexton...).
+- Tested: iteration_40 (all pass); follow-up fixes (mode list spacing on short screens with acid unlocked, more safe names) screenshot/unit-checked.

@@ -256,3 +256,18 @@
 - "Ambient Beat Button: Add a small on/off button so visitors can turn the ambient beat off" (the AFX-style ambient beat that fades in after 60 seconds)
 - "Shared Snake Record: Show one all-time longest snake for every visitor so people can compete" (one record shared by everyone, shown in Snake mode alongside or instead of each visitor's own record)
 - "Sleep Playlist Picker: Let visitors pick a calm playlist before sleep starts, in one tap" (a few calm Spotify playlists to choose from when starting sleep; which playlists is the builder's choice)
+
+## Round 45 (user's words)
+- "Tidy Right Panel: Give the playlists box and sleep countdown more breathing room on smaller laptop screens"
+- "Dawn Birdsong: Make the birds sing softly and the sky glow pink when someone wakes up" (when a visitor wakes the site from sleep, e.g. presses "wake up" or SLEEP, or taps the black screen: soft birdsong made by the site plays and the screen glows a soft dawn pink for a little while)
+- "World Record Name: Let the world snake record holder add a short nickname next to their score" (shown next to WORLD BEST for everyone; keep nicknames short, and block rude words as the builder sees fit)
+- "Night Rain Visuals: Add soft falling rain over the visuals when the Night Rain playlist is playing"
+
+## Round 46 (user's words)
+- "add link in top left to "acid site" with URL https://acidtechnoradio.dance/ and same font and size as "sleep site""
+- Meaning: a link reading "acid site" in the top left corner, in the same font and size as the big "sleep site" heading. It opens https://acidtechnoradio.dance/ in a new tab and is visible to everyone, not hidden behind "acid". It mustn't cover the mode list on the left.
+- "remov blood and replace with rain"
+- Meaning: in the Snake crash, remove all the blood (spray, pools, splats and drips). Rain replaces it, so the crash becomes fire then rain. The storm drain backdrop stays.
+- Fixes carried over from Round 45 (things that are broken):
+  - On phones, the big "tap to start the hum" circle covers the second column of the mode list, so those modes can't be tapped until the hum starts. Visitors should be able to tap every mode at any time.
+  - The rude-word filter for world record nicknames lets some joined-up words through (e.g. "bigdick"). Joined-up rude words should be blocked too.

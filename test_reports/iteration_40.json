@@ -1,0 +1,35 @@
+{
+  "summary": "Round 46 testing. All 4 requested features pass. (1) The acid-site-link is at the top left, reads 'acid site', links to https://acidtechnoradio.dance/ with target _blank and rel noopener. Its font size, family and weight match main-title (72px at desktop, 36px at 390). It does not overlap mode-list at 1280x720, 1366x768, 1920x1080 or 390x844. It shows without the acid unlock, stays clickable when idle (elementFromPoint hits the link) and opens a new tab at acidtechnoradio.dance. (2) Snake crash via window.__snakeCrash(): the storm drain backdrop shows with fire and smoke, then rain with ripples. A canvas pixel scan found 0% red. There are no blood or splat DOM elements, and crashFx.js has no blood code. (3) Mobile 390x844 with AudioContext forced to suspended: the hum pill sits at (20,168)-(236,208), above mode-list, which starts at y=228. All 11 .ml-item pass elementFromPoint at 5 points each and real clicks set data-active, and all 13 pass at the center point with acid unlocked. The pill starts the hum (HUM shows ON). Without the mock the pill disappears after a tap. (4) Backend: 81/81 pass. The new test_snake_joined_rude.py rejects bigdick, supercock, mycunt, sexgod, bigd1ck, BigDick, d.i.c.k and 'b i g dick', and accepts Essex, Middlesex, Peacock, Hitchcock, Dickens, Scunthorpe, cocktail, Grape, arsenal and Luna. The older name, record and holder suites also pass. Round 45 regression: dawn-glow appears on wake (__dawnChirps 21). At 1280x720 the sleep popover controls (right edge 1020) sit left of the countdown (1156), and the BEAT button is reachable. New regression found: with acid unlocked on short desktop screens, the mode list now runs into the 'sleep site' title.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "POST /api/snake/name", "issue": "The JOINED substring check blocks some innocent names that are not in the SAFE list: Sexton, Cumberland, Trapeze, Parapet, Marseille, Arsene, Acumen, Cumulus, Dickie, Cockburn, Shitake, Penistone. These are the opposite of the requested bug (over-blocking, not under-blocking)."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "ModeList vs main-title (desktop, acid unlocked)", "issue": "Round 46 moved the mode list to a fixed top of calc(1.5rem + clamp(...) + 1.75rem) = 148px. With acid unlocked (13 items) its bottom is at 653px. That overlaps the 'sleep site' h1 (top 600px at 1280x720, 648px at 1366x768), so 'Mayday' and 'Birdsong' render under or behind the title text. elementFromPoint still reaches the items, but the overlap is visible. With 11 items (locked) the bottom is 578px, so locked users do not see it.", "selector": "[data-testid=mode-list], [data-testid=main-title]", "priority": "MEDIUM"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Sleep mode", "issues": ["acid-site-link stays visible and clickable while sleep is on (z-index 11). This may conflict with the 'no acid during sleep' idea, but the spec says 'visible to everyone', so it is only a note."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_snake_joined_rude.py", "/app/backend/tests/test_snake_name.py", "/app/backend/tests/test_snake_record.py", "/app/backend/tests/test_snake_holder.py", "/app/test_reports/pytest/pytest_results_r46.xml"],
+  "action_items": [
+    "Stop the 13-item acid mode list overlapping the 'sleep site' title on short desktop screens (720 and 768 high). Options: reduce .ml-item spacing or font-size under max-height:800px, compute a max-height for the list, or move the title.",
+    "Optional: add common innocent names to SAFE (sexton, cumberland, trapeze, parapet, marseille, arsene, acumen, cumulus, dickie, cockburn, shiitake/shitake, penistone).",
+    "Cosmetic: rename the leftover 'blood' timeout variable in Stage.js (lines 150-160) to something like 'calm'."
+  ],
+  "critical_code_review_comments": [
+    "Stage.js: the crash effect still names its timeout 'blood'. This is naming only, not a functional bug.",
+    "snake.py is_rude: the SAFE list is removed by plain replace(). Splicing (e.g. cu+essex+nt) ends up blocked, which is safe. The filter is still a substring blocklist, so false positives will keep appearing.",
+    "Stage.js humBlocked sync: any 'statechange' while the context is not running sets humBlocked back to true. That is fine in real browsers, but it is why the pill stays visible under a mocked always-suspended state."
+  ],
+  "updated_files": ["/app/backend/tests/test_snake_joined_rude.py"],
+  "success_rate": {"backend": "100% (81/81)", "frontend": "95% (all requested items pass; 1 medium layout regression with acid unlocked on short desktop screens)"},
+  "seed_data_creation": "None. Before testing I saved a snapshot of db.snake_record {_id:'global'} (length 8, name '', token oCnSKGM5...). After testing I restored that exact document rather than deleting it.",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Run the snake tests with -n 0. test_snake_joined_rude.py raises the record by 1 to get a token and writes names, so save and restore the snake_record doc afterwards. Unlock acid by typing 'acid' or tapping main-title 5 times. To force the hum pill, use the init script Object.defineProperty(AudioContext.prototype,'state',{get(){return 'suspended'},configurable:true}); headless chromium usually shows the pill without it. window.__snakeCrash() runs once Snake mode has been open for a few seconds."
+}
