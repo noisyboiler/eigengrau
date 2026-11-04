@@ -103,29 +103,33 @@ export const drawFish = (ctx, f, t, alpha) => {
   drawZip(ctx, mx, f.y + s * 0.05, s * K.mouth, dir, Math.min(0.5, alpha * 3.5));
 };
 
+export const zipFlags = { dawnStart: -1e9 };
+const DAWN_MS = 12000;
+export const unzipAmount = () => {
+  const e = performance.now() - zipFlags.dawnStart;
+  if (e < 0 || e > DAWN_MS) return 0;
+  return Math.min(1, e / 3000, (DAWN_MS - e) / 3000);
+};
+export const startDawnUnzip = () => { zipFlags.dawnStart = performance.now(); window.__dawnUnzips = (window.__dawnUnzips || 0) + 1; };
+
 const drawZip = (ctx, x, y, mr, dir, a) => {
-  const half = mr * 0.5, teeth = 5, tw = (half * 2) / teeth;
+  const half = mr * 0.5, u = unzipAmount();
   ctx.save();
   ctx.globalCompositeOperation = "source-over";
   ctx.translate(x, y);
-  ctx.filter = `blur(${Math.max(1, mr * 0.04).toFixed(1)}px)`;
-  ctx.shadowColor = `rgba(20,12,4,${a})`;
-  ctx.shadowBlur = mr * 0.5;
+  ctx.filter = `blur(${Math.max(1, mr * 0.05).toFixed(1)}px)`;
   ctx.lineCap = "round";
-  ctx.strokeStyle = `rgba(40,26,10,${a * 0.85})`;
-  ctx.lineWidth = Math.max(2, mr * 0.16);
-  ctx.beginPath(); ctx.moveTo(-half, 0); ctx.lineTo(half, 0); ctx.stroke();
-  ctx.strokeStyle = `rgba(235,225,200,${a * 0.5})`;
-  ctx.lineWidth = Math.max(1, mr * 0.07);
-  for (let i = 0; i < teeth; i++) {
-    const tx = -half + tw * (i + 0.5);
-    ctx.beginPath(); ctx.moveTo(tx, -mr * 0.11); ctx.lineTo(tx, mr * 0.11); ctx.stroke();
-  }
-  const px = dir * half;
-  ctx.fillStyle = `rgba(225,215,190,${a * 0.55})`;
-  ctx.beginPath(); ctx.ellipse(px, mr * 0.2, mr * 0.09, mr * 0.2, 0, 0, TAU); ctx.fill();
+  ctx.strokeStyle = `rgba(40,26,10,${a * 0.45})`;
+  ctx.lineWidth = Math.max(1.5, mr * 0.1);
+  ctx.beginPath();
+  ctx.moveTo(-half, -half * 0.25 * u);
+  ctx.quadraticCurveTo(0, half * 0.9 * u, half, -half * 0.25 * u);
+  ctx.stroke();
+  ctx.fillStyle = `rgba(225,215,190,${a * 0.35 * (1 - u * 0.7)})`;
+  ctx.beginPath(); ctx.ellipse(dir * half, mr * 0.12 - half * 0.25 * u, mr * 0.06, mr * 0.12, 0, 0, TAU); ctx.fill();
   ctx.restore();
   window.__zipMouths = (window.__zipMouths || 0) + 1;
+  if (u > 0) window.__zipSmile = u;
 };
 
 const steer = (f, k) => {

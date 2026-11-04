@@ -11,6 +11,8 @@ import { RainLayer } from "@/RainLayer";
 import { playCrashRain } from "@/rainSound";
 import { CookieNote } from "@/CookieNote";
 import { DroneShade } from "@/DroneShade";
+import { useTronHum } from "@/tronHum";
+import { VisitorCount } from "@/VisitorCount";
 import { humFlags } from "@/humSurprise";
 import { playRandomNoise } from "@/noise";
 import { ACID_RAID_URL, ACID_SITE_URL, INSOMNIA_HELP_URL, ZI_SITE_URL } from "@/config";
@@ -98,6 +100,7 @@ export const Stage = () => {
   useAcidSounds(acidOn);
   useMayday(effect.id === "mayday" && acidUnlocked);
   useAmbientBeat(beatOn);
+  useTronHum(effect.id === "tron" && !sleepOn);
   const [humBlocked, setHumBlocked] = useState(false);
   useEffect(() => {
     const { ctx } = getAudio();
@@ -282,7 +285,10 @@ export const Stage = () => {
       <ModeList activeId={effect.id} showAcid={acidUnlocked} onSelect={setIndex} />
 
       <footer className="hud hud-bottom">
-        <h1 className="label-name title-main" data-testid="main-title" {...triggers.titleProps}>sleep site</h1>
+        <div className="title-stack">
+          <h1 className="label-name title-main" data-testid="main-title" {...triggers.titleProps}>sleep site</h1>
+          <VisitorCount />
+        </div>
         <div className="bottom-right">
           <div className="bottom-chips">
             <AudioToggle on={sleep} onClick={() => setSleepOn((s) => !s)} testId="sleep-button"

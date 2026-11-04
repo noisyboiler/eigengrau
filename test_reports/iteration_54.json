@@ -1,0 +1,36 @@
+{
+  "summary": "Round 59 tested. Backend: pytest tests/test_presence.py, 13/13 passed. Ping returns a count, GET count works, two new ids raise the count by at least 2, the same id is not double counted, invalid ids (too short, too long, bad characters, int, null, empty, missing) return 422, and the 8- and 64-character boundaries are accepted. The 50s window was checked manually: the count fell from about 5 to 1 after 52s with no pings. Frontend (Playwright): the visitor-count shows 'N sleepless souls here now'. A second browser context raised the count from 2 to 3. The sessionStorage id stays the same after a reload. The counter fades with the HUD when idle (footer opacity 0) and comes back on mouse move. During SLEEP its opacity is about 0. Zips: about 56 draws per second. They use quadraticCurveTo with control point (0,0), which is a straight closed line, and lineTo is never called, so there are no teeth. Dawn: sleep-button, then a JS click on sleep-panel-toggle, then dawn-glow appears. __dawnUnzips goes up (by 2 in dev because of React.StrictMode). __zipSmile reaches 1 and the curve control point dips downward (a smile). At about 14s the zips are back to a straight line and dawn-glow is gone. Tron hum: __tronHum is true in tron, false in fish, true again in tron, false during sleep, and true again after waking in tron. Layout: at 1366x768 with acid on (15 modes), the mode list ends at 597 and the title box starts at 629, so they don't overlap. At 1280x720 the mode list ends at 597 and the title box starts at 581, so the boxes overlap by 16px. The glyphs don't collide, but 'Mayday' sits only about 4px above the 'sleep site' letters, which looks cramped. Mobile 390x844 is fine: the title, then the counter at about 500px, then the chips at 542px. The only console errors are the known 401s.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "/api/presence/ping", "issue": "The presence collection has no TTL index, so stale ids pile up forever, one per session. Add a TTL index (store last_seen as a datetime, not an ISO string) or clean up old ids from time to time."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "useHiddenTriggers + CookieNote", "issue": "Typing 'acid' does nothing while the cookie banner is visible. The cookie-note has role='dialog', and onKey returns early whenever document.querySelector('[role=\"dialog\"]') finds something. On a first visit the banner is always shown, so the keyboard secret is blocked until the user accepts or declines. Fix: exclude the cookie note, for example by giving it role='region' or by using a selector such as '[role=dialog]:not([data-testid=cookie-note])'.", "selector": "[data-testid=cookie-note]", "priority": "MEDIUM"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Desktop 1280x720, acid unlocked (15 modes)", "issues": ["The last mode item 'Mayday' (list bottom 597px) sits right on top of the 'sleep site' title (box top 581px, glyph top about 595px). The text doesn't overlap, but the gap is only about 4px and looks cramped. Consider moving the title and counter block a little further down, compressing the mode list line-height on short viewports, or adding a max-height to the list."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_presence.py", "/app/test_reports/pytest/presence.xml"],
+  "action_items": [
+    "Stop the cookie-note's role='dialog' from blocking the 'acid' and 'memory' keyboard triggers.",
+    "At 1280x720 with acid unlocked, add a few more pixels between the mode list and the 'sleep site' title.",
+    "Optional: add a TTL index or cleanup for the presence collection."
+  ],
+  "critical_code_review_comments": [
+    "presence.py compares last_seen ISO strings lexicographically. That works because the format is consistent (UTC isoformat), but a datetime plus a TTL index would be more robust.",
+    "VisitorCount: `if (!count) return null` hides the counter when the fetch fails, which is fine. The ping interval keeps running while the tab is hidden. That is acceptable, though pausing on visibilitychange would save requests.",
+    "Under StrictMode, DawnGlow's effect runs twice in dev, so startDawnUnzip and playDawnBirdsong are called twice. This does not happen in a production build.",
+    "tronHum cleanup stops the oscillators after 2.5s via setTimeout. That is OK."
+  ],
+  "updated_files": ["/app/backend/tests/test_presence.py"],
+  "success_rate": {"backend": "100%", "frontend": "90%"},
+  "seed_data_creation": "Test presence ids starting with TEST_ were created. They are not deleted (there is no delete endpoint), and they stop counting after 50s.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Decline cookies (cookie-decline) before typing 'acid', because the cookie-note role=dialog blocks the trigger. Hum-start needs a force click. Wake from sleep with a JS click on sleep-panel-toggle. To check zip shape, hook quadraticCurveTo: control point (0,0) means a closed line, and a positive cy means a smile. __dawnUnzips goes up by 2 per wake in dev because of StrictMode."
+}

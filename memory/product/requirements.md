@@ -346,3 +346,9 @@
 - "fish mouth is awful. change it to zipped lips."
 - Meaning: replace the big dark mouth on every fish, in every mode, with zipped lips: a closed mouth drawn as a little zip, like the zipper-mouth emoji. It stays soft and blurry to match the fuzzy fish.
 - Default: zipped lips don't open, so the dawn yawn is removed unless the user says otherwise.
+
+## Round 59 (user's words)
+- "Simpler Zips: Make the fish zips a faint line and tab so they don't smear on fast fish" (no teeth, just a faint line and a small tab, on every fish)
+- "Dawn Unzip: Let the fish zips slowly unzip into a little smile when the site wakes at dawn" (during the dawn glow after waking from sleep; afterwards they zip back up)
+- "Tron Sound: Add a soft electronic hum to Tron mode as the light cycles race" (made by the site, only while Tron mode is on, silenced by SLEEP)
+- "Visitor Counter: Show a soft count of how many sleepless visitors are on the site right now" (a live count shared across all visitors; it fades with the other controls when idle and hides during SLEEP)

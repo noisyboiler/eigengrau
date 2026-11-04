@@ -15,7 +15,7 @@ export const CookieNote = () => {
     setChoice(value);
   };
   return (
-    <div className="cookie-note" role="dialog" aria-label="Cookie choice" data-testid="cookie-note">
+    <div className="cookie-note" role="region" aria-label="Cookie choice" data-testid="cookie-note">
       <span>cookies for anonymous stats?</span>
       <button onClick={() => decide("granted")} data-testid="cookie-accept">accept</button>
       <button onClick={() => decide("denied")} data-testid="cookie-decline">decline</button>

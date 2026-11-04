@@ -494,7 +494,7 @@ body, body *:not(svg):not(path) { font-family: Aptos, "Aptos Display", Figtree, 
   .spn-controls { gap: 0.35rem; padding: 0.6rem 0.8rem; }
   .sleep-panel[data-open="false"] .spn-controls { display: none; }
   .hud-modes ul { gap: 0.05rem; }
-  .ml-item { font-size: 0.92rem; padding-top: 0.16rem; padding-bottom: 0.16rem; }
+  .ml-item { font-size: 0.92rem; padding-top: 0.13rem; padding-bottom: 0.13rem; }
   .sleep-panel[data-open="true"] .spn-controls { position: absolute; top: 0; right: calc(100% + 0.6rem); width: 230px; margin-top: 0;
     background: rgba(18,15,42,0.92); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
 }
@@ -506,7 +506,7 @@ body, body *:not(svg):not(path) { font-family: Aptos, "Aptos Display", Figtree, 
 @media (max-width: 640px) {
   .acid-site-link { top: 1rem; left: 1.25rem; }
   .hud.hud-modes { z-index: 26; top: 214px; }
-  .ml-item { padding-top: 0.24rem; padding-bottom: 0.24rem; }
+  .ml-item { padding-top: 0.2rem; padding-bottom: 0.2rem; }
 }
 .acid-site-link { transition: opacity 0.8s ease, color 0.25s ease, text-shadow 0.25s ease; animation-fill-mode: backwards; }
 .stage.is-idle .acid-site-link { opacity: 0; pointer-events: none; }
@@ -543,3 +543,14 @@ body, body *:not(svg):not(path) { font-family: Aptos, "Aptos Display", Figtree, 
   .fs-link { letter-spacing: 0.1em; font-size: 0.62rem; }
 }
 @media (max-width: 640px) { .sleep-panel { right: 1.25rem; } }
+.title-stack { display: flex; flex-direction: column; align-items: flex-start; }
+.visitor-count { margin: 0.1rem 0 0 0.2rem; display: inline-flex; align-items: center; gap: 0.45rem; font-family: "Mulish", sans-serif;
+  font-size: 0.72rem; letter-spacing: 0.04em; color: rgba(244,239,255,0.5); transition: opacity 1.5s ease; }
+.visitor-count [data-testid="visitor-count-number"] { color: var(--sh-gold); font-weight: 600; }
+.vc-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--sh-gold); box-shadow: 0 0 10px rgba(255,231,163,0.7); animation: vc-breathe 3.5s ease-in-out infinite; }
+@keyframes vc-breathe { 0%, 100% { opacity: 0.45; } 50% { opacity: 1; } }
+.stage.is-sleeping .visitor-count { opacity: 0; }
+@media (min-width: 641px) {
+  .title-stack { position: relative; }
+  .visitor-count { position: absolute; top: 100%; left: 0; margin-top: -0.2rem; white-space: nowrap; }
+}

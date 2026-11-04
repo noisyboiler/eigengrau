@@ -274,3 +274,10 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 ## Round 58 (Nov 2026)
 - Fish mouths replaced with soft blurred zipped lips (drawZip in vessels.js) in all modes; dawn yawn removed.
 - Tested: iteration_53 all pass; softness/placement tweak after.
+
+## Round 59 (Nov 2026)
+- Simpler zips (faint line + tab), dawn unzip into a smile then back.
+- Tron hum (tronHum.js) only in Tron, off during SLEEP.
+- Live visitor counter: /api/presence/ping + /count (50s window, TTL index 1h), VisitorCount under title; fades idle, hidden in sleep.
+- Cookie note role=region so 'acid' typing works on first visit. Mode list spacing tightened.
+- Tested: iteration_54 (backend 100%, frontend fixes applied after).
