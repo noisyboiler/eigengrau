@@ -291,3 +291,10 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 ## Round 61 (Nov 2026)
 - DREAM MODE (effects.js dream): plain #07060d, only fish; overlays (vignette, grain, bloom, breeze, drone shade) hidden via .is-dream. Fish there get plump bubbly pink lips (mouthStyle.bubbly); zips elsewhere.
 - Tested: iteration_56 all pass; overlay hiding added after.
+
+## Round 62 (Nov 2026)
+- DREAM MODE renamed "yellow blobby fish" (id dream): yellow puffer/puff fish with bubbly lips on plain dark; dawn turns lips into a smile.
+- Removed Fluffy Fish and Fat Fish Swarm modes, fish from Heavenly Clouds, and the drifting fish overlay from all other modes.
+
+## Round 63 (Nov 2026)
+- "nothing site" link bottom-right (same corner font) -> https://404.com/ new tab; idle/sleep hide. Bottom-right cluster stacks above it; on short desktop screens the sleep countdown sits left of the playlists box; mobile corners share 2.15rem and sleep/nothing share a row.

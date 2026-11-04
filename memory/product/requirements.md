@@ -366,3 +366,16 @@
 - User's answers:
   - DREAM MODE is a new mode that shows just the fish on a plain dark background, with no other visuals. Buttons and links still appear when the mouse moves and fade when idle, as in every other mode. For everyone, not hidden behind "acid".
   - Lips: the user skipped this. Default: the fish in DREAM MODE get plump, bubbly lips; fish in every other mode keep their zipped lips.
+
+## Round 62 (user's words)
+- "only show fish on "yellow blobby fish" mode"
+- User's answers:
+  - Rename DREAM MODE to "yellow blobby fish". Its fish should all be yellow and blobby, keeping the bubbly lips, on the plain dark background.
+  - Remove the Fluffy Fish and Fat Fish Swarm modes. Fish only live in "yellow blobby fish".
+  - Default (the user skipped this): remove the fish from Heavenly Clouds and Birdsong, keeping the clouds and birds.
+  - Also remove the faint yellow fish that drift over every other mode, so no fish appear anywhere except "yellow blobby fish". The dawn smile only happens in that mode now.
+
+## Round 63 (user's words)
+- "add simsilar link to bottom right that links to "nothing site""
+- Meaning: a big link reading "nothing site" in the bottom right corner, in the same font and size as "sleep site", "acid site" and "zi site", so all four corners match. Like the other corner links, it opens in a new tab, fades out when the screen is idle and hides during SLEEP. It must fit with the buttons, Spotify player and footer links in the bottom right without covering them.
+- Link address from the user: "404.com", so the link opens https://404.com/ in a new tab.

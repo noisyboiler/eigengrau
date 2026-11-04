@@ -29,7 +29,7 @@ export const useCanvasEffect = (canvasRef, effect, pressureRef, speedRef, fishRe
       fctx.fillStyle = "rgba(0,0,0,0.12)";
       fctx.fillRect(0, 0, fishCanvas.width, fishCanvas.height);
       effect.draw(ctx, canvas.width, canvas.height, t, state, p, kf, fctx);
-      drawVessels(fctx, vessels, canvas.width, canvas.height, t, p, kf);
+      if (effect.id === "dream") drawVessels(fctx, vessels, canvas.width, canvas.height, t, p, kf);
       raf = requestAnimationFrame(loop);
     };
     resize();

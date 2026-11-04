@@ -1,4 +1,4 @@
-import { glow, makeFish, moveFish, drawFish, spawnFatFish, moveFatFish, drawFatFish } from "@/vessels";
+import { glow, makeFish, moveFish, drawFish } from "@/vessels";
 import { microdot } from "@/microdot";
 import { snake, worm } from "@/modes";
 import { afx } from "@/afx";
@@ -148,28 +148,12 @@ const afterglow = {
   },
 };
 
-const fish = {
-  id: "fish",
-  name: "Fluffy Fish",
-  subtitle: "Puffers, eels, angels and moon-mouths, fuzzy and hungry",
-  init(w, h) {
-    return { school: Array.from({ length: 10 }, () => makeFish(w, h, true)) };
-  },
-  draw(ctx, w, h, t, s, p, k, fctx = ctx) {
-    fade(ctx, w, h, 0.1);
-    s.school.forEach((f) => {
-      moveFish(f, w, h, t, k * 1.5);
-      drawFish(fctx, f, t, 0.06 + p * 0.02);
-    });
-  },
-};
-
 const dream = {
   id: "dream",
-  name: "DREAM MODE",
-  subtitle: "Just the fish, drifting in the dark",
+  name: "yellow blobby fish",
+  subtitle: "Just yellow blobby fish, drifting in the dark",
   init(w, h) {
-    return { school: Array.from({ length: 9 }, () => makeFish(w, h, true)) };
+    return { school: Array.from({ length: 9 }, () => ({ ...makeFish(w, h), kind: Math.random() < 0.6 ? "puffer" : "puff" })) };
   },
   draw(ctx, w, h, t, s, p, k, fctx = ctx) {
     ctx.globalCompositeOperation = "source-over";
@@ -182,26 +166,5 @@ const dream = {
   },
 };
 
-const fatFish = {
-  id: "fat-fish",
-  name: "Fat Fish Swarm",
-  subtitle: "Really fat yellow fish swimming in from every side",
-  init(w, h) {
-    const count = Math.round(Math.min(11, Math.max(5, ((w * h) / (1920 * 1080)) * 11)));
-    const school = Array.from({ length: count }, () => spawnFatFish(w, h));
-    school.forEach((f) => {
-      const p = Math.random() * 0.45;
-      f.x += (w / 2 - f.x) * p;
-      f.y += (h / 2 - f.y) * p;
-    });
-    return { school };
-  },
-  draw(ctx, w, h, t, s, p, k, fctx = ctx) {
-    fade(ctx, w, h, 0.12);
-    s.school = s.school.map((f) => (moveFatFish(f, w, h, t, k * 1.6) ? f : spawnFatFish(w, h)));
-    s.school.forEach((f) => drawFatFish(fctx, f, t, 0.05 + p * 0.02));
-  },
-};
-
-export const EFFECTS = [eigengrau, phosphenes, kaleidoscope, afterglow, fish, dream, fatFish, microdot, snake, worm, afx, clouds, birdsong, tron, mayday];
+export const EFFECTS = [eigengrau, phosphenes, kaleidoscope, afterglow, dream, microdot, snake, worm, afx, clouds, birdsong, tron, mayday];
 export const ACID_MODES = ["afx", "mayday"];

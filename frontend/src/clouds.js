@@ -1,4 +1,4 @@
-import { glow, spawnFatFish, moveFatFish, drawFatFish } from "@/vessels";
+import { glow } from "@/vessels";
 
 const rand = (a, b) => a + Math.random() * (b - a);
 const TINTS = ["330,80%,88%", "265,70%,88%", "200,75%,88%", "40,90%,88%", "0,0%,97%"];
@@ -30,21 +30,14 @@ const sky = (w, h) => {
 export const clouds = {
   id: "clouds",
   name: "Heavenly Clouds",
-  subtitle: "Soft pastel clouds with fat yellow fish floating through",
+  subtitle: "Soft pastel clouds drifting through a heavenly sky",
   init(w, h) {
     return {
       bg: sky(w, h),
       clouds: Array.from({ length: 9 }, () => makeCloud(w, h)),
-      school: Array.from({ length: 4 }, () => {
-        const f = spawnFatFish(w, h);
-        const q = rand(0.35, 0.7);
-        f.x += (w / 2 - f.x) * q;
-        f.y += (h / 2 - f.y) * q;
-        return f;
-      }),
     };
   },
-  draw(ctx, w, h, t, s, p, k, fctx = ctx) {
+  draw(ctx, w, h, t, s, p, k) {
     ctx.globalCompositeOperation = "source-over";
     ctx.drawImage(s.bg, 0, 0);
     const drawCloud = (c, alpha) => {
@@ -57,13 +50,6 @@ export const clouds = {
       if (c.x - c.size * 2 > w) s.clouds[i] = makeCloud(w, h, -c.size * 2);
       if (i % 2 === 0) drawCloud(c, 0.28 + p * 0.1);
     });
-    const fl = s.fishLayer || (s.fishLayer = Object.assign(document.createElement("canvas"), { width: w, height: h }));
-    const fx = fl.getContext("2d");
-    fx.clearRect(0, 0, w, h);
-    s.school = s.school.map((f) => (moveFatFish(f, w, h, t, k * 0.7) ? f : spawnFatFish(w, h)));
-    s.school.forEach((f) => drawFatFish(fx, f, t, 0.5 + p * 0.1));
-    fctx.globalCompositeOperation = "source-over";
-    fctx.drawImage(fl, 0, 0);
     s.clouds.forEach((c, i) => i % 2 && drawCloud(c, 0.22 + p * 0.1));
   },
 };

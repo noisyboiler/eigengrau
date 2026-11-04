@@ -15,7 +15,7 @@ import { useTronHum } from "@/tronHum";
 import { VisitorCount } from "@/VisitorCount";
 import { humFlags } from "@/humSurprise";
 import { playRandomNoise } from "@/noise";
-import { ACID_RAID_URL, ACID_SITE_URL, INSOMNIA_HELP_URL, ZI_SITE_URL } from "@/config";
+import { ACID_RAID_URL, ACID_SITE_URL, INSOMNIA_HELP_URL, NOTHING_SITE_URL, ZI_SITE_URL } from "@/config";
 import { AudioCluster } from "@/AudioCluster";
 import { AudioToggle } from "@/AudioToggle";
 import { RaveModeButton } from "@/RaveModeButton";
@@ -248,7 +248,7 @@ export const Stage = () => {
       <div className="vignette" />
       <div className="grain" />
       <div key={effect.id} className="effect-flash" data-testid="effect-flash" data-effect={effect.id} />
-      {secret.raving && <div key={secret.hits} className="rave-layer" data-testid="rave-overlay"><div className="rave-flash" data-testid="rave-flash" /></div>}
+      {secret.raving && <div key={`rave-${secret.hits}`} className="rave-layer" data-testid="rave-overlay"><div className="rave-flash" data-testid="rave-flash" /></div>}
       {secret.open && <SecretLink onClose={secret.close} />}
       {memory.recording && (
         <div className="memory-indicator" data-testid="memory-indicator"><span className="rec-dot" /> {memory.left}</div>
@@ -261,7 +261,7 @@ export const Stage = () => {
       <ScaryFlash />
       {effect.id === "snake" && <SnakeScore />}
       {sleep && <SleepFade mins={sleepMins} spotifyRef={spotifyRef} onTick={setSleepLeft} onWake={() => setSleepOn(false)} />}
-      {dawn > 0 && !sleep && <DawnGlow key={dawn} onDone={endDawn} />}
+      {dawn > 0 && !sleep && <DawnGlow key={`dawn-${dawn}`} onDone={endDawn} />}
       <SleepPanel sleep={sleep} mins={sleepMins} setMins={setSleepMins} leftMs={sleepLeft} onToggle={() => setSleepOn((s) => !s)}
         onPickPlaylist={(uri) => { playUri(uri); setSleepOn(true); }} />
       {humBlocked && <HumStartButton onStart={startHum} />}
@@ -316,6 +316,7 @@ export const Stage = () => {
               Can't sleep? NHS insomnia help <ArrowUpRight size={12} />
             </a>
           </div>
+          <a className="label-name title-main nothing-site-link" href={NOTHING_SITE_URL} target="_blank" rel="noopener noreferrer" data-testid="nothing-site-link">nothing site</a>
         </div>
       </footer>
       {acidUnlocked && <a className="acid-strip" href={ACID_RAID_URL} target="_blank" rel="noopener noreferrer" aria-label="acid raid" data-testid="acid-strip-link" />}

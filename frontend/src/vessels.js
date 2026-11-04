@@ -106,9 +106,17 @@ export const drawFish = (ctx, f, t, alpha) => {
 
 export const mouthStyle = { bubbly: false };
 
-const drawBubblyLips = (ctx, x, y, mr, a) => {
-  const w = mr * 0.55, hgt = mr * 0.26;
+const drawBubblyLips = (ctx, x, y, mr, a0) => {
+  const w = mr * 0.55, hgt = mr * 0.26, u = unzipAmount(), a = a0 * (1 - u);
   ctx.save();
+  if (u > 0) {
+    ctx.filter = `blur(${Math.max(1, mr * 0.05).toFixed(1)}px)`;
+    ctx.lineCap = "round";
+    ctx.strokeStyle = `rgba(255,120,170,${a0 * u})`;
+    ctx.lineWidth = hgt * 1.1;
+    ctx.beginPath(); ctx.moveTo(x - w, y - hgt * 0.6); ctx.quadraticCurveTo(x, y + hgt * 2.2, x + w, y - hgt * 0.6); ctx.stroke();
+    window.__zipSmile = u;
+  }
   ctx.globalCompositeOperation = "source-over";
   ctx.filter = `blur(${Math.max(1, mr * 0.05).toFixed(1)}px)`;
   [[-hgt * 0.62, 1], [hgt * 0.62, 1.12]].forEach(([dy, sc]) => {

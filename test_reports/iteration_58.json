@@ -1,0 +1,21 @@
+{
+  "summary": "Round 63 frontend test of the 'nothing site' link in the bottom-right corner. PASS. The link reads 'nothing site', points to https://404.com/ with target=_blank and rel='noopener noreferrer', and clicking it opens a new tab on https://404.com/. Its font-family and font-size match main-title, acid-site-link and zi-site-link at every size checked: 72px at 1280x720, 1366x768 and 1920x1080, 61.44px at 1024x768, and 34.4px (2.15rem) at 390x844. No overlaps among nothing-site-link, main-title, .bottom-chips, .audio-cluster, .footer-links, sleep-panel, .hud-playlists (open), zi-site-link, fullscreen-link, mode-list and visitor-count at 1280x720, 1366x768, 1024x768 and 1920x1080. On short screens the sleep countdown sits left of the playlists box at the same top. Its popover opens further left: at 1280 the popover spans x 496-726, the countdown 736-946 and the playlists box 970-1240. At 1024 the popover spans x 240-470 and the mode list ends at 200. Mobile 390x844: 'sleep site' (x 20-159) and 'nothing site' (x 195-370) are on one row at y 448. Visitor count, chips, Spotify, footer links and the cookie note sit below with no overlaps. The top row acid | full screen | zi fits (acid 20-143, full screen 158-232, zi 285-370). Idle after about 4.5s: opacity 0, pointer-events none, and elementFromPoint at the link returns the canvas. Moving the mouse brings it back to opacity 1. During SLEEP, with the mouse moving the whole time, it stays at opacity 0 with pointer-events none, and it comes back after waking. Console: only the known 401s.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Desktop bottom corners", "issues": ["Cosmetic: 'nothing site' sits 8px lower than 'sleep site' (1280x720: sleep site top/bottom 616/688, nothing site 624/696; same 8px at 1920x1080). The title-stack/visitor count seems to lift 'sleep site'. Optionally align the bottoms or baselines."]},
+      {"screen": "Mobile 390x844 (existing behaviour)", "issues": ["When the playlists panel is open on mobile, it overlays the sleep countdown and the top of the mode list. This was true before Round 63; it is closed by default."]}
+    ]
+  },
+  "test_report_links": [],
+  "action_items": ["Optional: line up the bottom of 'nothing site' with 'sleep site' on desktop (8px difference)."],
+  "critical_code_review_comments": ["App.css has many stacked override media query blocks at the end (repeated @media (min-width:641px) and (max-height:920px) blocks for .sleep-panel). Consider merging them into one place."],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A", "frontend": "100%"},
+  "seed_data_creation": "none",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Round 63 is verified. The sleep popover opens when you click [data-testid=sleep-countdown]; [data-testid=sleep-panel-toggle] is the 'start sleep' button inside the popover. [data-testid=sleep-button] is the SLEEP chip. Click hum-start-button first, because the hum circle covers the sleep chip at 1280x720. The stage class has is-idle and is-sleeping."
+}

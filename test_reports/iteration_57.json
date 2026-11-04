@@ -1,0 +1,25 @@
+{
+  "summary": "Round 62 frontend test (yellow blobby fish only). PASS. Mode list without acid: Eigengrau, Phosphenes, Kaleidoscope, Afterglow, yellow blobby fish (mode-list-item-dream), Microdot, Snake, Worm, Heavenly Clouds, Birdsong, Tron. With acid, AFX (after Worm) and Mayday (last) are added. 'Fluffy Fish' and 'Fat Fish Swarm' do not appear anywhere on the page, and the MODE button cycle has 11 modes and wraps correctly. In dream mode the background pixel is exactly #07060d. Fish canvas hues are mostly in the 40-59 range; the other hues come from the pink lips and from yellow blending with pink. __bubblyLips went up by 78 in 2.5s and __zipMouths did not change. In the other 10 modes the fish canvas had 0 non-transparent pixels and neither lips counter nor mouths counter went up. Clouds mode shows clouds only and Birdsong shows birds only. Dawn in dream mode: __zipSmile went 0.38, 0.74, 1, then back down to 0.28 and 0.09, which is where it stops because it is only written while u>0. The screenshot shows pink smiles. Dawn in clouds mode: dawn-glow showed with 14 birds, 0 fish pixels and no lips or mouths. Acid layout at 1280x720: the list ends at 534px and the title starts at 600px (66px gap). Mobile 390x844: the list is in 2 columns and ends at 414px, above the title at 446px. Found and fixed one console error (duplicate React key).",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "Stage.js siblings", "issue": "FIXED: rave-layer key={secret.hits} and DawnGlow key={dawn} were both numeric siblings, so typing 'acid' during dawn gave the React warning 'Encountered two children with the same key ... 1'. Keys are now prefixed with rave- and dawn-. After the fix, rave and dawn ran at the same time with no console errors.", "selector": "[data-testid=rave-overlay], [data-testid=dawn-glow]", "priority": "LOW"}
+    ],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [],
+  "action_items": [
+    "Optional cleanup: vessels.js still has unused code from the removed modes: spawnFatFish, moveFatFish, drawFatFish, KINDS.fatty, PALETTE/varied makeFish, the eel/angel/moon kinds and drawZip (zip mouths can no longer be drawn now that mouthStyle.bubbly is only true in dream mode)."
+  ],
+  "critical_code_review_comments": [
+    "useCanvasEffect still calls createVessels for every mode even though they are only drawn in dream mode. This is harmless.",
+    "The dream subtitle says 'Just yellow blobby fish, drifting in the dark', which matches the request."
+  ],
+  "updated_files": ["/app/frontend/src/Stage.js"],
+  "success_rate": {"backend": "N/A", "frontend": "100%"},
+  "seed_data_creation": "none",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Round 62 is verified. Sample [data-testid=fish-canvas] alpha to detect fish. In dream mode the background pixel of canvas-experience is (7,6,13). Dawn: click sleep-button twice while moving the mouse, then poll window.__zipSmile. Type 'acid' to unlock AFX and Mayday."
+}
