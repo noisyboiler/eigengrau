@@ -7,7 +7,7 @@ import { ModeList } from "@/ModeList";
 import { startLullaby } from "@/lullaby";
 import { SleepFade, SleepPanel, NIGHT_RAIN } from "@/SleepFade";
 import { DawnGlow } from "@/Dawn";
-import { RainLayer } from "@/RainLayer";
+import { useNightRainThunder } from "@/RainLayer";
 import { playCrashRain } from "@/rainSound";
 import { CookieNote } from "@/CookieNote";
 import { DroneShade } from "@/DroneShade";
@@ -101,6 +101,7 @@ export const Stage = () => {
   useMayday(effect.id === "mayday" && acidUnlocked);
   useAmbientBeat(beatOn);
   useTronHum(effect.id === "tron" && !sleepOn);
+  useNightRainThunder(activeUri === NIGHT_RAIN && musicOn);
   const [humBlocked, setHumBlocked] = useState(false);
   useEffect(() => {
     const { ctx } = getAudio();
@@ -246,7 +247,7 @@ export const Stage = () => {
       <div className="vignette" />
       <div className="grain" />
       <div key={effect.id} className="effect-flash" data-testid="effect-flash" data-effect={effect.id} />
-      {secret.raving && <div key={secret.hits} className="rave-layer" data-testid="rave-overlay" />}
+      {secret.raving && <div key={secret.hits} className="rave-layer" data-testid="rave-overlay"><div className="rave-flash" data-testid="rave-flash" /></div>}
       {secret.open && <SecretLink onClose={secret.close} />}
       {memory.recording && (
         <div className="memory-indicator" data-testid="memory-indicator"><span className="rec-dot" /> {memory.left}</div>
@@ -258,7 +259,6 @@ export const Stage = () => {
       <DroneShade />
       <ScaryFlash />
       {effect.id === "snake" && <SnakeScore />}
-      {activeUri === NIGHT_RAIN && musicOn && <RainLayer />}
       {sleep && <SleepFade mins={sleepMins} spotifyRef={spotifyRef} onTick={setSleepLeft} onWake={() => setSleepOn(false)} />}
       {dawn > 0 && !sleep && <DawnGlow key={dawn} onDone={endDawn} />}
       <SleepPanel sleep={sleep} mins={sleepMins} setMins={setSleepMins} leftMs={sleepLeft} onToggle={() => setSleepOn((s) => !s)}

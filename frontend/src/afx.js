@@ -17,8 +17,12 @@ export const afx = {
     const since = (performance.now() - acidPulse.last) / 1000;
     const acid = acidPulse.v * Math.max(0, 1 - since * 3);
     ctx.globalCompositeOperation = "source-over";
-    ctx.fillStyle = hit && beat % 4 === 0 ? "rgba(255,240,0,0.55)" : "rgba(4,4,4,0.35)";
+    const strobe = Math.floor(performance.now() / 900);
+    if (strobe !== s.strobe) { s.strobe = strobe; s.flash = 1; window.__afxStrobes = (window.__afxStrobes || 0) + 1; }
+    s.flash = (s.flash || 0) * 0.86;
+    ctx.fillStyle = "rgba(4,4,4,0.35)";
     ctx.fillRect(0, 0, w, h);
+    if (s.flash > 0.05) { ctx.fillStyle = `rgba(255,240,0,${0.6 * s.flash})`; ctx.fillRect(0, 0, w, h); }
     const gap = Math.max(28, Math.min(w, h) / 14);
     ctx.strokeStyle = `rgba(255,240,0,${0.08 + acid * 0.2})`;
     ctx.lineWidth = 1;

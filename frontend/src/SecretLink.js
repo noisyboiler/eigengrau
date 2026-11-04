@@ -11,7 +11,7 @@ export const useSecret = () => {
   useEffect(() => {
     if (!hits) return;
     const a = setTimeout(() => setOpen(false), 10000);
-    const b = setTimeout(() => setRaving(false), 5000);
+    const b = setTimeout(() => setRaving(false), 8000);
     return () => { clearTimeout(a); clearTimeout(b); };
   }, [hits]);
 

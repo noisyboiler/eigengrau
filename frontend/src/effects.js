@@ -5,7 +5,6 @@ import { afx } from "@/afx";
 import { clouds } from "@/clouds";
 import { mayday } from "@/maydayMode";
 import { birdsong } from "@/birdsong";
-import { rainWindow } from "@/rainWindow";
 import { tron } from "@/tron";
 
 const rand = (a, b) => a + Math.random() * (b - a);
@@ -186,5 +185,5 @@ const fatFish = {
   },
 };
 
-export const EFFECTS = [eigengrau, phosphenes, kaleidoscope, afterglow, fish, fatFish, microdot, snake, worm, afx, clouds, birdsong, rainWindow, tron, mayday];
+export const EFFECTS = [eigengrau, phosphenes, kaleidoscope, afterglow, fish, fatFish, microdot, snake, worm, afx, clouds, birdsong, tron, mayday];
 export const ACID_MODES = ["afx", "mayday"];

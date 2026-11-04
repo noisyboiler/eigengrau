@@ -352,3 +352,11 @@
 - "Dawn Unzip: Let the fish zips slowly unzip into a little smile when the site wakes at dawn" (during the dawn glow after waking from sleep; afterwards they zip back up)
 - "Tron Sound: Add a soft electronic hum to Tron mode as the light cycles race" (made by the site, only while Tron mode is on, silenced by SLEEP)
 - "Visitor Counter: Show a soft count of how many sleepless visitors are on the site right now" (a live count shared across all visitors; it fades with the other controls when idle and hides during SLEEP)
+
+## Round 60 (user's words)
+- "no rain or confetti."
+- User's answers:
+  - Remove all rain visuals: the rain after the snake crash, the Night Rain drops and puddles, and the whole Rain Window mode (take it out of the mode list and MODE cycle).
+  - Keep the AFX glitch blocks.
+  - Keep the rain and thunder sounds.
+- Possible bug, user's words: "i see no flashing acid visuals". To reproduce: open the site, type "acid" (or tap the "sleep site" title 5 times). Expected: the neon rave flashing over the screen, plus AFX and Mayday appearing in the mode list with their flashing visuals. The user sees no flashing. Reproduce first (including on a first visit with the cookie note showing), fix it, and check again after. Flashing must still stay at or under 3 times a second, but it has to be clearly visible.

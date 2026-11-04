@@ -1,0 +1,21 @@
+{
+  "summary": "Round 60 frontend retest (backend skipped). Main BUG ('no flashing acid visuals') is FIXED. On a fresh first visit with the cookie note showing (cookie note is now role=region, so it no longer blocks the trigger), typing 'acid' and tapping main-title 5 times both show rave-overlay with rave-flash. rave-flash opacity switches only between 0.9 and 0.08, with 5 changes in 3s measured (2.5/s by CSS, at most 3/s). Its hue steps every 0.4s, in step with the opacity changes. The layer uses mix-blend-mode: screen, and the stage canvas gets the rave-canvas hue/saturate/brightness filter. The screenshot shows strong neon conic rays. The overlay is gone after about 8s. AFX and Mayday show in the mode list after 'acid'. Mayday canvas luminance goes from 24 to 114, about 1 flash/s. AFX glitch blocks are still there. Rain removal is verified: there is no mode-list-item-rainwindow, and 16 MODE presses go eigengrau → mayday → eigengrau and never reach rainwindow. During the snake crash, the canvas made 0 lineTo/stroke/ellipse calls (no rain streaks or ripples), and the stage showed is-exploding and is-crashing with storm drain and fire. __crashRainSounds went from 0 to 1. With Night Rain as the active URI and playing, the only canvases are stage-canvas and fish-canvas (no rain layer). window.__thunderNow exists and increased __thunders from 0 to 1. The only console errors were the known 401s.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "AFX mode", "issues": ["The AFX whole-screen yellow strobe is weak. It fires only on beat%4===0, and useCanvasEffect runs t at 0.4x real time (k=0.4*speed), so the strobe comes about once every 4.5s and fades within about 5 frames. In a 4s sample the mean luminance stayed at 9-13 with no flash; over 12s there was 1 flash event (peak 130). The AFX colour toggle (beat%8<4) is also slow. The glitch blocks and scope lines are fine. Without the rave overlay, AFX does not read as clearly 'flashing'. Consider making the strobe about 1/s (for example, every 2 beats in real time) while staying at or under 3/s."]}
+    ]
+  },
+  "test_report_links": [],
+  "action_items": ["Optional: make the AFX strobe more frequent or longer so AFX visibly flashes about once a second (now about once every 4.5s because t is slowed by 0.4x)."],
+  "critical_code_review_comments": ["Stage.js still imports useNightRainThunder from RainLayer.js. The file is now sound-only, so renaming it (for example nightRainThunder.js) would avoid confusion.", "When Night Rain is picked from the sleep picker, sleep mode turns on, so humFlags.quiet stops thunder; thunder only plays when Night Rain is playing outside sleep. This is existing behaviour and should be confirmed as intended.", "rave-pulse and rave-spin both step every 0.4s and stay in step, so combined changes stay at 2.5/s."],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A", "frontend": "95%"},
+  "seed_data_creation": "none",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "The cookie note is role=region now, so 'acid' works without declining cookies. Measure flash rate by sampling getComputedStyle(rave-flash).opacity. To force Night Rain: set localStorage 'closed-eyes-active-uri' to spotify:playlist:37i9dQZF1DXbcPC6Vvqudd, reload, find Stage through the canvas's __reactFiber, find the hook ref whose current has loadUri, and set __playing=true. After about 0.7s, window.__thunderNow appears. Headless fps is low (about 4 while sampling the canvas), so use rAF sampling over 10s or more for canvas flash checks.",
+  "rca of the issue": "Before the fix, rave-out was on .rave-flash, which overrode rave-pulse, so opacity stayed at 0.55. The fix moves rave-out to the parent .rave-layer and keeps rave-pulse and rave-spin on .rave-flash. Verified fixed."
+}

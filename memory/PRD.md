@@ -281,3 +281,9 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 - Live visitor counter: /api/presence/ping + /count (50s window, TTL index 1h), VisitorCount under title; fades idle, hidden in sleep.
 - Cookie note role=region so 'acid' typing works on first visit. Mode list spacing tightened.
 - Tested: iteration_54 (backend 100%, frontend fixes applied after).
+
+## Round 60 (Nov 2026)
+- Removed all rain visuals (crash rain/ripples, Night Rain drops/puddles, Rain Window mode); rain + thunder sounds kept (useNightRainThunder sound-only).
+- BUG fixed: acid rave overlay never flashed (rave-out animation overrode rave-pulse opacity). Now outer layer fades, inner .rave-flash pulses 0.9/0.08 at 2.5 changes/s with neon conic pattern, 8s.
+- AFX strobe now real-time every 0.9s (~1.1/s) and clearly visible.
+- Tested: iteration_55 (bug fixed); AFX strobe tweak after.
