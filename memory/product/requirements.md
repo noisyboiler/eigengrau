@@ -245,4 +245,8 @@
 
 ## Round 43 (user's words)
 - "create seperate "hum" and "birf" buttons. "bird" twitches spotify. "hum" is a sleepy hum instruction."
-- Pending: clarifying with the user what "bird" and "hum" should each do.
+- User's answers:
+  - "bird" button: switches the Spotify music on and off, and skips to a random next track. Default for combining both: pressing bird while music is off starts it on a random track; pressing it while music is on stops it. If the Spotify player can't skip to a random track, tell me.
+  - "hum" button: the user skipped this, so it plays the sleepy hum as it does now, as its own separate button.
+  - Builder's choice: "bird" can replace the PLAY MUSIC / STOP MUSIC button so there aren't two music buttons.
+  - Also, user's words: "display name of music that is playing". Show the name of the track that's playing. If the Spotify player doesn't tell the site the track name, tell me.

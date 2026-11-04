@@ -32,7 +32,7 @@ export const SpotifyPlayer = ({ controllerRef, initialUri, onPlayback, onReady }
         if (cancelled) return c.destroy?.();
         controllerRef.current = c;
         c.addListener("ready", () => onReady(true));
-        c.addListener("playback_update", (e) => onPlayback(!e.data.isPaused));
+        c.addListener("playback_update", (e) => onPlayback(!e.data.isPaused, e.data.playingURI));
       });
     });
     return () => {

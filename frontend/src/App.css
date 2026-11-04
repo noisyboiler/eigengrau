@@ -132,6 +132,10 @@ html, body, #root { height: 100%; background: #0a0a0c; overflow: hidden; }
 .audio-toggle[data-active="true"] .at-state { background: #0a0a0a; color: #a3ff12; }
 @keyframes at-pulse { 50% { opacity: 0.35; } }
 .audio-row { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; width: 300px; }
+.now-playing { display: flex; align-items: baseline; justify-content: flex-end; gap: 0.5rem; width: 300px; overflow: hidden; }
+.np-label { flex: none; font-size: 0.58rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--sh-mist, #a9a3c9); }
+.np-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.8rem; color: rgba(244,239,255,0.85); }
+.now-playing[data-playing="true"] .np-title { color: var(--sh-gold, #ffe7a3); }
 .music-btn { display: inline-flex; align-items: center; gap: 0.55rem; padding: 0.35rem 0.9rem 0.35rem 0.35rem; border-radius: 999px; cursor: pointer;
   font-family: "JetBrains Mono", monospace; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase;
   color: #1ed760; background: rgba(0,0,0,0.6); border: 1.5px solid #1ed760; transition: background-color 0.2s ease, color 0.2s ease, transform 0.15s ease; }
