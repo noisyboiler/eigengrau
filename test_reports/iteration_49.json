@@ -1,0 +1,25 @@
+{
+  "summary": "Round 54 (Drone Visual Shift) frontend test at 1280x720 in fresh Playwright contexts with window.__ambientDelay=1000 and __ambientScale=0.1. Screen luminance and RGB means were measured with PIL. Everything passed: the shade rises gradually, darkens and cools every mode tested, eases back when BEAT goes off, comes back when BEAT goes on, and does not appear when BEAT starts off. Sleep still fades to black, dawn still turns pink, and the only console errors are the pre-existing 401s.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {"ui_bugs": [], "integration_issues": [], "design_issues": []},
+  "test_report_links": [],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "DroneShade calls setLevel every 250ms, but React bails out once the rounded value settles, so this is cheap. OK.",
+    "The ambient beat (and therefore the shade) stays on during SLEEP (__ambientOn true while asleep). This is pre-existing and out of scope, and the black sleep-night overlay (z 9) covers it anyway."
+  ],
+  "verified_passing": [
+    "Rise: after hum-start-button, __droneShade goes 0.06, 0.19, 0.31, 0.5, 0.63, 0.81, 0.94 and reaches 1 at about 4.2s. data-testid=drone-shade opacity and --drone on <html> track it. drone-shade is z-index 2 with multiply blend. fish-canvas filter goes from brightness(0.97) to brightness(0.6).",
+    "Luminance (L) and blue/red ratio (B/R), BEAT off vs on: Eigengrau L 46->22, B/R 0.99->1.34. Kaleidoscope L 39->17, B/R 0.86->1.20. Snake L 31->15, B/R 0.73->0.86. Heavenly Clouds L 104->50, B/R 0.92->1.17. Rain Window L 67->27, B/R 1.12->1.82. Birdsong L 38->16, B/R 1.14->1.85. Fluffy Fish L 41->30. In Fluffy Fish B/R stays around 0.64 because the fish are only dimmed: they stay yellow, as the screenshots confirm.",
+    "BEAT off: __ambientOn false, localStorage '0', shade falls by about 0.125/s (0.97 ... 0.09 -> 0 at about 8s), and Clouds luminance comes back from 55 to 117. BEAT on again: shade climbs 0 -> 1 in about 4s and L goes back to 58.",
+    "BEAT off from the start (sleep-site-beat='0'): __ambientOn undefined, shade stays at 0, opacity 0.",
+    "With the shade at 1, SLEEP fades to L=0.2 (black, __sleepFadeDone true). After waking, dawn-glow appears and the screen is pink or purple at the bottom (checked with BEAT both on and off).",
+    "Console errors: only the 2 pre-existing 401s."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A", "frontend": "100%"},
+  "seed_data_creation": "none",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Use ctx = page.context.browser.new_context(), add an init script with __ambientDelay=1000, __ambientScale=0.1 and __sleepFadeScale=0.01, then force-click hum-start-button. Measure the screen with a PIL mean over p.screenshot(). The mode testids are mode-list-item-{eigengrau,kaleidoscope,snake,clouds,birdsong,rainwindow,fish}. Pressing Home on the sleep slider did not change mins (it stayed at 30), so use __sleepFadeScale to make the fade short instead."
+}

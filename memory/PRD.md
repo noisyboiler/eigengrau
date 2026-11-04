@@ -253,3 +253,7 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 ## Round 53 (Nov 2026)
 - Google Analytics G-WBPD43XXSK (REACT_APP_GA_ID) in index.html with Consent Mode: denied by default, cookie note (accept/decline) remembered in localStorage sleep-site-consent; hidden during sleep.
 - Tested: iteration_48 (sleep-hide fix applied after).
+
+## Round 54 (Nov 2026)
+- Drone Visual Shift: DroneShade.js eases a dark-blue multiply overlay (under the fish) in over the drone's 40s fade-in and back out over ~8s when BEAT is off; fish dim but stay yellow.
+- Tested: iteration_49 all pass.

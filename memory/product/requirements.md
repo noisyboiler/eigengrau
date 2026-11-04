@@ -322,3 +322,6 @@
 </script>
 ```
 - Decision (the user said to use my best judgment): use Google Consent Mode. Analytics loads with cookies denied by default, so only cookieless, anonymous measurement happens until the visitor accepts. Show a small, subtle "accept / decline" cookie note, kept very minimal so the screen stays mostly art. Once the visitor chooses, remember it and don't show the note again. Accepting turns on full Google Analytics; declining keeps cookies off.
+
+## Round 54 (user's words)
+- "Drone Visual Shift: Make the visuals slowly darken and cool when the eerie drone swells in" (as the dark ambient drone fades in after 60 seconds, the visuals slowly get darker and cooler in colour across all modes; turning BEAT off lets them ease back)

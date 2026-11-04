@@ -10,6 +10,7 @@ import { DawnGlow } from "@/Dawn";
 import { RainLayer } from "@/RainLayer";
 import { playCrashRain } from "@/rainSound";
 import { CookieNote } from "@/CookieNote";
+import { DroneShade } from "@/DroneShade";
 import { humFlags } from "@/humSurprise";
 import { playRandomNoise } from "@/noise";
 import { ACID_RAID_URL, ACID_SITE_URL, INSOMNIA_HELP_URL } from "@/config";
@@ -251,6 +252,7 @@ export const Stage = () => {
       <WarmBreeze />
       <ColourBloom />
       <canvas ref={fishRef} className="fish-canvas" data-testid="fish-canvas" />
+      <DroneShade />
       <ScaryFlash />
       {effect.id === "snake" && <SnakeScore />}
       {activeUri === NIGHT_RAIN && musicOn && <RainLayer />}

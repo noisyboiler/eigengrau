@@ -521,3 +521,6 @@ body, body *:not(svg):not(path) { font-family: Aptos, "Aptos Display", Figtree, 
 .cookie-note button:hover { background: var(--sh-gold); color: var(--sh-ink); }
 .stage.is-sleeping .cookie-note { opacity: 0; pointer-events: none; }
 @media (max-width: 640px) { .cookie-note { bottom: 0.3rem; font-size: 0.6rem; padding: 0.22rem 0.35rem 0.22rem 0.7rem; gap: 0.4rem; } }
+.drone-shade { position: absolute; inset: 0; z-index: 2; pointer-events: none; mix-blend-mode: multiply;
+  background: radial-gradient(ellipse at 50% 45%, rgb(92,120,190), rgb(46,62,120) 75%); transition: opacity 0.3s linear; }
+.fish-canvas { filter: brightness(calc(1 - var(--drone, 0) * 0.4)); }
