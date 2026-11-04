@@ -27,10 +27,7 @@ export const useHum = (on) => {
       return { o, f };
     });
     const nodes = voices.map((v) => v.o);
-    const chimeGain = ctx.createGain();
-    chimeGain.gain.value = 0.12;
-    chimeGain.connect(fadeIn);
-    const stopCycle = runSinkingHum(ctx, voices, chimeGain);
+    const stopCycle = runSinkingHum(ctx, voices);
     const lfo = ctx.createOscillator();
     const lfoGain = ctx.createGain();
     lfo.frequency.value = 0.08;
@@ -40,7 +37,6 @@ export const useHum = (on) => {
     nodes.push(lfo);
     return () => {
       stopCycle();
-      chimeGain.disconnect();
       fadeIn.gain.cancelScheduledValues(ctx.currentTime);
       fadeIn.gain.setTargetAtTime(0, ctx.currentTime, 0.3);
       setTimeout(() => {

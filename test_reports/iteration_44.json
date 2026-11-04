@@ -1,0 +1,18 @@
+{
+  "summary": "Round 50 ('make ambient beat louder and like Aphex ambient works volume one'): frontend only, backend skipped. ALL requested items PASS. Code review of ambientBeat.js: BPM 112, LEVEL 0.34 fading in over 40s (scaled by __ambientScale), a tanh waveshaper (tape) followed by a 5200Hz lowpass, looped highpassed tape hiss (gain 0.012), a 0.35Hz wobble LFO (9 cents) on every voice's detune, a 0.045Hz sweep (+/-650Hz) on a resonant 1100Hz pad lowpass over detuned saw pads (-11/0/+9 cents), a kick that drops 125->46Hz, a noise+triangle snare on 2 and 4, swung 16th hats and shakers, a sawtooth sub bass through a 340Hz lowpass, and a sparse square lead (293-523Hz, 1300Hz lowpass, soft attack and release). There are no FM or bell functions and no sine oscillator above 500Hz. Runtime test (__ambientDelay=1000, __ambientScale=0.05, OscillatorNode.start hook, plus an AnalyserNode spliced in at the destination): after hum-start, __ambientOn=true and __ambientLevel=0.34. In the first ~10s, 102 oscillators started: 60 sawtooth, 18 sine, 14 square, 10 triangle. The only sines are LFOs (0-0.35Hz), the hum (55/110Hz) and the kick (reads 440 because its frequency is scheduled). No sine is above 500Hz. Output RMS was 0.093 (peak 0.35) with beat and hum, against 0.040 (peak 0.09) with the hum alone, so the beat clearly dominates. Since the bus is linear, the old 0.16 level would have given roughly half of the beat's share. beat-button set __ambientOn=false (localStorage sleep-site-beat=0) and no new oscillators started while it was off. Turning it back on gave __ambientOn=true, level 0.34 and RMS 0.095. SLEEP (__sleepFadeScale=0.01) brought RMS from 0.090 down to 0.059, 0.037, 0.015 and then 0. __sleepFadeDone became true and the 'sleep' lullaby played. Waking showed dawn-glow and dawn-bird-chorus, and the beat came back (RMS 0.109). Snake mode with __snakeCrash() gave __snakeCrashes=1, __lullabyOn=true and mode 'crash', with 0 sines above 500Hz among 194 new oscillators. No page errors. The only console errors were 401 resource loads (Spotify, unrelated).",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {"ui_bugs": [], "integration_issues": [], "design_issues": []},
+  "test_report_links": [],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "Minor: in voice(), wobAmt.connect(o.detune) is never disconnected. Every pad, bass and lead oscillator stays connected to the shared wobble gain after it stops. That is about 30+ connections per 2 bars, which can build up over long (multi-hour) sessions in some browsers. Consider o.onended = () => wobAmt.disconnect(o.detune).",
+    "Minor: the stop() cleanup disconnects bus but does not disconnect wobAmt or sweepAmt from the per-voice params. That is harmless once they stop.",
+    "Subjective: the kick peaks at gain 1 into a 0.9 drum gain and then the tanh shaper, so it saturates heavily. That fits the lo-fi style, but output peaks reach about 0.35 at the destination."
+  ],
+  "updated_files": ["/app/test_reports/iteration_44.json"],
+  "success_rate": {"backend": "N/A (skipped)", "frontend": "100%"},
+  "seed_data_creation": "none",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Iteration 44 covered Round 50 (louder, SAW 85-92 style beat). To measure loudness, patch AudioNode.prototype.connect in an init script so that the first connect to AudioDestinationNode also feeds an AnalyserNode, then read the RMS from getFloatTimeDomainData. Use __ambientDelay=1000 and __ambientScale=0.05 for a fast fade-in. Snake mode exposes window.__snakeCrash() for an instant crash. Move the mouse before HUD clicks."
+}

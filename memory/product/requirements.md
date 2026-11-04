@@ -284,3 +284,12 @@
 - "Rain Window Mode: Add a mode of rain trickling down a misty window with soft city lights behind" (a new mode for everyone, not hidden behind "acid")
 - "Dawn Fish Wake-Up: Let the yellow fish yawn their soggy lips open when the site wakes at dawn"
 - "Patchier Puddles: Make the Night Rain puddles gather in separate glowing pools instead of one even band"
+
+## Round 49 (user's words)
+- "remove bell sounds and rings"
+- Meaning: remove every bell, chime and ringing sound on the site, e.g. the four bell notes at the bottom of the sinking hum, the glassy bell notes in the ambient beat, and any other bell-like or ringing notes. The hum, the beat and other sounds otherwise stay. Tell me which sounds were changed.
+- User confirmed "rings" means ringing sounds, not the visual rings.
+
+## Round 50 (user's words)
+- "make ambiernt beat louder and like aphex ambient works volume one"
+- Meaning: the ambient beat that fades in after 60 seconds should be louder, and sound in the style of Aphex Twin's "Selected Ambient Works 85–92" (often called volume one). Made by the site itself, without copying any real tracks. No bell or ringing sounds (Round 49).

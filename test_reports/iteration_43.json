@@ -1,0 +1,14 @@
+{
+  "summary": "Round 49 ('remove bell sounds and rings'): frontend only, backend skipped. ALL 6 requested items PASS. Code review (git diff): humSurprise.js CHORDS/chime/surprise timeout removed; runSinkingHum(ctx, voices) keeps the sink/return schedule; useHum.js chimeGain removed. ambientBeat.js: BELLS, the FM bell() function, the delay/feedback/wet echo and the random bell trigger are all removed; kick, tick and pad stay. lullaby.js tone() now uses a linear 0 -> peak (at 40% of duration) -> 0 envelope, and the melody is triangle at peak 0.22. noise.js: alarm removed, so NOISE_NAMES = horn, siren, crash, boom, static. No leftover references to chime, bell or alarm in src (only the Mayday subtitle text 'alarm strobes'). Runtime test with an OscillatorNode.start hook and __ambientDelay=1000 over about 70s with hum and beat on: 178 oscillators, 0 above 500Hz. Types and frequencies seen: hum sine 110/55 and triangle 83, LFO, kick (frequency.value reads 440 because it is scheduled via setValueAtTime(110)), and triangle pad chords 110-330Hz. __humSurprises is undefined. __humCycleStart moved forward by 45050ms. __ambientOn is true, and beat-button toggles it to false and back to true. Ten story-dialog closes gave siren, boom, horn, static and crash, never alarm. Snake crash: __snakeCrashes=1, __lullabyOn=true, mode 'crash', 0 sines above 500Hz (all triangle). Sleep with __sleepFadeScale=0.01: lullaby mode 'sleep' played near the end and __sleepFadeDone became true. Waking showed dawn-glow and 22 chirps. Night Rain playlist then wake: rain-layer is present. No page errors. The only console errors were 401 resource loads (Spotify-related, unrelated to this round).",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {"ui_bugs": [], "integration_issues": [], "design_issues": []},
+  "test_report_links": [],
+  "action_items": [],
+  "critical_code_review_comments": ["The siren noise (square wave, 600-1400Hz sweep) is still in the random noises. It is a siren, not a bell, so it is allowed by the brief, but it is the most alarm-like sound left if the user wants all ringing gone.", "Lullaby melody notes reach 659Hz (triangle) with a soft swell. That is fine per the brief."],
+  "updated_files": ["/app/test_reports/iteration_43.json"],
+  "success_rate": {"backend": "N/A (skipped)", "frontend": "100%"},
+  "seed_data_creation": "none",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Iteration 43 covered Round 49 (bell removal). To count oscillators, wrap OscillatorNode.prototype.start in an init script. Kick oscillators log frequency.value=440 because their frequency is scheduled. Use __ambientDelay=1000 for the beat and __sleepFadeScale=0.01 for a short sleep (about 17s). Click sleep-story-button then press Escape to trigger playRandomNoise (__lastNoise). Move the mouse before HUD clicks."
+}

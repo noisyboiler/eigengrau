@@ -56,11 +56,6 @@ const SOUNDS = {
     s.start();
     return 1.1;
   },
-  alarm(ctx, out) {
-    const o = osc(ctx, out, "square", 880, 1.2);
-    for (let i = 0; i < 10; i++) o.frequency.setValueAtTime(i % 2 ? 660 : 880, ctx.currentTime + i * 0.12);
-    return 1.2;
-  },
   static(ctx, out) {
     const s = ctx.createBufferSource();
     s.buffer = noiseBuffer(ctx, 1.2);

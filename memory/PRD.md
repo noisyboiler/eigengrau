@@ -232,3 +232,11 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 - Dawn fish yawn: yellow fish open mouths wide with sagging lips ~5s after waking.
 - Puddles now separate glowing pools.
 - Tested: iteration_42 all pass.
+
+## Round 49 (Nov 2026)
+- Removed all bell/chime/ringing sounds: hum-sink chime, ambient beat FM bells (+ echo), alarm noise; lullaby notes now swell softly (no struck ring).
+- Tested: iteration_43 all pass.
+
+## Round 50 (Nov 2026)
+- Ambient beat rebuilt in an early-90s ambient techno style (SAW 85-92 inspired, original patterns): 112 BPM, detuned saw pads with slow filter sweep, tape wobble/saturation/hiss, 808-style kick, snare, swung hats, sub bass, soft filtered lead. Level raised 0.16 -> 0.34. No bells.
+- Tested: iteration_44 all pass.

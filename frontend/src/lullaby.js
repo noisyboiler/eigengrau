@@ -10,9 +10,9 @@ const tone = (ctx, dest, f, at, dur, peak, type = "sine") => {
   const g = ctx.createGain();
   o.type = type;
   o.frequency.value = f;
-  g.gain.setValueAtTime(0.0001, at);
-  g.gain.exponentialRampToValueAtTime(peak, at + Math.min(0.08, dur / 4));
-  g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+  g.gain.setValueAtTime(0, at);
+  g.gain.linearRampToValueAtTime(peak, at + dur * 0.4);
+  g.gain.linearRampToValueAtTime(0, at + dur);
   o.connect(g).connect(dest);
   o.start(at);
   o.stop(at + dur + 0.05);
@@ -62,7 +62,7 @@ export const startLullaby = ({ seconds = LENGTH, direct = false } = {}) => {
     if (i % 8 === 0) CHORDS[(i / 8) % CHORDS.length].forEach((f) => tone(ctx, bus, f, at, beat * 8, 0.25, "triangle"));
     if (Math.random() < 0.7) {
       note = Math.max(0, Math.min(SCALE.length - 1, note + Math.floor(Math.random() * 5) - 2));
-      tone(ctx, bus, SCALE[note], at, 2.2, 0.35);
+      tone(ctx, bus, SCALE[note], at, 2.2, 0.22, "triangle");
     }
   }
   playing = setTimeout(() => { bus.disconnect(); playing = null; busNode = null; window.__lullabyOn = false; window.__lullabyMode = null; }, len * 1000 + 500);
