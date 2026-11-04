@@ -225,3 +225,10 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 - Night Rain: drops collect into glowing puddles along the bottom (RainLayer.js).
 - Dawn: 14 glowing Birdsong birds fly in together during the pink dawn glow (Dawn.js).
 - Tested: iteration_41 (puddles failed, then fixed and screenshot-verified).
+
+## Round 48 (Nov 2026)
+- Thunder during Night Rain: rare (45-120s) soft flash + quiet low rumble, skipped during SLEEP.
+- Rain Window mode (rainWindow.js): misty window, bokeh city lights, trickling drops; open to all.
+- Dawn fish yawn: yellow fish open mouths wide with sagging lips ~5s after waking.
+- Puddles now separate glowing pools.
+- Tested: iteration_42 all pass.

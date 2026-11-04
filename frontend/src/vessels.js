@@ -15,6 +15,13 @@ export const glow = (ctx, x, y, r, color, alpha) => {
 
 export const pointer = { x: 0, y: 0, last: -1e9, mode: 1 };
 export const rave = { on: false };
+export const fishFlags = { yawnStart: -1e9 };
+const YAWN_MS = 5000;
+const yawnAmount = () => {
+  const f = (performance.now() - fishFlags.yawnStart) / YAWN_MS;
+  return f > 0 && f < 1 ? Math.pow(Math.sin(Math.PI * f), 1.5) : 0;
+};
+export const startFishYawn = () => { fishFlags.yawnStart = performance.now(); window.__fishYawns = (window.__fishYawns || 0) + 1; };
 
 export const makeFish = (w, h, varied = false) => {
   const pal = varied ? PALETTE[Math.floor(Math.random() * PALETTE.length)] : [rand(42, 58), 95, 62];
@@ -100,7 +107,8 @@ export const drawFish = (ctx, f, t, alpha) => {
     glow(ctx, fx, f.y + s * (0.9 + wag * 0.1), s * 0.55 * K.fins, `${(f.hue + 20) % 360},${f.sat}%,${f.light + 8}%`, alpha * 0.9);
   }
   glow(ctx, f.x + dir * s * 0.1, f.y - s * 0.4, s * 0.12, "0,0%,100%", alpha * 1.6);
-  const open = 0.55 + 0.45 * Math.sin(t * 1.6 + f.ph);
+  const yawn = yawnAmount();
+  const open = (0.55 + 0.45 * Math.sin(t * 1.6 + f.ph)) * (1 - yawn) + 1.9 * yawn;
   const mx = f.x + dir * s * 0.75 * Math.max(1, K.r);
   const mr = s * K.mouth;
   ctx.globalCompositeOperation = "source-over";
@@ -129,7 +137,7 @@ const blob = (ctx, x, y, rx, ry, color, alpha) => {
 
 const drawLips = (ctx, f, mx, my, mr, open, t, alpha, dir) => {
   const hh = mr * (0.25 + open * 0.75) * 0.45;
-  const sag = mr * 0.12 * (1 + Math.sin(t * 0.9 + f.ph));
+  const sag = mr * 0.12 * (1 + Math.sin(t * 0.9 + f.ph)) + mr * 0.35 * yawnAmount();
   const wob = Math.sin(t * 2.6 + f.ph) * mr * 0.04;
   const lip = "350,90%,82%";
   const a = Math.min(0.6, alpha * 3.2);

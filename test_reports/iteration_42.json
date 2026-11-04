@@ -1,0 +1,27 @@
+{
+  "summary": "Round 48 frontend testing (backend skipped as requested). ALL 5 requested items PASS. (1) Rain Window: mode-list-item-rainwindow is visible without acid (12 modes). Selecting it sets effect-flash data-effect=rainwindow. The screenshot shows a misty window with bokeh city lights, scattered beads, and drops running down with trails. MODE cycling reaches rainwindow (birdsong -> rainwindow -> eigengrau). (2) Night Rain thunder: sleep-playlist-night-rain starts sleep and Spotify plays 'Slumber Night Rains'. rain-layer is present after waking. window.__thunderNow() raised __thunders from 0 to 1, and __flash went 0.865 -> 0.52 over 750ms, then 0.05 at about 3.4s, so it decays softly. With sleep on (rain-layer still mounted), __thunderNow left __thunders at 1 and __flash stayed at about 0.017 (no new flash). Natural thunder every 45-120s was verified in code only; I did not wait for it. (3) Puddles at 1920 wide: __puddleCount is 9 (1920/220, rounded). __puddleLevel went 0.30 -> 0.53 (6s) -> 0.82 (10s) -> 0.94 (12s) -> 0.9997 (14s). Scanning the bottom rows of rain-layer found 8 separate lit segments (e.g. 22-187, 231-407, 927-962, 1088-1224, 1543-1842) with dark gaps, about 64% of the width lit. The screenshot shows distinct glowing pools, not a band. (4) Dawn fish yawn: in Fluffy Fish mode, sleep then wake. __fishYawns was 0 at 0.3s and had changed by 0.8s. The screenshot about 2.5s after waking shows wide dark mouths with sagging pink lips. About 8s after waking the mouths are back to normal. dawn-glow shows. (5) Layout with 'acid' typed: 14 modes. At 1280x720 the last item bottom is 569 and the title top is 600. At 1366x768 it is 569 and 648, and at 1920x1080 it is 690 and 960. At mobile 390x844 all 14 items pass the elementFromPoint check and sit inside the viewport. No page errors. Only minor issue: __fishYawns goes up by 2 per wake (StrictMode double effect plus an uncleared timeout).",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "DawnGlow (Dawn.js line 69-72)", "issue": "One wake raised window.__fishYawns from 0 to 2. setTimeout(startFishYawn, 600) is not cleared in the effect cleanup, and the dev build runs effects twice under React.StrictMode. playDawnBirdsong() is also called twice in dev, which doubles the chirps. Not visible to users (the yawn restarts about 0ms later), and production builds run effects once, but the counter and audio are doubled in preview.", "selector": "[data-testid=dawn-glow]", "priority": "LOW"}
+    ],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [],
+  "action_items": [
+    "Dawn.js DawnGlow: keep the yawn timer id and clear it in cleanup (const y = setTimeout(startFishYawn, 600); return () => { clearTimeout(t); clearTimeout(y); }). Consider guarding playDawnBirdsong so it does not play twice under StrictMode. Optional, low priority."
+  ],
+  "critical_code_review_comments": [
+    "RainLayer.js: pool x positions are jittered per slot (i + rand(0.2, 0.8)) and max is up to 110, so neighbouring pools can nearly touch. The scan saw a 6px gap at 631-637 and merged pairs. Most are still separate, so this is acceptable.",
+    "RainLayer.js: puddles sit at y = h - 5, so only the top half of each ellipse shows. This looks fine.",
+    "rainWindow.js: runner trails push one point per frame (up to 70), so trail length depends on frame rate. Runner speed uses k, which is fine.",
+    "vessels.js: yawnAmount() is called twice per fish per frame (in drawFish and drawLips). Cheap, but could be passed in."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A (skipped)", "frontend": "100% (5/5 requested items pass; 1 low-priority dev-only double-trigger noted)"},
+  "seed_data_creation": "None",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Flow for Night Rain: move the mouse, click sleep-playlist-night-rain (the sleep panel is open by default at 1920), which starts sleep. Click sleep-button (force) to wake. rain-layer appears right away. __puddleLevel reaches about 1 within about 14s. __thunderNow does nothing during sleep. Acid unlock is typing 'acid' on the keyboard. Fish yawn is best seen in mode-list-item-fish. __fishYawns goes up by 2 per wake in dev because of StrictMode."
+}

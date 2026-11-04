@@ -278,3 +278,9 @@
 - "Rain Sound Crash: Add soft rain sounds to the snake crash so the rain can be heard as well as seen" (made by the site; silenced by SLEEP like other sounds)
 - "Night Rain Puddles: Let raindrops gather into glowing puddles along the bottom during Night Rain"
 - "Dawn Bird Chorus: Let the Birdsong mode birds fly in together at dawn when someone wakes up" (when the site wakes from sleep, the glowing birds from Birdsong mode fly in together during the dawn pink glow and birdsong)
+
+## Round 48 (user's words)
+- "Thunder Surprise: Add a rare, distant rumble of thunder with a soft flash during Night Rain" (sound made by the site; quiet and silenced by SLEEP like other sounds)
+- "Rain Window Mode: Add a mode of rain trickling down a misty window with soft city lights behind" (a new mode for everyone, not hidden behind "acid")
+- "Dawn Fish Wake-Up: Let the yellow fish yawn their soggy lips open when the site wakes at dawn"
+- "Patchier Puddles: Make the Night Rain puddles gather in separate glowing pools instead of one even band"

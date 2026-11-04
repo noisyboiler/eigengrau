@@ -495,7 +495,7 @@ body, body *:not(svg):not(path) { font-family: Aptos, "Aptos Display", Figtree, 
   .spn-controls { gap: 0.35rem; padding: 0.6rem 0.8rem; }
   .sleep-panel[data-open="false"] .spn-controls { display: none; }
   .hud-modes ul { gap: 0.05rem; }
-  .ml-item { font-size: 0.98rem; padding-top: 0.22rem; padding-bottom: 0.22rem; }
+  .ml-item { font-size: 0.92rem; padding-top: 0.16rem; padding-bottom: 0.16rem; }
   .sleep-panel[data-open="true"] .spn-controls { position: absolute; top: 0; right: calc(100% + 0.6rem); width: 230px; margin-top: 0;
     background: rgba(18,15,42,0.92); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
 }
