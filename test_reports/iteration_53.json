@@ -1,0 +1,20 @@
+{
+  "summary": "Round 58 (zipped lips) tested with Playwright at 1280x720, frontend only. Code review: drawFish has no dark radial mouth and no 'rgba(8,6,4' gradient. drawZip draws a dark rounded zip line with shadowBlur, 5 light teeth ticks and an elliptical pull tab, and it has no time dependence. window.__zipMouths increments on every draw. A grep finds no yawn, fishFlags, yawnAmount or startFishYawn anywhere in src, and Dawn.js has no yawn call. Runtime, with canvas hooks counting 'rgba(8,6,4' colour stops and recording the pull-tab ellipse radii: eigengrau, fish, fat-fish, clouds and birdsong each drew zips (292, 1008, 1404, 584 and 300 in 4-8s) and 0 dark-mouth stops. Each fish kept one fixed zip size the whole time: the number of distinct pull-tab radii equals the number of fish, so zips never change size. Zips sit at the head end of the fish, and in fat-fish they rotate with the fish. Dawn: sleep-button switched to is-sleeping. Waking with sleep-panel-toggle brought up dawn-glow and dawn-bird-chorus, with 23 chirps and 14 birds. window.__fishYawns stayed undefined, zips kept drawing through dawn, and dawn-glow cleared after about 12s. No JS errors; the only console errors are the expected 401s from /api/auth/me.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "All fish modes", "issues": ["Minor, subjective: the zips look fairly crisp rather than 'soft and blurry'. The light teeth ticks and the pale pull tab stand out sharply against the soft glow bodies (shadowBlur only softens the dark line). If more fuzz is wanted, try ctx.filter='blur(1-2px)' or a lower tick/tab alpha.", "Where fish are crowded (fish mode, during dawn) the zips can look like floating striped dashes, slightly off the body glow, because the mouth is placed 0.75*s*max(1,K.r) ahead of the centre."]}
+    ]
+  },
+  "test_report_links": [],
+  "action_items": ["Optional: soften the zip teeth and pull tab if the user wants it blurrier. Nothing is functionally broken."],
+  "critical_code_review_comments": ["vessels.js is 165 lines and clean. drawZip saves and restores context state correctly, so the composite and shadow settings do not leak into the 'lighter' glow passes.", "The zip alpha is min(0.5, alpha*3.5) and so stays constant per frame, apart from the rave dancing alpha flicker, which is intended."],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A", "frontend": "100%"},
+  "seed_data_creation": "none",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Iteration 53 covered Round 58. To verify mouths, hook CanvasGradient.prototype.addColorStop to count dark 'rgba(8,6,4' stops, and hook CanvasRenderingContext2D.prototype.ellipse to record the pull-tab ry (mr*0.2). During sleep the sleep-panel-toggle is hidden, so wake it with a JS click: document.querySelector('[data-testid=sleep-panel-toggle]').click(). Force-click hum-start-button first."
+}

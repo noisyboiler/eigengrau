@@ -325,3 +325,24 @@
 
 ## Round 54 (user's words)
 - "Drone Visual Shift: Make the visuals slowly darken and cool when the eerie drone swells in" (as the dark ambient drone fades in after 60 seconds, the visuals slowly get darker and cooler in colour across all modes; turning BEAT off lets them ease back)
+
+## Round 55 (user's words)
+- "remove lips from fish"
+- Meaning: remove the pink lips from every fish on the site, in every mode (the yellow fish drifting over all modes, Fluffy Fish, Fat Fish Swarm, Heavenly Clouds and any others). The fish keep their big dark mouths, from the user's original "fuzzy yellow fish with big mouths". The dawn yawn stays, as a mouth yawn without lips.
+
+## Round 56 (user's words)
+- "sometimes make the snake slippery"
+- Meaning: every so often in Snake mode, the snake goes slippery for a while. It looks glossy and wet, and it slides and overshoots its turns instead of moving neatly, then goes back to normal. How often and how long is the builder's choice.
+- "create Tron mode based on the film"
+- Meaning: a new mode called "Tron", in the style of the Tron films: glowing neon light-cycle trails racing across a dark grid, cyan and orange glow. Made by the site itself, inspired by the look, without copying film footage, logos or characters. For everyone, not hidden behind "acid". It follows the site-wide 3-flashes-a-second limit.
+- "stop fish from breathing"
+- Meaning: the fish should stop their breathing motion: no more mouths opening and closing, and no pulsing or swelling of their bodies. They keep swimming and drifting as before. The dawn yawn is a one-off, so it stays unless the user says otherwise.
+
+## Round 57 (user's words)
+- "add to top right "zi site" link to https://www.zienzi.dance/ withn same font"
+- Meaning: a link reading "zi site" in the top right corner, in the same font as "sleep site" and "acid site" (default: the same big size as "acid site", so the corners match). It opens https://www.zienzi.dance/ in a new tab. Like "acid site", it fades out with the other links when the screen is idle and hides during SLEEP. It must fit with the "full screen" link and the playlists box without covering them.
+
+## Round 58 (user's words)
+- "fish mouth is awful. change it to zipped lips."
+- Meaning: replace the big dark mouth on every fish, in every mode, with zipped lips: a closed mouth drawn as a little zip, like the zipper-mouth emoji. It stays soft and blurry to match the fuzzy fish.
+- Default: zipped lips don't open, so the dawn yawn is removed unless the user says otherwise.

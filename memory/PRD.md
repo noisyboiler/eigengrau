@@ -257,3 +257,20 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 ## Round 54 (Nov 2026)
 - Drone Visual Shift: DroneShade.js eases a dark-blue multiply overlay (under the fish) in over the drone's 40s fade-in and back out over ~8s when BEAT is off; fish dim but stay yellow.
 - Tested: iteration_49 all pass.
+
+## Round 55 (Nov 2026)
+- Removed pink lips from all fish (vessels.js drawLips/blob deleted); big dark mouths and dawn mouth yawn remain.
+
+## Round 56 (Nov 2026)
+- Slippery snake: every 45-100s for 10-16s, glossy/wet look, faster, overshoots turns 1-3 cells (safe moves only).
+- Tron mode (tron.js): dark grid, cyan/orange light-cycle trails with look-ahead steering, fade-out derez, for everyone.
+- Fish no longer breathe: mouth size constant (dawn yawn kept).
+- Mobile mode list tightened (top 214px). Tested: iteration_51 all pass; Tron look-ahead + mobile spacing added after and screenshot-checked.
+
+## Round 57 (Nov 2026)
+- "zi site" link top-right (same font/size as acid site) -> https://www.zienzi.dance/ new tab; idle/sleep hide. Right column restacked: zi site, full screen, playlists, sleep panel (desktop); mobile row acid | full screen | zi.
+- Tested: iteration_52 all pass.
+
+## Round 58 (Nov 2026)
+- Fish mouths replaced with soft blurred zipped lips (drawZip in vessels.js) in all modes; dawn yawn removed.
+- Tested: iteration_53 all pass; softness/placement tweak after.

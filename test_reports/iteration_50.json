@@ -1,0 +1,24 @@
+{
+  "summary": "Round 55 (remove the lips from the fish) frontend test. Code review plus a runtime check at 1280x720. The canvas addColorStop function was wrapped to count gradient stops that use the old pink lip colour '350,90%,82%' and the dark mouth colour 'rgba(8,6,4'. The pink count was 0 in every mode tested, and the dark mouth count was above 0 in all of them. The dawn yawn fires and no pink is drawn during it. Only the 2 known 401 console errors appeared. Everything passed.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {"ui_bugs": [], "integration_issues": [], "design_issues": []},
+  "test_report_links": [],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "vessels.js: git diff shows that drawLips, blob and the call to drawLips were removed cleanly. grep finds no '350,90%,82%' and no lip code anywhere in frontend/src. The only 'blob' matches left are unrelated: effects.js s.blobs and the useMemory download blob.",
+    "The dark radial mouth in drawFish (lines 110-126) is intact. yawnAmount() still drives the mouth opening: open = ... *(1-yawn) + 1.9*yawn.",
+    "PALETTE still includes [345,70,72], a pinkish body colour that Fluffy Fish can give to some fish. This is the fish body, not lips, and is outside the scope of this round."
+  ],
+  "verified_passing": [
+    "Pink lip-colour gradient stops in 3.5s: eigengrau 0, fish 0, fat-fish 0, clouds 0, kaleidoscope 0, snake 0. Dark mouth stops in the same modes: 80, 280, 189, 152, 88 and 80.",
+    "In the screenshots, yellow fish in eigengrau, Heavenly Clouds and Snake have large dark oval mouths and no pink lips.",
+    "Dawn: clicking sleep-button and then waking raised __fishYawns from 0 to 1. No pink stops were drawn during the yawn, and the dawn glow appeared.",
+    "Console: only the 2 pre-existing 401s, and no page errors."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A", "frontend": "100%"},
+  "seed_data_creation": "none",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "To count colour stops at runtime, wrap CanvasGradient.prototype.addColorStop in an init script. Click mode-list-item-{id} with force=True after moving the mouse so the HUD wakes up. The ids are eigengrau, phosphenes, kaleidoscope, afterglow, fish, fat-fish, microdot, snake, worm, clouds, birdsong and rainwindow."
+}

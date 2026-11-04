@@ -1,7 +1,6 @@
 import { useEffect, useRef } from "react";
 import { getAudio } from "@/audio";
 import { makeBird, drawBird } from "@/birdsong";
-import { startFishYawn } from "@/vessels";
 
 const chirp = (ctx, dest, at) => {
   const f = 2600 + Math.random() * 1600;
@@ -67,9 +66,8 @@ const BirdChorus = () => {
 export const DawnGlow = ({ onDone }) => {
   useEffect(() => {
     playDawnBirdsong();
-    const y = setTimeout(startFishYawn, 600);
     const t = setTimeout(onDone, 12000);
-    return () => { clearTimeout(t); clearTimeout(y); };
+    return () => clearTimeout(t);
   }, [onDone]);
   return (
     <div className="dawn-glow" data-testid="dawn-glow" aria-hidden="true">

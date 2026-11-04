@@ -505,7 +505,8 @@ body, body *:not(svg):not(path) { font-family: Aptos, "Aptos Display", Figtree, 
 .hud.hud-modes { top: calc(1.5rem + clamp(2.75rem, 8vw, 6rem) + 1.75rem); transform: none; }
 @media (max-width: 640px) {
   .acid-site-link { top: 1rem; left: 1.25rem; }
-  .hud.hud-modes { z-index: 26; top: 228px; }
+  .hud.hud-modes { z-index: 26; top: 214px; }
+  .ml-item { padding-top: 0.24rem; padding-bottom: 0.24rem; }
 }
 .acid-site-link { transition: opacity 0.8s ease, color 0.25s ease, text-shadow 0.25s ease; animation-fill-mode: backwards; }
 .stage.is-idle .acid-site-link { opacity: 0; pointer-events: none; }
@@ -524,3 +525,21 @@ body, body *:not(svg):not(path) { font-family: Aptos, "Aptos Display", Figtree, 
 .drone-shade { position: absolute; inset: 0; z-index: 2; pointer-events: none; mix-blend-mode: multiply;
   background: radial-gradient(ellipse at 50% 45%, rgb(92,120,190), rgb(46,62,120) 75%); transition: opacity 0.3s linear; }
 .fish-canvas { filter: brightness(calc(1 - var(--drone, 0) * 0.4)); }
+:root { --corner: clamp(2.75rem, 8vw, 6rem); }
+.zi-site-link { left: auto; right: 2.5rem; }
+@media (min-width: 641px) {
+  .hud.hud-top { top: calc(1.5rem + var(--corner) * 1.08); left: auto; right: 2.5rem; }
+  .hud.hud-playlists { top: calc(1.5rem + var(--corner) * 1.08 + 1.9rem); }
+  .playlist-panel { max-height: 16rem; }
+  .sleep-panel { top: calc(1.5rem + var(--corner) * 1.08 + 1.9rem + 16rem + 1.75rem); transform: none; }
+}
+@media (min-width: 641px) and (max-height: 920px) {
+  .playlist-panel { max-height: 12rem; }
+  .sleep-panel { top: calc(1.5rem + var(--corner) * 1.08 + 1.9rem + 12rem + 1.25rem); }
+}
+@media (max-width: 640px) {
+  .zi-site-link { top: 1rem; right: 1.25rem; }
+  .hud.hud-top { top: 1.85rem; left: 0; right: 0; justify-content: center; }
+  .fs-link { letter-spacing: 0.1em; font-size: 0.62rem; }
+}
+@media (max-width: 640px) { .sleep-panel { right: 1.25rem; } }

@@ -1,0 +1,21 @@
+{
+  "summary": "Round 57 'zi site' link tested via Playwright (frontend only). The link works as asked: text 'zi site', href https://www.zienzi.dance/, target _blank, rel 'noopener noreferrer', and clicking it opens a new tab at the zi site. Its computed font family, size and weight match acid-site-link and main-title at every width (72px/300 at 1280+, 61.44px at 1024, 36px on mobile). It sits in the top-right corner. Desktop layout (1280x720, 1366x768, 1024x768, 1920x1080): zi link, then FULL SCREEN right-aligned under it, then the playlists box, then the sleep panel, with zero bounding-box overlaps among zi, fullscreen, .hud-playlists, sleep-panel, .bottom-chips, title, modes and cookie note. Short screens: the sleep controls fold behind the countdown (data-open=false) and open to the left on click. Mobile 390x844: acid left, full screen centred, zi right, all on one row. The PLAYLISTS tab and sleep countdown sit below with no overlaps when collapsed, and the snake score (12-250px, 72-108px) is not covered by the collapsed playlists tab (255-370px). Idle: after about 3s the link goes to opacity 0 with pointer-events none (hit-test lands on the canvas) and comes back when the mouse moves. During SLEEP it stays hidden while the mouse moves and returns after waking. No JS errors; the only console errors are expected 401s from /api/auth/me for a logged-out user.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Mobile 390x844", "issues": ["When the playlists panel is expanded it is an overlay (20-370px wide, 72-222px tall). It covers the snake score, the sleep countdown and the top of the modes list. It closes on toggle, so this is acceptable, but note it.", "The sleep-panel/countdown right edge (378px) does not line up with the zi link's right edge (370px), an 8px misalignment."]},
+      {"screen": "Short desktop (1280x720)", "issues": ["The open sleep controls popover (790-1020px wide, 370-555px tall) covers the SLEEP and HUM chips while it is open. This is on demand and expected for a popover; minor."]}
+    ]
+  },
+  "test_report_links": [],
+  "action_items": ["Optional: line up the right edge of the mobile sleep countdown with the zi link (8px off)."],
+  "critical_code_review_comments": ["The zi link reuses the .acid-site-link class, so the idle and sleep hide rules and the fonts carry over automatically. Clean.", "App.css keeps adding override blocks at the end of the file (for example .hud-playlists/.sleep-panel tops defined in several media queries). Consider consolidating them."],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A", "frontend": "100%"},
+  "seed_data_creation": "none",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Iteration 52 covered Round 57 (zi-site-link). Measure overlaps with getBoundingClientRect on [data-testid=zi-site-link], [data-testid=fullscreen-link], .hud-playlists, [data-testid=sleep-panel], .bottom-chips. The playlists panel is collapsed by default on mobile (playlist-panel-toggle). The .stage class shows is-idle / is-sleeping. /api/auth/me returns 401 when logged out (expected)."
+}

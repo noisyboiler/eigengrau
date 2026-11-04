@@ -50,6 +50,10 @@ const placeFood = (s) => {
   return f;
 };
 
+const slipGap = () => rand(45000, 100000);
+const slippery = (s) => performance.now() < s.slipUntil;
+const startSlip = (s) => { s.slipUntil = performance.now() + rand(10000, 16000); s.nextSlip = s.slipUntil + slipGap(); window.__snakeSlips = (window.__snakeSlips || 0) + 1; };
+
 const stepSnake = (s) => {
   const { body, dir } = s.snake;
   const head = body[0];
@@ -70,7 +74,15 @@ const stepSnake = (s) => {
   }, { f: s.food, d: Infinity }).f;
   const dist = (p) => Math.abs(p.x - target.x) + Math.abs(p.y - target.y);
   opts.sort((a, b) => dist(a.p) - dist(b.p) + (Math.random() - 0.5) * 0.6);
-  const { d, p } = opts[0];
+  let { d, p } = opts[0];
+  const straight = opts.find((o) => o.d[0] === dir[0] && o.d[1] === dir[1]);
+  if (slippery(s) && straight && straight !== opts[0]) {
+    if (s.skid > 0 || Math.random() < 0.75) {
+      s.skid = s.skid > 0 ? s.skid - 1 : Math.floor(rand(1, 4));
+      ({ d, p } = straight);
+      window.__snakeSkids = (window.__snakeSkids || 0) + 1;
+    }
+  } else s.skid = 0;
   s.snake.dir = d;
   body.unshift(p);
   if (p.x === s.food.x && p.y === s.food.y) {
@@ -111,13 +123,20 @@ export const snake = {
     s.nextOrange = performance.now() + orangeGap();
     window.__snakeCrash = () => crash(s);
     window.__spawnOrange = () => { s.orange = placeFood(s); };
+    s.slipUntil = 0;
+    s.nextSlip = performance.now() + slipGap();
+    s.skid = 0;
+    window.__snakeSlipNow = () => startSlip(s);
     window.__snakeState = s;
     return s;
   },
   draw(ctx, w, h, t, s, p, k) {
     if (s.boom) { runBoom(ctx, w, h, s, k); return; }
     fade(ctx, w, h, 0.35, "4,10,6");
-    s.acc += k * 0.4;
+    if (performance.now() > s.nextSlip) startSlip(s);
+    const slick = slippery(s);
+    window.__snakeSlippery = slick;
+    s.acc += k * (slick ? 0.55 : 0.4);
     while (s.acc >= 1 && !s.boom) { s.acc -= 1; stepSnake(s); }
     if (s.boom) return;
     window.__snakeLength = s.snake.body.length;
@@ -160,7 +179,16 @@ export const snake = {
       ctx.fillStyle = `hsl(${120 + Math.sin(t + i * 0.2) * 20},100%,${l}%)`;
       const pad = i === 0 ? 1 : 3;
       ctx.fillRect(ox + b.x * cell + pad, oy + b.y * cell + pad, cell - pad * 2, cell - pad * 2);
+      if (slick) {
+        ctx.fillStyle = "rgba(255,255,255,0.55)";
+        ctx.fillRect(ox + b.x * cell + pad + 1, oy + b.y * cell + pad + 1, (cell - pad * 2) * 0.45, (cell - pad * 2) * 0.22);
+      }
     });
+    if (slick) {
+      ctx.globalCompositeOperation = "lighter";
+      s.snake.body.forEach((b, i) => { if (i % 3 === 0) glow(ctx, ox + (b.x + 0.5) * cell, oy + (b.y + 0.5) * cell, cell * 0.9, "160,90%,70%", 0.12); });
+      ctx.globalCompositeOperation = "source-over";
+    }
     const hd = s.snake.body[0];
     ctx.globalCompositeOperation = "lighter";
     glow(ctx, ox + (hd.x + 0.5) * cell, oy + (hd.y + 0.5) * cell, cell * 2, "120,100%,55%", 0.25 + p * 0.2);

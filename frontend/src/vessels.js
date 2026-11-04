@@ -15,14 +15,6 @@ export const glow = (ctx, x, y, r, color, alpha) => {
 
 export const pointer = { x: 0, y: 0, last: -1e9, mode: 1 };
 export const rave = { on: false };
-export const fishFlags = { yawnStart: -1e9 };
-const YAWN_MS = 5000;
-const yawnAmount = () => {
-  const f = (performance.now() - fishFlags.yawnStart) / YAWN_MS;
-  return f > 0 && f < 1 ? Math.pow(Math.sin(Math.PI * f), 1.5) : 0;
-};
-export const startFishYawn = () => { fishFlags.yawnStart = performance.now(); window.__fishYawns = (window.__fishYawns || 0) + 1; };
-
 export const makeFish = (w, h, varied = false) => {
   const pal = varied ? PALETTE[Math.floor(Math.random() * PALETTE.length)] : [rand(42, 58), 95, 62];
   return {
@@ -107,44 +99,33 @@ export const drawFish = (ctx, f, t, alpha) => {
     glow(ctx, fx, f.y + s * (0.9 + wag * 0.1), s * 0.55 * K.fins, `${(f.hue + 20) % 360},${f.sat}%,${f.light + 8}%`, alpha * 0.9);
   }
   glow(ctx, f.x + dir * s * 0.1, f.y - s * 0.4, s * 0.12, "0,0%,100%", alpha * 1.6);
-  const yawn = yawnAmount();
-  const open = (0.55 + 0.45 * Math.sin(t * 1.6 + f.ph)) * (1 - yawn) + 1.9 * yawn;
-  const mx = f.x + dir * s * 0.75 * Math.max(1, K.r);
-  const mr = s * K.mouth;
+  const mx = f.x + dir * s * 0.62 * Math.max(1, K.r);
+  drawZip(ctx, mx, f.y + s * 0.05, s * K.mouth, dir, Math.min(0.5, alpha * 3.5));
+};
+
+const drawZip = (ctx, x, y, mr, dir, a) => {
+  const half = mr * 0.5, teeth = 5, tw = (half * 2) / teeth;
+  ctx.save();
   ctx.globalCompositeOperation = "source-over";
-  ctx.save();
-  ctx.translate(mx, f.y + s * 0.05);
-  ctx.scale(0.7, 0.25 + open * 0.75);
-  const g = ctx.createRadialGradient(0, 0, 0, 0, 0, mr);
-  g.addColorStop(0, `rgba(8,6,4,${Math.min(1, alpha * 9)})`);
-  g.addColorStop(0.6, `rgba(20,12,4,${Math.min(1, alpha * 6)})`);
-  g.addColorStop(1, "rgba(20,12,4,0)");
-  ctx.fillStyle = g;
-  ctx.beginPath();
-  ctx.arc(0, 0, mr, 0, TAU);
-  ctx.fill();
-  ctx.restore();
-  if (f.hue >= 40 && f.hue <= 62) drawLips(ctx, f, mx, f.y + s * 0.05, mr, open, t, alpha, dir);
-};
-
-const blob = (ctx, x, y, rx, ry, color, alpha) => {
-  ctx.save();
   ctx.translate(x, y);
-  ctx.scale(1, ry / rx);
-  glow(ctx, 0, 0, rx, color, alpha);
+  ctx.filter = `blur(${Math.max(1, mr * 0.04).toFixed(1)}px)`;
+  ctx.shadowColor = `rgba(20,12,4,${a})`;
+  ctx.shadowBlur = mr * 0.5;
+  ctx.lineCap = "round";
+  ctx.strokeStyle = `rgba(40,26,10,${a * 0.85})`;
+  ctx.lineWidth = Math.max(2, mr * 0.16);
+  ctx.beginPath(); ctx.moveTo(-half, 0); ctx.lineTo(half, 0); ctx.stroke();
+  ctx.strokeStyle = `rgba(235,225,200,${a * 0.5})`;
+  ctx.lineWidth = Math.max(1, mr * 0.07);
+  for (let i = 0; i < teeth; i++) {
+    const tx = -half + tw * (i + 0.5);
+    ctx.beginPath(); ctx.moveTo(tx, -mr * 0.11); ctx.lineTo(tx, mr * 0.11); ctx.stroke();
+  }
+  const px = dir * half;
+  ctx.fillStyle = `rgba(225,215,190,${a * 0.55})`;
+  ctx.beginPath(); ctx.ellipse(px, mr * 0.2, mr * 0.09, mr * 0.2, 0, 0, TAU); ctx.fill();
   ctx.restore();
-};
-
-const drawLips = (ctx, f, mx, my, mr, open, t, alpha, dir) => {
-  const hh = mr * (0.25 + open * 0.75) * 0.45;
-  const sag = mr * 0.12 * (1 + Math.sin(t * 0.9 + f.ph)) + mr * 0.35 * yawnAmount();
-  const wob = Math.sin(t * 2.6 + f.ph) * mr * 0.04;
-  const lip = "350,90%,82%";
-  const a = Math.min(0.6, alpha * 3.2);
-  ctx.globalCompositeOperation = "lighter";
-  blob(ctx, mx + dir * mr * 0.05, my - hh - mr * 0.08 + wob, mr * 0.62, mr * 0.28, lip, a);
-  blob(ctx, mx + dir * mr * 0.1, my + hh + mr * 0.14 + sag, mr * 0.72, mr * 0.38 + sag * 0.4, lip, a * 1.1);
-  glow(ctx, mx + dir * mr * 0.25, my + hh + mr * 0.05 + sag, mr * 0.12, "0,0%,100%", a * 0.9);
+  window.__zipMouths = (window.__zipMouths || 0) + 1;
 };
 
 const steer = (f, k) => {
