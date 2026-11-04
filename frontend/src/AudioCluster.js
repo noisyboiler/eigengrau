@@ -1,6 +1,34 @@
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Play, Square } from "lucide-react";
 import { SpotifyPlayer } from "@/SpotifyPlayer";
+
+const useMusicOnEntry = (controllerRef, ready) => {
+  const done = useRef(false);
+  useEffect(() => {
+    if (!ready) return;
+    const play = () => {
+      const c = controllerRef.current;
+      if (done.current || !c) return;
+      if (c.__playing) { done.current = true; return; }
+      try { c.play(); window.__musicAutoTried = (window.__musicAutoTried || 0) + 1; } catch { /* blocked */ }
+    };
+    const check = setTimeout(() => { if (controllerRef.current?.__playing) done.current = true; }, 2500);
+    const onGesture = (e) => {
+      if (e.target.closest?.('[data-testid="music-play-stop-button"], [data-testid="spotify-embed"]')) { done.current = true; return; }
+      play();
+      done.current = true;
+      remove();
+    };
+    const remove = () => {
+      window.removeEventListener("pointerdown", onGesture, true);
+      window.removeEventListener("keydown", onGesture, true);
+    };
+    play();
+    window.addEventListener("pointerdown", onGesture, true);
+    window.addEventListener("keydown", onGesture, true);
+    return () => { clearTimeout(check); remove(); };
+  }, [ready, controllerRef]);
+};
 
 export const AudioCluster = ({ controllerRef, initialUri, onWake }) => {
   const [playing, setPlaying] = useState(false);
@@ -12,6 +40,7 @@ export const AudioCluster = ({ controllerRef, initialUri, onWake }) => {
   const toggle = () => {
     try { controllerRef.current?.togglePlay(); } catch { /* not ready */ }
   };
+  useMusicOnEntry(controllerRef, ready);
 
   return (
     <div className="audio-cluster" data-testid="audio-cluster" onPointerEnter={onWake}>

@@ -24,6 +24,7 @@ import { getAudio } from "@/audio";
 import { HumStartButton } from "@/HumStartButton";
 import { useAcidSounds } from "@/useAcidSounds";
 import { useMayday } from "@/mayday";
+import { useAmbientBeat } from "@/ambientBeat";
 import { useMemory } from "@/useMemory";
 import { api, useAuth } from "@/auth";
 import { SecretGate } from "@/SecretGate";
@@ -77,6 +78,7 @@ export const Stage = () => {
   useHum(hum);
   useAcidSounds(acidOn);
   useMayday(effect.id === "mayday" && acidUnlocked);
+  useAmbientBeat();
   const [humBlocked, setHumBlocked] = useState(false);
   useEffect(() => {
     const { ctx } = getAudio();

@@ -232,3 +232,9 @@
 ## Round 40 (user's words)
 - "no confetit with explosion effect. just fire and blood."
 - Meaning: in the Snake crash explosion, remove the confetti (the coloured pieces flying outward and falling) and the other flying chunks. The explosion is just fire and blood. Default: the storm drain backdrop stays, unless the user says otherwise.
+
+## Round 41 (user's words)
+- "start music on entry"
+- "after 60 secibds, fade in slowly an afx style ambient beat"
+- Meaning: when a visitor arrives, music starts straight away (the Spotify player). If the browser or Spotify blocks it, start it on the visitor's first tap, the same way as the hum's big play button.
+- 60 seconds after arriving, an ambient beat in the style of AFX / Aphex Twin's ambient work, made by the site itself (not copyrighted tracks), fades in slowly. It's for everyone, not hidden behind "acid". SLEEP fades it out like the other sounds.
