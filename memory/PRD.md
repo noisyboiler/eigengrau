@@ -240,3 +240,12 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 ## Round 50 (Nov 2026)
 - Ambient beat rebuilt in an early-90s ambient techno style (SAW 85-92 inspired, original patterns): 112 BPM, detuned saw pads with slow filter sweep, tape wobble/saturation/hiss, 808-style kick, snare, swung hats, sub bass, soft filtered lead. Level raised 0.16 -> 0.34. No bells.
 - Tested: iteration_44 all pass.
+
+## Round 51 (Nov 2026)
+- All rain visuals (crash rain/ripples, Night Rain drops/puddles/thunder flash, Rain Window drops/trails/beads) now hyper flashing colours via hyperColour.js, stepping every 500ms (≤3 flashes/s incl. thunder; thunder hue locked per flash). Sounds unchanged.
+- Tested: iteration_45 all pass.
+
+## Round 52 (Nov 2026)
+- Ambient beat reworked in a dark SAW Vol II style: low detuned drone, cold clustered pads, wind noise, swells, generated reverb, faint slow thump every ~8s; level stays 0.34; no bells.
+- Site-wide 3 flashes/s limit: scary flicker, rave canvas/layer, grain, secret pulse, Mayday kick visuals/stripes, AFX acid pulse, rave-dancing fish; crash-rain tint toned down (0.14 -> 0.04).
+- Tested: iteration_46 (beat) + iteration_47 (measured flash rates all <= 3/s).

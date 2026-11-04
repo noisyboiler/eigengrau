@@ -1,0 +1,24 @@
+{
+  "summary": "Round 52 photosensitivity fix (frontend only). I measured flash rates in headless Chromium. Canvases were sampled every 25 ms, downscaled to 48x27 and converted to mean relative luminance; a flash is a rise-and-fall pair with hysteresis at >10% luminance, and I also checked at 5% and 3%. CSS animations were stepped every 10 ms with the Web Animations API (pause, set currentTime, read getComputedStyle). EVERY case is at most 3 flashes in any 1 s window. Results: (1) orange-dot scary flash, a real eat via __spawnOrange: opacity 0.9 at 0 ms, 0.25 at 540 ms, 0.7 at 1050 ms, 0 at 1500 ms. That is 3 changes over 1.5 s, at most 1.5 flashes/s. The deterministic WAAPI timeline matches. (2) acid rave after typing 'acid': the .rave-layer opacity does not pulse at all, because rave-out overrides rave-pulse (0 flashes, 0.55 then a fade-out). Canvas luminance multiplied by the brightness filter peaks 2 times per 3.2 s cycle: 1.0 flash/s. (3) AFX with 303 on (state 'on', 2 riffs played): 1.0 flash/s at 10%, 1.5 flashes/s at 3%. (4) Mayday (__maydayOn true): 1.5 flashes/s at 10%, 2.0 at 5%; the kick visual comes every other kick. (5) rave-dancing fish canvas: 1.5 flashes/s, transitions about every 410 ms, which matches the 2.4/s toggle. (6) snake crash via __snakeCrash(): one initial white boom flash of about 130 ms, then the rain phase stays between luminance 0.089 and 0.135, with no >10% transitions and at most 0.5 flashes/s at 2%. The tint is subtle now (alpha 0.04). Regression: all 14 modes render and become active; luminance stays steady in the non-acid modes (0 flashes). No JS page errors. The only console errors are the expected 401s from /api/auth/me for a logged-out visitor.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [],
+  "action_items": [
+    "Optional cleanup: RaveModeButton.js still runs setInterval every 180 ms (5.5 colour changes/s), writing --rave/--rave2. Today this is harmless because .btn-mode.btn-rave (App.css:322) overrides colour, border and box-shadow; I measured 1 distinct colour during a rave. It would become a strobe above 3/s if that override is ever removed. Consider deleting the interval or raising it to 400 ms or more.",
+    "Optional cleanup: the rave-pulse keyframes on .rave-layer do nothing, because rave-out animates opacity too and is later in the list. Remove rave-pulse or merge it into rave-out."
+  ],
+  "critical_code_review_comments": [
+    "Grep of App.css/index.css/JS for steps()/strobe/intervals: rec-blink 1s steps(2) = 1/s; secret-pulse 1.2s steps(2) = 0.83/s; grain 1.6s steps(4) = a 2.5/s position jitter, not a luminance flash; hyperColour hue step 500 ms = 2 changes/s on small rain drops; the RainLayer thunder is a single decaying flash with a 45-120 s gap; the AFX yellow wash comes every 4 beats (0.55/s); the Mayday MAYDAY text turns white every 4th beat (0.75/s); the Mayday stripes change colour every 2 beats (0.75 flashes/s). Nothing found above 3/s except the hidden RaveModeButton interval noted in action_items.",
+    "Under prefers-reduced-motion, the rave animation-duration is set to 3s for all rave animations, including rave-canvas (0.67 Hz). That is fine."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A (skipped)", "frontend": "100%"},
+  "seed_data_creation": "None. No world record was submitted. The snake auto-play only wrote the localStorage key sleep-site-snake-record in the throwaway browser context.",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Headless rAF is only about 12 fps at 1920x1080, so sample at 800x450 or 1280x720 (50-60 fps) and use a setTimeout(25 ms) sampler that draws the canvas into a 48x27 offscreen canvas. For CSS, use el.getAnimations(), pause them, step currentTime and read getComputedStyle. Snake: window.__snakeCrash() triggers the real boom and rain (the 'snake-crash' window event alone does not draw the boom), and window.__spawnOrange() plus waiting about 2 s gives a real eat (__orangeEaten). Typing 'acid' unlocks the acid modes and raves for 5 s. At an 800x450 viewport a Playwright click on acid-sounds-button did not toggle it; use 1280x720 or el.click(). Stub window.open to avoid popups."
+}

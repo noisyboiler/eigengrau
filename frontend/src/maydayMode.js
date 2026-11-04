@@ -16,7 +16,7 @@ export const mayday = {
     ctx.fillStyle = `rgb(${18 + hit * 120},0,${hit * 10})`;
     ctx.fillRect(0, 0, w, h);
     const band = h * 0.16;
-    const off = (t * 420) % 80;
+    const off = (t * 150) % 80;
     ctx.save();
     [h * 0.06, h * 0.78].forEach((y, row) => {
       ctx.beginPath();
@@ -24,7 +24,7 @@ export const mayday = {
       ctx.clip();
       ctx.fillStyle = "#111";
       ctx.fillRect(0, y, w, band);
-      ctx.fillStyle = beat % 2 ? "#ffd400" : "#ff2a00";
+      ctx.fillStyle = Math.floor(beat / 2) % 2 ? "#ffd400" : "#ff2a00";
       for (let x = -80 + (row ? -off : off); x < w + 80; x += 80) {
         ctx.beginPath();
         ctx.moveTo(x, y + band);

@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import { getAudio } from "@/audio";
 import { humFlags } from "@/humSurprise";
+import { hyper, hyperHue } from "@/hyperColour";
 
 const rand = (a, b) => a + Math.random() * (b - a);
 
@@ -11,14 +12,14 @@ const makePools = (w) => {
 
 const drawPuddles = (ctx, h, pools, t) => {
   ctx.globalCompositeOperation = "lighter";
-  pools.forEach((p) => {
+  pools.forEach((p, i) => {
     if (p.lv < 0.02) return;
     const rx = p.max * (0.25 + p.lv * 0.75), ry = 3 + p.lv * 8, y = h - 5;
     const shimmer = 0.85 + 0.15 * Math.sin(t * 1.3 + p.ph);
     const g = ctx.createRadialGradient(p.x, y, 0, p.x, y, rx);
-    g.addColorStop(0, `rgba(175,205,255,${0.55 * p.lv * shimmer})`);
-    g.addColorStop(0.55, `rgba(130,160,255,${0.25 * p.lv})`);
-    g.addColorStop(1, "rgba(120,150,255,0)");
+    g.addColorStop(0, hyper(i * 83, 0.6 * p.lv * shimmer));
+    g.addColorStop(0.55, hyper(i * 83 + 40, 0.28 * p.lv, 50));
+    g.addColorStop(1, "rgba(0,0,0,0)");
     ctx.fillStyle = g;
     ctx.beginPath(); ctx.ellipse(p.x, y, rx, ry, 0, 0, Math.PI * 2); ctx.fill();
   });
@@ -52,13 +53,14 @@ export const RainLayer = () => {
   const ref = useRef(null);
   useEffect(() => {
     const c = ref.current, ctx = c.getContext("2d");
-    let w, h, raf, pools, flash = 0, thunderTimer;
+    let w, h, raf, pools, flash = 0, flashHue = 0, thunderTimer;
     const size = () => { w = c.width = window.innerWidth; h = c.height = window.innerHeight; pools = makePools(w); };
     size();
     window.addEventListener("resize", size);
     const thunder = () => {
       if (humFlags.quiet) return;
       flash = 1;
+      flashHue = hyperHue(300);
       setTimeout(rumble, 700);
       window.__thunders = (window.__thunders || 0) + 1;
     };
@@ -71,7 +73,7 @@ export const RainLayer = () => {
       const t = (now || 0) / 1000;
       ctx.clearRect(0, 0, w, h);
       if (flash > 0.01) {
-        ctx.fillStyle = `rgba(200,215,255,${flash * 0.22})`;
+        ctx.fillStyle = `hsla(${flashHue},100%,70%,${flash * 0.22})`;
         ctx.fillRect(0, 0, w, h);
         flash *= flash > 0.6 && Math.random() < 0.1 ? 1 : 0.93;
       }
@@ -84,8 +86,8 @@ export const RainLayer = () => {
           pools.forEach((p) => { if (Math.abs(x - p.x) < p.max * 0.9) p.lv = Math.min(1, p.lv + 0.06); });
           drops[i] = drop(-20);
         }
-        ctx.strokeStyle = `rgba(200,215,255,${d.a})`;
-        ctx.lineWidth = 1.1;
+        ctx.strokeStyle = hyper(i * 47, Math.min(1, d.a * 2.2));
+        ctx.lineWidth = 1.6;
         ctx.beginPath();
         ctx.moveTo(d.x, d.y);
         ctx.lineTo(d.x + d.len * 0.12, d.y - d.len);

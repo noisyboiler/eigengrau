@@ -36,6 +36,8 @@ const paintCanal = (w, h) => {
   return c;
 };
 
+import { hyper } from "@/hyperColour";
+
 const RAIN_START = 25;
 const makeDrop = (w, h, y = rand(-h, 0)) => ({ x: rand(-w * 0.1, w * 1.1), y, len: rand(14, 34), v: rand(14, 24), a: rand(0.25, 0.55), floor: rand(h * 0.78, h) });
 
@@ -47,10 +49,10 @@ export const makeBoom = (w, h, cx, cy) => {
 const drawRain = (ctx, w, h, b, k) => {
   const on = Math.min(1, (b.age - RAIN_START) / 20);
   if (on <= 0) return;
-  ctx.fillStyle = `rgba(20,30,45,${on * 0.3})`;
+  ctx.fillStyle = hyper(200, on * 0.04, 40);
   ctx.fillRect(0, 0, w, h);
   ctx.lineCap = "round";
-  ctx.lineWidth = 1.3;
+  ctx.lineWidth = 1.8;
   b.rain.forEach((d, i) => {
     d.y += d.v * k; d.x -= d.v * 0.15 * k;
     if (d.y > d.floor) {
@@ -58,13 +60,13 @@ const drawRain = (ctx, w, h, b, k) => {
       b.rain[i] = makeDrop(w, h, rand(-60, -10));
       return;
     }
-    ctx.strokeStyle = `rgba(190,210,235,${d.a * on})`;
+    ctx.strokeStyle = hyper(i * 47, Math.min(1, d.a * 1.6) * on);
     ctx.beginPath(); ctx.moveTo(d.x, d.y); ctx.lineTo(d.x + d.len * 0.15, d.y - d.len); ctx.stroke();
   });
   ctx.lineWidth = 1;
-  b.ripples = b.ripples.filter((r) => {
+  b.ripples = b.ripples.filter((r, j) => {
     r.r += 1.2 * k; r.life -= 0.06 * k;
-    ctx.strokeStyle = `rgba(190,210,235,${Math.max(0, r.life) * 0.4 * on})`;
+    ctx.strokeStyle = hyper(j * 61, Math.max(0, r.life) * 0.6 * on);
     ctx.beginPath(); ctx.ellipse(r.x, r.y, r.r, r.r * 0.3, 0, 0, TAU); ctx.stroke();
     return r.life > 0;
   });

@@ -89,7 +89,7 @@ export const drawFish = (ctx, f, t, alpha) => {
   const wt = dancing ? rt * 11 : t * 2.2;
   const amp = dancing ? 4 : 1;
   const col = dancing ? `${Math.floor(rt * 420 + f.ph * 57) % 360},100%,60%` : `${f.hue},${f.sat}%,${f.light}%`;
-  if (dancing) alpha *= Math.sin(rt * 24 + f.ph) > 0 ? 1.7 : 0.9;
+  if (dancing) alpha *= Math.floor(rt * 2.4) % 2 ? 1.7 : 0.9;
   const wag = Math.sin(wt + f.ph) * (dancing ? 1.6 : 1);
   ctx.globalCompositeOperation = "lighter";
   let tailX = f.x, tailY = f.y;

@@ -293,3 +293,32 @@
 ## Round 50 (user's words)
 - "make ambiernt beat louder and like aphex ambient works volume one"
 - Meaning: the ambient beat that fades in after 60 seconds should be louder, and sound in the style of Aphex Twin's "Selected Ambient Works 85–92" (often called volume one). Made by the site itself, without copying any real tracks. No bell or ringing sounds (Round 49).
+
+## Round 51 (user's words)
+- "replace rain with hyper flashing colours"
+- User's answers:
+  - All rain on the site becomes hyper flashing colours: the rain after the snake crash, the Night Rain rain and puddles, and the rain in Rain Window mode.
+  - Safety: keep it fast but never more than 3 flashes a second (the usual safe limit for photosensitive epilepsy).
+  - Default: only the rain visuals change. The rain and thunder sounds stay unless the user says otherwise.
+
+## Round 52 (user's words)
+- "make the ambient beats darker and more like ambient works volumne two"
+- Meaning: rework the ambient beat (the one that fades in after 60 seconds) to be darker, in the style of Aphex Twin's "Selected Ambient Works Volume II": cold, eerie, drone-like textures, slow and spacious. Made by the site itself, without copying any real tracks. It stays at the louder level from Round 50, with no bell or ringing sounds.
+- Default unless the user says otherwise: the drums become much sparser and quieter, a faint slow pulse rather than a groove, since Volume II is mostly beatless.
+- Safety fix, user's decision: apply the 3-flashes-a-second safe limit across the whole site, including the dark red flicker when the snake eats the orange dot and the hidden acid rave, AFX and Mayday strobes. No flashing anywhere faster than 3 times a second.
+- User's decision: tone down the whole-screen colour tint during the snake crash rain.
+
+## Round 53 (user's words)
+- "add google" with this Google Analytics tag (Measurement ID G-WBPD43XXSK), to go on every page of the site:
+```
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-WBPD43XXSK"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-WBPD43XXSK');
+</script>
+```
+- Pending: asking the user whether to add a cookie consent banner (UK rules usually require consent before analytics cookies).

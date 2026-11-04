@@ -102,7 +102,7 @@ const startEngine = () => {
       if (s % 4 === 0) {
         kick(ctx, kickBus, next);
         const at = (next - ctx.currentTime) * 1000;
-        setTimeout(() => { maydayClock.kick = performance.now(); }, at);
+        if (s % 8 === 0) setTimeout(() => { maydayClock.kick = performance.now(); }, at);
       }
       if (s % 4 === 2) hat(ctx, bus, buf, next, true);
       else if (s % 2 === 1) hat(ctx, bus, buf, next, false);

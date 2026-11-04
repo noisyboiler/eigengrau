@@ -36,7 +36,7 @@ export const playAcidRiff = () => {
     f.frequency.exponentialRampToValueAtTime(180, t + step * 0.9);
     g.gain.setValueAtTime(accent ? 0.16 : 0.1, t);
     g.gain.setTargetAtTime(0.0001, t + step * 0.7, 0.02);
-    setTimeout(() => { acidPulse.v = accent ? 1 : 0.6; acidPulse.last = performance.now(); }, (t - ctx.currentTime) * 1000);
+    setTimeout(() => { const nowMs = performance.now(); if (nowMs - acidPulse.last < 400) return; acidPulse.v = accent ? 1 : 0.6; acidPulse.last = nowMs; }, (t - ctx.currentTime) * 1000);
   }
   const end = t0 + steps * step + 0.2;
   o.start(t0);
