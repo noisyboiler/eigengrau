@@ -67,16 +67,36 @@ export const SleepFade = ({ mins, spotifyRef, onTick }) => {
   );
 };
 
-export const SleepPanel = ({ sleep, mins, setMins, leftMs, onToggle }) => (
-  <aside className="sleep-panel" data-sleeping={sleep} data-testid="sleep-panel">
+const CALM = [
+  { name: "Sleep", uri: "spotify:playlist:37i9dQZF1DWZd79rJ6a7lp" },
+  { name: "Peaceful Piano", uri: "spotify:playlist:37i9dQZF1DX4sWSpwq3LiO" },
+  { name: "Deep Sleep", uri: "spotify:playlist:37i9dQZF1DWYcDQ1hSjOpY" },
+  { name: "Night Rain", uri: "spotify:playlist:37i9dQZF1DXbcPC6Vvqudd" },
+];
+
+export const SleepPanel = ({ sleep, mins, setMins, leftMs, onToggle, onPickPlaylist }) => {
+  const [open, setOpen] = useState(false);
+  return (
+  <aside className="sleep-panel" data-sleeping={sleep} data-open={open} data-testid="sleep-panel">
     <span className="spn-label">{sleep ? "asleep in" : "sleep countdown"}</span>
-    <span className="spn-time" data-testid="sleep-countdown">{fmtLeft(sleep ? leftMs : mins * 60000)}</span>
+    <button className="spn-time" onClick={() => setOpen((o) => !o)} aria-expanded={open} data-testid="sleep-countdown">{fmtLeft(sleep ? leftMs : mins * 60000)}</button>
     <div className="spn-controls">
       <span className="spn-sub">fade over <b data-testid="sleep-length-value">{mins}</b> min</span>
       <Slider className="spn-slider" min={5} max={120} step={5} value={[mins]} onValueChange={([v]) => setMins(v)}
         aria-label="How slowly the site goes to sleep" data-testid="sleep-length-slider" />
       <div className="spn-scale"><span>5m</span><span>2h</span></div>
+      {!sleep && (
+        <div className="spn-playlists" data-testid="sleep-playlist-picker">
+          <span className="spn-sub">sleep to</span>
+          {CALM.map((p) => (
+            <button key={p.uri} className="spn-pl" onClick={() => onPickPlaylist(p.uri)} data-testid={`sleep-playlist-${p.name.toLowerCase().replace(/\s+/g, "-")}`}>
+              {p.name}
+            </button>
+          ))}
+        </div>
+      )}
       <button className="spn-btn" onClick={onToggle} data-testid="sleep-panel-toggle">{sleep ? "wake up" : "start sleep"}</button>
     </div>
   </aside>
-);
+  );
+};

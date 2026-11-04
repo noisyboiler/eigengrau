@@ -1,0 +1,46 @@
+{
+  "summary": "Round 44, backend and frontend. The snake record API passes 14 of 14 pytest checks. Birdsong, the beat toggle, the shared world record (checked across 2 browser contexts) and the sleep playlist picker all work at 1920x800, and the regressions pass. Desktop 1920x800 layout is clean. Mobile 390x844 has layout problems: the 3-number snake score is wider and its 'world best' is hidden under the PLAYLISTS toggle, and the taller sleep panel now overlaps the mode list and its slider row is squashed.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "POST /api/snake/record", "issue": "{length:true} is accepted as 1 (pydantic lax bool-to-int), and {length:'5'} is coerced. This is harmless because of $max. Use StrictInt if you want strict input."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "SnakeScore useWorldRecord", "issue": "A POST is only sent when now - sent >= 3, so the server can end up to 2 below the true max. Repro: local length 52, server/world best 50; a second context showed 50. If the snake crashes at 52, 50 is stored.", "selector": "[data-testid=snake-world-record]", "priority": "LOW"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Mobile 390x844, snake mode", "issues": ["snake-score is now 12-353 x 72-109. The PLAYLISTS toggle (255-370 x 72-104) covers its right end, so 'WORLD BEST' and its number can't be seen: elementFromPoint on snake-world-record returns playlist-panel-toggle at all 3 sample points. With the playlists panel open, the panel covers the whole score (333x37)."]},
+      {"screen": "Mobile 390x844, sleep panel", "issues": ["The sleep panel with the playlist buttons is taller now (148-378 x 112-377) and overlaps the mode list (12-277 x 228-427) by 129x149px. It hides the right side of the mode names and clips the active 'Heavenly Clouds' pill.", "Inside the panel on mobile, the slider is squashed to about 40px next to 'START SLEEP', which wraps onto 2 lines. The panel row looks cramped. Consider stacking the controls, a 2x2 playlist grid, or collapsing the picker on mobile.", "The playlist buttons and sleep-panel-toggle are still clickable: elementFromPoint returns ok."]},
+      {"screen": "Desktop 1920x800", "issues": ["None. There are no overlaps between snake-score, sleep-panel and its playlist buttons, beat chip, chips row, mode list, cluster, title and playlists (open and closed). scrollWidth is 1920."]}
+    ]
+  },
+  "passed": [
+    "Backend: GET returns {length:int}. POST keeps the max (posting a higher value raises it, posting 1 leaves it). 1 and 20000 are accepted. 0, -5, 20001, 1e9, 'abc', 3.5, null, [], {}, an empty body and invalid JSON all return 422. Mongo snake_record {_id:'global', length:n} is confirmed.",
+    "Birdsong: mode-list-item-birdsong shows without acid (11 items). MODE from clouds goes to birdsong. The background is dark indigo (canvas avg [19,14,38]) with glowing bird shapes. __birdsFlying follows the bird button (ON true, OFF false), and when flying the birds flap and leave trails. There were no page errors; the only console errors were the 401s from the anonymous auth check.",
+    "Beat: defaults to ON with no localStorage. With __ambientDelay=3000 and __ambientScale=0.1, after hum-start __ambientOn was true. OFF set __ambientOn false and 'sleep-site-beat' to '0'. ON again set it true and '1'. After a reload with beat OFF it never started (undefined after 6s), and turning it ON afterwards started it.",
+    "Shared record: snake-score shows length, record and world best. Growing the snake to 52 sent a POST (50) and world best showed max(server, now)=52. A second browser context showed world best 50 after load.",
+    "Playlist picker: 4 buttons appear while sleep is off. Peaceful Piano changed the embed src to 37i9dQZF1DX4sWSpwq3LiO, now playing changed to 'New Light', and the panel showed 'asleep in 29:55' with the picker hidden. After wake up, Night Rain changed the embed to 37i9dQZF1DXbcPC6Vvqudd ('Slumber Night Rains') and started sleep.",
+    "Regressions: hum toggles ON/OFF/ON. Typing 'acid' shows 13 items and the 303 chip, and sleep re-locks to 11. The sleep fade reaches overlay opacity 1 with __sleepFadeDone true, goodnight reached opacity 0.87 (scale 0.05), and wake up removes the overlay."
+  ],
+  "test_report_links": ["/app/backend/tests/test_snake_record.py", "/app/test_reports/pytest/pytest_results.xml"],
+  "action_items": [
+    "Mobile (max-width 640px): stop the snake-score from running under the PLAYLISTS toggle, so 'world best' is visible. For example, put it below 112px, let it wrap to two lines, or shorten the labels.",
+    "Mobile: lay out the taller sleep panel so it doesn't overlap the mode list (move it, collapse the playlist picker into a toggle, or move the mode list down), and fix the squashed slider and 2-line START SLEEP inside it.",
+    "Optional: in useWorldRecord, also POST the final length on crash or unmount (or drop the step-3 throttle when now > world), so the stored world best equals the real max."
+  ],
+  "critical_code_review_comments": [
+    "SnakeScore: before the first GET resolves, world=0, so the first render POSTs the starting length (6). This is harmless because of $max, but it is an unneeded write on every snake visit by a first-time visitor.",
+    "Stage onPickPlaylist: if spotifyRef.current is null (embed not ready), playUri returns without loading anything, but sleep still starts. The playlist choice is lost and isn't even saved to localStorage, because setActiveUri runs after the null check.",
+    "snake.py: consider StrictInt to reject bools and strings. There is no rate limit or auth, so anyone can POST 20000 and set the world record. This is acceptable for a toy, but worth noting."
+  ],
+  "updated_files": ["/app/backend/tests/test_snake_record.py"],
+  "success_rate": {"backend": "100%", "frontend": "85%"},
+  "seed_data_creation": "The snake_record doc already held length 12 before testing. As requested, the doc {_id:'global'} was deleted after testing, and GET now returns 0. Everything else was throwaway browser localStorage.",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Grow the snake with: const b=__snakeState.snake.body; for(...) b.push({...b[b.length-1]}). On first gesture, music auto-plays (useMusicOnEntry), so the bird ON/OFF state flips from what you'd expect after hum-start. Read the button text, don't assume. Desktop has the playlists panel open by default, and '.hud-playlists button' collapses it. Use __sleepFadeScale=0.05 to catch goodnight (the window is 30s*scale). Reset the record with a Mongo delete_one({_id:'global'}).",
+  "rca of the issue": "Mobile: the snake-score at max-width 640px has a fixed top of 72px and starts at left 0.75rem. The extra third number makes it about 341px wide, which runs under the playlists toggle at x 255-370. The sleep panel (top 112px) grew by about 160px because of .spn-playlists, so it now reaches the mode list at 228px."
+}

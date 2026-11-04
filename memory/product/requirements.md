@@ -250,3 +250,9 @@
   - "hum" button: the user skipped this, so it plays the sleepy hum as it does now, as its own separate button.
   - Builder's choice: "bird" can replace the PLAY MUSIC / STOP MUSIC button so there aren't two music buttons.
   - Also, user's words: "display name of music that is playing". Show the name of the track that's playing. If the Spotify player doesn't tell the site the track name, tell me.
+
+## Round 44 (user's words)
+- "Birdsong Mode: Add a mode of soft glowing birds that flutter across the screen when bird is on" (a new mode called Birdsong with soft glowing birds fluttering across the screen; the birds flutter while the bird button is ON)
+- "Ambient Beat Button: Add a small on/off button so visitors can turn the ambient beat off" (the AFX-style ambient beat that fades in after 60 seconds)
+- "Shared Snake Record: Show one all-time longest snake for every visitor so people can compete" (one record shared by everyone, shown in Snake mode alongside or instead of each visitor's own record)
+- "Sleep Playlist Picker: Let visitors pick a calm playlist before sleep starts, in one tap" (a few calm Spotify playlists to choose from when starting sleep; which playlists is the builder's choice)

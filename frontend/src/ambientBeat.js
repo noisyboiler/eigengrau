@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { getAudio } from "@/audio";
 
 const BPM = 92;
@@ -124,8 +124,16 @@ const start = () => {
   };
 };
 
-export const useAmbientBeat = (delayMs = 60000) => {
+export const useAmbientBeat = (enabled, delayMs = 60000) => {
+  const [due, setDue] = useState(false);
   useEffect(() => {
+    const ms = window.__ambientDelay ?? delayMs;
+    window.__ambientStartsAt = Date.now() + ms;
+    const t = setTimeout(() => setDue(true), ms);
+    return () => clearTimeout(t);
+  }, [delayMs]);
+  useEffect(() => {
+    if (!due || !enabled) return;
     let stop;
     const { ctx } = getAudio();
     const begin = () => {
@@ -135,12 +143,10 @@ export const useAmbientBeat = (delayMs = 60000) => {
       }
       stop = start();
     };
-    const t = setTimeout(begin, window.__ambientDelay ?? delayMs);
-    window.__ambientStartsAt = Date.now() + (window.__ambientDelay ?? delayMs);
+    begin();
     return () => {
-      clearTimeout(t);
       ctx.removeEventListener("statechange", begin);
       stop?.();
     };
-  }, [delayMs]);
+  }, [due, enabled]);
 };

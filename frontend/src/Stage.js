@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowUpRight, Moon, Volume2, VolumeX, Zap } from "lucide-react";
+import { ArrowUpRight, AudioWaveform, Moon, Volume2, VolumeX, Zap } from "lucide-react";
 import { WarmBreeze } from "@/WarmBreeze";
 import { ColourBloom } from "@/ColourBloom";
 import { SnakeScore, ScaryFlash } from "@/SnakeScore";
@@ -58,6 +58,8 @@ export const Stage = () => {
   const setSleepMins = useCallback((m) => { setSleepMinsRaw(m); localStorage.setItem("sleep-site-fade-mins", String(m)); }, []);
   const [sleepLeft, setSleepLeft] = useState(0);
   const [crashFx, setCrashFx] = useState({ exploding: false, crashing: false });
+  const [beatOn, setBeatOn] = useState(() => localStorage.getItem("sleep-site-beat") !== "0");
+  const toggleBeat = () => setBeatOn((b) => { localStorage.setItem("sleep-site-beat", b ? "0" : "1"); return !b; });
   const sleep = sleepOn;
   const acidRef = useRef(false);
   acidRef.current = acidUnlocked;
@@ -78,7 +80,7 @@ export const Stage = () => {
   useHum(hum);
   useAcidSounds(acidOn);
   useMayday(effect.id === "mayday" && acidUnlocked);
-  useAmbientBeat();
+  useAmbientBeat(beatOn);
   const [humBlocked, setHumBlocked] = useState(false);
   useEffect(() => {
     const { ctx } = getAudio();
@@ -235,7 +237,8 @@ export const Stage = () => {
       <ScaryFlash />
       {effect.id === "snake" && <SnakeScore />}
       {sleep && <SleepFade mins={sleepMins} spotifyRef={spotifyRef} onTick={setSleepLeft} />}
-      <SleepPanel sleep={sleep} mins={sleepMins} setMins={setSleepMins} leftMs={sleepLeft} onToggle={() => setSleepOn((s) => !s)} />
+      <SleepPanel sleep={sleep} mins={sleepMins} setMins={setSleepMins} leftMs={sleepLeft} onToggle={() => setSleepOn((s) => !s)}
+        onPickPlaylist={(uri) => { playUri(uri); setSleepOn(true); }} />
       {humBlocked && <HumStartButton onStart={startHum} />}
 
       {effect.id === "afx" && (
@@ -262,6 +265,8 @@ export const Stage = () => {
               ariaLabel="Sleep: no acid or loud surprises, fade to black" icon={<Moon size={14} />} label="sleep" />
             <AudioToggle on={hum} onClick={() => setHum((h) => !h)} testId="hum-button" ariaLabel="Hum forever"
               icon={hum ? <Volume2 size={14} /> : <VolumeX size={14} />} label="hum" />
+            <AudioToggle on={beatOn} onClick={toggleBeat} testId="beat-button" ariaLabel="Ambient beat on or off"
+              icon={<AudioWaveform size={14} />} label="beat" />
             {acidUnlocked && (
               <AudioToggle on={acidOn} testId="acid-sounds-button" ariaLabel="Random acid sounds" icon={<Zap size={14} />} label="303"
                 onClick={() => { if (!acidOn) window.open(ACID_RAID_URL, "_blank", "noopener,noreferrer"); setAcidOn(!acidOn); }} />
