@@ -164,6 +164,24 @@ const fish = {
   },
 };
 
+const dream = {
+  id: "dream",
+  name: "DREAM MODE",
+  subtitle: "Just the fish, drifting in the dark",
+  init(w, h) {
+    return { school: Array.from({ length: 9 }, () => makeFish(w, h, true)) };
+  },
+  draw(ctx, w, h, t, s, p, k, fctx = ctx) {
+    ctx.globalCompositeOperation = "source-over";
+    ctx.fillStyle = "#07060d";
+    ctx.fillRect(0, 0, w, h);
+    s.school.forEach((f) => {
+      moveFish(f, w, h, t, k * 1.2);
+      drawFish(fctx, f, t, 0.06 + p * 0.02);
+    });
+  },
+};
+
 const fatFish = {
   id: "fat-fish",
   name: "Fat Fish Swarm",
@@ -185,5 +203,5 @@ const fatFish = {
   },
 };
 
-export const EFFECTS = [eigengrau, phosphenes, kaleidoscope, afterglow, fish, fatFish, microdot, snake, worm, afx, clouds, birdsong, tron, mayday];
+export const EFFECTS = [eigengrau, phosphenes, kaleidoscope, afterglow, fish, dream, fatFish, microdot, snake, worm, afx, clouds, birdsong, tron, mayday];
 export const ACID_MODES = ["afx", "mayday"];

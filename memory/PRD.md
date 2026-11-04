@@ -287,3 +287,7 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 - BUG fixed: acid rave overlay never flashed (rave-out animation overrode rave-pulse opacity). Now outer layer fades, inner .rave-flash pulses 0.9/0.08 at 2.5 changes/s with neon conic pattern, 8s.
 - AFX strobe now real-time every 0.9s (~1.1/s) and clearly visible.
 - Tested: iteration_55 (bug fixed); AFX strobe tweak after.
+
+## Round 61 (Nov 2026)
+- DREAM MODE (effects.js dream): plain #07060d, only fish; overlays (vignette, grain, bloom, breeze, drone shade) hidden via .is-dream. Fish there get plump bubbly pink lips (mouthStyle.bubbly); zips elsewhere.
+- Tested: iteration_56 all pass; overlay hiding added after.

@@ -360,3 +360,9 @@
   - Keep the AFX glitch blocks.
   - Keep the rain and thunder sounds.
 - Possible bug, user's words: "i see no flashing acid visuals". To reproduce: open the site, type "acid" (or tap the "sleep site" title 5 times). Expected: the neon rave flashing over the screen, plus AFX and Mayday appearing in the mode list with their flashing visuals. The user sees no flashing. Reproduce first (including on a first visit with the cookie note showing), fix it, and check again after. Flashing must still stay at or under 3 times a second, but it has to be clearly visible.
+
+## Round 61 (user's words)
+- "create a new "DREAM MODE" and only shoe fish then. and make lips bubblier."
+- User's answers:
+  - DREAM MODE is a new mode that shows just the fish on a plain dark background, with no other visuals. Buttons and links still appear when the mouse moves and fade when idle, as in every other mode. For everyone, not hidden behind "acid".
+  - Lips: the user skipped this. Default: the fish in DREAM MODE get plump, bubbly lips; fish in every other mode keep their zipped lips.

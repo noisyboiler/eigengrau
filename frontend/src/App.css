@@ -552,6 +552,7 @@ body, body *:not(svg):not(path) { font-family: Aptos, "Aptos Display", Figtree, 
 .vc-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--sh-gold); box-shadow: 0 0 10px rgba(255,231,163,0.7); animation: vc-breathe 3.5s ease-in-out infinite; }
 @keyframes vc-breathe { 0%, 100% { opacity: 0.45; } 50% { opacity: 1; } }
 .stage.is-sleeping .visitor-count { opacity: 0; }
+.stage.is-dream .vignette, .stage.is-dream .grain, .stage.is-dream .colour-bloom, .stage.is-dream .warm-breeze, .stage.is-dream .drone-shade { display: none; }
 @media (min-width: 641px) {
   .title-stack { position: relative; }
   .visitor-count { position: absolute; top: 100%; left: 0; margin-top: -0.2rem; white-space: nowrap; }

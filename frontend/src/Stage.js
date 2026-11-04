@@ -25,7 +25,7 @@ import { SleepStory } from "@/SleepStory";
 import { SLEEP_PLAYLIST } from "@/SpotifyPlayer";
 import { EFFECTS, ACID_MODES } from "@/effects";
 import { useCanvasEffect } from "@/useCanvasEffect";
-import { pointer, rave } from "@/vessels";
+import { pointer, rave, mouthStyle } from "@/vessels";
 import { useHum } from "@/useHum";
 import { getAudio } from "@/audio";
 import { HumStartButton } from "@/HumStartButton";
@@ -94,6 +94,7 @@ export const Stage = () => {
   }, []);
   const [activeUri, setActiveUri] = useState(() => localStorage.getItem(URI_KEY) || SLEEP_PLAYLIST);
   const effect = EFFECTS[index];
+  mouthStyle.bubbly = effect.id === "dream";
   const secret = useSecret();
   useCanvasEffect(canvasRef, effect, pressureRef, speedRef, fishRef);
   useHum(hum);
@@ -239,7 +240,7 @@ export const Stage = () => {
     };
   }, [next]);
 
-  const cls = ["stage", "dark", idle && "is-idle", sleep && "is-sleeping", secret.raving && "is-raving", crashFx.exploding && "is-exploding", crashFx.crashing && "is-crashing"].filter(Boolean).join(" ");
+  const cls = ["stage", "dark", effect.id === "dream" && "is-dream", idle && "is-idle", sleep && "is-sleeping", secret.raving && "is-raving", crashFx.exploding && "is-exploding", crashFx.crashing && "is-crashing"].filter(Boolean).join(" ");
 
   return (
     <main className={cls} data-testid="visualiser-stage">

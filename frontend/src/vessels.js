@@ -100,7 +100,29 @@ export const drawFish = (ctx, f, t, alpha) => {
   }
   glow(ctx, f.x + dir * s * 0.1, f.y - s * 0.4, s * 0.12, "0,0%,100%", alpha * 1.6);
   const mx = f.x + dir * s * 0.62 * Math.max(1, K.r);
-  drawZip(ctx, mx, f.y + s * 0.05, s * K.mouth, dir, Math.min(0.5, alpha * 3.5));
+  if (mouthStyle.bubbly) drawBubblyLips(ctx, mx, f.y + s * 0.05, s * K.mouth, Math.min(0.6, alpha * 4.5));
+  else drawZip(ctx, mx, f.y + s * 0.05, s * K.mouth, dir, Math.min(0.5, alpha * 3.5));
+};
+
+export const mouthStyle = { bubbly: false };
+
+const drawBubblyLips = (ctx, x, y, mr, a) => {
+  const w = mr * 0.55, hgt = mr * 0.26;
+  ctx.save();
+  ctx.globalCompositeOperation = "source-over";
+  ctx.filter = `blur(${Math.max(1, mr * 0.05).toFixed(1)}px)`;
+  [[-hgt * 0.62, 1], [hgt * 0.62, 1.12]].forEach(([dy, sc]) => {
+    const g = ctx.createRadialGradient(x - w * 0.25, y + dy - hgt * 0.3, 0, x, y + dy, w * sc);
+    g.addColorStop(0, `rgba(255,205,225,${a})`);
+    g.addColorStop(0.55, `rgba(255,110,165,${a * 0.9})`);
+    g.addColorStop(1, `rgba(190,40,100,${a * 0.5})`);
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.ellipse(x, y + dy, w * sc, hgt * sc, 0, 0, TAU); ctx.fill();
+    ctx.fillStyle = `rgba(255,255,255,${a * 0.7})`;
+    ctx.beginPath(); ctx.ellipse(x - w * 0.3, y + dy - hgt * 0.35, w * 0.18, hgt * 0.22, -0.3, 0, TAU); ctx.fill();
+  });
+  ctx.restore();
+  window.__bubblyLips = (window.__bubblyLips || 0) + 1;
 };
 
 export const zipFlags = { dawnStart: -1e9 };

@@ -1,0 +1,28 @@
+{
+  "summary": "Round 61 frontend test (backend skipped). DREAM MODE works. mode-list-item-dream ('DREAM MODE') shows without acid, sits between Fluffy Fish and Fat Fish Swarm, and is reached by the MODE cycle (fish -> dream -> fat-fish). In DREAM MODE, 5 sampled stage-canvas pixels are all rgb(7,6,13) (#07060d). Only fish are drawn: its own 9-fish school plus the drifting overlay. Fish mouths are glossy pink stacked double-ellipse lips with white highlights (seen in screenshot). In dream, __bubblyLips rose from 91 to 156 in 2s while __zipMouths stayed at 96. In fish, eigengrau and fat-fish, __bubblyLips stopped rising (stayed at 442) and __zipMouths rose (for example 180 -> 278). The HUD fades after idle (is-idle, hud opacity 0) and comes back on mouse move (all .hud elements at opacity 1). Sleep works in dream (is-sleeping; lips still drawn), and turning sleep off starts dawn (__dawnUnzips went up). Layout with acid unlocked: 15 items. At 1280x720 the last item ends at y=590 and the title starts at 600 (tight 10px gap). At 1366x768 the gap is 58px. No overlap and nothing off-screen. Mobile 390x844 (13 and 15 items, 2 columns): every item is in the viewport, is the top element at its centre (tappable), and does not overlap the title. Tapping dream on mobile works. The only console errors were the known 401s.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "DREAM MODE", "issues": ["The stage canvas is plain #07060d, but the always-on layers (.vignette, .grain, ColourBloom tint, WarmBreeze, DroneShade) still render on top. The screen looks slightly purple and grainy rather than a strictly plain dark background. To keep it fully plain, hide these layers in dream if intended.", "The hum-start overlay covers the centre in all modes (already known)."]},
+      {"screen": "Mode list 1280x720 with acid", "issues": ["There is only a 10px gap between the Mayday item (bottom 590) and the 'sleep site' title (top 600). It does not overlap, but adding one more mode would collide."]}
+    ]
+  },
+  "test_report_links": [],
+  "action_items": [
+    "Optional: hide vignette/grain/bloom/breeze layers in DREAM MODE if a strictly plain background is wanted.",
+    "Note: the actual mode counts are 13 without acid and 15 with acid (EFFECTS has 15 total), not 15/17 as the request says. This looks like a counting mismatch in the request; the list itself is correct."
+  ],
+  "critical_code_review_comments": [
+    "Stage.js sets mouthStyle.bubbly = effect.id === 'dream' during render. This is a side effect in render; under StrictMode or concurrent rendering it is harmless here but would fit better in a useEffect or as a value passed to drawFish.",
+    "drawBubblyLips creates 2 radial gradients per fish per frame and uses a ctx.filter blur. That is fine for 9-20 fish, but worth watching on low-end mobile."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A", "frontend": "100%"},
+  "seed_data_creation": "none",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Use the effect-flash data-effect attribute to find the current mode. __bubblyLips and __zipMouths are counters. Type 'acid' on the page to unlock AFX and Mayday. The mode index persists in localStorage between reloads. Move the mouse before clicking HUD items.",
+  "rca of the issue": "N/A"
+}
