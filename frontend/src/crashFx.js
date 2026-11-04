@@ -1,5 +1,6 @@
 const rand = (a, b) => a + Math.random() * (b - a);
 const TAU = Math.PI * 2;
+const BLOOD = "rgb(48,0,2)";
 export const BOOM_LENGTH = 130;
 
 const paintCanal = (w, h) => {
@@ -54,7 +55,7 @@ export const makeBoom = (w, h, cx, cy, cells) => {
       lobes: Array.from({ length: 6 }, () => ({ dx: rand(-0.7, 0.7) * r, dy: rand(-0.5, 0.4) * r, r: rand(0.35, 0.75) * r })),
       specks: Array.from({ length: 8 }, () => ({ dx: rand(-2.2, 2.2) * r, dy: rand(-1.6, 1.6) * r, r: rand(1, 4) })),
       drips: Array.from({ length: 1 + Math.floor(Math.random() * 3) }, () => ({
-        dx: rand(-0.5, 0.5) * r, wd: rand(0.12, 0.26) * r, speed: rand(1.2, 4), max: rand(h * 0.15, h * 0.75), ph: rand(0, TAU),
+        dx: rand(-0.5, 0.5) * r, wd: rand(0.2, 0.38) * r, speed: rand(1, 3.2), max: rand(h * 0.15, h * 0.75), ph: rand(0, TAU),
       })),
     };
   });
@@ -107,21 +108,22 @@ export const drawBoom = (ctx, w, h, b, k) => {
       p.x += p.vx * k; p.y += p.vy * k; p.vy += 0.8 * k;
       if (p.y > h * 0.8 && Math.random() < 0.3) p.stuck = true;
     }
-    ctx.fillStyle = p.stuck ? "rgba(90,0,0,0.85)" : "rgba(170,0,0,0.9)";
+    ctx.fillStyle = p.stuck ? "rgba(40,0,2,0.92)" : "rgba(70,0,4,0.95)";
     ctx.beginPath(); ctx.ellipse(p.x, p.y, p.stuck ? p.r * 2.2 : p.r, p.r, 0, 0, TAU); ctx.fill();
   });
   ctx.restore();
+  ctx.globalCompositeOperation = "source-over";
   b.splats.forEach((s) => {
     if (b.age < s.at) return;
     const since = b.age - s.at;
     const grow = Math.min(1, since / 4);
-    ctx.fillStyle = "rgb(96,0,0)";
+    ctx.fillStyle = BLOOD;
     ctx.beginPath(); ctx.arc(s.x, s.y, s.r * 0.6 * grow, 0, TAU); ctx.fill();
     s.lobes.forEach((l) => { ctx.beginPath(); ctx.arc(s.x + l.dx * grow, s.y + l.dy * grow, l.r * grow, 0, TAU); ctx.fill(); });
     s.specks.forEach((p) => { ctx.beginPath(); ctx.arc(s.x + p.dx * grow, s.y + p.dy * grow, p.r, 0, TAU); ctx.fill(); });
-    ctx.fillStyle = "rgba(255,110,110,0.18)";
+    ctx.fillStyle = "rgba(160,30,30,0.22)";
     ctx.beginPath(); ctx.ellipse(s.x - s.r * 0.2, s.y - s.r * 0.25, s.r * 0.25 * grow, s.r * 0.12 * grow, -0.5, 0, TAU); ctx.fill();
-    ctx.fillStyle = "rgb(96,0,0)";
+    ctx.fillStyle = BLOOD;
     s.drips.forEach((d) => {
       const len = Math.min(d.max, since * d.speed * (1 - 0.35 * Math.min(1, since / 90)));
       if (len <= 0) return;
@@ -134,9 +136,10 @@ export const drawBoom = (ctx, w, h, b, k) => {
       ctx.closePath();
       ctx.fill();
       ctx.beginPath(); ctx.ellipse(x, s.y + len, d.wd * 1.15, d.wd * 1.5, 0, 0, TAU); ctx.fill();
-      ctx.fillStyle = "rgba(255,120,120,0.25)";
+      ctx.fillStyle = "rgba(170,40,40,0.25)";
+      ctx.fillRect(x - d.wd * 0.55, s.y + d.wd, d.wd * 0.22, Math.max(0, len - d.wd * 2));
       ctx.beginPath(); ctx.ellipse(x - d.wd * 0.35, s.y + len - d.wd * 0.4, d.wd * 0.3, d.wd * 0.45, 0, 0, TAU); ctx.fill();
-      ctx.fillStyle = "rgb(96,0,0)";
+      ctx.fillStyle = BLOOD;
     });
   });
   const flash = Math.max(0, 1 - b.age / 8);

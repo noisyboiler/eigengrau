@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { getAudio } from "@/audio";
+import { startLullaby, stopLullaby } from "@/lullaby";
 import { Slider } from "@/components/ui/slider";
 
 export const fmtLeft = (ms) => {
@@ -24,11 +25,18 @@ export const SleepFade = ({ mins, spotifyRef, onTick }) => {
     window.__sleepFadeEndsAt = end;
     window.__sleepFadeDone = false;
     let id;
+    let lullabyStarted = false;
     const tick = () => {
       const f = total ? Math.min(1, (Date.now() - start) / total) : 1;
       opRef.current = from + (1 - from) * f;
       setOp(opRef.current);
-      onTick(Math.max(0, end - Date.now()));
+      const left = Math.max(0, end - Date.now());
+      onTick(left);
+      const lastMinute = 60000 * (window.__sleepFadeScale || 1);
+      if (!lullabyStarted && left > 0 && left <= lastMinute && window.__lullabyMode !== "sleep") {
+        lullabyStarted = true;
+        startLullaby({ seconds: left / 1000, direct: true });
+      }
       if (f < 1) return;
       clearInterval(id);
       try { if (spotifyRef.current?.__playing) spotifyRef.current.pause(); } catch { /* nothing loaded */ }
@@ -40,6 +48,7 @@ export const SleepFade = ({ mins, spotifyRef, onTick }) => {
   }, [secs, spotifyRef, onTick]);
 
   useEffect(() => () => {
+    if (window.__lullabyMode === "sleep") stopLullaby();
     const { ctx, out } = getAudio();
     const t = ctx.currentTime;
     out.gain.cancelScheduledValues(t);

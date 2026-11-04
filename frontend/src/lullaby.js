@@ -18,21 +18,44 @@ const tone = (ctx, dest, f, at, dur, peak, type = "sine") => {
   o.stop(at + dur + 0.05);
 };
 
-export const startLullaby = () => {
-  if (playing) return;
+let busNode = null;
+
+export const stopLullaby = () => {
+  if (!playing) return;
+  clearTimeout(playing);
+  const { ctx } = getAudio();
+  busNode.gain.cancelScheduledValues(ctx.currentTime);
+  busNode.gain.setTargetAtTime(0, ctx.currentTime, 0.4);
+  const b = busNode;
+  setTimeout(() => b.disconnect(), 2500);
+  playing = null;
+  busNode = null;
+  window.__lullabyOn = false;
+  window.__lullabyMode = null;
+};
+
+export const startLullaby = ({ seconds = LENGTH, direct = false } = {}) => {
+  if (playing && !direct) return;
+  stopLullaby();
   const { ctx, out } = getAudio();
+  const len = Math.max(4, seconds);
+  const now = ctx.currentTime;
   const bus = ctx.createGain();
   const lp = ctx.createBiquadFilter();
   lp.type = "lowpass";
   lp.frequency.value = 1800;
-  bus.gain.setValueAtTime(0, ctx.currentTime);
-  bus.gain.linearRampToValueAtTime(0.05, ctx.currentTime + 6);
-  bus.gain.setValueAtTime(0.05, ctx.currentTime + LENGTH - 8);
-  bus.gain.linearRampToValueAtTime(0, ctx.currentTime + LENGTH);
-  bus.connect(lp).connect(out);
+  bus.gain.setValueAtTime(0, now);
+  bus.gain.linearRampToValueAtTime(0.05, now + Math.min(6, len / 4));
+  if (direct) bus.gain.linearRampToValueAtTime(0, now + len);
+  else {
+    bus.gain.setValueAtTime(0.05, now + len - 8);
+    bus.gain.linearRampToValueAtTime(0, now + len);
+  }
+  bus.connect(lp).connect(direct ? ctx.destination : out);
+  busNode = bus;
   const beat = 0.75;
-  const t0 = ctx.currentTime + 0.1;
-  const steps = Math.floor(LENGTH / beat);
+  const t0 = now + 0.1;
+  const steps = Math.floor(len / beat);
   let note = 4;
   for (let i = 0; i < steps; i++) {
     const at = t0 + i * beat;
@@ -42,7 +65,8 @@ export const startLullaby = () => {
       tone(ctx, bus, SCALE[note], at, 2.2, 0.35);
     }
   }
-  playing = setTimeout(() => { bus.disconnect(); playing = null; window.__lullabyOn = false; }, LENGTH * 1000 + 500);
+  playing = setTimeout(() => { bus.disconnect(); playing = null; busNode = null; window.__lullabyOn = false; window.__lullabyMode = null; }, len * 1000 + 500);
   window.__lullabyOn = true;
+  window.__lullabyMode = direct ? "sleep" : "crash";
   window.__lullabies = (window.__lullabies || 0) + 1;
 };

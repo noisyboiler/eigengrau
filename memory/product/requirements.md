@@ -224,3 +224,7 @@
 
 ## Round 38 (user's words)
 - "make the bood effect drippiere" (the blood in the Snake crash effect: more, slower, longer drips running down the screen)
+
+## Round 39 (user's words)
+- "Darker Blood: Make the crash blood a deep, dark red that looks thicker as it drips"
+- "Sleep Lullaby Ending: Play a soft lullaby for the last minute before the site fully falls asleep" (during the last minute of the sleep fade, a soft lullaby plays and fades out with everything else, ending in silence)
