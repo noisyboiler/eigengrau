@@ -1,0 +1,27 @@
+{
+  "summary": "Round 47 frontend testing (backend skipped as requested). Passed: (1) acid-site-link fade/hide. It has opacity 1 and pointer-events auto when active. After about 3s idle it goes to 0 and none, together with the HUD (hud-bottom opacity 0), and elementFromPoint no longer hits it. It comes back on mousemove and on touchstart. During SLEEP it stays at 0 and none even while the mouse keeps moving (main has is-sleeping and no is-idle). It is back at 1 after waking. Desktop 1920 and mobile 390 both work. (2) Crash rain sound: __crashRainSounds goes to 1 after __snakeCrash in Snake mode. It stays at 1 during sleep for both __snakeCrash and a raw snake-crash event, and goes to 2 after waking. (4) Dawn bird chorus: after waking, dawn-glow and dawn-bird-chorus show, __dawnBirds is 14 and __dawnChirps is 22. Glowing birds enter from the left edge as a group (screenshots at 1.5s and 4.5s) and the glow is gone by 14s. FAILED: (3) Night Rain puddles. The rain-layer canvas shows (Spotify really plays Night Rain in headless, e.g. 'Slumber Night Rains'), but __puddleLevel stays between 0.026 and 0.059 for 25s and never rises. A pixel scan of the bottom 20 rows found only 42 of 38400 pixels lit (rain streaks only), so no puddles are visible. Regression: acid link font matches main-title (72px desktop, 36px mobile), all 11 mobile .ml-item pass elementFromPoint, and a tap sets data-active.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "RainLayer puddles (RainLayer.js)", "issue": "Puddles never form. Each frame about 160*6.5/h drops land (about 0.96 at h=1080, 1.23 at h=844). Spread over 28 buckets, each bucket gains about 0.034*0.012 = 0.0004 per frame, but decay is 0.0006 per frame, so the steady state is about 0. __puddleLevel (the max bucket) plateaus at about 0.05. At that level the alpha is 0.35*0.05, about 0.018, which is invisible. Buckets below 0.02 are not drawn at all. Both gain and decay are per frame, so frame rate makes no difference.", "selector": "[data-testid=rain-layer]", "priority": "HIGH"}
+    ],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [],
+  "action_items": [
+    "RainLayer.js: make puddles actually build up. Options: raise the per-drop increment (e.g. 0.05), lower the decay (e.g. 0.00008), or use a decay proportional to the level (pools[i] *= 0.9995). Check that __puddleLevel reaches at least 0.3 within 10-20s and that glowing ellipses are visible at the bottom."
+  ],
+  "critical_code_review_comments": [
+    "RainLayer.js line 50: the decay (0.0006 per frame) is larger than the average per-bucket gain. This is the root cause of the missing puddles.",
+    "RainLayer.js: Math.max(...pools) and a write to a window global run every frame. This is fine but is debug overhead.",
+    "Dawn.js BirdChorus: birds move a fixed w/520 px per frame, so the speed depends on frame rate (120Hz screens fly twice as fast). Consider using delta time.",
+    "Stage.js: the crash timeout variable is still named 'blood' (cosmetic)."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A (skipped)", "frontend": "80% (4/5 requested items pass; Night Rain puddles fail)"},
+  "seed_data_creation": "None. I did not touch db.snake_record directly. __snakeCrash was only triggered from short snake runs.",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Spotify plays in headless chromium, so sleep-playlist-night-rain followed by waking with sleep-button keeps activeUri as Night Rain and shows rain-layer. Poll window.__puddleLevel; it should rise well above 0.05 once fixed. The HUD needs a mouse move before clicks. __snakeCrash is available about 4s after clicking mode-list-item-snake."
+}

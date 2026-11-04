@@ -271,3 +271,10 @@
 - Fixes carried over from Round 45 (things that are broken):
   - On phones, the big "tap to start the hum" circle covers the second column of the mode list, so those modes can't be tapped until the hum starts. Visitors should be able to tap every mode at any time.
   - The rude-word filter for world record nicknames lets some joined-up words through (e.g. "bigdick"). Joined-up rude words should be blocked too.
+
+## Round 47 (user's words)
+- "Hide Acid During Sleep: Fade the "acid site" link away while SLEEP is on so nothing distracts sleepers" (it fades back in when the site wakes)
+- ""acid site" should disappear as all other linjks so full screen is just the art" (the "acid site" link should fade out with the other buttons and links when the screen is left idle, and come back on mouse move or touch, so the screen shows only the art)
+- "Rain Sound Crash: Add soft rain sounds to the snake crash so the rain can be heard as well as seen" (made by the site; silenced by SLEEP like other sounds)
+- "Night Rain Puddles: Let raindrops gather into glowing puddles along the bottom during Night Rain"
+- "Dawn Bird Chorus: Let the Birdsong mode birds fly in together at dawn when someone wakes up" (when the site wakes from sleep, the glowing birds from Birdsong mode fly in together during the dawn pink glow and birdsong)

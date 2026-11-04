@@ -4,12 +4,12 @@ export const birdFlags = { on: false };
 const rand = (a, b) => a + Math.random() * (b - a);
 const TINTS = ["48,100%,78%", "265,80%,82%", "20,95%,80%", "190,80%,82%", "0,0%,96%"];
 
-const makeBird = (w, h, x = rand(-w * 0.1, w)) => ({
+export const makeBird = (w, h, x = rand(-w * 0.1, w)) => ({
   x, y: rand(h * 0.1, h * 0.85), size: rand(10, 26) * Math.max(0.6, Math.min(w, h) / 900),
   vx: rand(1.4, 3.2), ph: rand(0, 6.28), flap: rand(7, 11), tint: TINTS[Math.floor(Math.random() * TINTS.length)],
 });
 
-const drawBird = (ctx, b, t, flying) => {
+export const drawBird = (ctx, b, t, flying) => {
   const a = flying ? Math.sin(t * b.flap + b.ph) * 0.9 : 0.15 + Math.sin(t * 0.8 + b.ph) * 0.05;
   const s = b.size;
   ctx.globalCompositeOperation = "lighter";

@@ -218,3 +218,10 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 - Mobile: hum-start orb is now a pill above the mode list; all modes tappable.
 - Rude nickname filter blocks joined words (bigdick etc.) with a safe-word allowlist (Essex, Peacock, Sexton...).
 - Tested: iteration_40 (all pass); follow-up fixes (mode list spacing on short screens with acid unlocked, more safe names) screenshot/unit-checked.
+
+## Round 47 (Nov 2026)
+- "acid site" link fades with other HUD when idle, returns on move/touch, hidden during SLEEP.
+- Snake crash plays soft synthesized rain sound (rainSound.js); skipped during SLEEP.
+- Night Rain: drops collect into glowing puddles along the bottom (RainLayer.js).
+- Dawn: 14 glowing Birdsong birds fly in together during the pink dawn glow (Dawn.js).
+- Tested: iteration_41 (puddles failed, then fixed and screenshot-verified).

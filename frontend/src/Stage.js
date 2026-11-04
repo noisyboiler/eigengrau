@@ -8,6 +8,7 @@ import { startLullaby } from "@/lullaby";
 import { SleepFade, SleepPanel, NIGHT_RAIN } from "@/SleepFade";
 import { DawnGlow } from "@/Dawn";
 import { RainLayer } from "@/RainLayer";
+import { playCrashRain } from "@/rainSound";
 import { humFlags } from "@/humSurprise";
 import { playRandomNoise } from "@/noise";
 import { ACID_RAID_URL, ACID_SITE_URL, INSOMNIA_HELP_URL } from "@/config";
@@ -155,6 +156,7 @@ export const Stage = () => {
       quake = setTimeout(() => setCrashFx((c) => ({ ...c, exploding: false })), 900);
       blood = setTimeout(() => setCrashFx({ exploding: false, crashing: false }), 5600);
       startLullaby();
+      playCrashRain();
     };
     window.addEventListener("snake-crash", onCrash);
     return () => { clearTimeout(quake); clearTimeout(blood); window.removeEventListener("snake-crash", onCrash); };
@@ -231,7 +233,7 @@ export const Stage = () => {
     };
   }, [next]);
 
-  const cls = ["stage", "dark", idle && "is-idle", secret.raving && "is-raving", crashFx.exploding && "is-exploding", crashFx.crashing && "is-crashing"].filter(Boolean).join(" ");
+  const cls = ["stage", "dark", idle && "is-idle", sleep && "is-sleeping", secret.raving && "is-raving", crashFx.exploding && "is-exploding", crashFx.crashing && "is-crashing"].filter(Boolean).join(" ");
 
   return (
     <main className={cls} data-testid="visualiser-stage">

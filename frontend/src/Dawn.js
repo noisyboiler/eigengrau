@@ -1,5 +1,6 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { getAudio } from "@/audio";
+import { makeBird, drawBird } from "@/birdsong";
 
 const chirp = (ctx, dest, at) => {
   const f = 2600 + Math.random() * 1600;
@@ -31,11 +32,46 @@ export const playDawnBirdsong = (seconds = 9) => {
   window.__dawnChirps = (window.__dawnChirps || 0) + count;
 };
 
+const BirdChorus = () => {
+  const ref = useRef(null);
+  useEffect(() => {
+    const c = ref.current, ctx = c.getContext("2d");
+    const w = (c.width = window.innerWidth), h = (c.height = window.innerHeight);
+    const start = performance.now();
+    const birds = Array.from({ length: 14 }, (_, i) => {
+      const b = makeBird(w, h, -60 - Math.abs(i - 6.5) * 45 - Math.random() * 30);
+      b.y = h * 0.42 + (i - 6.5) * h * 0.035 + (Math.random() - 0.5) * 30;
+      b.vx = w / 520;
+      return b;
+    });
+    window.__dawnBirds = birds.length;
+    let raf;
+    const loop = (now) => {
+      const t = (now - start) / 1000;
+      ctx.globalCompositeOperation = "source-over";
+      ctx.clearRect(0, 0, w, h);
+      birds.forEach((b) => {
+        b.x += b.vx;
+        b.y += Math.sin(t * 2 + b.ph) * 0.4 - 0.12;
+        drawBird(ctx, b, t, true);
+      });
+      raf = requestAnimationFrame(loop);
+    };
+    raf = requestAnimationFrame(loop);
+    return () => cancelAnimationFrame(raf);
+  }, []);
+  return <canvas ref={ref} className="dawn-birds" data-testid="dawn-bird-chorus" aria-hidden="true" />;
+};
+
 export const DawnGlow = ({ onDone }) => {
   useEffect(() => {
     playDawnBirdsong();
     const t = setTimeout(onDone, 12000);
     return () => clearTimeout(t);
   }, [onDone]);
-  return <div className="dawn-glow" data-testid="dawn-glow" aria-hidden="true" />;
+  return (
+    <div className="dawn-glow" data-testid="dawn-glow" aria-hidden="true">
+      <BirdChorus />
+    </div>
+  );
 };
