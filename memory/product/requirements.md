@@ -228,3 +228,7 @@
 ## Round 39 (user's words)
 - "Darker Blood: Make the crash blood a deep, dark red that looks thicker as it drips"
 - "Sleep Lullaby Ending: Play a soft lullaby for the last minute before the site fully falls asleep" (during the last minute of the sleep fade, a soft lullaby plays and fades out with everything else, ending in silence)
+
+## Round 40 (user's words)
+- "no confetit with explosion effect. just fire and blood."
+- Meaning: in the Snake crash explosion, remove the confetti (the coloured pieces flying outward and falling) and the other flying chunks. The explosion is just fire and blood. Default: the storm drain backdrop stays, unless the user says otherwise.

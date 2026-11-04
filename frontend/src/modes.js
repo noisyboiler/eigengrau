@@ -27,8 +27,7 @@ const crash = (s) => {
   const ox = (s.w - cols * cell) / 2, oy = (s.h - rows * cell) / 2;
   const hd = s.snake.body[0];
   const cx = ox + (hd.x + 0.5) * cell, cy = oy + (hd.y + 0.5) * cell;
-  const cells = s.snake.body.map((b) => ({ x: ox + (b.x + 0.5) * cell, y: oy + (b.y + 0.5) * cell, size: cell * 0.8 }));
-  s.boom = makeBoom(s.w, s.h, cx, cy, cells);
+  s.boom = makeBoom(s.w, s.h, cx, cy);
   window.__snakeCrashes = (window.__snakeCrashes || 0) + 1;
   window.__snakeLastLength = s.snake.body.length;
   window.dispatchEvent(new CustomEvent("snake-crash"));

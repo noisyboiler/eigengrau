@@ -172,6 +172,7 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 - Round 37: snake ping removed completely. Pink and purple dots are silent. The orange dot keeps its scary noise and is silent while SLEEP is on
 - Round 38: drippier crash blood: 48 splats (some from the top edge), each with 1–3 slow wobbly tapering drips that slow over time and run up to 75% of the screen, with glossy bulbs. The crash lasts ~5.4s (BOOM_LENGTH 130) and is-crashing 5.6s
 - Round 39: darker, thicker blood (rgb 48,0,2, wider drips with a sheen stripe). Sleep lullaby: in the last minute of the sleep fade, a soft lullaby plays straight to the speakers (bypassing the faded master) and fades linearly to silence exactly at the end. Wake stops it
+- Round 40: crash confetti and flying chunks removed (no debris). The explosion is just fire, smoke and blood over the storm drain. The only other confetti-like visual on the site is AFX mode's coloured glitch blocks (left as is)
 
 ## Round 36 (Nov 2026)
 - Snake crash redone with a T2 storm-drain mood (crashFx.js): white flash and heavy shake over a perspective concrete canal, a rising fireball with black smoke, concrete and snake debris, blood droplets that pool on the floor, dripping blood splats on the screen and a pulsing red vignette. Colour bloom is hidden during the crash (.is-crashing). Respawn after ~3.5s

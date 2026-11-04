@@ -37,13 +37,7 @@ const paintCanal = (w, h) => {
   return c;
 };
 
-export const makeBoom = (w, h, cx, cy, cells) => {
-  const debris = cells.map((p) => ({ ...p, c: "120,255,120", size: p.size }));
-  for (let i = 0; i < 220; i++) debris.push({ x: cx, y: cy, c: Math.random() < 0.6 ? "110,104,96" : "70,66,60", size: rand(4, 22) });
-  debris.forEach((d) => {
-    const a = rand(0, TAU), v = rand(6, 26);
-    d.vx = Math.cos(a) * v; d.vy = Math.sin(a) * v - rand(2, 10); d.rot = 0; d.spin = rand(-0.4, 0.4);
-  });
+export const makeBoom = (w, h, cx, cy) => {
   const blood = Array.from({ length: 260 }, () => {
     const a = rand(0, TAU), v = rand(4, 30);
     return { x: cx, y: cy, vx: Math.cos(a) * v, vy: Math.sin(a) * v - rand(0, 8), r: rand(2, 9), stuck: false };
@@ -59,7 +53,7 @@ export const makeBoom = (w, h, cx, cy, cells) => {
       })),
     };
   });
-  return { age: 0, cx, cy, canal: paintCanal(w, h), fire: [], smoke: [], debris, blood, splats };
+  return { age: 0, cx, cy, canal: paintCanal(w, h), fire: [], smoke: [], blood, splats };
 };
 
 const drawFire = (ctx, b, k) => {
@@ -96,13 +90,6 @@ export const drawBoom = (ctx, w, h, b, k) => {
   ctx.fillStyle = `rgba(255,90,20,${heat * 0.25})`;
   ctx.fillRect(-30, -30, w + 60, h + 60);
   drawFire(ctx, b, k);
-  b.debris.forEach((d) => {
-    d.x += d.vx * k; d.y += d.vy * k; d.vy += 0.6 * k; d.vx *= 0.99; d.rot += d.spin * k;
-    ctx.save(); ctx.translate(d.x, d.y); ctx.rotate(d.rot);
-    ctx.fillStyle = `rgba(${d.c},${Math.max(0, 1 - b.age / BOOM_LENGTH)})`;
-    ctx.fillRect(-d.size / 2, -d.size / 2, d.size, d.size * 0.7);
-    ctx.restore();
-  });
   b.blood.forEach((p) => {
     if (!p.stuck) {
       p.x += p.vx * k; p.y += p.vy * k; p.vy += 0.8 * k;
