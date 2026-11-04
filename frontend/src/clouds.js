@@ -44,7 +44,7 @@ export const clouds = {
       }),
     };
   },
-  draw(ctx, w, h, t, s, p, k) {
+  draw(ctx, w, h, t, s, p, k, fctx = ctx) {
     ctx.globalCompositeOperation = "source-over";
     ctx.drawImage(s.bg, 0, 0);
     const drawCloud = (c, alpha) => {
@@ -62,7 +62,8 @@ export const clouds = {
     fx.clearRect(0, 0, w, h);
     s.school = s.school.map((f) => (moveFatFish(f, w, h, t, k * 0.7) ? f : spawnFatFish(w, h)));
     s.school.forEach((f) => drawFatFish(fx, f, t, 0.5 + p * 0.1));
-    ctx.drawImage(fl, 0, 0);
+    fctx.globalCompositeOperation = "source-over";
+    fctx.drawImage(fl, 0, 0);
     s.clouds.forEach((c, i) => i % 2 && drawCloud(c, 0.22 + p * 0.1));
   },
 };

@@ -1,8 +1,17 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { getAudio } from "@/audio";
+import { Slider } from "@/components/ui/slider";
 
-export const SleepFade = ({ mins, spotifyRef }) => {
-  const [dark, setDark] = useState(false);
+export const fmtLeft = (ms) => {
+  const s = Math.ceil(ms / 1000);
+  const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
+  const mm = String(m).padStart(h ? 2 : 1, "0"), ss = String(sec).padStart(2, "0");
+  return h ? `${h}:${mm}:${ss}` : `${mm}:${ss}`;
+};
+
+export const SleepFade = ({ mins, spotifyRef, onTick }) => {
+  const [op, setOp] = useState(0);
+  const opRef = useRef(0);
   const secs = mins * 60 * (window.__sleepFadeScale || 1);
 
   useEffect(() => {
@@ -10,36 +19,48 @@ export const SleepFade = ({ mins, spotifyRef }) => {
     const now = ctx.currentTime;
     out.gain.cancelScheduledValues(now);
     out.gain.setValueAtTime(out.gain.value, now);
-    out.gain.linearRampToValueAtTime(0, now + secs);
-    const raf = requestAnimationFrame(() => setDark(true));
-    window.__sleepFadeEndsAt = Date.now() + secs * 1000;
-    const end = setTimeout(() => {
+    out.gain.linearRampToValueAtTime(0, now + secs * (1 - opRef.current));
+    const from = opRef.current, start = Date.now(), total = secs * 1000 * (1 - from), end = start + total;
+    window.__sleepFadeEndsAt = end;
+    window.__sleepFadeDone = false;
+    let id;
+    const tick = () => {
+      const f = total ? Math.min(1, (Date.now() - start) / total) : 1;
+      opRef.current = from + (1 - from) * f;
+      setOp(opRef.current);
+      onTick(Math.max(0, end - Date.now()));
+      if (f < 1) return;
+      clearInterval(id);
       try { if (spotifyRef.current?.__playing) spotifyRef.current.pause(); } catch { /* nothing loaded */ }
       window.__sleepFadeDone = true;
-    }, secs * 1000);
-    return () => {
-      cancelAnimationFrame(raf);
-      clearTimeout(end);
-      window.__sleepFadeDone = false;
-      const t = ctx.currentTime;
-      out.gain.cancelScheduledValues(t);
-      out.gain.setValueAtTime(out.gain.value, t);
-      out.gain.linearRampToValueAtTime(1, t + 2);
     };
-  }, [secs, spotifyRef]);
+    tick();
+    id = setInterval(tick, 500);
+    return () => clearInterval(id);
+  }, [secs, spotifyRef, onTick]);
 
-  return (
-    <div className="sleep-night" data-testid="sleep-fade-overlay" data-mins={mins}
-      style={{ opacity: dark ? 1 : 0, transition: `opacity ${secs}s linear` }} />
-  );
+  useEffect(() => () => {
+    const { ctx, out } = getAudio();
+    const t = ctx.currentTime;
+    out.gain.cancelScheduledValues(t);
+    out.gain.setValueAtTime(out.gain.value, t);
+    out.gain.linearRampToValueAtTime(1, t + 2);
+    window.__sleepFadeDone = false;
+  }, []);
+
+  return <div className="sleep-night" data-testid="sleep-fade-overlay" data-mins={mins} style={{ opacity: op, transition: "opacity 0.5s linear" }} />;
 };
 
-export const SleepPicker = ({ onPick, onCancel }) => (
-  <div className="sleep-picker" data-testid="sleep-picker" role="group" aria-label="Fade to sleep over">
-    <span className="sp-label">fade to sleep over</span>
-    {[20, 60].map((m) => (
-      <button key={m} className="sp-btn" onClick={() => onPick(m)} data-testid={`sleep-pick-${m}`}>{m} min</button>
-    ))}
-    <button className="sp-cancel" onClick={onCancel} data-testid="sleep-pick-cancel" aria-label="Cancel">×</button>
-  </div>
+export const SleepPanel = ({ sleep, mins, setMins, leftMs, onToggle }) => (
+  <aside className="sleep-panel" data-sleeping={sleep} data-testid="sleep-panel">
+    <span className="spn-label">{sleep ? "asleep in" : "sleep countdown"}</span>
+    <span className="spn-time" data-testid="sleep-countdown">{fmtLeft(sleep ? leftMs : mins * 60000)}</span>
+    <div className="spn-controls">
+      <span className="spn-sub">fade over <b data-testid="sleep-length-value">{mins}</b> min</span>
+      <Slider className="spn-slider" min={5} max={120} step={5} value={[mins]} onValueChange={([v]) => setMins(v)}
+        aria-label="How slowly the site goes to sleep" data-testid="sleep-length-slider" />
+      <div className="spn-scale"><span>5m</span><span>2h</span></div>
+      <button className="spn-btn" onClick={onToggle} data-testid="sleep-panel-toggle">{sleep ? "wake up" : "start sleep"}</button>
+    </div>
+  </aside>
 );

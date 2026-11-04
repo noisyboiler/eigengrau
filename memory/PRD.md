@@ -164,6 +164,16 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 ## Round 33 (Nov 2026)
 - Colour bloom (ColourBloom.js): based on time on the site (sessionStorage start, ease-out, full after 30 min), all modes get more colour: canvas saturation up to 2.3x, plus a drifting rainbow layer in 'color' blend mode (adds hue, not brightness) up to 55%. The SLEEP black overlay sits above it, so the fade wins
 
+## Round 35 (Nov 2026)
+- Fish are drawn on a separate fish canvas layered above the colour bloom, so they stay yellow (useCanvasEffect passes fctx to effect.draw). Memory recording composites both canvases
+- Scary orange dot: dark red flicker overlay for 1.5s (not while SLEEP is on)
+- Snake high score: a "length | record" pill at the top in snake mode. Per-browser record in localStorage (sleep-site-snake-record), and "new record!" glows for 2.5s
+- Story link renamed "Why I built sleep site"
+
+## Round 36 (Nov 2026)
+- Snake crash redone with a T2 storm-drain mood (crashFx.js): white flash and heavy shake over a perspective concrete canal, a rising fireball with black smoke, concrete and snake debris, blood droplets that pool on the floor, dripping blood splats on the screen and a pulsing red vignette. Colour bloom is hidden during the crash (.is-crashing). Respawn after ~3.5s
+- Sleep countdown panel on the right (SleepPanel): shows the fade length (or time left once sleep starts) and a slider (5–120 min, step 5, default 30, saved in localStorage) with a start sleep / wake up button. It replaces the 20/60 picker. Moving the slider during sleep re-times the rest of the fade from the current darkness. Controls hide when idle; the countdown stays visible while sleeping
+
 ## Round 29 (Nov 2026)
 - Mode list on the left (ModeList.js): every mode in italic serif, tap to jump straight to it, active mode in a gold pill. AFX is hidden until acid is unlocked. The MODE button stays. Mobile: a 2-column grid under the playlists. The acid popup moves to the top on mobile so it doesn't cover the list
 - Tested: iteration_33/34 (fixes: list above footer z-index, mobile grid)

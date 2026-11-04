@@ -17,7 +17,7 @@ const download = (blob, type) => {
   setTimeout(() => URL.revokeObjectURL(url), 10000);
 };
 
-export const useMemory = (canvasRef) => {
+export const useMemory = (canvasRef, fishRef) => {
   const [left, setLeft] = useState(0);
   const recRef = useRef(null);
   const timerRef = useRef(null);
@@ -33,7 +33,17 @@ export const useMemory = (canvasRef) => {
 
   const record = () => {
     if (!supported || left) return;
-    const video = canvasRef.current.captureStream(30);
+    const src = canvasRef.current;
+    const comp = Object.assign(document.createElement("canvas"), { width: src.width, height: src.height });
+    const cctx = comp.getContext("2d");
+    let raf;
+    const paint = () => {
+      cctx.drawImage(src, 0, 0);
+      if (fishRef?.current) cctx.drawImage(fishRef.current, 0, 0);
+      raf = requestAnimationFrame(paint);
+    };
+    paint();
+    const video = comp.captureStream(30);
     const { rec } = getAudio();
     const stream = new MediaStream([...video.getVideoTracks(), ...(rec ? rec.stream.getAudioTracks() : [])]);
     const type = pickType();
@@ -41,12 +51,14 @@ export const useMemory = (canvasRef) => {
     try {
       recorder = new MediaRecorder(stream, type ? { mimeType: type } : undefined);
     } catch {
+      cancelAnimationFrame(raf);
       video.getTracks().forEach((t) => t.stop());
       return;
     }
     const chunks = [];
     recorder.ondataavailable = (e) => e.data.size && chunks.push(e.data);
     recorder.onstop = () => {
+      cancelAnimationFrame(raf);
       video.getTracks().forEach((t) => t.stop());
       setLeft(0);
       download(new Blob(chunks, { type: recorder.mimeType || type || "video/webm" }), recorder.mimeType || type);

@@ -1,7 +1,10 @@
 import { glow } from "@/vessels";
 import { playEatSound, playScarySound } from "@/eatSounds";
 import { humFlags } from "@/humSurprise";
+import { makeBoom, drawBoom } from "@/crashFx";
 const orangeGap = () => 120000 + Math.random() * 120000;
+export const RECORD_KEY = "sleep-site-snake-record";
+export const snakeRecord = () => Number(localStorage.getItem(RECORD_KEY)) || 0;
 const PURPLE = 3;
 
 const TAU = Math.PI * 2;
@@ -24,56 +27,19 @@ const crash = (s) => {
   const ox = (s.w - cols * cell) / 2, oy = (s.h - rows * cell) / 2;
   const hd = s.snake.body[0];
   const cx = ox + (hd.x + 0.5) * cell, cy = oy + (hd.y + 0.5) * cell;
-  const parts = s.snake.body.map((b, i) => ({ x: ox + (b.x + 0.5) * cell, y: oy + (b.y + 0.5) * cell, hue: 120 + (i % 40), size: cell * 0.8 }));
-  for (let i = 0; i < 700; i++) parts.push({ x: rand(0, s.w), y: rand(0, s.h), hue: [120, 330, 55, 190][i % 4], size: rand(3, cell * 0.6) });
-  parts.forEach((pt) => {
-    const a = Math.atan2(pt.y - cy, pt.x - cx) + rand(-0.3, 0.3);
-    const v = rand(6, 22);
-    pt.vx = Math.cos(a) * v;
-    pt.vy = Math.sin(a) * v;
-    pt.spin = rand(-0.3, 0.3);
-    pt.rot = 0;
-  });
-  s.boom = { age: 0, cx, cy, parts, length: s.snake.body.length };
+  const cells = s.snake.body.map((b) => ({ x: ox + (b.x + 0.5) * cell, y: oy + (b.y + 0.5) * cell, size: cell * 0.8 }));
+  s.boom = makeBoom(s.w, s.h, cx, cy, cells);
   window.__snakeCrashes = (window.__snakeCrashes || 0) + 1;
   window.__snakeLastLength = s.snake.body.length;
   window.dispatchEvent(new CustomEvent("snake-crash"));
 };
 
-const drawBoom = (ctx, w, h, s, k) => {
-  const b = s.boom;
-  b.age += k;
-  const flash = Math.max(0, 1 - b.age / 10);
-  ctx.globalCompositeOperation = "source-over";
-  ctx.fillStyle = `rgba(4,10,6,${0.25 + (1 - flash) * 0.1})`;
-  ctx.fillRect(0, 0, w, h);
-  if (flash > 0) {
-    ctx.fillStyle = `rgba(255,255,240,${flash * 0.9})`;
-    ctx.fillRect(0, 0, w, h);
-    ctx.globalCompositeOperation = "lighter";
-    glow(ctx, b.cx, b.cy, Math.max(w, h) * (0.2 + b.age / 12), "45,100%,60%", flash);
-  }
-  ctx.globalCompositeOperation = "lighter";
-  const life = Math.max(0, 1 - b.age / 70);
-  b.parts.forEach((pt) => {
-    pt.x += pt.vx * k;
-    pt.y += pt.vy * k;
-    pt.vx *= 0.985;
-    pt.vy = pt.vy * 0.985 + 0.12 * k;
-    pt.rot += pt.spin * k;
-    ctx.save();
-    ctx.translate(pt.x, pt.y);
-    ctx.rotate(pt.rot);
-    ctx.fillStyle = `hsla(${pt.hue},100%,60%,${life})`;
-    ctx.fillRect(-pt.size / 2, -pt.size / 2, pt.size, pt.size);
-    ctx.restore();
-  });
-  if (b.age > 75) {
-    s.boom = null;
-    s.snake = newSnake(s.cols, s.rows);
-    s.food = placeFood(s);
-    s.purple = Array.from({ length: PURPLE }, () => placeFood(s));
-  }
+const runBoom = (ctx, w, h, s, k) => {
+  if (!drawBoom(ctx, w, h, s.boom, k)) return;
+  s.boom = null;
+  s.snake = newSnake(s.cols, s.rows);
+  s.food = placeFood(s);
+  s.purple = Array.from({ length: PURPLE }, () => placeFood(s));
 };
 
 const placeFood = (s) => {
@@ -119,7 +85,10 @@ const stepSnake = (s) => {
     s.nextOrange = performance.now() + orangeGap();
     window.__orangeEaten = (window.__orangeEaten || 0) + 1;
     if (humFlags.quiet) playEatSound();
-    else playScarySound();
+    else {
+      playScarySound();
+      window.dispatchEvent(new CustomEvent("scary-flash"));
+    }
   }
   const pi = s.purple.findIndex((f) => f.x === p.x && f.y === p.y);
   if (pi >= 0) {
@@ -150,12 +119,16 @@ export const snake = {
     return s;
   },
   draw(ctx, w, h, t, s, p, k) {
-    if (s.boom) { drawBoom(ctx, w, h, s, k); return; }
+    if (s.boom) { runBoom(ctx, w, h, s, k); return; }
     fade(ctx, w, h, 0.35, "4,10,6");
     s.acc += k * 0.4;
     while (s.acc >= 1 && !s.boom) { s.acc -= 1; stepSnake(s); }
     if (s.boom) return;
     window.__snakeLength = s.snake.body.length;
+    if (s.snake.body.length > snakeRecord()) {
+      localStorage.setItem(RECORD_KEY, String(s.snake.body.length));
+      window.dispatchEvent(new CustomEvent("snake-record"));
+    }
     const { cell } = s;
     const ox = (w - s.cols * cell) / 2, oy = (h - s.rows * cell) / 2;
     ctx.globalCompositeOperation = "lighter";

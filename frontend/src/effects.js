@@ -153,11 +153,11 @@ const fish = {
   init(w, h) {
     return { school: Array.from({ length: 10 }, () => makeFish(w, h, true)) };
   },
-  draw(ctx, w, h, t, s, p, k) {
+  draw(ctx, w, h, t, s, p, k, fctx = ctx) {
     fade(ctx, w, h, 0.1);
     s.school.forEach((f) => {
       moveFish(f, w, h, t, k * 1.5);
-      drawFish(ctx, f, t, 0.06 + p * 0.02);
+      drawFish(fctx, f, t, 0.06 + p * 0.02);
     });
   },
 };
@@ -176,10 +176,10 @@ const fatFish = {
     });
     return { school };
   },
-  draw(ctx, w, h, t, s, p, k) {
+  draw(ctx, w, h, t, s, p, k, fctx = ctx) {
     fade(ctx, w, h, 0.12);
     s.school = s.school.map((f) => (moveFatFish(f, w, h, t, k * 1.6) ? f : spawnFatFish(w, h)));
-    s.school.forEach((f) => drawFatFish(ctx, f, t, 0.05 + p * 0.02));
+    s.school.forEach((f) => drawFatFish(fctx, f, t, 0.05 + p * 0.02));
   },
 };
 

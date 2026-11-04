@@ -2,9 +2,10 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowUpRight, Moon, Volume2, VolumeX, Zap } from "lucide-react";
 import { WarmBreeze } from "@/WarmBreeze";
 import { ColourBloom } from "@/ColourBloom";
+import { SnakeScore, ScaryFlash } from "@/SnakeScore";
 import { ModeList } from "@/ModeList";
 import { startLullaby } from "@/lullaby";
-import { SleepFade, SleepPicker } from "@/SleepFade";
+import { SleepFade, SleepPanel } from "@/SleepFade";
 import { humFlags } from "@/humSurprise";
 import { playRandomNoise } from "@/noise";
 import { ACID_RAID_URL, INSOMNIA_HELP_URL } from "@/config";
@@ -42,6 +43,7 @@ const loadIndex = () => {
 
 export const Stage = () => {
   const canvasRef = useRef(null);
+  const fishRef = useRef(null);
   const spotifyRef = useRef(null);
   const pressureRef = useRef(0);
   const speedRef = useRef(1);
@@ -50,9 +52,12 @@ export const Stage = () => {
   const [hum, setHum] = useState(false);
   const [acidOn, setAcidOn] = useState(false);
   const [acidUnlocked, setAcidUnlocked] = useState(false);
-  const [sleepMins, setSleepMins] = useState(0);
-  const [sleepPick, setSleepPick] = useState(false);
-  const sleep = sleepMins > 0;
+  const [sleepOn, setSleepOn] = useState(false);
+  const [sleepMins, setSleepMinsRaw] = useState(() => Number(localStorage.getItem("sleep-site-fade-mins")) || 30);
+  const setSleepMins = useCallback((m) => { setSleepMinsRaw(m); localStorage.setItem("sleep-site-fade-mins", String(m)); }, []);
+  const [sleepLeft, setSleepLeft] = useState(0);
+  const [crashFx, setCrashFx] = useState({ exploding: false, crashing: false });
+  const sleep = sleepOn;
   const acidRef = useRef(false);
   acidRef.current = acidUnlocked;
   const [isFull, setIsFull] = useState(false);
@@ -68,7 +73,7 @@ export const Stage = () => {
   const [activeUri, setActiveUri] = useState(() => localStorage.getItem(URI_KEY) || SLEEP_PLAYLIST);
   const effect = EFFECTS[index];
   const secret = useSecret();
-  useCanvasEffect(canvasRef, effect, pressureRef, speedRef);
+  useCanvasEffect(canvasRef, effect, pressureRef, speedRef, fishRef);
   useHum(hum);
   useAcidSounds(acidOn);
   useMayday(effect.id === "mayday" && acidUnlocked);
@@ -87,7 +92,7 @@ export const Stage = () => {
     return () => { clearTimeout(t); ctx.removeEventListener("statechange", sync); };
   }, []);
   const startHum = () => { getAudio(); setHum(true); setHumBlocked(false); };
-  const memory = useMemory(canvasRef);
+  const memory = useMemory(canvasRef, fishRef);
   const auth = useAuth();
   const [gate, setGate] = useState(null);
   const unlocked = !!auth.user?.unlocked;
@@ -124,18 +129,17 @@ export const Stage = () => {
   }, []);
 
   useEffect(() => {
-    let quake;
+    let quake, blood;
     const onCrash = () => {
-      const el = document.querySelector('[data-testid="visualiser-stage"]');
       clearTimeout(quake);
-      el?.classList.remove("is-exploding");
-      void el?.offsetWidth;
-      el?.classList.add("is-exploding");
-      quake = setTimeout(() => el?.classList.remove("is-exploding"), 900);
+      clearTimeout(blood);
+      setCrashFx({ exploding: true, crashing: true });
+      quake = setTimeout(() => setCrashFx((c) => ({ ...c, exploding: false })), 900);
+      blood = setTimeout(() => setCrashFx({ exploding: false, crashing: false }), 3800);
       startLullaby();
     };
     window.addEventListener("snake-crash", onCrash);
-    return () => { clearTimeout(quake); window.removeEventListener("snake-crash", onCrash); };
+    return () => { clearTimeout(quake); clearTimeout(blood); window.removeEventListener("snake-crash", onCrash); };
   }, []);
   useEffect(() => { rave.on = secret.raving; }, [secret.raving]);
   useEffect(() => {
@@ -209,7 +213,7 @@ export const Stage = () => {
     };
   }, [next]);
 
-  const cls = ["stage", "dark", idle && "is-idle", secret.raving && "is-raving"].filter(Boolean).join(" ");
+  const cls = ["stage", "dark", idle && "is-idle", secret.raving && "is-raving", crashFx.exploding && "is-exploding", crashFx.crashing && "is-crashing"].filter(Boolean).join(" ");
 
   return (
     <main className={cls} data-testid="visualiser-stage">
@@ -225,7 +229,11 @@ export const Stage = () => {
       <SecretGate state={gate} user={auth.user} onOpenChange={(o) => !o && setGate(null)} />
       <WarmBreeze />
       <ColourBloom />
-      {sleep && <SleepFade mins={sleepMins} spotifyRef={spotifyRef} />}
+      <canvas ref={fishRef} className="fish-canvas" data-testid="fish-canvas" />
+      <ScaryFlash />
+      {effect.id === "snake" && <SnakeScore />}
+      {sleep && <SleepFade mins={sleepMins} spotifyRef={spotifyRef} onTick={setSleepLeft} />}
+      <SleepPanel sleep={sleep} mins={sleepMins} setMins={setSleepMins} leftMs={sleepLeft} onToggle={() => setSleepOn((s) => !s)} />
       {humBlocked && <HumStartButton onStart={startHum} />}
 
       {effect.id === "afx" && (
@@ -247,10 +255,9 @@ export const Stage = () => {
       <footer className="hud hud-bottom">
         <h1 className="label-name title-main" data-testid="main-title" {...triggers.titleProps}>sleep site</h1>
         <div className="bottom-right">
-          {sleepPick && !sleep && <SleepPicker onPick={(m) => { setSleepMins(m); setSleepPick(false); }} onCancel={() => setSleepPick(false)} />}
           <div className="bottom-chips">
-            <AudioToggle on={sleep} onClick={() => (sleep ? setSleepMins(0) : setSleepPick((p) => !p))} testId="sleep-button"
-              ariaLabel="Sleep: no acid or loud surprises, fade to black" icon={<Moon size={14} />} label={sleep ? `sleep ${sleepMins}m` : "sleep"} />
+            <AudioToggle on={sleep} onClick={() => setSleepOn((s) => !s)} testId="sleep-button"
+              ariaLabel="Sleep: no acid or loud surprises, fade to black" icon={<Moon size={14} />} label="sleep" />
             <AudioToggle on={hum} onClick={() => setHum((h) => !h)} testId="hum-button" ariaLabel="Hum forever"
               icon={hum ? <Volume2 size={14} /> : <VolumeX size={14} />} label="hum" />
             {acidUnlocked && (

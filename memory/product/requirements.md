@@ -205,3 +205,15 @@
 
 ## Round 34 (user's words)
 - "make ping softer and rounder" (the ping in Snake mode when the snake eats a dot)
+
+## Round 35 (user's words)
+- "Scary Screen Flash: Make the screen flicker dark red when the snake eats the scary orange dot" (while SLEEP is on, the orange dot only pings, so no red flicker then either)
+- "Snake High Score: Show the snake's longest-ever length so visitors can watch for a new record" (default: each visitor's own record, saved in their browser)
+- "Rename Story Link: Change "Why I built Zepto World" to match the new sleep site name" (new text: "Why I built sleep site")
+- "Keep Fish Yellow: Keep your yellow blood-vessel fish yellow even when the rainbow colours build up"
+
+## Round 36 (user's words)
+- "make crash effect more bloodier like terminator 2" (the full-screen explosion when the snake crashes in Snake mode)
+- Asked which part of Terminator 2, the user said: "bikes along the suwer". That's the motorbike chase through the storm drain (the concrete canal), where the truck smashes down into the drain and crashes in a fireball. The crash effect should take its mood from that scene (concrete canal, smashing crash, fire, plus bloodier red), made by the site itself, without copying film footage.
+- "create a "sleep countdown" on the right side and a slider that controls how slowly the site goes to sleep"
+- Meaning: on the right side of the screen, show a "sleep countdown" of the time left until the site has fully gone to sleep (faded to black and silent). Add a slider that sets how slowly the site goes to sleep, i.e. the length of the sleep fade. The slider's range is the builder's choice, and it can replace the current 20/60 minute choice if that's simpler.

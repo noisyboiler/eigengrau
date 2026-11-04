@@ -1,0 +1,46 @@
+{
+  "summary": "Rounds 35 and 36, frontend only, tested at 1920x1080, 1920x800, 1366x768 and 390x844. (a) Scary flash, (b) snake score and record, (c) story text, (d) yellow fish under the bloom, (f) the sleep countdown and slider, and the regressions all pass. (e) The crash visuals work, but 'is-crashing' gets wiped early by React. On mobile the new sleep panel and the snake score overlap the playlists UI.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "Stage.js snake crash classes", "issue": "is-exploding and is-crashing are added with el.classList, but <main className={cls}> is React-controlled. When cls changes (idle toggling at 3s, waking the HUD, raving), React rewrites className and drops both classes. A MutationObserver run showed the crash classes at 9ms, 'stage dark is-crashing' at 921ms, then 'stage dark is-idle' at 3002ms: is-crashing went about 0.8s early, so the colour bloom came back before 3.8s. In another run (mouse move and click just before the crash), the class was already 'stage dark' at 300ms and colour-bloom opacity was 0.018, not 0.", "selector": "[data-testid=visualiser-stage]", "priority": "MEDIUM"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Mobile 390x844", "issues": [
+        "When the playlists panel is open (72px down to about 220px), the sleep panel (148-378 x 112-219, z-index 12) sits on top of it and covers the right half of the link input and the 'Sleep' playlist row. Check: elementFromPoint(260,160) returns sleep-panel.",
+        "In snake mode, the snake-score pill (top 54-95px, centred) covers the 'YOUR PLAYLISTS' tab (255-370 x 72-104) by 43x23px.",
+        "The story link shows 'My story' on mobile (.story-short), not 'Why I built sleep site'. This is fine if intended."
+      ]},
+      {"screen": "Desktop", "issues": ["None. At 1920x800 and 1366x768 there is no overlap between sleep-panel, mode-list, playlists (open and closed), title, chips, cluster and snake-score, and scrollWidth equals the viewport width. The sleep panel's centre sits about 26px above the middle of the screen (translateY(-64%)), level with the mode list. This looks intentional."]}
+    ]
+  },
+  "passed": [
+    "(a) After __spawnOrange, __orangeEaten went to 1. scary-flash appeared with flickering opacity (0.95, 0.9, 0.1...), was gone by 2.2s, and eatSounds ended with 'scary'. With SLEEP on there was no flash and eatSounds ended with 'ping'.",
+    "(b) The score shows length and record, and the record equals localStorage 'sleep-site-snake-record' (8, then 46). It shows 'new record!' while being beaten, stays at 46 after a crash (length back to 6) and after a reload, and the score is hidden in fish mode.",
+    "(c) sleep-story-button reads 'Why I built sleep site' on desktop.",
+    "(d) With __bloomScale=3000 and bloom=1 (bloom opacity 0.55), the fish-canvas pixel average was fish [172,164,81], fat-fish [208,187,74] and clouds [238,223,95]. Fish-canvas has no filter or blend mode and comes after colour-bloom in the DOM, at the same z-index of 3. Fluffy Fish still has some green, cyan and pink fish from its own palette. useMemory compositing was checked in code only (login not used).",
+    "(e) The crash draws the grey perspective canal, fireball and smoke, green and grey debris, blood drops and dripping red splats, with a red vignette (screenshots). The snake respawns at length 6-8 after about 3.5s, __lullabyOn is true, and there are no page errors.",
+    "(f) The panel is on the right. Slider range is 5-120 (aria checked), arrow keys step by 5, and Home/End go to 5:00 and 2:00:00. The value is saved in 'sleep-site-fade-mins' and survives a reload. start sleep switches the panel to 'ASLEEP IN' and the toggle to 'WAKE UP'. With scale 0.01 the countdown ran 0:16, 0:14, 0:12, 0:10 while overlay opacity rose 0.09, 0.20, 0.31, 0.42. Moving the slider from 30 to 60 mid-sleep took opacity from 0.425 to 0.445 (no jump back to bright) and set the countdown to 0:20. At the end __sleepFadeDone was true and opacity 1. wake up removed the overlay. The SLEEP chip starts and stops sleep. While sleeping and idle the countdown stays visible (opacity 1) and the slider box is hidden (opacity 0).",
+    "Regressions: hum toggles ON/OFF/ON, the PLAY MUSIC button is present, typing 'acid' shows 12 mode items and the 303 chip, sleep re-locks to 10 items, and __triggerBreeze renders a warm breeze. The only console errors were 401s from the anonymous auth check; there were no page errors."
+  ],
+  "test_report_links": [],
+  "action_items": [
+    "Track exploding and crashing in React state inside Stage (set on 'snake-crash', cleared by the timers) and add them to the cls array, instead of using classList on the React-managed className.",
+    "Mobile (max-width 640px): move the sleep panel below the playlists panel, or hide it or lower its z-index when the playlists panel is open, so it stops covering the input and playlist rows.",
+    "Mobile: move snake-score so it doesn't cover the 'YOUR PLAYLISTS' tab at 72-104px. For example, centre it at top 2rem left of the tab, or put it below 112px."
+  ],
+  "critical_code_review_comments": [
+    "Stage.js onCrash: imperative classList changes on a React-controlled className are fragile (this is the confirmed bug above).",
+    "modes.js draw(): while the snake beats its record, localStorage.setItem and the 'snake-record' event run every frame. This works, but it would be better to throttle, or only write when the length changes.",
+    "For a first-time visitor the record starts at 0, so 'new record!' shows right away on the first game.",
+    "SleepFade's unmount effect ramps master gain back to 1 even if the user had changed volume elsewhere. This is fine if the master gain is only used for sleep."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A", "frontend": "90%"},
+  "seed_data_creation": "None. Only browser localStorage was used (closed-eyes-settings, sleep-site-snake-record, sleep-site-fade-mins), in throwaway Playwright contexts.",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Use a MutationObserver on [data-testid=visualiser-stage] to check that is-crashing lasts about 3.8s even when is-idle toggles. Mobile overlap check: open .hud-playlists button, then elementFromPoint(260,160) at 390x844. Use window.__sleepFadeScale=0.01 for fast sleep fades. The slider thumb is '[data-testid=sleep-length-slider] [role=slider]'; focus it and use the arrow keys.",
+  "rca of the issue": "is-crashing: React re-renders <main> with a new className string whenever idle or raving changes, which replaces the whole class attribute and drops the classes the crash handler added. Repro: run window.__snakeCrash() about 2s after the last mouse move. Idle flips at 3s and is-crashing disappears. Fix: keep the crash flags in React state and add them to cls."
+}
