@@ -306,3 +306,6 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 ## Round 65 (Nov 2026)
 - New visitors (and unknown/acid saved modes) default to Tron; returning visitors resume.
 - New 'soggy floppy fish' mode (effects.js soggy): fluffy yellow fish, slow, droopy tilt, squash/stretch wobble, slow sinking bob; fish only here and in yellow blobby fish.
+
+## Round 66 (Nov 2026)
+- Removed 'nothing site' link; bottom-right and sleep panel layout restored to the pre-Round-63 arrangement.

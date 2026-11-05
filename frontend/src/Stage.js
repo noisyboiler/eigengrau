@@ -15,7 +15,7 @@ import { useTronHum } from "@/tronHum";
 import { VisitorCount } from "@/VisitorCount";
 import { humFlags } from "@/humSurprise";
 import { playRandomNoise } from "@/noise";
-import { ACID_RAID_URL, ACID_SITE_URL, INSOMNIA_HELP_URL, NOTHING_SITE_URL, ZI_SITE_URL } from "@/config";
+import { ACID_RAID_URL, ACID_SITE_URL, INSOMNIA_HELP_URL, ZI_SITE_URL } from "@/config";
 import { AudioCluster } from "@/AudioCluster";
 import { AudioToggle } from "@/AudioToggle";
 import { RaveModeButton } from "@/RaveModeButton";
@@ -318,7 +318,6 @@ export const Stage = () => {
               Can't sleep? NHS insomnia help <ArrowUpRight size={12} />
             </a>
           </div>
-          <a className="label-name title-main nothing-site-link" href={NOTHING_SITE_URL} target="_blank" rel="noopener noreferrer" data-testid="nothing-site-link">nothing site</a>
         </div>
       </footer>
       {acidUnlocked && <a className="acid-strip" href={ACID_RAID_URL} target="_blank" rel="noopener noreferrer" aria-label="acid raid" data-testid="acid-strip-link" />}

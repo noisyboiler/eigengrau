@@ -553,25 +553,6 @@ body, body *:not(svg):not(path) { font-family: Aptos, "Aptos Display", Figtree, 
 @keyframes vc-breathe { 0%, 100% { opacity: 0.45; } 50% { opacity: 1; } }
 .stage.is-sleeping .visitor-count { opacity: 0; }
 .stage.is-dream .vignette, .stage.is-dream .grain, .stage.is-dream .colour-bloom, .stage.is-dream .warm-breeze, .stage.is-dream .drone-shade { display: none; }
-.nothing-site-link { margin: 0; color: var(--sh-pearl); text-decoration: none; cursor: pointer; white-space: nowrap; pointer-events: auto;
-  transition: opacity 0.8s ease, color 0.25s ease, text-shadow 0.25s ease; animation-fill-mode: backwards; }
-.nothing-site-link:hover { color: var(--sh-gold); text-shadow: 0 0 28px rgba(255,231,163,0.45); }
-.stage.is-idle .nothing-site-link { opacity: 0; pointer-events: none; }
-.stage.is-sleeping .nothing-site-link { opacity: 0; pointer-events: none; transition: opacity 2.5s ease; }
-@media (min-width: 641px) {
-  .hud-bottom { bottom: 1.5rem; }
-  .bottom-right { gap: 0.5rem; }
-  .nothing-site-link { margin-bottom: 8px; }
-}
-@media (max-width: 640px) {
-  :root { --corner: 2.15rem; }
-  .title-main { font-size: var(--corner); }
-  .hud-bottom { position: absolute; }
-  .nothing-site-link { position: absolute; top: 8px; right: 0; }
-}
-@media (min-width: 641px) and (max-height: 920px) {
-  .sleep-panel { top: calc(1.5rem + var(--corner) * 1.08 + 1.9rem); right: calc(2.5rem + 270px + 1.5rem); }
-}
 @media (min-width: 641px) {
   .title-stack { position: relative; }
   .visitor-count { position: absolute; top: 100%; left: 0; margin-top: -0.2rem; white-space: nowrap; }

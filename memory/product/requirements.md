@@ -389,3 +389,12 @@
 - Meaning: new visitors start on Tron mode instead of Eigengrau. Default: returning visitors still resume the last mode they used, as now.
 - "create "soggy floppy fish" mode and show fluffy yellow fish swimming"
 - Meaning: a new mode called "soggy floppy fish" with fluffy yellow fish swimming, looking soggy and floppy (limp, droopy and wobbly). This is a second fish mode, by the user's request; fish still don't appear in any other mode. For everyone, not hidden behind "acid".
+
+## Round 66 (user's words)
+- "remove "nothing site""
+- Meaning: remove the "nothing site" link (to 404.com) from the bottom right corner. The buttons, Spotify player and footer links in the bottom right can settle into the space it leaves, without overlapping anything.
+
+## Round 67 (user's words)
+- "reduce volume gradually with the sleep coundown as with the visuals"
+- Meaning: during the sleep countdown, every sound should get quieter gradually, in step with the visuals fading to black, reaching silence at 0:00. Check that every site sound follows this, including the louder dark ambient drone, the hum, the 303, Tron hum, Mayday and the lullaby.
+- Spotify: its player doesn't let the site change its volume, so today it plays at full volume and then stops at the end. Pending: the user's choice of how to handle Spotify.
