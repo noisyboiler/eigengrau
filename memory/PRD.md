@@ -313,3 +313,18 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 ## Round 67 (Nov 2026)
 - Sleep countdown: all site sound runs through master 'out' gain, linear to 0 at 0:00 in step with visuals; end lullaby now starts at the current faded level and only fades.
 - Spotify embed has no volume API, so 10 min before end a soft site cover sound (brown noise + low pad, sleepHandover.js) swells in, Spotify pauses under it, then the cover fades to silence at 0:00. Waking stops the cover and resumes Spotify if sleep paused it.
+
+## Round 68 (Nov 2026)
+- New 'circuit board' mode (circuit.js): Tron-like look-ahead traces, ~2x faster, brighter glow, PCB background with chips/vias, solder pads at turns; fade-out derez; for everyone.
+- Root colour choice 'classic': green board, gold/copper traces, bright white/cream signals racing along them.
+- Entering circuit board mode switches Spotify to Boards of Canada (spotify:artist:2VAvhf61GgLYmC6C8anyX1); music keeps playing after leaving until another playlist is picked.
+
+## Round 69 (Nov 2026)
+- Removed soggy floppy fish (saved -> Tron). Birdsong mode renamed 'Bats' (id birdsong kept): glowing bats flitting, faster when bird ON; dawn birds unchanged.
+- Circuit board BoC switch now waits for Spotify ready (AudioCluster onReady).
+
+## Round 69 (Sep 2026) - DONE
+- Removed "soggy floppy fish" mode; saved soggy falls back to Tron. Circuit board waits for Spotify readiness before loading Boards of Canada. Tested iteration_65 (100%).
+
+## Round 70 (Sep 2026) - DONE
+- Added "silent blip" mode (id: milkyway, frontend/src/milkyway.js): slowly drifting Milky Way band, galactic haze, dust lanes, softly twinkling stars. Available to everyone, no sound changes, no flashing. Tested iteration_66 (100%).

@@ -47,7 +47,7 @@ const useMusicOnEntry = (controllerRef, ready) => {
   }, [ready, controllerRef]);
 };
 
-export const AudioCluster = ({ controllerRef, initialUri, onWake }) => {
+export const AudioCluster = ({ controllerRef, initialUri, onWake, onReady }) => {
   const [playing, setPlaying] = useState(false);
   const [ready, setReady] = useState(false);
   const [uri, setUri] = useState(null);
@@ -62,6 +62,7 @@ export const AudioCluster = ({ controllerRef, initialUri, onWake }) => {
     try { controllerRef.current?.togglePlay(); } catch { /* not ready */ }
   };
   useMusicOnEntry(controllerRef, ready);
+  useEffect(() => { if (ready) onReady?.(); }, [ready, onReady]);
 
   return (
     <div className="audio-cluster" data-testid="audio-cluster" onPointerEnter={onWake}>

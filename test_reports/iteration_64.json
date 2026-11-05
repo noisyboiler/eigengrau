@@ -1,0 +1,28 @@
+{
+  "summary": "Round 68: circuit board mode -> Boards of Canada Spotify switch. Tested via Playwright with stubbed window.SpotifyIframeAPI (init script capturing createController/loadUri/play). All requested flows pass: entering circuit (MODE cycle from Tron and mode-list click) calls loadUri('spotify:artist:2VAvhf61GgLYmC6C8anyX1') then play() ~900ms later; window.__circuitMusic increments; localStorage closed-eyes-active-uri = BoC URI; closed-eyes-settings effectId=circuit. Leaving circuit (Phosphenes) -> zero further Spotify calls, BoC URI stays in localStorage. Picking the Sleep playlist afterwards -> loadUri(sleep playlist)+play, LS updated, playlist li data-active=true. Re-entering circuit switches again (counter 2). Reload with saved circuit mode: no page errors; with synchronous controller the switch happens; with async (realistic) controller it does not (controller not ready at mount) – matches the stated 'if controller ready' expectation. Only console errors: known 401s.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [
+      {"flow": "Returning visitor with saved mode=circuit but a different saved URI (e.g. picked a playlist while in circuit, then reloaded)", "issue": "Circuit effect runs on mount before the Spotify controller exists, playUri() returns early (spotifyRef null) so Boards of Canada is not loaded; it is never retried when the controller becomes ready. Accepted per brief ('if controller ready') but worth noting.", "affected_selectors": ["[data-testid=spotify-embed]"]}
+    ],
+    "design_issues": []
+  },
+  "test_report_links": [],
+  "action_items": [
+    "Optional: window.__circuitMusic is incremented even when playUri() no-ops (controller not ready) – increment only on a real switch, or have playUri return a boolean.",
+    "Optional: if a returning visitor should hear BoC in circuit mode, re-trigger the switch on the controller 'ready' event when effect.id==='circuit' (or pass BoC as initialUri when saved mode is circuit).",
+    "Optional/UX: while BoC is playing, no PlaylistPanel item is shown as active (BoC artist is not in the list) – fine, but a 'now playing: Boards of Canada' hint could help."
+  ],
+  "critical_code_review_comments": [
+    "Stage.js playUri: setActiveUri/localStorage only updated when controller exists – consistent, OK.",
+    "Circuit effect deps [effect.id] correctly avoids re-triggering on unrelated rerenders; leaving circuit does not touch music – matches default spec.",
+    "StrictMode in dev double-runs mount effects (counter=2 on reload, two createController calls) – dev-only, not a prod bug."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A", "frontend": "100%"},
+  "seed_data_creation": "none (localStorage only)",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Stub Spotify with add_init_script defining window.SpotifyIframeAPI via Object.defineProperty getter (so SpotifyPlayer.loadApi uses it); push calls into window.__calls. LS keys: closed-eyes-settings ({effectId}), closed-eyes-active-uri. Sleep playlist testid: playlist-item-37i9dQZF1DWZd79rJ6a7lp. Mode order: ... tron, circuit, mayday(acid)."
+}

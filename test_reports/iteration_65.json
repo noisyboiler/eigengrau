@@ -1,0 +1,16 @@
+{
+  "summary": "Round 69 frontend-only test. (1) 'soggy floppy fish' removed: not in mode list (11 items: eigengrau, phosphenes, kaleidoscope, afterglow, dream 'yellow blobby fish', microdot, snake, worm, birdsong 'Bats', tron, circuit), MODE cycle of 13 presses never hits soggy, no 'soggy'/'floppy' in DOM; saved {effectId:'soggy'} -> reload starts on tron. (2) mode-list-item-birdsong label 'Bats'; canvas shows lavender/white bat silhouettes with scalloped wing trailing edges + ears on a dark night sky; __batsFrames increments; with stubbed controller playback_update isPaused:false -> __birdsFlying true, bats flap and streak (motion trails); paused -> false, slow gliding. Bird button label still 'bird'. (3) Dawn after sleep on->off: dawn-bird-chorus canvas present, __dawnBirds=14, __dawnChirps=25. (4) Circuit fix: with async stubbed SpotifyIframeAPI (controller cb after 300ms, 'ready' after 2.5s), saved mode circuit + saved Sleep playlist URI: no calls before ready; after ready loadUri('spotify:artist:2VAvhf61GgLYmC6C8anyX1') then play(); __circuitMusic=1 exactly. Leaving circuit -> no loadUri; re-entering -> loadUri BoC + play, __circuitMusic=2. With the real Spotify embed, cycling into circuit showed Boards of Canada playing. (5) Fish draws (__zipMouths/__bubblyLips deltas) only non-zero in 'dream'. Only console errors were the known 401s.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {"ui_bugs": [], "integration_issues": [], "design_issues": []},
+  "test_report_links": [],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "Stage.js spotifyReady is never reset to false when SpotifyPlayer remounts or is destroyed (AudioCluster only calls onReady when ready is true). Low impact right now because SpotifyPlayer effect deps are stable."
+  ],
+  "updated_files": ["/app/test_reports/iteration_65.json"],
+  "success_rate": {"backend": "N/A (skipped)", "frontend": "100%"},
+  "seed_data_creation": "none",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Stub Spotify with page.add_init_script that defines window.SpotifyIframeAPI via Object.defineProperty getter. Make createController call back asynchronously and record loadUri/play calls. Use ctrl.emit('playback_update',{data:{isPaused:false}}) to toggle birdFlags.on. To trigger dawn, click sleep-button on, then off. Fish detection: __zipMouths/__bubblyLips counters. Headless __batsFrames ran at about 8fps because of headless throttling, so this is not a bug."
+}

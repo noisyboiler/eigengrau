@@ -15,7 +15,7 @@ import { useTronHum } from "@/tronHum";
 import { VisitorCount } from "@/VisitorCount";
 import { humFlags } from "@/humSurprise";
 import { playRandomNoise } from "@/noise";
-import { ACID_RAID_URL, ACID_SITE_URL, INSOMNIA_HELP_URL, ZI_SITE_URL } from "@/config";
+import { ACID_RAID_URL, ACID_SITE_URL, BOARDS_OF_CANADA_URI, INSOMNIA_HELP_URL, ZI_SITE_URL } from "@/config";
 import { AudioCluster } from "@/AudioCluster";
 import { AudioToggle } from "@/AudioToggle";
 import { RaveModeButton } from "@/RaveModeButton";
@@ -205,6 +205,16 @@ export const Stage = () => {
     } catch { /* controller not ready */ }
   };
 
+  const playUriRef = useRef(playUri);
+  playUriRef.current = playUri;
+  const [spotifyReady, setSpotifyReady] = useState(false);
+  const onSpotifyReady = useCallback(() => setSpotifyReady(true), []);
+  useEffect(() => {
+    if (effect.id !== "circuit" || !spotifyReady) return;
+    playUriRef.current(BOARDS_OF_CANADA_URI);
+    window.__circuitMusic = (window.__circuitMusic || 0) + 1;
+  }, [effect.id, spotifyReady]);
+
   useEffect(() => {
     let timer;
     const wake = () => {
@@ -306,7 +316,7 @@ export const Stage = () => {
             )}
             <RaveModeButton onClick={next} />
           </div>
-          <AudioCluster controllerRef={spotifyRef} initialUri={activeUri} onWake={() => setIdle(false)} />
+          <AudioCluster controllerRef={spotifyRef} initialUri={activeUri} onWake={() => setIdle(false)} onReady={onSpotifyReady} />
           <div className="footer-links">
             <SleepStory onClose={() => !sleep && playRandomNoise()} />
             {acidUnlocked && (

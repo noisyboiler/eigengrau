@@ -399,3 +399,21 @@
 - Meaning: during the sleep countdown, every sound should get quieter gradually, in step with the visuals fading to black, reaching silence at 0:00. Check that every site sound follows this, including the louder dark ambient drone, the hum, the 303, Tron hum, Mayday and the lullaby.
 - Spotify: its player doesn't let the site change its volume, so today it plays at full volume and then stops at the end. User's answer: "fade spotify", and if it has to stop, "In the last 10 minutes".
 - Approach: first check whether the Spotify player offers any way for the site to lower its volume. If it does, fade Spotify gradually with the countdown. If not (a true fade would need a Spotify developer account and visitors logging in with Spotify Premium, which the user chose not to set up), then 10 minutes before the end, smoothly hand over: the site's own soft sound swells in gently to cover the change, Spotify pauses, and the site's sound then fades to silence at 0:00. Tell me which approach was possible.
+
+## Round 68 (user's words)
+- "create a "circuit board" mode that is similar to "tron" but faster and brighter"
+- Meaning: a new mode called "circuit board", similar to Tron mode but faster and brighter, with a circuit board look. For everyone, not hidden behind "acid". It follows the site-wide limit of no more than 3 flashes a second.
+- Colours, user's answer: "classic", meaning a classic green circuit board with gold/copper traces, and bright signals racing along them.
+- "change spotify search on "circuit board" to "boards of cananda""
+- Meaning: when circuit board mode is switched on, the Spotify player switches to Boards of Canada music (their Spotify artist page or a Boards of Canada playlist; builder's choice). Default: the music carries on when the visitor leaves circuit board mode, until they pick another playlist.
+
+## Round 69 (user's words)
+- "remov "soggy floppy fish""
+- Meaning: remove the "soggy floppy fish" mode completely (from the mode list and the MODE cycle). Anyone who had it saved as their last mode starts on Tron. Fish now only appear in "yellow blobby fish".
+- "change birddsong to bats"
+- Meaning: the Birdsong mode becomes a bats mode, renamed "Bats": soft glowing bats flitting across the night sky instead of birds. Like the birds, they fly faster while the bird button is ON. Default: the dawn birdsong sound and the birds flying in at dawn stay as birds, and the bird button keeps its name, unless the user says otherwise.
+- Fix carried over from Round 68: if a returning visitor's saved mode is circuit board, the page sometimes opens before the Spotify player is ready, so Boards of Canada isn't loaded. Wait for the player to be ready, then switch to Boards of Canada.
+
+## Round 70 (user's words)
+- "add "silent blip" mode with milky way visuals"
+- Meaning: a new mode called "silent blip" showing the Milky Way: a soft band of stars and glowing galactic haze across a dark night sky, drifting slowly. For everyone, not hidden behind "acid". Default: it doesn't change any sounds, unless the user says otherwise. It follows the site-wide limit of no more than 3 flashes a second.
