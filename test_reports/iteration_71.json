@@ -1,0 +1,22 @@
+{
+  "summary": "Round 74 retest (frontend only). Fix 1 (mobile stop-button placement) PASS, Fix 2 (Escape as first gesture must not trigger music-on-entry play) PASS, desktop stop/resume regression PASS.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Mobile 390x844 HUD top", "issues": ["Only ~5.5px vertical gap between fullscreen-link bottom (44.5px) and safety-stop-button top (50px); they don't overlap but sit close together. Optional: top:54px for a little more room."]}
+    ]
+  },
+  "test_report_links": [],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "useMusicOnEntry: Escape and audioStop.on guards are correct. A click on the stop button as the first gesture sets done=true, so music-on-entry is skipped for good after a resume via the button. This is probably intended, but note that Escape-first keeps music-on-entry pending while button-first cancels it."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A", "frontend": "100%"},
+  "seed_data_creation": "none",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Mobile 390x844: safety-stop at top:50px, rect x158-231 y50-76. No overlap with fullscreen-link (y29.6-44.5), acid-site-link, zi-site-link or playlist-panel-toggle (y72+, x254+). elementFromPoint at the fullscreen-link centre returns the link while the HUD is awake. After ~5s idle the stage gets the is-idle class, the HUD goes to opacity 0 with pointer-events none, and the hit returns the canvas. That is by design, so wake the HUD with mouse.move before hit-testing. Spotify stub: defineProperty SpotifyIframeAPI with createController(cb) then emit 'ready'; play() is recorded as 'play@'+__safetyStopped. The initial mount play() call (1) is expected. Escape adds no play; Escape to resume adds no play; the next pointerdown adds exactly one 'play@false'; later pointerdowns add nothing. Desktop: top 14px, centred (cx 960); clicking shows safety-stop-screen with __safetyStopped true and the label 'resume'; clicking again clears it."
+}

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowUpRight, AudioWaveform, Moon, Volume2, VolumeX, Zap } from "lucide-react";
-import { WarmBreeze } from "@/WarmBreeze";
 import { ColourBloom } from "@/ColourBloom";
+import { SafetyStop, useSafetyStop } from "@/SafetyStop";
 import { SnakeScore, ScaryFlash } from "@/SnakeScore";
 import { ModeList } from "@/ModeList";
 import { startLullaby } from "@/lullaby";
@@ -97,7 +97,10 @@ export const Stage = () => {
   const [activeUri, setActiveUri] = useState(() => localStorage.getItem(URI_KEY) || SLEEP_PLAYLIST);
   const effect = EFFECTS[index];
   const secret = useSecret();
-  useCanvasEffect(canvasRef, effect, pressureRef, speedRef, fishRef);
+  const safety = useSafetyStop(spotifyRef);
+  const stoppedRef = useRef(false);
+  stoppedRef.current = safety.stopped;
+  useCanvasEffect(canvasRef, effect, pressureRef, speedRef, fishRef, stoppedRef);
   useHum(hum);
   useAcidSounds(acidOn);
   useMayday(effect.id === "mayday" && acidUnlocked);
@@ -251,7 +254,7 @@ export const Stage = () => {
     };
   }, [next]);
 
-  const cls = ["stage", "dark", effect.id === "dream" && "is-dream", idle && "is-idle", sleep && "is-sleeping", secret.raving && "is-raving", crashFx.exploding && "is-exploding", crashFx.crashing && "is-crashing"].filter(Boolean).join(" ");
+  const cls = ["stage", "dark", effect.id === "dream" && "is-dream", idle && "is-idle", sleep && "is-sleeping", secret.raving && "is-raving", crashFx.exploding && "is-exploding", crashFx.crashing && "is-crashing", safety.stopped && "is-stopped"].filter(Boolean).join(" ");
 
   return (
     <main className={cls} data-testid="visualiser-stage">
@@ -265,7 +268,6 @@ export const Stage = () => {
         <div className="memory-indicator" data-testid="memory-indicator"><span className="rec-dot" /> {memory.left}</div>
       )}
       <SecretGate state={gate} user={auth.user} onOpenChange={(o) => !o && setGate(null)} />
-      <WarmBreeze />
       <ColourBloom />
       <canvas ref={fishRef} className="fish-canvas" data-testid="fish-canvas" />
       <DroneShade />
@@ -329,6 +331,7 @@ export const Stage = () => {
           </div>
         </div>
       </footer>
+      <SafetyStop stopped={safety.stopped} onToggle={safety.toggle} />
       {acidUnlocked && <a className="acid-strip" href={ACID_RAID_URL} target="_blank" rel="noopener noreferrer" aria-label="acid raid" data-testid="acid-strip-link" />}
     </main>
   );

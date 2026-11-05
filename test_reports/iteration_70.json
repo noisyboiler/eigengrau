@@ -1,0 +1,28 @@
+{
+  "summary": "Round 74 frontend-only test (safety STOP button, removal of drifting clouds). Mostly PASS; found two issues. PASS on desktop 1920x1080: safety-stop-button sits top-centre (x=924, y=14), labelled STOP, with an aria-label that mentions Esc. After more than 4s idle the stage gets is-idle and all .hud elements go to opacity 0, while the stop button stays at opacity 0.7, visible and clickable. Clicking it sets __safetyStopped=true. safety-stop-screen (z-index 9998, #050508) covers the page; elementFromPoint at the centre returns the overlay. The label becomes RESUME, the canvas hash is identical over 2s, and Spotify pause() is called while playing. With hum on, the shared AudioContext goes running -> suspended. While stopped, nothing restarted over about 5s: a visibilitychange event, page clicks and a forced ctx.resume() were all re-suspended, and Spotify stayed paused. Clicking the stop button as the first gesture does not trigger music-on-entry play. Resume removes the overlay, sets __safetyStopped=false, the canvas animates again and the AudioContext is running. resume() is called only when Spotify was playing at stop time (not called when it was not playing). Escape toggles stop/resume. Escape with the sleep-story dialog open stops and also closes the dialog. No warm-breeze element, window.__triggerBreeze is undefined, no .colour-bloom element, and --bloom is still set (0.026). Donnie darko shows sky, moon, falling engine and a countdown that ticks (28:06:42:07 -> :09) with no drifting cloud layer. Regression: beat, hum and sleep toggles work. No console errors except the known 401s and a Spotify oEmbed CORS error caused by my stub's fake URI. ISSUES: (1) On mobile 390x844 the stop button (y 14-40) covers the 'Full screen' link (158,30, 74x15); elementFromPoint at the link's centre returns safety-stop-button, so the link cannot be tapped. It also sits right on top of the 'acid site' / 'zi site' title row. (2) If Spotify autoplay was blocked and the user's FIRST gesture is pressing Escape to stop, useMusicOnEntry's keydown capture handler still calls controller.play() during the stop (recorded 'play@true'). Music can then play for up to about 500ms until the SafetyStop interval pauses it.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "SafetyStop (mobile <=640px)", "issue": "The stop button at top:14px centre overlaps and blocks the fullscreen-link (top ~30px, centred). The link cannot be tapped on mobile.", "selector": "[data-testid='safety-stop-button'], [data-testid='fullscreen-link']", "priority": "MEDIUM"}
+    ],
+    "integration_issues": [
+      {"flow": "Escape as first user gesture while Spotify autoplay was blocked", "issue": "The AudioCluster useMusicOnEntry onGesture handler (keydown, capture) runs on the same Escape that starts the safety stop and calls controller.play() during the stop. The SafetyStop 500ms interval pauses it again, but a short burst of music can be heard. This breaks the instant and safe promise.", "affected_selectors": ["[data-testid='safety-stop-button']"]}
+    ],
+    "design_issues": []
+  },
+  "test_report_links": [],
+  "action_items": [
+    "AudioCluster.js useMusicOnEntry onGesture: return early (set done.current=true) when e.key === 'Escape' or audioStop.on is true, and in play() skip if audioStop.on.",
+    "Mobile CSS: move .safety-stop so it does not cover fullscreen-link. Options: a bottom/top corner on mobile, or push .fs-link / the hud-top row down. Make sure the fullscreen link can be tapped at 390x844."
+  ],
+  "critical_code_review_comments": [
+    "SafetyStop's Escape listener runs on window in the capture phase and is not suppressed in text inputs (e.g., playlist-link-input, snake-name-input). Pressing Escape to clear or blur a field will trigger a stop. This is acceptable for safety, but worth knowing.",
+    "The safety-screen is fully opaque (#050508), so DOM animations under it do not matter; is-stopped also pauses CSS animations. Good."
+  ],
+  "updated_files": ["/app/test_reports/iteration_70.json"],
+  "success_rate": {"backend": "N/A (skipped)", "frontend": "92%"},
+  "seed_data_creation": "none",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "To inspect the AudioContext, wrap window.AudioContext in an init script and push instances to window.__ctxs. Use the Spotify stub from iteration_69, plus window.__blockPlay to simulate blocked autoplay. Record play calls as 'play@'+window.__safetyStopped to catch plays that happen during a stop. Canvas freeze check: hash getImageData of the first canvas."
+}

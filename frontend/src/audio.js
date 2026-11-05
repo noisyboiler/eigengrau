@@ -1,4 +1,5 @@
 let shared = null;
+export const audioStop = { on: false };
 
 export const getAudio = () => {
   if (!shared) {
@@ -7,11 +8,11 @@ export const getAudio = () => {
     out.connect(ctx.destination);
     const rec = ctx.createMediaStreamDestination ? ctx.createMediaStreamDestination() : null;
     if (rec) out.connect(rec);
-    const keepAlive = () => ctx.state === "suspended" && ctx.resume().catch(() => {});
+    const keepAlive = () => !audioStop.on && ctx.state === "suspended" && ctx.resume().catch(() => {});
     ctx.addEventListener("statechange", keepAlive);
     document.addEventListener("visibilitychange", keepAlive);
     shared = { ctx, out, rec };
   }
-  if (shared.ctx.state === "suspended") shared.ctx.resume().catch(() => {});
+  if (!audioStop.on && shared.ctx.state === "suspended") shared.ctx.resume().catch(() => {});
   return shared;
 };

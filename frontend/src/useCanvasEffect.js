@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { createVessels, drawVessels } from "@/vessels";
 
-export const useCanvasEffect = (canvasRef, effect, pressureRef, speedRef, fishRef) => {
+export const useCanvasEffect = (canvasRef, effect, pressureRef, speedRef, fishRef, stoppedRef) => {
   useEffect(() => {
     const canvas = canvasRef.current;
     const ctx = canvas.getContext("2d");
@@ -21,6 +21,7 @@ export const useCanvasEffect = (canvasRef, effect, pressureRef, speedRef, fishRe
     const loop = (now) => {
       const dt = Math.min(0.1, (now - last) / 1000);
       last = now;
+      if (stoppedRef.current) { raf = requestAnimationFrame(loop); return; }
       p += (pressureRef.current - p) * 0.04;
       const k = 0.4 * speedRef.current * (1 + p * 1.5);
       t += dt * k;
@@ -39,5 +40,5 @@ export const useCanvasEffect = (canvasRef, effect, pressureRef, speedRef, fishRe
       cancelAnimationFrame(raf);
       window.removeEventListener("resize", resize);
     };
-  }, [canvasRef, effect, pressureRef, speedRef, fishRef]);
+  }, [canvasRef, effect, pressureRef, speedRef, fishRef, stoppedRef]);
 };

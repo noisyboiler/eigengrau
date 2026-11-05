@@ -431,3 +431,14 @@
   - New "star wars" mode in the spirit of the Star Wars films, e.g. a deep starfield and a hyperspace jump with stars stretching into streaks.
   - New "donnie darko" mode in the spirit of the film's dark, eerie, dreamlike mood.
   - Both are drawn by the site itself, inspired by the mood only, without copying film footage, logos, characters or music. Both are for everyone, not hidden behind "acid". Both follow the site-wide limit of no more than 3 flashes a second, and the earlier rule of no spiral or swirling visuals.
+
+## Round 73 (user's words)
+- "remove bird button as it makes no sense"
+- Meaning: remove the "bird" button. Default: Spotify is started and stopped with the Spotify player's own play/pause controls. The "NOW PLAYING" track name stays. Music on entry, the sleep countdown handover and the circuit board switch to Boards of Canada keep working without it. The dawn birds and birdsong are unrelated and stay.
+
+## Round 74 (user's words)
+- "add a button that instantly stops all music and effects for safety"
+- Meaning: a clearly labelled safety STOP button. One press instantly stops every sound (all site sounds and Spotify) and every visual effect (all motion, flashing and colour changes), leaving a still, calm dark screen. Nothing restarts by itself; pressing the button again brings things back.
+- Defaults: because it's for safety, the button stays visible even when the other controls fade away when idle, kept small and unobtrusive. The Escape key does the same thing.
+- "remove horizontal floaring clouds completly"
+- Meaning: remove every cloud-like effect that floats horizontally across the screen, everywhere on the site. Likely candidates: the warm breeze glow that drifts across the page every few minutes, the clouds drifting past in donnie darko, and the faint background haze. Keep the Phosphenes mode's light blobs unless they drift horizontally like clouds. Tell me exactly what was removed.

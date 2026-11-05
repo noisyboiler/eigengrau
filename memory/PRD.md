@@ -337,3 +337,11 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 - Added "star wars" (starwars.js): deep starfield, hyperspace jump every 17s with radial streaks, smooth ramp.
 - Added "donnie darko" (darko.js): dark cloudy moonlit sky, jet engine silhouette slowly falling behind drifting clouds, faint countdown from 28:06:42:12. Awaiting user's preferred Darko feeling (tunnels / engine / countdown).
 - Tested iteration_68 (100%).
+
+## Round 73 (Sep 2026) - DONE
+- Removed the "bird" button (AudioCluster.js). Spotify play/pause via the embed's own controls; NOW PLAYING kept; music-on-entry, sleep handover, circuit -> Boards of Canada still work. Spotify login link right-aligned. Tested iteration_69 (all flows pass; alignment issue fixed and re-checked).
+
+## Round 74 (Sep 2026) - DONE
+- Safety STOP button (SafetyStop.js): top-centre, always visible (even idle); Escape toggles. Suspends shared AudioContext (audio.js audioStop flag blocks auto-resume), pauses Spotify (re-pauses every 500ms), freezes canvas, opaque dark overlay. Resume restores and resumes Spotify only if it was playing. Music-on-entry ignores Escape/stop.
+- Removed horizontally drifting clouds: WarmBreeze (deleted), donnie darko cloud layer, colour-bloom rainbow overlay (bloom-drift). --bloom saturation var kept. Phosphenes kept.
+- Tested iteration_70 + retest iteration_71 (100%).

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 
 const FULL_MINUTES = 30;
 const KEY = "sleep-site-visit-start";
@@ -12,15 +12,12 @@ const startTime = () => {
 };
 
 export const ColourBloom = () => {
-  const [bloom, setBloom] = useState(0);
-
   useEffect(() => {
     const start = startTime();
     const tick = () => {
       const mins = ((Date.now() - start) / 60000) * (window.__bloomScale || 1);
       const b = Math.min(1, mins / FULL_MINUTES);
       const eased = 1 - (1 - b) ** 2;
-      setBloom(eased);
       window.__bloom = eased;
       document.documentElement.style.setProperty("--bloom", eased.toFixed(3));
     };
@@ -29,5 +26,5 @@ export const ColourBloom = () => {
     return () => clearInterval(id);
   }, []);
 
-  return <div className="colour-bloom" data-testid="colour-bloom" data-bloom={bloom.toFixed(2)} aria-hidden="true" />;
+  return null;
 };
