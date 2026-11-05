@@ -442,3 +442,9 @@
 - Defaults: because it's for safety, the button stays visible even when the other controls fade away when idle, kept small and unobtrusive. The Escape key does the same thing.
 - "remove horizontal floaring clouds completly"
 - Meaning: remove every cloud-like effect that floats horizontally across the screen, everywhere on the site. Likely candidates: the warm breeze glow that drifts across the page every few minutes, the clouds drifting past in donnie darko, and the faint background haze. Keep the Phosphenes mode's light blobs unless they drift horizontally like clouds. Tell me exactly what was removed.
+
+## Round 75 (user's words)
+- "flip music on every mode change"
+- User's answer: each mode has its own matching music. The user skipped who picks, so the builder picks fitting Spotify music (an artist page or playlist) for every mode, including AFX and Mayday. Circuit board keeps Boards of Canada.
+- Every mode change switches the Spotify player to that mode's music, even if the visitor had pasted their own playlist. During SLEEP, the sleep playlist and the fade take priority. Tell me which music was picked for each mode.
+- Update, user's words: "allow personal playlists for all modes". Each visitor can choose their own Spotify playlist for any mode. When they switch to that mode, their chosen playlist plays instead of the default matching music. Modes they haven't set keep the default. Saved in their browser. How visitors set it is the builder's choice (e.g. from the playlists box).

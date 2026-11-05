@@ -15,7 +15,8 @@ import { useTronHum } from "@/tronHum";
 import { VisitorCount } from "@/VisitorCount";
 import { humFlags } from "@/humSurprise";
 import { playRandomNoise } from "@/noise";
-import { ACID_RAID_URL, ACID_SITE_URL, BOARDS_OF_CANADA_URI, INSOMNIA_HELP_URL, ZI_SITE_URL } from "@/config";
+import { ACID_RAID_URL, ACID_SITE_URL, INSOMNIA_HELP_URL, ZI_SITE_URL } from "@/config";
+import { MODE_MUSIC, useModeMusic } from "@/modeMusic";
 import { AudioCluster } from "@/AudioCluster";
 import { AudioToggle } from "@/AudioToggle";
 import { RaveModeButton } from "@/RaveModeButton";
@@ -211,11 +212,16 @@ export const Stage = () => {
   playUriRef.current = playUri;
   const [spotifyReady, setSpotifyReady] = useState(false);
   const onSpotifyReady = useCallback(() => setSpotifyReady(true), []);
+  const modeMusic = useModeMusic();
+  const modeUri = modeMusic.mine[effect.id] || MODE_MUSIC[effect.id]?.uri;
+  const sleepRef = useRef(sleep);
+  sleepRef.current = sleep;
   useEffect(() => {
-    if (effect.id !== "circuit" || !spotifyReady) return;
-    playUriRef.current(BOARDS_OF_CANADA_URI);
-    window.__circuitMusic = (window.__circuitMusic || 0) + 1;
-  }, [effect.id, spotifyReady]);
+    if (!spotifyReady || sleepRef.current || !modeUri) return;
+    playUriRef.current(modeUri);
+    window.__modeMusic = `${effect.id}|${modeUri}`;
+    if (effect.id === "circuit") window.__circuitMusic = (window.__circuitMusic || 0) + 1;
+  }, [effect.id, spotifyReady, modeUri]);
 
   useEffect(() => {
     let timer;
@@ -294,7 +300,8 @@ export const Stage = () => {
       </header>
 
       <div className="hud hud-playlists">
-        <PlaylistPanel activeUri={activeUri} onPlay={playUri} />
+        <PlaylistPanel activeUri={activeUri} onPlay={playUri} modeId={effect.id} modeName={effect.name}
+          pinned={modeMusic.mine[effect.id]} onPin={(uri) => modeMusic.pin(effect.id, uri)} />
       </div>
       <ModeList activeId={effect.id} showAcid={acidUnlocked} onSelect={setIndex} />
 

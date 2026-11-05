@@ -345,3 +345,8 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 - Safety STOP button (SafetyStop.js): top-centre, always visible (even idle); Escape toggles. Suspends shared AudioContext (audio.js audioStop flag blocks auto-resume), pauses Spotify (re-pauses every 500ms), freezes canvas, opaque dark overlay. Resume restores and resumes Spotify only if it was playing. Music-on-entry ignores Escape/stop.
 - Removed horizontally drifting clouds: WarmBreeze (deleted), donnie darko cloud layer, colour-bloom rainbow overlay (bloom-drift). --bloom saturation var kept. Phosphenes kept.
 - Tested iteration_70 + retest iteration_71 (100%).
+
+## Round 75 (Sep 2026) - DONE
+- Per-mode Spotify music (modeMusic.js MODE_MUSIC): every mode change loads that mode's artist page (skipped during SLEEP). Circuit keeps Boards of Canada.
+- Personal per-mode playlists: pin button on each playlist item pins it to current mode; mode-music-row shows current mode's music with reset; stored in localStorage 'closed-eyes-mode-music'.
+- Mobile: open playlist panel now sits above the mode list. Tested iteration_72 (desktop all pass; mobile overlap fixed and re-checked).

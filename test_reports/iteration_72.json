@@ -1,0 +1,28 @@
+{
+  "summary": "Round 75 frontend test of per-mode Spotify music and personal pins, using a stubbed SpotifyIframeAPI that records loadUri/play. Desktop: every requested feature works. Mobile 390x844: one layout bug. When the playlist panel is open, the mode list covers its lower part. A tap on the built-in Sleep playlist item lands on mode-list-item-phosphenes.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "PlaylistPanel on mobile (390x844)", "issue": "With the panel open, it spans y72-276 (z-index 13). The mode list spans y214-415 (z-index 26) and sits on top of it. elementFromPoint at the centre of playlist-item-37i9dQZF1DWZd79rJ6a7lp returns mode-list-item-phosphenes, so tapping the Sleep item switches the mode instead of playing Sleep. The pin button at x330 is still reachable. The new mode-music-row makes the panel about 40px taller, which makes the overlap worse. Also, before the first tap, the HumStartButton covers playlist-link-input (this was already the case).", "selector": "[data-testid=playlist-panel] vs [data-testid=mode-list]", "priority": "MEDIUM"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Mobile 390x844 with the playlist panel open", "issues": ["The playlist panel, the hum-start button and the mode list stack over each other. Options: push the mode list below the panel when it is open, or give the panel a higher z-index or a max-height with scrolling."]}
+    ]
+  },
+  "test_report_links": [],
+  "action_items": [
+    "Mobile: stop the mode list (z 26) overlapping the open playlist panel (z 13). Tapping playlist items under y214 currently hits mode items."
+  ],
+  "critical_code_review_comments": [
+    "modeMusic effect deps are [effect.id, spotifyReady, modeUri] and sleep is read through a ref. As a result, pin or unpin during SLEEP is stored but nothing loads, and ending sleep forces no switch. This matches the spec.",
+    "If a pinned pasted playlist is later removed from the list, the pin stays in closed-eyes-mode-music. The row then shows 'Yours: Your playlist' and the removed playlist keeps playing for that mode. Consider clearing pins that point to the removed URI.",
+    "playUri also writes closed-eyes-active-uri on every mode change. The embed's initialUri on reload is therefore the last mode's music, which is harmless because the ready effect loads the mode uri anyway."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A", "frontend": "95%"},
+  "seed_data_creation": "none (localStorage only, in Playwright contexts)",
+  "retest_needed": true,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Results with the stub:\n- Saved tron: nothing loads before ready. After ready: play, then load spotify:artist:4tZwfgrHOc3mvqYlEYSvVi, then play; __modeMusic='tron|spotify:artist:4tZwfgrHOc3mvqYlEYSvVi'.\n- Saved circuit, ready delayed 2.5s: nothing before ready; afterwards it loads spotify:artist:2VAvhf61GgLYmC6C8anyX1 and __circuitMusic=1.\n- All 13 visible modes and the MODE button load the right artist uri, and the row shows uppercase name / artist, e.g. 'TRON / Daft Punk'.\n- Typing 'acid' unlocks afx (Aphex Twin 6kBDZFXuLrZgHnvmPu9NsG) and mayday (Derrick May 0v6N0xV7AfHHKVcgUOjC51). Don't press Escape: it triggers the safety stop.\n- Pasting a Peaceful Piano URL works (oembed OK) and it loads; the next mode change overrides it. Pin, toggle off, reset and persistence after reload all pass.\n- Sleep: Playwright force-clicks on mode items during sleep did not register, but JS element.click() did. The mode changed (circuit, then worm, then MODE gave tron), the saved mode updated, no loadUri was called and __modeMusic stayed on circuit. After sleep ends there is no load until the next real mode change; snake then loaded Kraftwerk.\n- While safety-stopped, clicking MODE does nothing (the overlay blocks it).\n- On mobile, the real Spotify embed shows Daft Punk Top tracks.\n- The only console errors are the known 401s."
+}

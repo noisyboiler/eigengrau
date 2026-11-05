@@ -1,6 +1,7 @@
 import { useState } from "react";
-import { ListMusic, Plus, X, ChevronRight } from "lucide-react";
+import { ListMusic, Plus, X, ChevronRight, Pin, RotateCcw } from "lucide-react";
 import { SLEEP_PLAYLIST } from "@/SpotifyPlayer";
+import { MODE_MUSIC } from "@/modeMusic";
 
 const KEY = "closed-eyes-playlists";
 const DEFAULT = { uri: SLEEP_PLAYLIST, title: "Sleep", thumb: "", builtIn: true };
@@ -34,7 +35,19 @@ const load = () => {
   }
 };
 
-export const PlaylistPanel = ({ activeUri, onPlay }) => {
+const ModeMusicRow = ({ modeId, modeName, pinned, saved, onPin }) => {
+  const title = pinned ? saved.find((p) => p.uri === pinned)?.title || "Your playlist" : MODE_MUSIC[modeId]?.name || "—";
+  return (
+    <div className="pl-mode" data-testid="mode-music-row">
+      <span className="pl-mode-label">{modeName}</span>
+      <span className="pl-mode-title" data-testid="mode-music-title">{pinned ? "Yours: " : ""}{title}</span>
+      {pinned && <button className="pl-mode-reset" onClick={() => onPin(null)} aria-label="Use this mode's default music"
+        data-testid="mode-music-reset"><RotateCcw size={12} /></button>}
+    </div>
+  );
+};
+
+export const PlaylistPanel = ({ activeUri, onPlay, modeId, modeName, pinned, onPin }) => {
   const [saved, setSaved] = useState(load);
   const [text, setText] = useState("");
   const [error, setError] = useState("");
@@ -72,6 +85,7 @@ export const PlaylistPanel = ({ activeUri, onPlay }) => {
         <span><ListMusic size={14} /> Your playlists</span>
         <button className="pl-close" onClick={() => setOpen(false)} aria-label="Hide playlists" data-testid="playlist-panel-close"><ChevronRight size={16} /></button>
       </div>
+      <ModeMusicRow modeId={modeId} modeName={modeName} pinned={pinned} saved={[...saved, DEFAULT]} onPin={onPin} />
       <form className="pl-form" onSubmit={add}>
         <input value={text} onChange={(e) => setText(e.target.value)} placeholder="Paste a Spotify playlist link"
           onKeyDown={(e) => e.stopPropagation()} data-testid="playlist-link-input" />
@@ -85,6 +99,9 @@ export const PlaylistPanel = ({ activeUri, onPlay }) => {
               {p.thumb ? <img src={p.thumb} alt="" /> : <span className="pl-thumb"><ListMusic size={14} /></span>}
               <span className="pl-title">{p.title}</span>
             </button>
+            <button className="pl-pin" data-pinned={p.uri === pinned} onClick={() => onPin(p.uri === pinned ? null : p.uri)}
+              aria-label={p.uri === pinned ? `Stop using ${p.title} for ${modeName}` : `Use ${p.title} for ${modeName}`}
+              title={`Use for ${modeName}`} data-testid={`playlist-pin-${p.uri.split(":")[2]}`}><Pin size={12} /></button>
             {!p.builtIn && (
               <button className="pl-remove" onClick={() => persist(saved.filter((x) => x.uri !== p.uri))}
                 aria-label={`Remove ${p.title}`} data-testid={`playlist-remove-${p.uri.split(":")[2]}`}><X size={13} /></button>
