@@ -1,0 +1,16 @@
+{
+  "summary": "Round 71 frontend-only test of 'remove pink lips'. PASS. (1) Code review: drawFish in vessels.js now draws only body/tail/fin glows plus one white eye highlight (hsla 0,0%,100%). All mouth/lip drawing code, the counters, Stage.js mouthStyle and Dawn.js startDawnUnzip are gone. A grep for __bubblyLips, __zipMouths and __zipSmile in src finds nothing. (2) In dream mode (mode-list-item-dream is data-active=true; the list has 12 items) the fish canvas pixel scan found 0 pink pixels with alpha>60 (r>120, b>0.55r, g<0.75r), about 115k yellow pixels and some white eye-highlight pixels. Close-up screenshots show plain yellow blobs with white eye dots and no pink or dark mouth shapes. window.__bubblyLips, __zipMouths and __zipSmile stay undefined the whole time. (3) Pointer follow: with the pointer held at (1800,1000), the fish centroid moved from (1059,456) to (1352,773). (4) Dawn: turning sleep-button on and then off shows sleep-fade-overlay, then dawn-glow and dawn-bird-chorus. Pink pixels stayed at 0 during dawn, __zipSmile stayed undefined, and dawn-glow was gone about 14s later. No page errors. (5) The fish canvas is blank in all 11 other modes and all 12 modes become active. (Eigengrau first looked like it failed. That was a test artefact: the first click landed while the UI was idle-hidden. Retested after moving the mouse, it went active, saved to localStorage and left the fish canvas at 0 px.) The only console errors were the known 2x 401s.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {"ui_bugs": [], "integration_issues": [], "design_issues": []},
+  "test_report_links": [],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "Optional cleanup: the KINDS entries in vessels.js still have an unused 'mouth' property (puff, puffer, eel, angel, moon, fatty). It does nothing and could be removed."
+  ],
+  "updated_files": ["/app/test_reports/iteration_67.json"],
+  "success_rate": {"backend": "N/A (skipped)", "frontend": "100%"},
+  "seed_data_creation": "none",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "The mode list auto-hides when idle, so move the mouse to around (100,190) before clicking mode items, otherwise the first click only wakes the UI. To trigger dawn, press sleep-button twice (on, then off). To detect pink, scan the fish-canvas getImageData with alpha>60, r>120, b>0.55r, g<0.75r."
+}

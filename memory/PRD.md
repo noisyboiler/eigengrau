@@ -328,3 +328,12 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 
 ## Round 70 (Sep 2026) - DONE
 - Added "silent blip" mode (id: milkyway, frontend/src/milkyway.js): slowly drifting Milky Way band, galactic haze, dust lanes, softly twinkling stars. Available to everyone, no sound changes, no flashing. Tested iteration_66 (100%).
+
+## Round 71 (Sep 2026) - DONE
+- Removed all fish mouth/lip drawing (bubbly pink lips, zips, dawn smile) from vessels.js; Stage mouthStyle and Dawn startDawnUnzip removed. Yellow blobby fish are now plain blobs with an eye highlight. Tested iteration_67 (100%).
+
+## Round 72 (Sep 2026) - DONE
+- Removed Bats mode (birdsong effect + birdFlags); saved birdsong falls back to Tron; dawn birds/birdsong kept.
+- Added "star wars" (starwars.js): deep starfield, hyperspace jump every 17s with radial streaks, smooth ramp.
+- Added "donnie darko" (darko.js): dark cloudy moonlit sky, jet engine silhouette slowly falling behind drifting clouds, faint countdown from 28:06:42:12. Awaiting user's preferred Darko feeling (tunnels / engine / countdown).
+- Tested iteration_68 (100%).

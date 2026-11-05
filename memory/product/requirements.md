@@ -417,3 +417,17 @@
 ## Round 70 (user's words)
 - "add "silent blip" mode with milky way visuals"
 - Meaning: a new mode called "silent blip" showing the Milky Way: a soft band of stars and glowing galactic haze across a dark night sky, drifting slowly. For everyone, not hidden behind "acid". Default: it doesn't change any sounds, unless the user says otherwise. It follows the site-wide limit of no more than 3 flashes a second.
+
+## Round 71 (user's words)
+- "remove pink lips"
+- Meaning: remove the bubbly pink lips from the fish in "yellow blobby fish" (the only fish left on the site). Default: the fish have no lips or mouth at all, just plain yellow blobby fish, since the user earlier called the dark mouth "awful". The pink dawn smile goes too. Make sure no pink lips appear anywhere else on the site.
+
+## Round 72 (user's words)
+- "remove bats mode"
+- "add "star wars" mode"
+- "add "donnie darko" mode"
+- Meaning:
+  - Remove the Bats mode completely. Anyone who had it saved starts on Tron. The dawn birds and birdsong stay.
+  - New "star wars" mode in the spirit of the Star Wars films, e.g. a deep starfield and a hyperspace jump with stars stretching into streaks.
+  - New "donnie darko" mode in the spirit of the film's dark, eerie, dreamlike mood.
+  - Both are drawn by the site itself, inspired by the mood only, without copying film footage, logos, characters or music. Both are for everyone, not hidden behind "acid". Both follow the site-wide limit of no more than 3 flashes a second, and the earlier rule of no spiral or swirling visuals.

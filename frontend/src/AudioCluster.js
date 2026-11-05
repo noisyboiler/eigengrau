@@ -2,7 +2,6 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Bird } from "lucide-react";
 import { SpotifyPlayer } from "@/SpotifyPlayer";
 import { AudioToggle } from "@/AudioToggle";
-import { birdFlags } from "@/birdsong";
 
 const useTrackTitle = (uri) => {
   const [title, setTitle] = useState("");
@@ -54,7 +53,6 @@ export const AudioCluster = ({ controllerRef, initialUri, onWake, onReady }) => 
   const title = useTrackTitle(uri);
   const onPlayback = useCallback((p, playingUri) => {
     setPlaying(p);
-    birdFlags.on = p;
     if (playingUri) setUri(playingUri);
     if (controllerRef.current) controllerRef.current.__playing = p;
   }, [controllerRef]);

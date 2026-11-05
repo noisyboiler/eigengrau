@@ -3,7 +3,8 @@ import { microdot } from "@/microdot";
 import { snake, worm } from "@/modes";
 import { afx } from "@/afx";
 import { mayday } from "@/maydayMode";
-import { birdsong } from "@/birdsong";
+import { starwars } from "@/starwars";
+import { darko } from "@/darko";
 import { tron } from "@/tron";
 import { circuit } from "@/circuit";
 import { milkyway } from "@/milkyway";
@@ -167,5 +168,5 @@ const dream = {
   },
 };
 
-export const EFFECTS = [eigengrau, phosphenes, kaleidoscope, afterglow, dream, microdot, snake, worm, afx, birdsong, tron, circuit, milkyway, mayday];
+export const EFFECTS = [eigengrau, phosphenes, kaleidoscope, afterglow, dream, microdot, snake, worm, afx, tron, circuit, milkyway, starwars, darko, mayday];
 export const ACID_MODES = ["afx", "mayday"];

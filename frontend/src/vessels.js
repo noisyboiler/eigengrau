@@ -99,67 +99,6 @@ export const drawFish = (ctx, f, t, alpha) => {
     glow(ctx, fx, f.y + s * (0.9 + wag * 0.1), s * 0.55 * K.fins, `${(f.hue + 20) % 360},${f.sat}%,${f.light + 8}%`, alpha * 0.9);
   }
   glow(ctx, f.x + dir * s * 0.1, f.y - s * 0.4, s * 0.12, "0,0%,100%", alpha * 1.6);
-  const mx = f.x + dir * s * 0.62 * Math.max(1, K.r);
-  if (mouthStyle.bubbly) drawBubblyLips(ctx, mx, f.y + s * 0.05, s * K.mouth, Math.min(0.6, alpha * 4.5));
-  else drawZip(ctx, mx, f.y + s * 0.05, s * K.mouth, dir, Math.min(0.5, alpha * 3.5));
-};
-
-export const mouthStyle = { bubbly: false };
-
-const drawBubblyLips = (ctx, x, y, mr, a0) => {
-  const w = mr * 0.55, hgt = mr * 0.26, u = unzipAmount(), a = a0 * (1 - u);
-  ctx.save();
-  if (u > 0) {
-    ctx.filter = `blur(${Math.max(1, mr * 0.05).toFixed(1)}px)`;
-    ctx.lineCap = "round";
-    ctx.strokeStyle = `rgba(255,120,170,${a0 * u})`;
-    ctx.lineWidth = hgt * 1.1;
-    ctx.beginPath(); ctx.moveTo(x - w, y - hgt * 0.6); ctx.quadraticCurveTo(x, y + hgt * 2.2, x + w, y - hgt * 0.6); ctx.stroke();
-    window.__zipSmile = u;
-  }
-  ctx.globalCompositeOperation = "source-over";
-  ctx.filter = `blur(${Math.max(1, mr * 0.05).toFixed(1)}px)`;
-  [[-hgt * 0.62, 1], [hgt * 0.62, 1.12]].forEach(([dy, sc]) => {
-    const g = ctx.createRadialGradient(x - w * 0.25, y + dy - hgt * 0.3, 0, x, y + dy, w * sc);
-    g.addColorStop(0, `rgba(255,205,225,${a})`);
-    g.addColorStop(0.55, `rgba(255,110,165,${a * 0.9})`);
-    g.addColorStop(1, `rgba(190,40,100,${a * 0.5})`);
-    ctx.fillStyle = g;
-    ctx.beginPath(); ctx.ellipse(x, y + dy, w * sc, hgt * sc, 0, 0, TAU); ctx.fill();
-    ctx.fillStyle = `rgba(255,255,255,${a * 0.7})`;
-    ctx.beginPath(); ctx.ellipse(x - w * 0.3, y + dy - hgt * 0.35, w * 0.18, hgt * 0.22, -0.3, 0, TAU); ctx.fill();
-  });
-  ctx.restore();
-  window.__bubblyLips = (window.__bubblyLips || 0) + 1;
-};
-
-export const zipFlags = { dawnStart: -1e9 };
-const DAWN_MS = 12000;
-export const unzipAmount = () => {
-  const e = performance.now() - zipFlags.dawnStart;
-  if (e < 0 || e > DAWN_MS) return 0;
-  return Math.min(1, e / 3000, (DAWN_MS - e) / 3000);
-};
-export const startDawnUnzip = () => { zipFlags.dawnStart = performance.now(); window.__dawnUnzips = (window.__dawnUnzips || 0) + 1; };
-
-const drawZip = (ctx, x, y, mr, dir, a) => {
-  const half = mr * 0.5, u = unzipAmount();
-  ctx.save();
-  ctx.globalCompositeOperation = "source-over";
-  ctx.translate(x, y);
-  ctx.filter = `blur(${Math.max(1, mr * 0.05).toFixed(1)}px)`;
-  ctx.lineCap = "round";
-  ctx.strokeStyle = `rgba(40,26,10,${a * 0.45})`;
-  ctx.lineWidth = Math.max(1.5, mr * 0.1);
-  ctx.beginPath();
-  ctx.moveTo(-half, -half * 0.25 * u);
-  ctx.quadraticCurveTo(0, half * 0.9 * u, half, -half * 0.25 * u);
-  ctx.stroke();
-  ctx.fillStyle = `rgba(225,215,190,${a * 0.35 * (1 - u * 0.7)})`;
-  ctx.beginPath(); ctx.ellipse(dir * half, mr * 0.12 - half * 0.25 * u, mr * 0.06, mr * 0.12, 0, 0, TAU); ctx.fill();
-  ctx.restore();
-  window.__zipMouths = (window.__zipMouths || 0) + 1;
-  if (u > 0) window.__zipSmile = u;
 };
 
 const steer = (f, k) => {
