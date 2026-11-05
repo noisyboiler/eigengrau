@@ -44,10 +44,15 @@ export const startLullaby = ({ seconds = LENGTH, direct = false } = {}) => {
   const lp = ctx.createBiquadFilter();
   lp.type = "lowpass";
   lp.frequency.value = 1800;
-  bus.gain.setValueAtTime(0, now);
-  bus.gain.linearRampToValueAtTime(0.05, now + Math.min(6, len / 4));
-  if (direct) bus.gain.linearRampToValueAtTime(0, now + len);
-  else {
+  if (direct) {
+    const level = 0.05 * Math.min(1, Math.max(0.15, out.gain.value * 4));
+    bus.gain.setValueAtTime(0, now);
+    bus.gain.linearRampToValueAtTime(level, now + 1.5);
+    bus.gain.linearRampToValueAtTime(0, now + len);
+    window.__lullabyStartLevel = level;
+  } else {
+    bus.gain.setValueAtTime(0, now);
+    bus.gain.linearRampToValueAtTime(0.05, now + Math.min(6, len / 4));
     bus.gain.setValueAtTime(0.05, now + len - 8);
     bus.gain.linearRampToValueAtTime(0, now + len);
   }

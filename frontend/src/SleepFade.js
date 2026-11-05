@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { getAudio } from "@/audio";
 import { startLullaby, stopLullaby } from "@/lullaby";
+import { startHandover, stopHandover } from "@/sleepHandover";
 import { Slider } from "@/components/ui/slider";
 
 export const fmtLeft = (ms) => {
@@ -14,6 +15,7 @@ export const SleepFade = ({ mins, spotifyRef, onTick, onWake }) => {
   const [op, setOp] = useState(0);
   const [night, setNight] = useState(0);
   const opRef = useRef(0);
+  const pausedBySleep = useRef(false);
   const secs = mins * 60 * (window.__sleepFadeScale || 1);
 
   useEffect(() => {
@@ -27,12 +29,20 @@ export const SleepFade = ({ mins, spotifyRef, onTick, onWake }) => {
     window.__sleepFadeDone = false;
     let id;
     let lullabyStarted = false;
+    let handedOver = false;
     const tick = () => {
       const f = total ? Math.min(1, (Date.now() - start) / total) : 1;
       opRef.current = from + (1 - from) * f;
       setOp(opRef.current);
       const left = Math.max(0, end - Date.now());
       onTick(left);
+      const handoverWindow = 600000 * (window.__sleepFadeScale || 1);
+      if (!handedOver && left > 0 && left <= handoverWindow && spotifyRef.current?.__playing) {
+        handedOver = true;
+        startHandover(left / 1000, () => {
+          try { spotifyRef.current?.pause(); pausedBySleep.current = true; window.__spotifyHandedOver = true; } catch { /* nothing loaded */ }
+        });
+      }
       const nightWindow = 30000 * (window.__sleepFadeScale || 1);
       setNight(left > 0 && left <= nightWindow ? Math.sin(Math.PI * (1 - left / nightWindow)) : 0);
       const lastMinute = 60000 * (window.__sleepFadeScale || 1);
@@ -52,6 +62,8 @@ export const SleepFade = ({ mins, spotifyRef, onTick, onWake }) => {
 
   useEffect(() => () => {
     if (window.__lullabyMode === "sleep") stopLullaby();
+    stopHandover();
+    if (pausedBySleep.current) { try { spotifyRef.current?.resume(); } catch { /* nothing loaded */ } }
     const { ctx, out } = getAudio();
     const t = ctx.currentTime;
     out.gain.cancelScheduledValues(t);

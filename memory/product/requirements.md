@@ -397,4 +397,5 @@
 ## Round 67 (user's words)
 - "reduce volume gradually with the sleep coundown as with the visuals"
 - Meaning: during the sleep countdown, every sound should get quieter gradually, in step with the visuals fading to black, reaching silence at 0:00. Check that every site sound follows this, including the louder dark ambient drone, the hum, the 303, Tron hum, Mayday and the lullaby.
-- Spotify: its player doesn't let the site change its volume, so today it plays at full volume and then stops at the end. Pending: the user's choice of how to handle Spotify.
+- Spotify: its player doesn't let the site change its volume, so today it plays at full volume and then stops at the end. User's answer: "fade spotify", and if it has to stop, "In the last 10 minutes".
+- Approach: first check whether the Spotify player offers any way for the site to lower its volume. If it does, fade Spotify gradually with the countdown. If not (a true fade would need a Spotify developer account and visitors logging in with Spotify Premium, which the user chose not to set up), then 10 minutes before the end, smoothly hand over: the site's own soft sound swells in gently to cover the change, Spotify pauses, and the site's sound then fades to silence at 0:00. Tell me which approach was possible.

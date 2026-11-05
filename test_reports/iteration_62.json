@@ -1,0 +1,24 @@
+{
+  "summary": "Round 67 (sleep countdown audio fade + Spotify handover) frontend-only. Code review: all site sounds (useHum, ambientBeat, acid, tronHum, mayday, noise, Dawn, RainLayer/thunder, rainSound, eatSounds) route to getAudio().out; only sleep lullaby (direct) and sleepHandover cover go to ctx.destination, each with own linear ramp to 0. Runtime (init script __sleepFadeScale=0.02, 20-min -> 24s, createGain wrapper capturing out gain, stubbed window.SpotifyIframeAPI controller): out gain fell linearly 0.91->0.83->...->0.074->0 and out+overlayOpacity == 1.00 at every 2s sample (same curve as visuals). Handover started at 12s left (__sleepHandover set), cover bus swelled to ~0.116 then fell to 0 exactly at 0:00; pause() called and __spotifyHandedOver=true ~5s after handover start. Lullaby started in last scaled minute at level 0.0083 (=0.05*out*4, below mix). Wake after end: overlay gone, out gain back to 1.0 within 2.2s, dawn-glow rendered, 23 dawn chirps, resume() called. Wake before end during handover: cover bus -> 0, resume() called, out -> 1. Wake before handover window: no pause/resume calls, out -> 1. No page errors; only console errors are pre-existing 401s from /api/auth/me (anonymous user).",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "Minor: after a full sleep to 0:00, waking also calls spotify resume() (pausedBySleep stays true) so music restarts on wake. Probably intended as 'wake restores', but confirm with user.",
+    "Minor: window.__spotifyHandedOver / window.__sleepHandover test hooks are never reset on wake/new sleep; stale for subsequent sleeps (test-only concern).",
+    "Minor: startHandover uses len=max(8, seconds) and lullaby len=max(4, seconds); if handover/lullaby is triggered with <8s/<4s left (e.g. user presses play in the final seconds, or tiny test scales) the sound outlives 0:00 slightly. Not an issue at real scale for lullaby (60s); handover could trigger late if Spotify starts playing in the last 8s.",
+    "Sleep-length slider remains usable during sleep; changing it re-runs the fade effect (correctly continues from current opacity), behaviour fine."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A", "frontend": "100%"},
+  "seed_data_creation": "none",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Test hooks: init script sets window.__sleepFadeScale=0.02 and localStorage sleep-site-fade-mins=20 (24s sleep, handover at 12s left). Wrap AudioContext.prototype.createGain to push into window.__gains; __gains[0] is getAudio().out; handover bus = first gain created at/after window.__sleepHandover.at. Stub window.SpotifyIframeAPI={createController(host,opts,cb)} before load (loadApi uses it directly); controller play/pause/resume fire playback_update to set __playing. Force-click hum-start-button, mouse.move before clicking sleep-button; wake by clicking screen centre once overlay opacity>0.6.",
+  "rca of the issue": ""
+}

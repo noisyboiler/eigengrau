@@ -309,3 +309,7 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 
 ## Round 66 (Nov 2026)
 - Removed 'nothing site' link; bottom-right and sleep panel layout restored to the pre-Round-63 arrangement.
+
+## Round 67 (Nov 2026)
+- Sleep countdown: all site sound runs through master 'out' gain, linear to 0 at 0:00 in step with visuals; end lullaby now starts at the current faded level and only fades.
+- Spotify embed has no volume API, so 10 min before end a soft site cover sound (brown noise + low pad, sleepHandover.js) swells in, Spotify pauses under it, then the cover fades to silence at 0:00. Waking stops the cover and resumes Spotify if sleep paused it.
