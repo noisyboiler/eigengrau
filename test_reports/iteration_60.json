@@ -1,0 +1,14 @@
+{
+  "summary": "Round 65 verified on the public URL. (1) Default to Tron: with empty localStorage the active mode is Tron, and storage is written as {effectId:'tron'}. A saved 'phosphenes' resumes Phosphenes and a saved 'soggy' resumes soggy floppy fish. Unknown 'clouds' and acid 'afx' both fall back to Tron. (2) mode-list-item-soggy 'soggy floppy fish' shows without acid, directly after 'yellow blobby fish', and the MODE cycle follows the same order (dream -> soggy -> microdot). Fish-canvas pixel hues measured 40-60 (mostly 50-60). The background is rgb(6,10,12). window.__soggyFrames and window.__zipMouths both increased (18->32 and 126->224 over 2s). Fish pixels appear only in dream (26k samples) and soggy (10k). Every other mode had 0 fish pixels. Layout: 11 modes without acid and 13 with acid (EFFECTS has 13 in total; the brief's '13/15' count was off by 2). At 1280x720 the mode list bottom is 478px without acid and 534px with acid, both above the 'sleep site' title top at 616px. At 390x844 the mode list bottom is 390px against a title top of 448px, with no horizontal overflow. The only console errors are the known anonymous auth 401 resource loads, and there were no page errors.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {"ui_bugs": [], "integration_issues": [], "design_issues": []},
+  "test_report_links": [],
+  "action_items": [],
+  "critical_code_review_comments": ["The soggy squash/rotate transform is applied around drawFish with save/restore, which is correct. Soggy fish are 'puff' and 'eel' kinds, and drawVessels runs only for dream, so soggy has no extra vessels. This matches the intent."],
+  "updated_files": ["/app/test_reports/iteration_60.json"],
+  "success_rate": {"backend": "N/A", "frontend": "100%"},
+  "seed_data_creation": "none",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Round 65 verified. The default mode is Tron (loadIndex in Stage.js). EFFECTS order: eigengrau, phosphenes, kaleidoscope, afterglow, dream, soggy, microdot, snake, worm, afx*, birdsong, tron, mayday* (* = acid-only). The 401 console errors come from the anonymous auth check and are expected."
+}

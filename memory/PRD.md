@@ -298,3 +298,11 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 
 ## Round 63 (Nov 2026)
 - "nothing site" link bottom-right (same corner font) -> https://404.com/ new tab; idle/sleep hide. Bottom-right cluster stacks above it; on short desktop screens the sleep countdown sits left of the playlists box; mobile corners share 2.15rem and sleep/nothing share a row.
+
+## Round 64 (Nov 2026)
+- Heavenly Clouds mode removed (clouds.js deleted); saved 'clouds' falls back to Eigengrau.
+- Saved 'clouds' now falls back to Tron (root note for Round 64).
+
+## Round 65 (Nov 2026)
+- New visitors (and unknown/acid saved modes) default to Tron; returning visitors resume.
+- New 'soggy floppy fish' mode (effects.js soggy): fluffy yellow fish, slow, droopy tilt, squash/stretch wobble, slow sinking bob; fish only here and in yellow blobby fish.

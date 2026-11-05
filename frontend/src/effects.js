@@ -2,7 +2,6 @@ import { glow, makeFish, moveFish, drawFish } from "@/vessels";
 import { microdot } from "@/microdot";
 import { snake, worm } from "@/modes";
 import { afx } from "@/afx";
-import { clouds } from "@/clouds";
 import { mayday } from "@/maydayMode";
 import { birdsong } from "@/birdsong";
 import { tron } from "@/tron";
@@ -166,5 +165,33 @@ const dream = {
   },
 };
 
-export const EFFECTS = [eigengrau, phosphenes, kaleidoscope, afterglow, dream, microdot, snake, worm, afx, clouds, birdsong, tron, mayday];
+const soggy = {
+  id: "soggy",
+  name: "soggy floppy fish",
+  subtitle: "Fluffy yellow fish, soggy, limp and wobbly",
+  init(w, h) {
+    return { school: Array.from({ length: 7 }, () => ({ ...makeFish(w, h), kind: Math.random() < 0.5 ? "puff" : "eel", flop: Math.random() * 6.28 })) };
+  },
+  draw(ctx, w, h, t, s, p, k, fctx = ctx) {
+    ctx.globalCompositeOperation = "source-over";
+    ctx.fillStyle = "#060a0c";
+    ctx.fillRect(0, 0, w, h);
+    s.school.forEach((f) => {
+      moveFish(f, w, h, t, k * 0.55);
+      f.y += Math.sin(t * 0.7 + f.flop) * 0.35 * k + 0.08 * k;
+      if (f.y > h + 80) f.y = -60;
+      const sag = Math.sin(t * 1.3 + f.flop);
+      fctx.save();
+      fctx.translate(f.x, f.y);
+      fctx.rotate(0.22 + sag * 0.12);
+      fctx.scale(1.08 + sag * 0.07, 0.78 - sag * 0.08);
+      fctx.translate(-f.x, -f.y);
+      drawFish(fctx, f, t * 0.5, 0.06 + p * 0.02);
+      fctx.restore();
+    });
+    window.__soggyFrames = (window.__soggyFrames || 0) + 1;
+  },
+};
+
+export const EFFECTS = [eigengrau, phosphenes, kaleidoscope, afterglow, dream, soggy, microdot, snake, worm, afx, birdsong, tron, mayday];
 export const ACID_MODES = ["afx", "mayday"];

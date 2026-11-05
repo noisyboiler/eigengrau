@@ -41,11 +41,13 @@ const EFFECT_KEY = "closed-eyes-settings";
 const URI_KEY = "closed-eyes-active-uri";
 
 const loadIndex = () => {
+  const tron = EFFECTS.findIndex((e) => e.id === "tron");
   try {
     const id = JSON.parse(localStorage.getItem(EFFECT_KEY))?.effectId;
-    return ACID_MODES.includes(id) ? 0 : Math.max(0, EFFECTS.findIndex((e) => e.id === id));
+    const i = EFFECTS.findIndex((e) => e.id === id);
+    return ACID_MODES.includes(id) || i < 0 ? tron : i;
   } catch {
-    return 0;
+    return tron;
   }
 };
 

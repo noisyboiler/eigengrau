@@ -379,3 +379,13 @@
 - "add simsilar link to bottom right that links to "nothing site""
 - Meaning: a big link reading "nothing site" in the bottom right corner, in the same font and size as "sleep site", "acid site" and "zi site", so all four corners match. Like the other corner links, it opens in a new tab, fades out when the screen is idle and hides during SLEEP. It must fit with the buttons, Spotify player and footer links in the bottom right without covering them.
 - Link address from the user: "404.com", so the link opens https://404.com/ in a new tab.
+
+## Round 64 (user's words)
+- "remove the ccoud effect"
+- Meaning: remove the Heavenly Clouds mode completely (from the mode list and the MODE cycle). Anyone who had it saved as their last mode starts on Tron instead (updated: the user wants Tron as the default, see Round 65). If any other cloud-like effect appears elsewhere on the site, tell me what it is.
+
+## Round 65 (user's words)
+- "default to Tron mode"
+- Meaning: new visitors start on Tron mode instead of Eigengrau. Default: returning visitors still resume the last mode they used, as now.
+- "create "soggy floppy fish" mode and show fluffy yellow fish swimming"
+- Meaning: a new mode called "soggy floppy fish" with fluffy yellow fish swimming, looking soggy and floppy (limp, droopy and wobbly). This is a second fish mode, by the user's request; fish still don't appear in any other mode. For everyone, not hidden behind "acid".
