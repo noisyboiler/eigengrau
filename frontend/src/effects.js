@@ -23,9 +23,9 @@ const eigengrau = {
     const { c, cx } = s;
     const img = cx.createImageData(c.width, c.height);
     const d = img.data;
-    const breathe = Math.sin(t * 0.4) * 4 + p * 22;
+    const breathe = Math.sin(t * 0.4) * 1.5 + p * 8;
     for (let i = 0; i < d.length; i += 4) {
-      const v = 26 + breathe + Math.random() * 22;
+      const v = 7 + breathe + Math.random() * 9;
       d[i] = v;
       d[i + 1] = v;
       d[i + 2] = v + 3;
@@ -41,7 +41,7 @@ const eigengrau = {
     ctx.globalCompositeOperation = "lighter";
     s.sparks = s.sparks.filter((sp) => {
       sp.life -= 0.012 * k;
-      glow(ctx, sp.x, sp.y, sp.r, `${sp.hue},${50 + p * 40}%,60%`, sp.life * (0.25 + p * 0.15));
+      glow(ctx, sp.x, sp.y, sp.r, `${sp.hue},${50 + p * 40}%,60%`, sp.life * (0.1 + p * 0.06));
       return sp.life > 0;
     });
   },
@@ -52,7 +52,7 @@ const eigengrau = {
 
 const dream = {
   id: "dream",
-  name: "Dying to Sleep",
+  name: "Desperate for Sleep",
   subtitle: "Cannot sleep: dark yellow shapes mutating in the grey behind your eyelids",
   init(w, h) {
     return { bg: eigengrau.init(w, h), school: Array.from({ length: 9 }, () => makeFish(w, h)) };
@@ -66,5 +66,5 @@ const dream = {
   },
 };
 
-export const EFFECTS = [eigengrau, dream, afx, milkyway, paralysis, hypnagogic, eyelid, mayday];
+export const EFFECTS = [eigengrau, dream, afx, paralysis, hypnagogic, eyelid, mayday, milkyway];
 export const ACID_MODES = ["afx", "mayday"];

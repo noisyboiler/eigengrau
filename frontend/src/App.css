@@ -522,3 +522,4 @@ body, body *:not(svg):not(path) { font-family: Aptos, "Aptos Display", Figtree, 
 .smc-label { font-size: 0.6rem; letter-spacing: 0.18em; text-transform: uppercase; }
 .smc-time { font-size: 1.15rem; font-weight: 300; font-variant-numeric: tabular-nums; }
 @media (max-width: 640px) { .sleep-mode-countdown { top: 160px; } }
+.hud-modes li.ml-gap { margin-top: 1.4em; grid-column: 1 / -1; }

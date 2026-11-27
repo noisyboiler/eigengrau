@@ -540,3 +540,13 @@
 - Correction, user's words: "sleep counter should default to 60 minutes, not seconds, and have a slider that goes up to 3 hours. "Sleep" mode should default to 60 minutes and have an additional countdown in soft orange displayed top middle."
   - SLEEP button countdown: defaults to 60 minutes, with a slider that goes up to 3 hours.
   - Sleep mode: its countdown before all sound goes off defaults to 60 minutes, not 60 seconds. It's shown as its own extra countdown in soft orange at the top middle of the screen, clear of the STOP button. The soft train track noise still keeps going after it ends.
+
+## Round 86
+User: "replace link copy of "Sleep" to "Now Sleep" and always keep this link at the very bottom of the list"
+(The "Sleep" mode in the left mode list is renamed "Now Sleep" and must always be the last item in the list, including when hidden acid modes appear.)
+User (addition to Round 86): "put a one line gap between that and all other modes"
+(Leave a one-line gap between "Now Sleep" and the rest of the modes above it.)
+
+## Round 87
+User: "make the backgrounds of Eigengrau and Dying to Sleep much darker
+change the copy "Dying to Sleep" to "Desperate for Sleep""

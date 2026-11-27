@@ -1,0 +1,14 @@
+{
+  "summary": "Round 87 frontend test at 1920x1080. All checks passed. 1) mode-list-item-dream text is exactly 'Desperate for Sleep'. 'Dying to Sleep' does not appear anywhere in the page content (checked in both modes). 2) Mean brightness of canvas-experience after waiting 11.5s: Eigengrau 13.34/255 and Desperate for Sleep 13.37/255, down from about 37. 3) The fish-canvas in Desperate for Sleep has 67579 non-zero sampled pixels, 42309 of them yellowish, and the dark blurred yellow fish show in the screenshot. In Eigengrau the fish-canvas is empty, as expected. 4) No flashing: 30 samples 100ms apart over 3s. Eigengrau ranged 13.12-13.51 and Desperate for Sleep 13.18-13.53, with a largest step of 0.06 in both. 5) Mode order is unchanged: Eigengrau, Desperate for Sleep, Sleep Paralysis, Hypnagogic Hallucinations, Eyelid Hallucinations, Now Sleep (last). The only console errors are the known 401s.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {"ui_bugs": [], "integration_issues": [], "design_issues": []},
+  "test_report_links": [],
+  "action_items": [],
+  "critical_code_review_comments": [],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A", "frontend": "100%"},
+  "seed_data_creation": "none",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Round 87 passed. Switch modes by setting localStorage 'closed-eyes-settings' {effectId} and reloading, then wait about 11.5s for the welcome fade. Measure brightness with getImageData on canvas-experience, sampling every 97th pixel. Baseline mean is about 13.3 for eigengrau and dream."
+}

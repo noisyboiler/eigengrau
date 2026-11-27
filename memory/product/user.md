@@ -5,3 +5,5 @@
 - Goal restated: "to help people fall asleep". The live site is zeptoverse.world (123-reg).
 - App is now called Eigengrau and is live at https://eigengrau.life (DNS at GoDaddy, working). zeptoverse.world (123-reg) still points to a parking page; it could forward to eigengrau.life.
 - Style: short, direct messages; decides quickly.
+
+- "Now Sleep" is the last stop of the night: visitors try the other modes first and end in Now Sleep before sleeping.

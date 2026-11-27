@@ -395,3 +395,9 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 - Spotify removed completely: player, login link, playlists box, refresh music, now playing, sleep-panel "sleep to" playlists, sleep-fade Spotify handover, Night Rain + thunder. Deleted SpotifyPlayer.js, AudioCluster.js, PlaylistPanel.js, modeMusic.js, sleepHandover.js, RainLayer.js; dead CSS cleaned.
 - Site's Apollo-style ambient is always on (starts as soon as audio is allowed, no 60s wait); beat toggle removed. Silenced by SLEEP fade, Sleep mode countdown, safety STOP, Sleep Paralysis, Hypnagogic Hallucinations.
 - Tested iteration_85 (100%).
+
+## Round 86 (Nov 2026) - DONE
+- "Sleep" mode renamed "Now Sleep" and moved to the end of EFFECTS so it is always the last item (also after AFX/Mayday appear). One-line gap above it (li.ml-gap; full-width row on mobile grid). New modes must be inserted before milkyway. Tested iteration_86 (100%).
+
+## Round 87 (Nov 2026) - DONE
+- Eigengrau background much darker (static base 7+rand*9, reduced breathing, dimmer sparks; mean ~13/255, was ~37). "Desperate for Sleep" (renamed from "Dying to Sleep", id dream) shares it, so equally darker; fish unchanged. Tested iteration_87 (100%).

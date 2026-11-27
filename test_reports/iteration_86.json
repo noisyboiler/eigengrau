@@ -1,0 +1,14 @@
+{
+  "summary": "Round 86 frontend test. All checks passed. 1) Mode order without acid: Eigengrau, Dying to Sleep, Sleep Paralysis, Hypnagogic Hallucinations, Eyelid Hallucinations, Now Sleep. 2) After typing 'acid', AFX (3rd) and Mayday (7th) appear and Now Sleep is still last. 3) Gap above Now Sleep: on desktop 1920x800 it is 23px against 1px between other rows (rows are 27px), and the same with acid. On mobile 390x844 Now Sleep sits on its own full-width row (left 17, width 359) 25px below the 2-column grid. 4) The MODE cycle goes ... Eyelid > Now Sleep > Eigengrau (wraps). With effectId milkyway saved, the page reloads on Now Sleep with the orange 'SOUND OFF IN 59:50' countdown (rgba(255,178,120,0.78)). Train clacks keep firing after hum start (AudioBufferSource starts 11 -> 23 over 6s). 5) The mode list text has no plain 'Sleep' label. Only console errors are the known 401s.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {"ui_bugs": [], "integration_issues": [], "design_issues": []},
+  "test_report_links": [],
+  "action_items": [],
+  "critical_code_review_comments": ["ModeList uses a hardcoded id check (e.id === 'milkyway') for ml-gap. This is fine but brittle if ids change. Order is enforced only by its position in the EFFECTS array, so any new mode must be inserted before milkyway."],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A", "frontend": "100%"},
+  "seed_data_creation": "none",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Round 86 passed. Mode list li.ml-gap (milkyway / Now Sleep) has margin-top 1.4em and grid-column 1/-1. Settings key is localStorage 'closed-eyes-settings' {effectId}. Wait about 11s for the welcome fade. Patching AudioBufferSourceNode.prototype.start with an init script is a cheap way to detect train clacks."
+}
