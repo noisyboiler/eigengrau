@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { getAudio } from "@/audio";
 import { startLullaby, stopLullaby } from "@/lullaby";
-import { startHandover, stopHandover } from "@/sleepHandover";
 import { Slider } from "@/components/ui/slider";
 
 export const fmtLeft = (ms) => {
@@ -11,11 +10,10 @@ export const fmtLeft = (ms) => {
   return h ? `${h}:${mm}:${ss}` : `${mm}:${ss}`;
 };
 
-export const SleepFade = ({ mins, spotifyRef, onTick, onWake }) => {
+export const SleepFade = ({ mins, onTick, onWake }) => {
   const [op, setOp] = useState(0);
   const [night, setNight] = useState(0);
   const opRef = useRef(0);
-  const pausedBySleep = useRef(false);
   const secs = mins * 60 * (window.__sleepFadeScale || 1);
 
   useEffect(() => {
@@ -29,20 +27,12 @@ export const SleepFade = ({ mins, spotifyRef, onTick, onWake }) => {
     window.__sleepFadeDone = false;
     let id;
     let lullabyStarted = false;
-    let handedOver = false;
     const tick = () => {
       const f = total ? Math.min(1, (Date.now() - start) / total) : 1;
       opRef.current = from + (1 - from) * f;
       setOp(opRef.current);
       const left = Math.max(0, end - Date.now());
       onTick(left);
-      const handoverWindow = 600000 * (window.__sleepFadeScale || 1);
-      if (!handedOver && left > 0 && left <= handoverWindow && spotifyRef.current?.__playing) {
-        handedOver = true;
-        startHandover(left / 1000, () => {
-          try { spotifyRef.current?.pause(); pausedBySleep.current = true; window.__spotifyHandedOver = true; } catch { /* nothing loaded */ }
-        });
-      }
       const nightWindow = 30000 * (window.__sleepFadeScale || 1);
       setNight(left > 0 && left <= nightWindow ? Math.sin(Math.PI * (1 - left / nightWindow)) : 0);
       const lastMinute = 60000 * (window.__sleepFadeScale || 1);
@@ -52,18 +42,15 @@ export const SleepFade = ({ mins, spotifyRef, onTick, onWake }) => {
       }
       if (f < 1) return;
       clearInterval(id);
-      try { if (spotifyRef.current?.__playing) spotifyRef.current.pause(); } catch { /* nothing loaded */ }
       window.__sleepFadeDone = true;
     };
     tick();
     id = setInterval(tick, 500);
     return () => clearInterval(id);
-  }, [secs, spotifyRef, onTick]);
+  }, [secs, onTick]);
 
   useEffect(() => () => {
     if (window.__lullabyMode === "sleep") stopLullaby();
-    stopHandover();
-    if (pausedBySleep.current) { try { spotifyRef.current?.resume(); } catch { /* nothing loaded */ } }
     const { ctx, out } = getAudio();
     const t = ctx.currentTime;
     out.gain.cancelScheduledValues(t);
@@ -80,15 +67,7 @@ export const SleepFade = ({ mins, spotifyRef, onTick, onWake }) => {
   );
 };
 
-export const NIGHT_RAIN = "spotify:playlist:37i9dQZF1DXbcPC6Vvqudd";
-const CALM = [
-  { name: "Sleep", uri: "spotify:playlist:37i9dQZF1DWZd79rJ6a7lp" },
-  { name: "Peaceful Piano", uri: "spotify:playlist:37i9dQZF1DX4sWSpwq3LiO" },
-  { name: "Deep Sleep", uri: "spotify:playlist:37i9dQZF1DWYcDQ1hSjOpY" },
-  { name: "Night Rain", uri: NIGHT_RAIN },
-];
-
-export const SleepPanel = ({ sleep, mins, setMins, leftMs, onToggle, onPickPlaylist }) => {
+export const SleepPanel = ({ sleep, mins, setMins, leftMs, onToggle }) => {
   const [open, setOpen] = useState(false);
   const ref = useRef(null);
   useEffect(() => {
@@ -103,19 +82,9 @@ export const SleepPanel = ({ sleep, mins, setMins, leftMs, onToggle, onPickPlayl
     <button className="spn-time" onClick={() => setOpen((o) => !o)} aria-expanded={open} data-testid="sleep-countdown">{fmtLeft(sleep ? leftMs : mins * 60000)}</button>
     <div className="spn-controls">
       <span className="spn-sub">fade over <b data-testid="sleep-length-value">{mins}</b> min</span>
-      <Slider className="spn-slider" min={5} max={120} step={5} value={[mins]} onValueChange={([v]) => setMins(v)}
+      <Slider className="spn-slider" min={5} max={180} step={5} value={[mins]} onValueChange={([v]) => setMins(v)}
         aria-label="How slowly the site goes to sleep" data-testid="sleep-length-slider" />
-      <div className="spn-scale"><span>5m</span><span>2h</span></div>
-      {!sleep && (
-        <div className="spn-playlists" data-testid="sleep-playlist-picker">
-          <span className="spn-sub">sleep to</span>
-          {CALM.map((p) => (
-            <button key={p.uri} className="spn-pl" onClick={() => onPickPlaylist(p.uri)} data-testid={`sleep-playlist-${p.name.toLowerCase().replace(/\s+/g, "-")}`}>
-              {p.name}
-            </button>
-          ))}
-        </div>
-      )}
+      <div className="spn-scale"><span>5m</span><span>3h</span></div>
       <button className="spn-btn" onClick={onToggle} data-testid="sleep-panel-toggle">{sleep ? "wake up" : "start sleep"}</button>
     </div>
   </aside>

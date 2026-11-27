@@ -1,0 +1,21 @@
+{
+  "summary": "Round 83 follow-up (music stops in Hypnagogic mode), frontend only, tested in Playwright at 1920x1080 with a stubbed Spotify controller. Stub: init script defines window.SpotifyIframeAPI, aborts **/embed/iframe-api/**, and logs play/pause/resume/loadUri to window.__calls. All 6 requested checks passed. (1) Spotify was playing after the first gesture (calls ['play']). Entering hypnagogic added 'pause' and __playing became false. Leaving to eigengrau added 'resume' and __playing became true. With music paused before entry, enter and leave made no calls at all, so no resume. (2) Going paralysis -> hypnagogic -> eigengrau: calls were ['pause'] after paralysis, still ['pause'] after hypnagogic, then ['pause','resume'] at the end. __tinnitusOn was true in paralysis and false in hypnagogic. __hypnoOn was false in paralysis and true in hypnagogic. (3) In hypnagogic, refresh-music-button was disabled, and it was enabled again after leaving. __ambientOn stayed false for 22s with beat on and __ambientDelay=1000; it was true in eigengrau before and after. Hum: no 110/55.4Hz oscillator starts after entry, and 4 started again on leaving. Acid 303: unlocked by typing 'acid' and turned on (aria-pressed true); __acidRiffs stayed 0 over 32s in hypnagogic and went to 2 in 12s in eigengrau (control). Noises and bangs still played after the AudioContext was running: buzz, creak and rush were heard and __hypnoBangs went 0->1. (4) Fresh load with hypnagogic saved: clicking hum-start-button, then clicking the page, then typing gave __calls=[] and __musicAutoTried undefined, so no play(). (5) Flashes: centre canvas brightness sampled every 50ms for 32s (640 samples, median 8, peak 149). Spikes at 1.1s, 5.1s, 12.9s and 19.95s; the smallest gap was 4.0s, well over 1s. Each __hypnoFlashes increment matched a spike exactly. The bang at 5.05s got its flash 50ms later. (6) Safety stop: AudioContext source count 43->43, bangs and flashes unchanged, canvas toDataURL identical over 20s, acid riffs unchanged. SLEEP: __hypnoOn false, stage has is-sleeping, flashes and bangs unchanged over 20s; mode came back after sleep was turned off. The only console errors were the known 401s. The 1.2s flash-gap fix could not be triggered live, because no bang landed inside a gap. Reading the code, the fix is correct: a pending bang is held until lastFlash+1200, which is always under 1500ms after the bang, so its flash fires. The compressor disconnect on cleanup is also in the code.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "UX note, not a bug: if the page first loads in hypnagogic (or paralysis), the first gesture sets useMusicOnEntry done.current=true while musicHold.on is set. So after the user leaves to a normal mode, music never auto-starts and they have to press play. This matches the spec ('first click doesn't trigger play'). Consider not marking done when musicHold.on, so entry music happens after leaving.",
+    "The Stage.js silent effect stores resumeAfter only on entry. Because 'silent' covers both paralysis and hypnagogic, switching between them does not re-run the effect, so only one pause and one resume happen (confirmed in the test)."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A", "frontend": "100%"},
+  "seed_data_creation": "none",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Clicks: the HUD goes idle (is-idle), and the canvas then blocks Playwright clicks. Click mode items via JS: document.querySelector('[data-testid=mode-list-item-X]').click(). Spotify stub via init script: window.SpotifyIframeAPI.createController that logs calls into window.__calls and sends playback_update({isPaused}) so that __playing is set; expose it as window.__ctl. Instrument OscillatorNode.prototype.start to spot the hum (110/55.4Hz). __acidRiffs counts 303 riffs; type 'acid' to unlock and stub window.open. Set window.__ambientDelay=1000 so the beat starts after 1s."
+}

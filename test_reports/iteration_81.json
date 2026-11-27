@@ -1,0 +1,18 @@
+{
+  "summary": "Round 83 'Hypnagogic Hallucinations' mode: frontend-only testing, done in Playwright with a stubbed Spotify. All 7 requested checks passed. The mode is in the list without acid, as the 5th item after eigengrau, dream, milkyway and paralysis. MODE cycle includes it, and a saved effectId of hypnagogic reopens it after reload. Motes and ledges rise upward and lurches fire (__hypnoLurches went 1->4 in 32s). Flashes: centre canvas brightness sampled every 50ms for 32s; median 7.7, spikes peaked at 147. Spikes 5.2s and 11.85s apart (min gap 5.2s, far over 1s). Each __hypnoFlashes increment matched a spike. Bang matched a brightness spike within 200ms. Sounds: after hum-start-button, __hypnoOn was true; __hypnoNoise cycled whisper/creak/rush/name/knock; __hypnoBangs went 0->1. Spotify stub saw no loadUri, pause or resume from entering or leaving the mode. The only calls were 2 x play from the existing first-gesture music-on-entry. SLEEP: __hypnoOn=false, stage has is-sleeping, 'ASLEEP IN 29:39' countdown shown, flashes delta 0 over 20s; mode resumes after sleep off. Safety stop: canvas pixel hash identical over 20s, AudioContext source-node count (createBufferSource/createOscillator instrumented) unchanged 85->85, flash counter unchanged; after resume, counters increase again. Leaving mode sets __hypnoOn=false. Mobile 390x844: no horizontal overflow, mode list readable, counters increment. Only console errors are the known 401s.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {"ui_bugs": [], "integration_issues": [], "design_issues": []},
+  "test_report_links": [],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "hypnagogic.js: if a bang lands within 1.2s of a random flash, s.seenBang is used up and the bang plays with no flash. Rare, about 1 in 8 bangs. Optional: delay the bang flash to after the gap, or skip random flashes near a bang.",
+    "hypnoSounds.js cleanup: only bus is disconnected; the DynamicsCompressor stays connected to out, so each entry into the mode leaks one node. Disconnect comp too.",
+    "Bang peak is 0.28 burst plus 0.22 sine, summed, then through a compressor (threshold -24, ratio 6), so the real output is compressed. Fine, but there is no hard limiter if the master gain changes."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A", "frontend": "100%"},
+  "seed_data_creation": "none",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Mode testid mode-list-item-hypnagogic. Preset localStorage 'closed-eyes-settings'={effectId:'hypnagogic'} via init script. Click hum-start-button after the 10s welcome fade to start the AudioContext. Window counters: __hypnoOn, __hypnoFlashes, __hypnoBangs, __hypnoLurches, __hypnoNoise (last noise name, not a counter). Instrument AudioContext.prototype.createBufferSource/createOscillator to count sounds. Spotify stub: define window.SpotifyIframeAPI in the init script and abort **/embed/iframe-api/**. The 2 'play' calls come from the existing first-gesture music-on-entry, not this mode."
+}

@@ -3,6 +3,8 @@ import { afx } from "@/afx";
 import { mayday } from "@/maydayMode";
 import { milkyway } from "@/milkyway";
 import { paralysis } from "@/paralysis";
+import { hypnagogic } from "@/hypnagogic";
+import { eyelid } from "@/eyelid";
 
 const rand = (a, b) => a + Math.random() * (b - a);
 
@@ -64,5 +66,5 @@ const dream = {
   },
 };
 
-export const EFFECTS = [eigengrau, dream, afx, milkyway, paralysis, mayday];
+export const EFFECTS = [eigengrau, dream, afx, milkyway, paralysis, hypnagogic, eyelid, mayday];
 export const ACID_MODES = ["afx", "mayday"];

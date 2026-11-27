@@ -1,0 +1,23 @@
+{
+  "summary": "Round 84 follow-up, frontend only, Playwright with Spotify stub (init script /app/tests/eyelid_stub.js + abort **/embed/iframe-api/**) and hum OscillatorNode hook. All 6 checks PASS. (1) Eyelid cycle at 1920x1080: __eyelidType icon(1)->corridor(2)->glass(3)->face(4)->triptych(5)->doorway(6)->icon(7), repeating; change intervals 2300-2426ms (~0.42 changes/s, well under 3/s). (2) Canvas 1920x1080 matches viewport; every scene has content right up to the edges (e.g. icon left/right/top/bottom means 23/20/34/27 vs centre 38; darker scenes edges 3-10, from the vignette and dark backdrops). Drift test: two frames 1.2s apart inside the same hold differ by mean abs ~2.0-2.3/255, which is just the static noise, so there is no drift. (3) Brightness sampled ~111 times over 16s (requested every 50ms; getImageData cost made it ~145ms apart): min 5.2, max 34.1, median 15.4 out of 255, so it is dark. Largest step between samples was 8.4, and the big steps came only as smooth 3-4 step ramps across the 0.6s crossfades. No flashes. (4) Spotify calls stayed at ['play'] (from the first gesture) when entering and leaving eyelid. Active hum oscillators stayed at 2 through enter/leave, so hum/beat are not silenced. (5) Mobile 390x844 Sleep mode: sleep-mode-countdown at y160-188 x124-266. It does not overlap playlist-panel-toggle (y72-104), sleep-panel (y112-151) or safety-stop-button (y54-80), and it also clears the mode list (~y215). (6) The only console errors were the 2 known 401s.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Eyelid mode desktop", "issues": ["Minor/subjective: the page's purple/blue edge glow shows through around the canvas vignette, so the edges look slightly purple rather than pure black. Cosmetic only."]}
+    ]
+  },
+  "test_report_links": ["/app/tests/eyelid_stub.js"],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "eyelid.draw runs createImageData + a JS loop over (w/6*h/6) pixels on every frame for the static. That is fine at this size, but the noise canvas could be reused/regenerated every few frames to cut CPU on low-end mobiles.",
+    "createRadialGradient for the vignette is rebuilt every frame. It could be cached in state (minor)."
+  ],
+  "updated_files": ["/app/tests/eyelid_stub.js (new test helper)"],
+  "success_rate": {"backend": "N/A", "frontend": "100%"},
+  "seed_data_creation": "none",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Use page.add_init_script(path='/app/tests/eyelid_stub.js') + route abort of **/embed/iframe-api/**. It records Spotify calls in window.__spCalls and active hum oscillators in window.__humActive. Click page, wait ~9s, then click mode items via JS. Canvas testid: canvas-experience."
+}

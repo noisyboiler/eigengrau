@@ -1,25 +1,23 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowUpRight, AudioWaveform, Moon, Volume2, VolumeX, Zap } from "lucide-react";
+import { ArrowUpRight, Moon, Volume2, VolumeX, Zap } from "lucide-react";
 import { ColourBloom } from "@/ColourBloom";
 import { SafetyStop, useSafetyStop } from "@/SafetyStop";
 import { ModeList } from "@/ModeList";
-import { SleepFade, SleepPanel, NIGHT_RAIN } from "@/SleepFade";
+import { SleepFade, SleepPanel } from "@/SleepFade";
 import { DawnGlow } from "@/Dawn";
-import { useNightRainThunder } from "@/RainLayer";
 import { CookieNote } from "@/CookieNote";
 import { DroneShade } from "@/DroneShade";
 import { VisitorCount } from "@/VisitorCount";
 import { humFlags } from "@/humSurprise";
 import { playRandomNoise } from "@/noise";
 import { ACID_RAID_URL, INSOMNIA_HELP_URL, ZI_SITE_URL } from "@/config";
-import { isHouseTrack, pickTrack } from "@/modeMusic";
 import { useTinnitus } from "@/tinnitus";
-import { musicHold } from "@/audio";
-import { AudioCluster } from "@/AudioCluster";
+import { hypno, useHypnagogia } from "@/hypnoSounds";
+import { useTrainTrack } from "@/trainTrack";
+import { SleepModeCountdown, useSleepModeCountdown } from "@/SleepModeCountdown";
 import { AudioToggle } from "@/AudioToggle";
 import { RaveModeButton } from "@/RaveModeButton";
 import { SecretLink, useSecret } from "@/SecretLink";
-import { PlaylistPanel } from "@/PlaylistPanel";
 import { SleepStory } from "@/SleepStory";
 import { EFFECTS, ACID_MODES } from "@/effects";
 import { useCanvasEffect } from "@/useCanvasEffect";
@@ -36,7 +34,6 @@ import { SecretGate } from "@/SecretGate";
 import { useHiddenTriggers } from "@/useHiddenTriggers";
 
 const EFFECT_KEY = "closed-eyes-settings";
-const URI_KEY = "closed-eyes-active-uri";
 
 const loadIndex = () => {
   const home = EFFECTS.findIndex((e) => e.id === "eigengrau");
@@ -52,7 +49,6 @@ const loadIndex = () => {
 export const Stage = () => {
   const canvasRef = useRef(null);
   const fishRef = useRef(null);
-  const spotifyRef = useRef(null);
   const pressureRef = useRef(0);
   const speedRef = useRef(1);
   const [index, setIndex] = useState(loadIndex);
@@ -61,11 +57,9 @@ export const Stage = () => {
   const [acidOn, setAcidOn] = useState(false);
   const [acidUnlocked, setAcidUnlocked] = useState(false);
   const [sleepOn, setSleepOn] = useState(false);
-  const [sleepMins, setSleepMinsRaw] = useState(() => Number(localStorage.getItem("sleep-site-fade-mins")) || 30);
+  const [sleepMins, setSleepMinsRaw] = useState(() => Number(localStorage.getItem("sleep-site-fade-mins")) || 60);
   const setSleepMins = useCallback((m) => { setSleepMinsRaw(m); localStorage.setItem("sleep-site-fade-mins", String(m)); }, []);
   const [sleepLeft, setSleepLeft] = useState(0);
-  const [beatOn, setBeatOn] = useState(() => localStorage.getItem("sleep-site-beat") !== "0");
-  const toggleBeat = () => setBeatOn((b) => { localStorage.setItem("sleep-site-beat", b ? "0" : "1"); return !b; });
   const sleep = sleepOn;
   const [dawn, setDawn] = useState(0);
   const wasAsleep = useRef(false);
@@ -74,11 +68,6 @@ export const Stage = () => {
     wasAsleep.current = sleepOn;
   }, [sleepOn]);
   const endDawn = useCallback(() => setDawn(0), []);
-  const [musicOn, setMusicOn] = useState(false);
-  useEffect(() => {
-    const id = setInterval(() => setMusicOn(!!spotifyRef.current?.__playing), 700);
-    return () => clearInterval(id);
-  }, []);
   const acidRef = useRef(false);
   acidRef.current = acidUnlocked;
   const [isFull, setIsFull] = useState(false);
@@ -91,11 +80,11 @@ export const Stage = () => {
     document.addEventListener("fullscreenchange", onFs);
     return () => document.removeEventListener("fullscreenchange", onFs);
   }, []);
-  const [activeUri, setActiveUri] = useState(() => localStorage.getItem(URI_KEY) || pickTrack());
   const effect = EFFECTS[index];
-  const silent = effect.id === "paralysis";
+  const sleepMode = useSleepModeCountdown(effect.id === "milkyway");
+  const silent = effect.id === "paralysis" || effect.id === "hypnagogic" || sleepMode.done;
   const secret = useSecret();
-  const safety = useSafetyStop(spotifyRef);
+  const safety = useSafetyStop();
   const [welcome, setWelcome] = useState(true);
   const stoppedRef = useRef(false);
   stoppedRef.current = safety.stopped;
@@ -103,9 +92,11 @@ export const Stage = () => {
   useHum(hum && !silent);
   useAcidSounds(acidOn && !silent);
   useMayday(effect.id === "mayday" && acidUnlocked);
-  useAmbientBeat(beatOn && !silent);
-  useTinnitus(silent);
-  useNightRainThunder(activeUri === NIGHT_RAIN && musicOn);
+  useAmbientBeat(!silent, 0);
+  useTinnitus(effect.id === "paralysis");
+  hypno.sleep = sleep;
+  useHypnagogia(effect.id === "hypnagogic" && !sleep);
+  useTrainTrack(effect.id === "milkyway");
   const [humBlocked, setHumBlocked] = useState(false);
   useEffect(() => {
     const { ctx } = getAudio();
@@ -179,49 +170,13 @@ export const Stage = () => {
     return n;
   }), []);
 
-  const playUri = (uri) => {
-    const c = spotifyRef.current;
-    if (!c) return;
-    setActiveUri(uri);
-    localStorage.setItem(URI_KEY, uri);
-    try {
-      c.loadUri(uri);
-      setTimeout(() => {
-        try { c.play(); } catch { /* not loaded yet */ }
-      }, 900);
-    } catch { /* controller not ready */ }
-  };
-
-  const playUriRef = useRef(playUri);
-  playUriRef.current = playUri;
-  const [spotifyReady, setSpotifyReady] = useState(false);
-  const onSpotifyReady = useCallback(() => setSpotifyReady(true), []);
-  const sleepRef = useRef(sleep);
-  sleepRef.current = sleep;
-  const refreshMusic = () => playUri(pickTrack(activeUri));
-  const resumeAfter = useRef(false);
-  useEffect(() => {
-    musicHold.on = silent;
-    const c = spotifyRef.current;
-    if (silent) {
-      resumeAfter.current = !!c?.__playing;
-      try { if (c?.__playing) c.pause(); } catch { /* not ready */ }
-      return;
-    }
-    if (resumeAfter.current) { try { c?.resume(); } catch { /* not ready */ } }
-    resumeAfter.current = false;
-  }, [silent, spotifyRef]);
-  const onTrackEnd = useCallback((uri) => {
-    if (!musicHold.on && !sleepRef.current && isHouseTrack(uri)) playUriRef.current(pickTrack(uri));
-  }, []);
-
   useEffect(() => {
     let timer;
     const wake = () => {
       setIdle(false);
       clearTimeout(timer);
       timer = setTimeout(function idleCheck() {
-        if (document.querySelector(".audio-cluster:hover, .playlist-panel:focus-within")) timer = setTimeout(idleCheck, 1000);
+        if (document.querySelector(".sleep-panel:focus-within")) timer = setTimeout(idleCheck, 1000);
         else setIdle(true);
       }, 3000);
     };
@@ -269,10 +224,9 @@ export const Stage = () => {
       <ColourBloom />
       <canvas ref={fishRef} className="fish-canvas" data-testid="fish-canvas" />
       <DroneShade />
-      {sleep && <SleepFade mins={sleepMins} spotifyRef={spotifyRef} onTick={setSleepLeft} onWake={() => setSleepOn(false)} />}
+      {sleep && <SleepFade mins={sleepMins} onTick={setSleepLeft} onWake={() => setSleepOn(false)} />}
       {dawn > 0 && !sleep && <DawnGlow key={`dawn-${dawn}`} onDone={endDawn} />}
-      <SleepPanel sleep={sleep} mins={sleepMins} setMins={setSleepMins} leftMs={sleepLeft} onToggle={() => setSleepOn((s) => !s)}
-        onPickPlaylist={(uri) => { playUri(uri); setSleepOn(true); }} />
+      <SleepPanel sleep={sleep} mins={sleepMins} setMins={setSleepMins} leftMs={sleepLeft} onToggle={() => setSleepOn((s) => !s)} />
       {humBlocked && <HumStartButton onStart={startHum} />}
       <CookieNote />
 
@@ -288,9 +242,6 @@ export const Stage = () => {
         </button>
       </header>
 
-      <div className="hud hud-playlists">
-        <PlaylistPanel activeUri={activeUri} onPlay={playUri} />
-      </div>
       <ModeList activeId={effect.id} showAcid={acidUnlocked} onSelect={setIndex} />
 
       <footer className="hud hud-bottom">
@@ -303,16 +254,12 @@ export const Stage = () => {
               ariaLabel="Sleep: no acid or loud surprises, fade to black" icon={<Moon size={14} />} label="sleep" />
             <AudioToggle on={hum} onClick={() => setHum((h) => !h)} testId="hum-button" ariaLabel="Hum forever"
               icon={hum ? <Volume2 size={14} /> : <VolumeX size={14} />} label="hum" />
-            <AudioToggle on={beatOn} onClick={toggleBeat} testId="beat-button" ariaLabel="Ambient beat on or off"
-              icon={<AudioWaveform size={14} />} label="beat" />
             {acidUnlocked && (
               <AudioToggle on={acidOn} testId="acid-sounds-button" ariaLabel="Random acid sounds" icon={<Zap size={14} />} label="303"
                 onClick={() => { if (!acidOn) window.open(ACID_RAID_URL, "_blank", "noopener,noreferrer"); setAcidOn(!acidOn); }} />
             )}
             <RaveModeButton onClick={next} />
           </div>
-          <AudioCluster controllerRef={spotifyRef} initialUri={activeUri} onWake={() => setIdle(false)} onReady={onSpotifyReady}
-            onRefresh={refreshMusic} refreshOff={silent} onTrackEnd={onTrackEnd} />
           <div className="footer-links">
             <SleepStory onClose={() => !sleep && playRandomNoise()} />
             {acidUnlocked && (
@@ -327,6 +274,7 @@ export const Stage = () => {
         </div>
       </footer>
       {welcome && <div className="welcome-fade" data-testid="welcome-fade" aria-hidden="true" onAnimationEnd={() => setWelcome(false)} />}
+      {effect.id === "milkyway" && <SleepModeCountdown left={sleepMode.left} />}
       <SafetyStop stopped={safety.stopped} onToggle={safety.toggle} />
       {acidUnlocked && <a className="acid-strip" href={ACID_RAID_URL} target="_blank" rel="noopener noreferrer" aria-label="acid raid" data-testid="acid-strip-link" />}
     </main>

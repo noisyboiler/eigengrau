@@ -1,0 +1,24 @@
+{
+  "summary": "Round 85 (Spotify removed, ambient always on), frontend only, tested with Playwright. All 7 checks PASS. (1) None of these elements exist: spotify-embed, spotify-login-link, playlist-panel, playlist-panel-toggle, refresh-music-button, now-playing, beat-button, sleep-playlist-*. The page has 0 iframes and no 'spotify' text. A request listener over about 20s caught 0 requests to any spotify URL. (2) After the welcome fade, clicking hum-start-button gave __ambientOn true within 250ms and __ambientStyle 'apollo'. (3) __ambientOn was false in Sleep Paralysis and Hypnagogic, and the hum oscillators went to 0. Both came back in Eigengrau (__ambientOn true, hum 4 oscillators). (4) Sleep mode (milkyway) with __sleepModeScale=0.0005: __sleepModeLeft reached 0, then __ambientOn was false and the hum was silent (0 oscillators) while __trainOn stayed true. (5) SLEEP chip: sleep-fade-overlay appears, the label changes to 'asleep in', and the countdown ran 0:10 down to 0:00 with __sleepFadeScale=0.003. __sleepFadeDone became true with no errors and the screen went fully black. Waking removes the overlay and the ambient stays on. The sleep panel only has the sleep-countdown and sleep-panel-toggle buttons. The slider range is 5-180. (6) Safety STOP: the AudioContext (caught by wrapping its constructor) went running -> suspended, then back to running on resume, with the ambient still on. (7) Desktop bottom-right shows only the SLEEP, HUM and MODE chips. On mobile (390x844) there is no horizontal overflow and nothing overlaps. The only console errors were the 2 known 401s.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Mobile 390x844 footer", "issues": ["Minor: SLEEP and HUM sit on one row and MODE wraps alone to a second row (y740-777). It looks fine, but the three chips would line up better on one row or as a deliberate 3-up group."]}
+    ]
+  },
+  "test_report_links": ["/app/tests/hum_hook.js"],
+  "action_items": ["Optional cleanup: remove the leftover Spotify/playlist CSS in App.css (.spotify-embed, .spotify-login, .audio-cluster .spotify-login, .hud-playlists, .playlist-tab/.playlist-panel around lines 30-160). It is dead code."],
+  "critical_code_review_comments": [
+    "App.css still has the dead .spotify-*, .playlist-* and .audio-cluster rules, which no longer match any element.",
+    "/app/tests/eyelid_stub.js still stubs Spotify and is no longer needed. Use /app/tests/hum_hook.js instead.",
+    "useAmbientBeat still keeps the delay timer/'due' state even though it is always called with 0. This is harmless and could be simplified."
+  ],
+  "updated_files": ["/app/tests/hum_hook.js (new test helper: counts active hum oscillators in window.__humActive, collects AudioContexts in window.__ctxs)"],
+  "success_rate": {"backend": "N/A", "frontend": "100%"},
+  "seed_data_creation": "none",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Use page.add_init_script(path='/app/tests/hum_hook.js') to get __humActive and __ctxs (states). Wait about 11s for the welcome fade, then click hum-start-button. Move the mouse before clicking HUD chips, because the HUD goes idle after 3s and a forced click then misses. Click mode items via JS. The goodnight message only shows during the last 30s*__sleepFadeScale of the fade, so with a small scale it is too quick to sample."
+}

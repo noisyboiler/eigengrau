@@ -1,0 +1,28 @@
+{
+  "summary": "Round 84, frontend only. Tested in Playwright at 1920x1080 and 390x844, with a stubbed Spotify controller (init script plus abort of **/embed/iframe-api/**) and an OscillatorNode start/stop hook to count active hum oscillators (110/55.4Hz). All 7 requested checks passed. (1) Mode list reads: Eigengrau, Dying to Sleep, Sleep, Sleep Paralysis, Hypnagogic Hallucinations, Eyelid Hallucinations. No lowercase 'sleep' label. (2) Eyelid mode: the title shows 'Eyelid Hallucinations'. Over 30s, __eyelidType went tv(1) -> paint(2) -> tv(3) -> paint(4,5) -> tv(6, which is item 0 again, so images repeat) -> paint(7), and __eyelidShown went up by one each time. Canvas brightness sampled every 100ms (300 samples): min 22, max 31, median 30, and no frame-to-frame jump above 8, so no flashes. Entering made no new Spotify calls; the earlier 'play' came from the first-gesture music start. (3) SLEEP panel, fresh visitor: shows 1:00:00 and 'fade over 60 min'; slider aria-valuemin 5, aria-valuemax 180, aria-valuenow 60; scale reads 5m / 3h. (4) Sleep mode countdown: colour rgba(255,178,120,0.78), shows 'SOUND OFF IN 59:59' and then 59:56 three seconds later, so it ticks. Desktop: countdown at top 48-76, under the STOP button (14-40), no overlap. With __sleepModeScale=0.0005 it reached 'SOUND OFF' (left 0). Spotify pause() was called, __ambientOn became false and active hum oscillators went 4 -> 0. __trainOn stayed true and __trainClacks kept rising (6 -> 9 over 5s). (5) Leaving Sleep: countdown gone, __trainOn false, resume() called (calls play, pause, resume), ambient and hum back. Re-entering unscaled showed 59:59 again. (6) Safety stop: __trainClacks stayed at 9 for 5s while stopped, then rose to 12 after Escape un-stopped. (7) No console errors except the known 401s. One design issue on mobile 390x844 (details below).",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Sleep mode, mobile 390x844, HUD awake", "issues": [
+        "sleep-mode-countdown (x 117-273, y 90-118) overlaps the PLAYLISTS button (playlist-panel-toggle, x 255-370, y 72-104). It also sits right on top of the SLEEP COUNTDOWN panel (sleep-panel, x 140-370, y 112-151). The two '1:00:00' timers end up stacked together and are confusing to read. It does not overlap the STOP button, and pointer-events are none, so clicks still work. Suggestion: move the countdown lower on mobile (e.g. top ~160px), or hide/shift it when the HUD is awake.",
+        "The first frame shows '1:00:00' (fmtLeft with an hour) before it changes to '59:59'. Cosmetic only."
+      ]}
+    ]
+  },
+  "test_report_links": [],
+  "action_items": [
+    "Optional (minor): on mobile, move .sleep-mode-countdown so it does not collide with the PLAYLISTS button and the sleep panel when the HUD is visible."
+  ],
+  "critical_code_review_comments": [
+    "useSleepModeCountdown sets state every 500ms inside Stage, so the whole Stage re-renders twice a second in Sleep mode. It works, but moving the ticking into the SleepModeCountdown component (and only telling Stage about 'done') would avoid these re-renders.",
+    "The train track uses ctx.currentTime for scheduling, so it stops correctly while the AudioContext is suspended (confirmed)."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A", "frontend": "100%"},
+  "seed_data_creation": "none",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Same stub approach as iteration_82. __sleepModeScale is read when Sleep mode starts, so set it via page.evaluate before clicking mode-list-item-milkyway (no reload needed). Hum detection: hook OscillatorNode start/stop for 110/55.4Hz. __trainClacks goes up by 1 per period (4 clacks)."
+}

@@ -508,3 +508,35 @@
   - Remove the "moving eyes" effect (the two faint glows darting side to side in Sleep Paralysis).
   - In Sleep Paralysis, all music is off: Spotify pauses, and the site's ambient sound, hum and beat are silent. Only tinnitus sounds play, varying over time. This is the one exception to the earlier "no ringing sounds" rule, by the user's request. Keep the tinnitus quiet and gentle so it's never painful. Leaving Sleep Paralysis brings back the same track that was playing before.
   - Vary the imagery more in Sleep Paralysis, so it keeps changing and doesn't feel like the same loop. Still no flashing above 3 a second, and no spirals.
+
+## Round 83 (user's words)
+- "create a "Hypnagogic Hallucinations" with falling visuals, random noises, bangs and flashes of light"
+- Meaning: a new mode called "Hypnagogic Hallucinations", written exactly like that, capturing the strange moments while drifting off: falling visuals (the feeling of falling), random noises, sudden bangs, and flashes of light, all at random moments.
+- Defaults: for everyone, not hidden behind "acid". The music keeps playing as in other modes, with the noises and bangs over it. The bangs can startle but must never be painfully loud. Flashes follow the site-wide limit of no more than 3 a second, and no spiral or swirling visuals. SLEEP and the safety STOP silence and still it like everything else.
+- User's follow-up: "stop music in "Hypnagogic Hallucinations" mode". It works like Sleep Paralysis: entering it pauses Spotify and silences the hum, beat and 303, so only the mode's own noises and bangs play. "refresh music" is greyed out there. Leaving brings back the same track.
+
+## Round 84 (user's words)
+- "create mode "Eyelid Hallucinations" where music plays and TV-like and painting-like images repeat"
+- Meaning: a new mode called "Eyelid Hallucinations", written exactly like that. The music keeps playing as normal. TV-like images (glowing screens, static, scan lines) and painting-like images (soft brushstroke scenes) appear and repeat, like the pictures you see behind your eyelids. Drawn by the site itself, copying no real paintings or TV footage. For everyone, not hidden behind "acid". Flashes stay within the 3-a-second limit, with no spiral or swirling visuals.
+- User's follow-up: "make "eyelid hallucinations" stay central, speed them up, make them darker, and they must be distrurbing, as they stop people sleeping when they close their eyes. have "middle age religous art" and "horror films" as themes make the imagary entire screen. dull it by 50%."
+  - The images fill the entire screen and stay centred, without drifting around.
+  - They change faster, but never more than 3 times a second (the safe flashing limit).
+  - Darker overall, and dulled by 50%.
+  - Disturbing on purpose, like the images that stop people sleeping when they close their eyes.
+  - Themes: medieval religious art (gilded icons, halos, saints, stained-glass feel) and horror films (dark corridors, figures in doorways, distorted faces). All drawn by the site itself, copying no real artworks, film footage or film characters.
+
+## Round 85 (user's words)
+- "remove spotify option"
+- User's answers:
+  - Remove Spotify completely: the Spotify player, the Spotify login link, the playlists box, "refresh music", "now playing", and anything else that uses Spotify (the "sleep to" playlist buttons in the sleep panel, the Spotify handover in the sleep fade, the Night Rain playlist and its thunder). Only the site's own sounds remain.
+  - Music: the site's own Apollo-style ambient sound is always on. It starts as soon as the browser allows sound, instead of waiting 60 seconds. The SLEEP fade, the Sleep mode countdown, the safety STOP, and the no-music modes (Sleep Paralysis, Hypnagogic Hallucinations) still silence it as before.
+- "capitalise "sleep" to "Sleep" and start a default coundown of 60 seconds before all sound is off. display countdown. add soft "train track" noise in the background."
+- User's answers:
+  - Rename the "sleep" mode to "Sleep" (capital S) everywhere it appears.
+  - The 60-second countdown applies to both:
+    - Sleep mode: entering it starts a 60-second countdown, shown on screen. When it reaches zero, all sound goes off (Spotify, hum, beat, ambient sound and everything else). The visuals carry on.
+    - SLEEP button: its default countdown becomes 60 seconds instead of 30 minutes. The slider needs to allow 60 seconds. Visitors can still choose longer times.
+  - A soft train track noise plays in the background, only in Sleep mode. It keeps going softly after the 60 seconds run out, while everything else is silent. The safety STOP still silences it.
+- Correction, user's words: "sleep counter should default to 60 minutes, not seconds, and have a slider that goes up to 3 hours. "Sleep" mode should default to 60 minutes and have an additional countdown in soft orange displayed top middle."
+  - SLEEP button countdown: defaults to 60 minutes, with a slider that goes up to 3 hours.
+  - Sleep mode: its countdown before all sound goes off defaults to 60 minutes, not 60 seconds. It's shown as its own extra countdown in soft orange at the top middle of the screen, clear of the STOP button. The soft train track noise still keeps going after it ends.

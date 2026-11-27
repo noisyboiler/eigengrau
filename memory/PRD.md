@@ -379,3 +379,19 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 - Mode changes no longer switch/stop music; per-mode pins removed. Music comes from house track lists (modeMusic.js: 23 Apollo Extended + 10 Stars Of The Lid tracks), 50/50 source pick. "refresh music" button loads a different random house track; house tracks auto-continue to another at track end. Pasted playlists still work.
 - Sleep Paralysis: Spotify paused (resumes same track on leaving), hum/beat/acid sounds silent, music-on-entry held; quiet varying tinnitus (tinnitus.js: soft 3.8-8.2kHz sine tones + faint swept hiss). Refresh disabled there.
 - Sleep Paralysis visuals: eye glows removed; random scenes every 28-60s (figure position/size, tint, door-light slit, creeping shadow hands, ceiling shadow, chest-weight darkness). Tested iteration_80 (100%).
+
+## Round 83 (Nov 2026) - DONE
+- New mode "Hypnagogic Hallucinations" (hypnagogic.js + hypnoSounds.js): rising dots and ledges (falling feeling) with random lurches; random noises (whisper, knock, creak, name-call, buzz, rush) and compressed bangs every 2.5-9s; light flashes (random + on bangs), min 1.2s apart. Silent during SLEEP/STOP.
+- Per user: music stops in this mode like Sleep Paralysis (Spotify paused + resumed on leaving, hum/beat/303 silent, refresh greyed). Tinnitus only in Sleep Paralysis.
+- Music-on-entry now waits while in a silent mode, so music still auto-starts on the first click after leaving. Tested iteration_81 + iteration_82 (100%).
+
+## Round 84 (Nov 2026) - DONE
+- New mode "Eyelid Hallucinations" (eyelid.js), music plays as normal. Per user follow-up: full-screen, centred, dulled 50% and darkened, disturbing scenes cycling every ~2.4s (0.6s crossfade): gilded icon saint with hollow face, triptych of saints, stained glass, dark corridor with distant figure, distorted hollow-eyed face, figure peering from doorway (TV scanlines/static on horror scenes).
+- "sleep" mode renamed "Sleep". Entering Sleep starts a 60-minute soft-orange countdown top middle (SleepModeCountdown.js); at zero all sound off (via silent), visuals carry on. Soft train track noise (trainTrack.js) only in Sleep mode, continues after zero; STOP silences it.
+- SLEEP button default 60 min (unsaved visitors), slider 5 min to 3 h.
+- Tested iteration_83 + iteration_84 (100%).
+
+## Round 85 (Nov 2026) - DONE
+- Spotify removed completely: player, login link, playlists box, refresh music, now playing, sleep-panel "sleep to" playlists, sleep-fade Spotify handover, Night Rain + thunder. Deleted SpotifyPlayer.js, AudioCluster.js, PlaylistPanel.js, modeMusic.js, sleepHandover.js, RainLayer.js; dead CSS cleaned.
+- Site's Apollo-style ambient is always on (starts as soon as audio is allowed, no 60s wait); beat toggle removed. Silenced by SLEEP fade, Sleep mode countdown, safety STOP, Sleep Paralysis, Hypnagogic Hallucinations.
+- Tested iteration_85 (100%).
