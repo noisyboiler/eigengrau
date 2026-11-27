@@ -22,6 +22,7 @@ export const useRotate = ({ index, setIndex, acid, stopped, sleep }) => {
     if (!on || stopped) return;
     const id = setInterval(() => {
       const { index: i, acid: a, sleep: s, secs: total } = live.current;
+      if (EFFECTS[i].id === "milkyway") { setOn(false); return; }
       if (total >= INDEFINITE) { window.__rotateLeft = null; return; }
       elapsed.current += 1000 * (window.__rotateScale || 1);
       window.__rotateLeft = Math.max(0, total * 1000 - elapsed.current);
@@ -30,6 +31,7 @@ export const useRotate = ({ index, setIndex, acid, stopped, sleep }) => {
       do n = (n + 1) % EFFECTS.length;
       while ((!a && ACID_MODES.includes(EFFECTS[n].id)) || (s && EFFECTS[n].id === "parasomnia"));
       setIndex(n);
+      if (EFFECTS[n].id === "milkyway") setOn(false);
       window.__rotations = (window.__rotations || 0) + 1;
     }, 1000);
     return () => clearInterval(id);

@@ -73,6 +73,11 @@ export const Stage = () => {
   const silent = never || effect.id === "paralysis" || effect.id === "hypnagogic" || effect.id === "exploding" || sleepMode.done;
   const secret = useSecret();
   const safety = useSafetyStop(() => setHum(true));
+  const wasStopped = useRef(true);
+  useEffect(() => {
+    if (wasStopped.current && !safety.stopped) setIndex(0);
+    wasStopped.current = safety.stopped;
+  }, [safety.stopped]);
   const rotate = useRotate({ index, setIndex, acid: acidUnlocked, stopped: safety.stopped, sleep });
   const [welcome, setWelcome] = useState(true);
   const stoppedRef = useRef(false);
@@ -202,14 +207,10 @@ export const Stage = () => {
         </a>
       )}
 
-      {never && (
-        <button className="wake-up-btn" onClick={() => setIndex(0)} data-testid="parasomnia-wake-button">wake up</button>
-      )}
-      <ModeList top={(
-        <button className="fs-link ml-fs" onClick={toggleFull} data-testid="fullscreen-link">
-          {isFull ? "exit full screen" : "full screen"}
-        </button>
-      )} activeId={effect.id} showAcid={acidUnlocked} onSelect={(i) => { setIndex(i); if (EFFECTS[i].id === "eigengrau" && safety.stopped) safety.toggle(); }} />
+      <button className="fs-link fs-corner" onClick={toggleFull} data-testid="fullscreen-link">
+        {isFull ? "exit full screen" : "full screen"}
+      </button>
+      <ModeList activeId={effect.id} showAcid={acidUnlocked} onSelect={(i) => { setIndex(i); if (EFFECTS[i].id === "eigengrau" && safety.stopped) safety.toggle(); }} />
 
       <footer className="hud hud-bottom">
         <div className="title-stack">

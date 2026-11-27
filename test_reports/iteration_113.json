@@ -1,0 +1,22 @@
+{
+  "summary": "Round 117 frontend testing. Everything passed: (1) the safety-stop-button reads START when stopped and WAKE UP when running. Its data-tip and ::after content read 'stop all music and effects instantly, then wake up in Eigengrau', and the tip shows on hover (opacity 1). The tip is undefined while stopped. Clicking it or pressing Esc stops everything: safety-stop-screen shows, __safetyStopped is true and the AudioContext state goes running->suspended (checked by capturing the AudioContext through an init script). (2) Pressing START again by button or Esc always lands on Eigengrau. Tested from Paralysis with the button, from Phosphenes with Esc, and after picking Dream while stopped. Clicking Eigengrau while stopped still starts at once. (3) Parasomnia: there is no parasomnia-wake-button, and no button other than the top one mentions wake. SLEEP is disabled, __parasomniaShake is active and hum is silenced. (4) Rotate with __rotateScale=60 at 120s, starting from Phosphenes: after about 2s it moves to milkyway (Now Sleep), then rotate-button data-active turns false and rotate-panel is hidden. It stayed on milkyway for more than 14s. Turning rotate on at milkyway turns it off at the first tick without moving. Starting from Eigengrau the full order is eigengrau>dream>paralysis>hypnagogic>eyelid>exploding>pruritus>parasomnia>phosphenes>milkyway, then it stops. (5) No console errors on 1920x800 or 390x844 apart from the expected 401s from /auth/me.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Mobile 390x844", "issues": ["After tapping START, the button keeps focus or sticky hover, so the WAKE UP tooltip stays visible under the button until the user taps elsewhere. It fits the screen (x 19-371). Cosmetic only, optional: show the tip only for :focus-visible / @media (hover:hover)."]}
+    ]
+  },
+  "test_report_links": [],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "Stage.js wasStopped effect calls setIndex(0) and so relies on EFFECTS[0] being eigengrau. It is today, but using the eigengrau index from loadIndex() would be safer if the order changes."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A", "frontend": "100%"},
+  "seed_data_creation": "none",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "The site starts stopped. Clicking mode-list-item-eigengrau starts it. To check audio state, wrap window.AudioContext in add_init_script and read window.__ctxs[i].state. With __rotateScale=60 and 120s, one move takes about 2s. effect-flash data-effect shows the current mode. Rotate now ends at milkyway and turns off, with no loop."
+}

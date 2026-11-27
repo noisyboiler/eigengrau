@@ -731,4 +731,21 @@ User: "put "full screen" option above "sleepless modes""
 
 ## Round 117
 User: "replace "hard stop" with the "wake up" button"
-(Meaning to be confirmed with the user.)
+User chose what it does: "Both: stop everything, then wake up in Eigengrau when started again"
+(While the site is running, the top button reads "wake up" in place of "hard stop". Pressing it, or Escape, instantly stops all music and effects, exactly as hard stop does now. When the visitor presses START again, the site starts in Eigengrau, whatever mode they were in. Update the hover text to match.)
+User chose for Parasomnia: "No, the top button is enough"
+(Remove the wake up button in the middle of the Parasomnia screen.)
+User (also Round 117): "if on rotate, end on "now sleep" and do not start again"
+(When rotate reaches Now Sleep, it stays there and rotate turns itself off. It no longer loops back to Eigengrau.)
+
+## Round 118
+User: "make the word "sleep" in the text "now sleep", dark orange"
+(In the "Now Sleep" link at the bottom left, only the word "Sleep" turns dark orange. "Now" stays as it is.)
+
+## Round 119
+User: "left up the link to "full screen" to the top left"
+(Move the "full screen" link up into the top-left corner of the screen. It stays on the left above the "sleepless modes" list, always visible, and works the same as now.)
+
+## Round 120
+User: "same padding left on "full screen" link as left nav - please align them"
+(The "full screen" link in the top-left corner currently starts further left than the "sleepless modes" heading and list. Give it the same left spacing so its left edge lines up exactly with the "sleepless modes" heading, on desktop and phone.)

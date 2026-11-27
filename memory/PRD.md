@@ -511,3 +511,18 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 
 ## Round 116 (Nov 2026) - DONE
 - The "full screen" link moved from the top right into the left mode list, just above the "sleepless modes" heading (ModeList `top` prop). It behaves the same and is now always visible with the list. The empty top-right header was removed. Checked by Playwright on desktop and mobile: link above the heading, clicking enters/exits true full screen.
+
+## Round 117 (Nov 2026) - DONE
+- The top safety button reads "wake up" while running (tooltip "stop all music and effects instantly, then wake up in Eigengrau"). Click/Esc does the same instant stop as before. Any START after a stop lands on Eigengrau (Stage wasStopped effect).
+- Parasomnia's centre wake up button removed.
+- Rotate ends on Now Sleep and switches itself off (no loop).
+- Tested iteration_113 (100%). Tooltip hover is now limited to hover-capable devices so it doesn't stick on mobile.
+
+## Round 118 (Nov 2026) - DONE
+- In the bottom-left "Now Sleep" link only the word "Sleep" is dark orange (#c2510f, darker #9a3a05 when active). "Now" is unchanged. Checked by screenshot.
+
+## Round 119 (Nov 2026) - DONE
+- The "full screen" link moved to the top-left corner (fixed .fs-corner, rendered in Stage, z 9999 so it's always visible; drops under the SLEEP fade like the mode list; dark pill backing in Phosphenes). The ModeList `top` prop was removed. Checked by Playwright on desktop and mobile: link at the top left, opacity 1 after idle, clickable, enters full screen.
+
+## Round 120 (Nov 2026) - DONE
+- The "full screen" link's left edge now lines up exactly with the "sleepless modes" heading text (desktop left calc(2.5rem + 0.65rem), mobile calc(12px + 0.3rem + 0.65rem), with matching rules for Phosphenes' panel padding). Measured equal to 0.1px: desktop 50.4/50.4, mobile 27.2/27.2, Phosphenes 64.8/64.8 and 36.8/36.8.

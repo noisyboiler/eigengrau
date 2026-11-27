@@ -13,16 +13,15 @@ const NHS = {
   exploding: ["sleep problems", "https://www.nhs.uk/every-mind-matters/mental-health-issues/sleep/"],
 };
 
-const Item = ({ e, i, activeId, onSelect, className = "ml-item" }) => (
+const Item = ({ e, i, activeId, onSelect, className = "ml-item", label }) => (
   <button className={className} data-active={e.id === activeId} aria-current={e.id === activeId} onClick={() => onSelect(i)}
     data-testid={`mode-list-item-${e.id}`}>
-    <span className="ml-dot" />{e.name}
+    <span className="ml-dot" />{label || e.name}
   </button>
 );
 
-export const ModeList = ({ top, activeId, showAcid, onSelect }) => (
+export const ModeList = ({ activeId, showAcid, onSelect }) => (
   <nav className="hud hud-modes" aria-label="Modes" data-testid="mode-list">
-    {top}
     <span className="ml-label">sleepless modes</span>
     <ul>
       {EFFECTS.map((e, i) => ((ACID_MODES.includes(e.id) && !showAcid) || e.id === "milkyway" ? null : (
@@ -39,5 +38,6 @@ export const ModeList = ({ top, activeId, showAcid, onSelect }) => (
 
 export const NowSleepLink = ({ activeId, onSelect }) => {
   const i = EFFECTS.findIndex((e) => e.id === "milkyway");
-  return <Item e={EFFECTS[i]} i={i} activeId={activeId} onSelect={onSelect} className="ml-item now-sleep-link" />;
+  return <Item e={EFFECTS[i]} i={i} activeId={activeId} onSelect={onSelect} className="ml-item now-sleep-link"
+    label={<>Now <span className="ns-sleep" data-testid="now-sleep-word">Sleep</span></>} />;
 };

@@ -508,11 +508,6 @@ body, body *:not(svg):not(path) { font-family: Aptos, "Aptos Display", Figtree, 
 @media (max-width: 640px) { .now-sleep-link { font-size: 1.548rem; } }
 .hud-modes .nhs-mode-link { align-self: flex-start; margin: 0.4rem 0 0; padding-left: 0.65rem; font-size: 0.8rem; color: var(--sh-pearl); opacity: 0.85; pointer-events: auto; }
 .hud.hud-top { gap: 1.4rem; }
-.wake-up-btn { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 40; padding: 0.8rem 2rem; border-radius: 999px; cursor: pointer;
-  font-family: "JetBrains Mono", monospace; font-size: 0.85rem; letter-spacing: 0.3em; text-transform: uppercase; color: #f4efff;
-  background: rgba(20,18,26,0.7); border: 1px solid rgba(244,239,255,0.35); backdrop-filter: blur(12px);
-  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease; }
-.wake-up-btn:hover, .wake-up-btn:focus-visible { background: rgba(255,231,163,0.9); color: #14121a; border-color: transparent; }
 .audio-toggle:disabled { opacity: 0.35; cursor: not-allowed; }
 .stage.is-bright .vignette, .stage.is-bright .grain, .stage.is-bright .drone-shade { display: none; }
 .stage.is-bright .hud-modes, .stage.is-bright .title-stack, .stage.is-bright .footer-links, .stage.is-bright .hud-top { background: rgba(22,15,10,0.62); backdrop-filter: blur(14px); border-radius: 1rem; padding: 0.6rem 0.9rem; }
@@ -524,7 +519,8 @@ body, body *:not(svg):not(path) { font-family: Aptos, "Aptos Display", Figtree, 
 .safety-stop[data-tip]::after { content: attr(data-tip); position: absolute; top: calc(100% + 8px); left: 50%; transform: translateX(-50%); white-space: nowrap;
   padding: 0.3rem 0.6rem; border-radius: 6px; font-size: 0.68rem; font-weight: 500; letter-spacing: 0.04em; text-transform: none; color: #f4efff;
   background: rgba(14,12,18,0.92); border: 1px solid rgba(255,120,120,0.3); opacity: 0; pointer-events: none; transition: opacity 0.15s ease; }
-.safety-stop[data-tip]:hover::after, .safety-stop[data-tip]:focus-visible::after { opacity: 1; }
+@media (hover: hover) { .safety-stop[data-tip]:hover::after { opacity: 1; } }
+.safety-stop[data-tip]:focus-visible::after { opacity: 1; }
 .stage .hud.hud-modes { opacity: 1 !important; pointer-events: auto !important; z-index: 9999; }
 .stage.is-sleeping .hud.hud-modes { z-index: 8; }
 .rotate-control { position: relative; }
@@ -536,4 +532,11 @@ body, body *:not(svg):not(path) { font-family: Aptos, "Aptos Display", Figtree, 
 .rotate-slider > span:first-child > span { background: var(--sh-lav); }
 .rotate-scale { display: flex; justify-content: space-between; font-size: 0.6rem; color: var(--sh-mist); }
 @media (max-width: 640px) { .rotate-panel { position: fixed; left: auto; right: 12px; bottom: 132px; width: 190px; z-index: 40; } }
-.hud-modes .ml-fs { align-self: flex-start; margin: 0 0 0.5rem 0.65rem; pointer-events: auto; }
+.fs-corner { position: fixed; top: 1.25rem; left: calc(2.5rem + 0.65rem); z-index: 9999; pointer-events: auto; }
+.stage.is-sleeping .fs-corner { z-index: 8; }
+.stage.is-bright .fs-corner { background: rgba(22,15,10,0.62); backdrop-filter: blur(14px); border-radius: 999px; padding: 0.35rem 0.9rem; }
+@media (max-width: 640px) { .fs-corner { top: 0.9rem; left: calc(12px + 0.3rem + 0.65rem); } }
+.now-sleep-link .ns-sleep { color: #c2510f; }
+.now-sleep-link[data-active="true"] .ns-sleep { color: #9a3a05; }
+
+@media (max-width: 640px) { .stage.is-bright .fs-corner { left: calc(12px + 0.65rem); } }
