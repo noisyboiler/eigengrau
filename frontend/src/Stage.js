@@ -3,6 +3,7 @@ import { ArrowUpRight, Moon, Volume2, VolumeX, Zap } from "lucide-react";
 import { ColourBloom } from "@/ColourBloom";
 import { SafetyStop, useSafetyStop } from "@/SafetyStop";
 import { ModeList, NowSleepLink } from "@/ModeList";
+import { SiteDesc } from "@/SiteDesc";
 import { SleepFade, SleepPanel } from "@/SleepFade";
 import { DawnGlow } from "@/Dawn";
 import { CookieNote } from "@/CookieNote";
@@ -193,6 +194,7 @@ export const Stage = () => {
       {sleep && <SleepFade mins={sleepMins} onTick={setSleepLeft} onWake={() => setSleepOn(false)} />}
       {dawn > 0 && !sleep && <DawnGlow key={`dawn-${dawn}`} onDone={endDawn} />}
       {(sleep || effect.id === "milkyway") && <SleepPanel sleep={sleep} mins={sleepMins} setMins={setSleepMins} leftMs={sleepLeft} onToggle={() => setSleepOn((s) => !s)} />}
+      {effect.id === "eigengrau" && <SiteDesc />}
       <CookieNote />
 
       {effect.id === "afx" && (

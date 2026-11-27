@@ -1,0 +1,18 @@
+{
+  "summary": "Round 100 change verified. On Eigengrau after START, eigengrau-description shows exact text 'the colours of closed eyes'. Computed font-size 3.2px at 1920 width (0.26vw = 4.99px, capped by the 0.2rem max) and 1.76px at 390 width (the 0.11rem min). Bbox at 1920 is 67.6x4.8px. Filter is blur(1.4px) at the start, computed animation is siteDesc 26s 3s infinite. With injected CSS (3s duration, 0s delay), 6 samples 3s apart each had a different inline left/top/colour (6 of 6 distinct, left/top within 10-90%, colours valid with alpha 0.8), and every bbox stayed inside the 1920x1080 viewport. STOP pauses it: play-state paused and the style stays the same for 7s. Element is removed in dream, paralysis, hypnagogic, eyelid, exploding and milkyway modes, and comes back on Eigengrau. No JS errors. The only console errors are expected 401s from the anonymous GET /api/auth/me.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [{"screen": "Eigengrau description", "issues": ["At 1.76-3.2px the text cannot be read and looks like a tiny dotted line (as requested). Random placement can put it over the mode list or other UI. pointer-events is none, so clicks still work."]}]
+  },
+  "test_report_links": [],
+  "action_items": [],
+  "critical_code_review_comments": ["SiteDesc.js is minimal and correct: a lazy useState(roll) gives a random start, and onAnimationIteration re-rolls the style at each cycle boundary while opacity is 0, so the jump is not visible. Note that the first blur-in uses the initial roll and the first re-roll happens at 29s. Because of the clamp max, font-size at desktop is 3.2px, not 10% of the old 2rem cap (also 3.2px). This is fine."],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A", "frontend": "100%"},
+  "seed_data_creation": "none",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Headless mode starts stopped. Click safety-stop-button first and call mouse.move before clicking mode-list-item-{id}. To speed up the cycle, inject .site-desc{animation-duration:3s !important;animation-delay:0s !important}."
+}

@@ -507,3 +507,8 @@ body, body *:not(svg):not(path) { font-family: Aptos, "Aptos Display", Figtree, 
 .now-sleep-link { font-size: 1.104rem; margin-bottom: 0.6rem; pointer-events: auto; }
 @media (max-width: 640px) { .now-sleep-link { font-size: 1.032rem; } }
 .hud-modes .nhs-mode-link { align-self: flex-start; margin: 0.4rem 0 0; padding-left: 0.65rem; font-size: 0.8rem; color: var(--sh-pearl); opacity: 0.85; pointer-events: auto; }
+.site-desc { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 5; margin: 0; pointer-events: none; white-space: nowrap;
+  font-family: "Mulish", sans-serif; font-weight: 300; font-size: clamp(0.11rem, 0.26vw, 0.2rem); letter-spacing: 0.32em; text-indent: 0.32em; color: rgba(244,239,255,0.72);
+  opacity: 0; filter: blur(1.4px); animation: siteDesc 26s ease-in-out 3s infinite; }
+@keyframes siteDesc { 0%, 100% { opacity: 0; filter: blur(1.4px); } 25%, 60% { opacity: 1; filter: blur(0); } 85% { opacity: 0; filter: blur(1.4px); } }
+@media (max-width: 640px) { .site-desc { letter-spacing: 0.18em; } }

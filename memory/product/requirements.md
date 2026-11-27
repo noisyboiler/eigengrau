@@ -623,3 +623,11 @@ User: "reaplce "Desperation" with "Insomnia""
 User (also Round 99): "replace "Exploding Head" with "Exploding Head Syndrome""
 User (also Round 99): "add an NHS health link to all physical and mental illnesses, once selected, excluding "eigengrau", which is my root illness, and a home from illness"
 (When a visitor selects a mode named after a physical or mental illness or sleep condition, a link to the matching NHS health page shows for that mode. Use real NHS pages only. No link in Eigengrau.)
+
+## Round 100
+User: "draft a site descrption that we can blur in and out when in eigengrau mode"
+User chose the description: "the colours of closed eyes"
+(Show only this text, exactly as written, in Eigengrau mode. It slowly blurs in, stays for a while, then blurs out, and repeats. It does not appear in any other mode.)
+User (also Round 100): "reduce font of description to 10% and randmoly change it's colour and position"
+(Make the text 10% of the size it is now, so it is very small. Each time it blurs in, it appears in a new random place on the screen with a new random colour. Keep it in Eigengrau only.)
+- Round 100: user chose to keep the Eigengrau description tiny and unreadable, "like a hidden secret".

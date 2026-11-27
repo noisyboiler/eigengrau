@@ -1,0 +1,18 @@
+{
+  "summary": "Round 100 Eigengrau site description works. data-testid=eigengrau-description shows 'the colours of closed eyes' exactly, only in Eigengrau mode. Timeline after START at 2s sampling: invisible + blur(14px) for the first 3s delay, ~0.45/7.7px at 6s, fully clear (opacity 1, blur 0) from ~10s to 18s, fading out from ~20s, back to 0/14px at ~26-28s, then blurring in again at 30-32s (repeats). Computed animation: siteDesc 26s 3s infinite. Text is centred (desktop bbox x=640 w=640 at 1920 width, mobile x=52 w=285 at 390 width), not clipped (scrollWidth == clientWidth), pointer-events none (elementFromPoint at centre returns the canvas), and does not overlap the mode list (desktop mode list y 148-339 vs text y 376; mobile mode list y 214-316 vs text y 409). Switching to Insomnia, Sleep Paralysis, Hypnagogic, Eyelid, Exploding Head, Now Sleep, afx and mayday (after typing 'acid') removes the element; switching back to Eigengrau brings it back. In the stopped state the animation is paused (play-state paused, opacity frozen); STOP/START toggle works. Regression: no NHS link on Eigengrau or Now Sleep; the NHS link is present on the other 5 base modes.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [{"screen": "Eigengrau description", "issues": ["Cosmetic only: letter-spacing 0.32em adds trailing space after the last letter, so the text sits about 5px left of true centre. Not noticeable."]}]
+  },
+  "test_report_links": [],
+  "action_items": [],
+  "critical_code_review_comments": ["Stage.js:196 conditional render and App.css .site-desc/@keyframes siteDesc are minimal and correct. Remounting on mode change restarts the cycle, which is acceptable."],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A", "frontend": "100%"},
+  "seed_data_creation": "none",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Headless mode starts stopped. Click safety-stop-button first. Call mouse.move before clicking mode-list-item-{id} (ids: eigengrau, dream, paralysis, hypnagogic, eyelid, exploding, milkyway, plus afx/mayday after typing 'acid'). The description is fully clear about 10-18s after START."
+}

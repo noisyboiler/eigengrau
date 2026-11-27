@@ -445,3 +445,8 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 - Renamed Desperation -> "Insomnia", Exploding Head -> "Exploding Head Syndrome".
 - ModeList shows an NHS link (data-testid nhs-mode-link) under the mode list for the selected illness mode: Insomnia, Sleep Paralysis, Hypnagogic/Eyelid (hallucinations page), EHS (NHS sleep problems page, because NHS has no EHS page). None on Eigengrau, Now Sleep, or acid modes.
 - Tested iteration_99 (100%).
+
+## Round 100 (Nov 2026) - DONE
+- Eigengrau only: centred "the colours of closed eyes" slowly blurs in, holds, then blurs out on a 26s loop (Stage.js eigengrau-description, App.css .site-desc). Paused by STOP.
+- Tested iteration_100 (100%).
+- Round 100 change: description shrunk to 10% size (about 3px on desktop, 1.8px on mobile; blur scaled to 1.4px). Each cycle picks a random position (10-90%) and colour (SiteDesc.js, onAnimationIteration). Tested iteration_101 (100%).
