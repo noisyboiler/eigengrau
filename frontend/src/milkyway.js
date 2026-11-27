@@ -41,34 +41,46 @@ const sky = (size) => {
 
 export const milkyway = {
   id: "milkyway",
-  name: "silent blip",
-  subtitle: "The Milky Way, a soft river of stars drifting across the night",
+  name: "sleep",
+  subtitle: "A soft river of stars, slowly changing shape across the night",
   init(w, h) {
     const size = Math.ceil(Math.hypot(w, h)) + 40;
     const stars = Array.from({ length: 140 }, () => ({
-      a: rand(0, Math.PI * 2), d: Math.sqrt(Math.random()) * size * 0.5,
-      r: rand(0.6, 1.8), ph: rand(0, Math.PI * 2), sp: rand(0.15, 0.5),
+      x: rand(0, w), y: rand(0, h), r: rand(0.6, 1.8), ph: rand(0, Math.PI * 2), sp: rand(0.15, 0.5),
     }));
-    return { bg: sky(size), size, stars };
+    const clumps = Array.from({ length: 7 }, (_, i) => ({ u: (i + 0.5) / 7, ph: rand(0, 6.28), hue: [220, 265, 30, 200][i % 4] }));
+    return { bg: sky(size), size, stars, clumps };
   },
   draw(ctx, w, h, t, s) {
-    const rot = t * 0.004;
     ctx.globalCompositeOperation = "source-over";
     ctx.fillStyle = "#04050c";
     ctx.fillRect(0, 0, w, h);
-    ctx.save();
-    ctx.translate(w / 2, h / 2);
-    ctx.rotate(rot);
-    ctx.drawImage(s.bg, -s.size / 2, -s.size / 2);
+    const ox = (s.size - w) / 2, oy = (s.size - h) / 2;
+    const n = 48, sw = Math.ceil(w / n);
+    const bend = (u) => h * (0.07 * Math.sin(u * 2.3 + t * 0.11) + 0.045 * Math.sin(u * 5.2 - t * 0.07 + 1.3));
+    for (let i = 0; i < n; i++) {
+      const dy = bend(i / n);
+      ctx.drawImage(s.bg, ox + i * sw, oy - dy, sw + 1, h, i * sw, 0, sw + 1, h);
+    }
+    window.__milkyBend = bend(0.5);
     ctx.globalCompositeOperation = "lighter";
+    s.clumps.forEach((c) => {
+      const x = c.u * w, y = h / 2 - (c.u - 0.5) * w * Math.tan(0.45) + bend(c.u);
+      const r = Math.min(w, h) * (0.16 + 0.07 * Math.sin(t * 0.09 + c.ph));
+      const a = 0.05 + 0.03 * Math.sin(t * 0.13 + c.ph * 2);
+      const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+      g.addColorStop(0, `hsla(${c.hue},35%,65%,${a})`);
+      g.addColorStop(1, `hsla(${c.hue},35%,65%,0)`);
+      ctx.fillStyle = g;
+      ctx.fillRect(x - r, y - r, r * 2, r * 2);
+    });
     s.stars.forEach((st) => {
       const a = 0.35 + 0.35 * Math.sin(t * st.sp + st.ph);
       ctx.fillStyle = `rgba(235,240,255,${a})`;
       ctx.beginPath();
-      ctx.arc(Math.cos(st.a) * st.d, Math.sin(st.a) * st.d, st.r, 0, Math.PI * 2);
+      ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
       ctx.fill();
     });
-    ctx.restore();
     ctx.globalCompositeOperation = "source-over";
   },
 };

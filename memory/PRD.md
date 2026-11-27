@@ -360,3 +360,17 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 ## Round 78 (Sep 2026) - DONE
 - Removed Kaleidoscope, Microdot, Worm, Snake modes and their music (Four Tet, Autechre, Burial, Kraftwerk). Snake removal included score UI, world record + nicknames (backend snake.py/router deleted, snake_record collection dropped), orange dot + scary noise/flash, crash quake/fire/rain sound. Saved removed modes -> Eigengrau.
 - Modes now: Eigengrau, Phosphenes, Afterglow, yellow blobby fish, silent blip (+ AFX, Mayday after "acid"). Tested iteration_75 (backend 100%, frontend 100%).
+
+## Round 79 (Nov 2026) - DONE
+- Removed top-left "acid site" link (ACID_SITE_URL removed) and bottom-left "sleep site" heading (tap/hold triggers removed; typing "acid"/"memory" still works). Visitor counter stays bottom-left. Top-right link now reads "zi enzi" (https://www.zienzi.dance/). Tab title still "sleep site". Tested iteration_76 (100%).
+
+## Round 80 (Nov 2026) - DONE
+- Removed Phosphenes (Tycho) and Afterglow (Jon Hopkins); saved -> Eigengrau.
+- "yellow blobby fish" renamed "Dying to Sleep" (id dream), mood "cannot sleep": dark, blurred (CSS blur 10px), eyeless, tailless yellow blobs whose shapes mutate (drawMutantFish), on Eigengrau's background (grey static + faint sparks, vignette/grain now shown). Blood-vessel background tried then replaced per user.
+- "silent blip" renamed "sleep" (id milkyway): no rotation; band undulates and changes shape (strip offsets + breathing haze clumps).
+- Modes: Eigengrau, Dying to Sleep, sleep (+ AFX, Mayday after "acid"). Tested iteration_77 + iteration_78 (100%).
+
+## Round 81 (Nov 2026) - DONE
+- Default music for every mode (incl. AFX, Mayday): 50/50 random per mode change between Brian Eno "Apollo" (Extended, spotify:album:1Km58i317Pm5bQR3wPHKcO) and Stars Of The Lid. Pins still win. MODE_MUSIC map removed (modeMusic.js pickDefaultMusic).
+- Ambient sound (ambientBeat.js, after 60s) reworked Apollo-style: no thumps/dust, sine/triangle swelling pads in open major voicings, slow gliding sine voices, no bells (__ambientStyle 'apollo').
+- New mode "Sleep Paralysis" (paralysis.js): violet-grey static, blurred shadow figure that slowly grows/fades at one side (46s cycle), REM eye-glow saccades, breathing vignette. Tested iteration_79 (100%).

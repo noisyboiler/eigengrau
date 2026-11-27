@@ -1,12 +1,9 @@
 import { useEffect, useRef } from "react";
 
 const WORDS = ["acid", "memory"];
-const HOLD_MS = 2000;
 
 export const useHiddenTriggers = ({ onAcid, onMemory }) => {
   const typed = useRef("");
-  const taps = useRef([]);
-  const hold = useRef(null);
   const handlers = useRef({});
   handlers.current = { acid: onAcid, memory: onMemory };
 
@@ -23,20 +20,4 @@ export const useHiddenTriggers = ({ onAcid, onMemory }) => {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, []);
-
-  const onTitleClick = () => {
-    const now = Date.now();
-    taps.current = [...taps.current.filter((t) => now - t < 2000), now];
-    if (taps.current.length >= 5) {
-      taps.current = [];
-      handlers.current.acid();
-    }
-  };
-  const startHold = () => {
-    clearTimeout(hold.current);
-    hold.current = setTimeout(() => { taps.current = []; handlers.current.memory(); }, HOLD_MS);
-  };
-  const endHold = () => clearTimeout(hold.current);
-
-  return { titleProps: { onClick: onTitleClick, onPointerDown: startHold, onPointerUp: endHold, onPointerLeave: endHold, onPointerCancel: endHold } };
 };

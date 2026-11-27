@@ -1,16 +1,11 @@
-import { glow, makeFish, moveFish, drawFish } from "@/vessels";
+import { glow, makeFish, moveFish, drawMutantFish } from "@/vessels";
 import { afx } from "@/afx";
 import { mayday } from "@/maydayMode";
 import { milkyway } from "@/milkyway";
+import { paralysis } from "@/paralysis";
 
 const rand = (a, b) => a + Math.random() * (b - a);
-const TAU = Math.PI * 2;
 
-const fade = (ctx, w, h, alpha, color = "10,10,12") => {
-  ctx.globalCompositeOperation = "source-over";
-  ctx.fillStyle = `rgba(${color},${alpha})`;
-  ctx.fillRect(0, 0, w, h);
-};
 
 const eigengrau = {
   id: "eigengrau",
@@ -50,80 +45,24 @@ const eigengrau = {
   },
 };
 
-const phosphenes = {
-  id: "phosphenes",
-  name: "Phosphenes",
-  subtitle: "Drifting clouds of light born in the retina",
-  init(w, h) {
-    const hues = [280, 200, 140, 40, 330];
-    return {
-      blobs: Array.from({ length: 9 }, (_, i) => ({
-        x: rand(0, w), y: rand(0, h),
-        vx: rand(-0.4, 0.4), vy: rand(-0.4, 0.4),
-        r: rand(Math.min(w, h) * 0.15, Math.min(w, h) * 0.4),
-        hue: hues[i % hues.length], ph: rand(0, TAU),
-      })),
-    };
-  },
-  draw(ctx, w, h, t, s, p, k) {
-    fade(ctx, w, h, 0.05);
-    ctx.globalCompositeOperation = "lighter";
-    s.blobs.forEach((b) => {
-      b.x += (b.vx + Math.sin(t * 0.3 + b.ph) * 0.6) * k;
-      b.y += (b.vy + Math.cos(t * 0.25 + b.ph) * 0.6) * k;
-      if (b.x < -b.r) b.x = w + b.r;
-      if (b.x > w + b.r) b.x = -b.r;
-      if (b.y < -b.r) b.y = h + b.r;
-      if (b.y > h + b.r) b.y = -b.r;
-      const pulse = 0.5 + 0.5 * Math.sin(t * 0.7 + b.ph);
-      glow(ctx, b.x, b.y, b.r * (0.8 + pulse * 0.3), `${(b.hue + t * 6) % 360},${80 + p * 20}%,55%`, 0.05 + pulse * 0.05 + p * 0.06);
-    });
-  },
-};
 
 
-const afterglow = {
-  id: "afterglow",
-  name: "Afterglow",
-  subtitle: "Ghost images that linger behind the eyelids",
-  init() {
-    return {};
-  },
-  draw(ctx, w, h, t, s, p) {
-    fade(ctx, w, h, 0.08);
-    ctx.globalCompositeOperation = "lighter";
-    const hue = (180 + t * 15) % 360;
-    const bw = w * 0.22, bh = h * 0.32;
-    const x = w / 2 + Math.sin(t * 0.15) * w * 0.1;
-    const y = h / 2 + Math.cos(t * 0.12) * h * 0.06;
-    const a = 0.012 + 0.008 * Math.sin(t * 0.5) + p * 0.015;
-    for (let i = 0; i < 3; i++) {
-      ctx.save();
-      ctx.translate(x, y);
-      ctx.scale(bw / bh, 1);
-      glow(ctx, 0, 0, bh * (0.6 + i * 0.25), `${(hue + i * 40) % 360},70%,55%`, a * 4);
-      ctx.restore();
-    }
-  },
-};
 
 const dream = {
   id: "dream",
-  name: "yellow blobby fish",
-  subtitle: "Just yellow blobby fish, drifting in the dark",
+  name: "Dying to Sleep",
+  subtitle: "Cannot sleep: dark yellow shapes mutating in the grey behind your eyelids",
   init(w, h) {
-    return { school: Array.from({ length: 9 }, () => ({ ...makeFish(w, h), kind: Math.random() < 0.6 ? "puffer" : "puff" })) };
+    return { bg: eigengrau.init(w, h), school: Array.from({ length: 9 }, () => makeFish(w, h)) };
   },
   draw(ctx, w, h, t, s, p, k, fctx = ctx) {
-    ctx.globalCompositeOperation = "source-over";
-    ctx.fillStyle = "#07060d";
-    ctx.fillRect(0, 0, w, h);
+    eigengrau.draw(ctx, w, h, t, s.bg, p, k);
     s.school.forEach((f) => {
       moveFish(f, w, h, t, k * 1.2);
-      drawFish(fctx, f, t, 0.06 + p * 0.02);
+      drawMutantFish(fctx, f, t, 0.07 + p * 0.03);
     });
   },
 };
 
-export const EFFECTS = [eigengrau, phosphenes, afterglow, dream, afx, milkyway, mayday];
+export const EFFECTS = [eigengrau, dream, afx, milkyway, paralysis, mayday];
 export const ACID_MODES = ["afx", "mayday"];

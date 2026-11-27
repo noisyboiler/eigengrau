@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowUpRight, AudioWaveform, Moon, Volume2, VolumeX, Zap } from "lucide-react";
 import { ColourBloom } from "@/ColourBloom";
 import { SafetyStop, useSafetyStop } from "@/SafetyStop";
@@ -11,8 +11,8 @@ import { DroneShade } from "@/DroneShade";
 import { VisitorCount } from "@/VisitorCount";
 import { humFlags } from "@/humSurprise";
 import { playRandomNoise } from "@/noise";
-import { ACID_RAID_URL, ACID_SITE_URL, INSOMNIA_HELP_URL, ZI_SITE_URL } from "@/config";
-import { MODE_MUSIC, useModeMusic } from "@/modeMusic";
+import { ACID_RAID_URL, INSOMNIA_HELP_URL, ZI_SITE_URL } from "@/config";
+import { pickDefaultMusic, useModeMusic } from "@/modeMusic";
 import { AudioCluster } from "@/AudioCluster";
 import { AudioToggle } from "@/AudioToggle";
 import { RaveModeButton } from "@/RaveModeButton";
@@ -122,7 +122,7 @@ export const Stage = () => {
   const auth = useAuth();
   const [gate, setGate] = useState(null);
   const unlocked = !!auth.user?.unlocked;
-  const triggers = useHiddenTriggers({
+  useHiddenTriggers({
     onAcid: () => {
       if (sleep) return;
       setAcidUnlocked(true);
@@ -194,7 +194,9 @@ export const Stage = () => {
   const [spotifyReady, setSpotifyReady] = useState(false);
   const onSpotifyReady = useCallback(() => setSpotifyReady(true), []);
   const modeMusic = useModeMusic();
-  const modeUri = modeMusic.mine[effect.id] || MODE_MUSIC[effect.id]?.uri;
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const defaultMusic = useMemo(() => pickDefaultMusic(), [effect.id]);
+  const modeUri = modeMusic.mine[effect.id] || defaultMusic.uri;
   const sleepRef = useRef(sleep);
   sleepRef.current = sleep;
   useEffect(() => {
@@ -269,8 +271,7 @@ export const Stage = () => {
           acid raid <ArrowUpRight size={14} />
         </a>
       )}
-      <a className="label-name title-main acid-site-link" href={ACID_SITE_URL} target="_blank" rel="noopener noreferrer" data-testid="acid-site-link">acid site</a>
-      <a className="label-name title-main acid-site-link zi-site-link" href={ZI_SITE_URL} target="_blank" rel="noopener noreferrer" data-testid="zi-site-link">zi site</a>
+      <a className="label-name title-main acid-site-link zi-site-link" href={ZI_SITE_URL} target="_blank" rel="noopener noreferrer" data-testid="zi-site-link">zi enzi</a>
       <header className="hud hud-top">
         <button className="fs-link" onClick={toggleFull} data-testid="fullscreen-link">
           {isFull ? "exit full screen" : "full screen"}
@@ -278,14 +279,13 @@ export const Stage = () => {
       </header>
 
       <div className="hud hud-playlists">
-        <PlaylistPanel activeUri={activeUri} onPlay={playUri} modeId={effect.id} modeName={effect.name}
+        <PlaylistPanel activeUri={activeUri} onPlay={playUri} modeName={effect.name} defaultName={defaultMusic.name}
           pinned={modeMusic.mine[effect.id]} onPin={(uri) => modeMusic.pin(effect.id, uri)} />
       </div>
       <ModeList activeId={effect.id} showAcid={acidUnlocked} onSelect={setIndex} />
 
       <footer className="hud hud-bottom">
         <div className="title-stack">
-          <h1 className="label-name title-main" data-testid="main-title" {...triggers.titleProps}>sleep site</h1>
           <VisitorCount />
         </div>
         <div className="bottom-right">

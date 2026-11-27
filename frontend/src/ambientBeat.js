@@ -3,14 +3,15 @@ import { getAudio } from "@/audio";
 
 const FADE_IN = 40;
 const LEVEL = 0.34;
-const BAR = 4;
+const BAR = 5;
 const DRONE = [36.71, 55, 73.42];
 const CHORDS = [
-  [146.83, 174.61, 220, 233.08],
-  [116.54, 146.83, 174.61, 207.65],
-  [130.81, 155.56, 196, 207.65],
-  [110, 130.81, 164.81, 174.61],
+  [146.83, 220, 293.66, 369.99],
+  [123.47, 185, 246.94, 293.66],
+  [130.81, 196, 261.63, 329.63],
+  [110, 164.81, 220, 277.18],
 ];
+const GLIDE = [440, 369.99, 554.37, 493.88, 587.33];
 const CURVE = Float32Array.from({ length: 1024 }, (_, i) => Math.tanh(((i / 512) - 1) * 1.3));
 
 const noise = (ctx, secs) => {
@@ -42,43 +43,15 @@ const lfo = (ctx, hz, amt, target, at) => {
   return o;
 };
 
-const thump = (ctx, dest, t) => {
-  const o = ctx.createOscillator();
-  const g = ctx.createGain();
-  o.frequency.setValueAtTime(70, t);
-  o.frequency.exponentialRampToValueAtTime(38, t + 0.25);
-  g.gain.setValueAtTime(0.0001, t);
-  g.gain.linearRampToValueAtTime(0.32, t + 0.03);
-  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.9);
-  o.connect(g).connect(dest);
-  o.start(t);
-  o.stop(t + 1);
-};
-
-const dust = (ctx, dest, buf, t) => {
-  const s = ctx.createBufferSource();
-  s.buffer = buf;
-  const f = ctx.createBiquadFilter();
-  f.type = "bandpass";
-  f.frequency.value = 2200 + Math.random() * 1500;
-  f.Q.value = 3;
-  const g = ctx.createGain();
-  g.gain.setValueAtTime(0.06, t);
-  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.12);
-  s.connect(f).connect(g).connect(dest);
-  s.start(t, Math.random());
-  s.stop(t + 0.15);
-};
-
 const pad = (ctx, dest, wobble, freqs, t, dur) => {
   const g = ctx.createGain();
   g.gain.setValueAtTime(0, t);
-  g.gain.linearRampToValueAtTime(0.06, t + dur * 0.45);
+  g.gain.linearRampToValueAtTime(0.09, t + dur * 0.5);
   g.gain.linearRampToValueAtTime(0, t + dur);
   g.connect(dest);
   freqs.forEach((f) => [-13, 0, 11].forEach((det, i) => {
     const o = ctx.createOscillator();
-    o.type = i === 1 ? "triangle" : "sawtooth";
+    o.type = i === 1 ? "triangle" : "sine";
     o.frequency.value = f;
     o.detune.value = det;
     wobble.connect(o.detune);
@@ -86,6 +59,23 @@ const pad = (ctx, dest, wobble, freqs, t, dur) => {
     o.start(t);
     o.stop(t + dur + 0.1);
   }));
+};
+
+const glide = (ctx, dest, t) => {
+  const o = ctx.createOscillator();
+  const g = ctx.createGain();
+  const from = GLIDE[Math.floor(Math.random() * GLIDE.length)];
+  const to = GLIDE[Math.floor(Math.random() * GLIDE.length)];
+  o.type = "sine";
+  o.frequency.setValueAtTime(from, t);
+  o.frequency.linearRampToValueAtTime(from, t + 4);
+  o.frequency.exponentialRampToValueAtTime(to, t + 10);
+  g.gain.setValueAtTime(0, t);
+  g.gain.linearRampToValueAtTime(0.035, t + 5);
+  g.gain.linearRampToValueAtTime(0, t + 16);
+  o.connect(g).connect(dest);
+  o.start(t);
+  o.stop(t + 16.2);
 };
 
 const swell = (ctx, dest, buf, t, dur) => {
@@ -116,7 +106,7 @@ const start = () => {
   tape.curve = CURVE;
   const dark = ctx.createBiquadFilter();
   dark.type = "lowpass";
-  dark.frequency.value = 1800;
+  dark.frequency.value = 2600;
   tape.connect(dark).connect(bus).connect(out);
   const verb = space(ctx);
   const wet = ctx.createGain();
@@ -140,7 +130,7 @@ const start = () => {
   droneF.connect(droneG).connect(send);
   DRONE.forEach((f, i) => [-6, 6].forEach((det) => {
     const o = ctx.createOscillator();
-    o.type = i === 0 ? "sawtooth" : "triangle";
+    o.type = i === 0 ? "triangle" : "sine";
     o.frequency.value = f;
     o.detune.value = det;
     wobble.connect(o.detune);
@@ -167,17 +157,12 @@ const start = () => {
   wind.start(now);
   nodes.push(wind);
   const buf = noise(ctx, 2);
-  const pulse = ctx.createGain();
-  pulse.gain.value = 0.5;
-  pulse.connect(send);
   let bar = 0;
   let next = now + 0.5;
   const loop = () => {
     while (next < ctx.currentTime + 0.5) {
       if (bar % 4 === 0) pad(ctx, padF, wobble, CHORDS[(bar / 4) % CHORDS.length], next, BAR * 4.5);
-      if (bar % 2 === 0) thump(ctx, pulse, next);
-      if (bar % 4 === 3 && Math.random() < 0.6) thump(ctx, pulse, next + BAR * 0.5);
-      if (Math.random() < 0.35) dust(ctx, pulse, buf, next + Math.random() * BAR);
+      if (bar % 3 === 1 && Math.random() < 0.7) glide(ctx, send, next + Math.random() * BAR);
       if (bar % 8 === 6) swell(ctx, send, buf, next, BAR * 2);
       next += BAR;
       bar++;
@@ -187,7 +172,7 @@ const start = () => {
   loop();
   window.__ambientOn = true;
   window.__ambientLevel = LEVEL;
-  window.__ambientStyle = "dark";
+  window.__ambientStyle = "apollo";
   return () => {
     clearInterval(id);
     window.__ambientOn = false;

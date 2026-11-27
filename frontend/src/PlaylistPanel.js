@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { ListMusic, Plus, X, ChevronRight, Pin, RotateCcw } from "lucide-react";
 import { SLEEP_PLAYLIST } from "@/SpotifyPlayer";
-import { MODE_MUSIC } from "@/modeMusic";
 
 const KEY = "closed-eyes-playlists";
 const DEFAULT = { uri: SLEEP_PLAYLIST, title: "Sleep", thumb: "", builtIn: true };
@@ -35,8 +34,8 @@ const load = () => {
   }
 };
 
-const ModeMusicRow = ({ modeId, modeName, pinned, saved, onPin }) => {
-  const title = pinned ? saved.find((p) => p.uri === pinned)?.title || "Your playlist" : MODE_MUSIC[modeId]?.name || "—";
+const ModeMusicRow = ({ modeName, defaultName, pinned, saved, onPin }) => {
+  const title = pinned ? saved.find((p) => p.uri === pinned)?.title || "Your playlist" : defaultName;
   return (
     <div className="pl-mode" data-testid="mode-music-row">
       <span className="pl-mode-label">{modeName}</span>
@@ -47,7 +46,7 @@ const ModeMusicRow = ({ modeId, modeName, pinned, saved, onPin }) => {
   );
 };
 
-export const PlaylistPanel = ({ activeUri, onPlay, modeId, modeName, pinned, onPin }) => {
+export const PlaylistPanel = ({ activeUri, onPlay, modeName, defaultName, pinned, onPin }) => {
   const [saved, setSaved] = useState(load);
   const [text, setText] = useState("");
   const [error, setError] = useState("");
@@ -85,7 +84,7 @@ export const PlaylistPanel = ({ activeUri, onPlay, modeId, modeName, pinned, onP
         <span><ListMusic size={14} /> Your playlists</span>
         <button className="pl-close" onClick={() => setOpen(false)} aria-label="Hide playlists" data-testid="playlist-panel-close"><ChevronRight size={16} /></button>
       </div>
-      <ModeMusicRow modeId={modeId} modeName={modeName} pinned={pinned} saved={[...saved, DEFAULT]} onPin={onPin} />
+      <ModeMusicRow modeName={modeName} defaultName={defaultName} pinned={pinned} saved={[...saved, DEFAULT]} onPin={onPin} />
       <form className="pl-form" onSubmit={add}>
         <input value={text} onChange={(e) => setText(e.target.value)} placeholder="Paste a Spotify playlist link"
           onKeyDown={(e) => e.stopPropagation()} data-testid="playlist-link-input" />

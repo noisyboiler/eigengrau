@@ -1,0 +1,17 @@
+{
+  "summary": "Round 81 frontend checks passed. Desktop was 1920x1080 and mobile 390x844, with Spotify stubbed: the iframe-api request was aborted and an init script supplied SpotifyIframeAPI with a createController whose loadUri records each uri. (1) Mode list is Eigengrau, Dying to Sleep, sleep, Sleep Paralysis. After typing acid it is Eigengrau, Dying to Sleep, AFX, sleep, Sleep Paralysis, Mayday. The MODE button cycles eigengrau, dream, milkyway, paralysis and back to eigengrau. (2) Over 21 loads (initial plus 20 MODE presses) the stub got Apollo 12 times and Stars Of The Lid 9 times, with no other uri. mode-music-title matched the loaded uri every time (0 mismatches). (3) Pinning the built-in Sleep playlist for Sleep Paralysis loads spotify:playlist:37i9... and shows 'Yours: Sleep'. The pin survived switching to Eigengrau and back. mode-music-reset went back to a random default. (4) AFX and Mayday each got Apollo or Stars Of The Lid over 6 switches (both values seen). (5) With __ambientDelay=1000 and __ambientScale=0.05, after beat-button gestures: __ambientOn true, __ambientStyle 'apollo', __ambientLevel 0.34. (6) Sleep Paralysis: the canvas renders dim violet-grey static, two soft eye glows and a dark blurred figure on one side. __paralysisFigure went 0.01 -> 0.16 over 3s and reached 0.68 about 8s later, so it rises slowly. __remSaccades went up by 5 in about 4.5s (about 1.1 per second). Mean brightness sampled every 100ms for 3s stayed between 12.58 and 13.09, with the largest change between samples 0.05, so there are no flashes. (7) Saving effectId 'paralysis' and reloading opens Sleep Paralysis (data-active=true) with default music loaded. On mobile the page is 390px wide with no horizontal scroll and the layout is fine. Console errors were only the known 401s plus ERR_FAILED from my own Spotify block.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {"ui_bugs": [], "integration_issues": [], "design_issues": []},
+  "test_report_links": [],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "Ambient only starts once the shared AudioContext is running. getAudio() resumes it, but in the first run 20 MODE clicks did not start the ambient (window.__ambientOn stayed undefined), presumably because MODE clicks don't call getAudio(). The ambient started once I toggled beat-button. This is normal autoplay policy and likely fine. If you want any first click to start the ambient, add a one-time document pointerdown listener that calls getAudio().",
+    "paralysis.js keeps a minimum figure alpha of 0.25 even when presence is 0, so the figure never fully disappears. This is fine if intended."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A (skipped)", "frontend": "100%"},
+  "seed_data_creation": "None. Only localStorage in the test browser was changed.",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Mode order in EFFECTS: eigengrau, dream, afx, milkyway, paralysis, mayday. The HUD hides when idle and the canvas then intercepts clicks, so call page.mouse.move before each click. window.__modeMusic is 'effectId|uri'. Ambient needs a user gesture, so toggle beat-button off and on. The localStorage key closed-eyes-settings holds {effectId}."
+}

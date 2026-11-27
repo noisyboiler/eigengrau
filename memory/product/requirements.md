@@ -466,3 +466,36 @@
 - "remove worm" and "remove snake"
 - Meaning: remove the Worm mode (and its Burial music) and the Snake mode (and its Kraftwerk music) completely. Removing Snake also removes everything that belongs to it: the snake score, the shared world record and nicknames, the orange dot and its scary noise, and the crash with its fire and rain sound. Anyone whose saved mode was Worm or Snake starts on Eigengrau.
 - Modes left after this round: Eigengrau, Phosphenes, Afterglow, yellow blobby fish and silent blip, plus AFX and Mayday after typing "acid".
+
+## Round 79 (user's words)
+- "remove "acid site",  "sleep site" links.  replace "zi site" copy with "zi enzi""
+- Meaning:
+  - Remove the big "acid site" link in the top left.
+  - Remove the big "sleep site" heading in the bottom left. Typing "acid" still unlocks the acid side. The memory secret still works by typing "memory", even though the tap/hold triggers on the heading go with it. The visitor counter stays, somewhere tidy.
+  - Change the top-right link text from "zi site" to "zi enzi". It still opens https://www.zienzi.dance/.
+  - Default: the browser tab title stays "sleep site".
+
+## Round 80 (user's words)
+- "remove "phosphenes", "afterglow""
+- Meaning: remove the Phosphenes mode (and its Tycho music) and the Afterglow mode (and its Jon Hopkins music) completely, from the mode list and the MODE cycle. Anyone whose saved mode was one of these starts on Eigengrau.
+- Modes left after this round: Eigengrau, yellow blobby fish and silent blip, plus AFX and Mayday after typing "acid".
+- "make yellow floating fish a much darker and blurred yellow and remove their eyes and tails. make their shape mutate. add closed eye mutatung blood vessels in the background. theme is "cannot sleep""
+- Meaning, for the "yellow blobby fish" mode:
+  - The fish become a much darker, more blurred yellow, with no eyes and no tails.
+  - Their shapes slowly mutate and change.
+  - Behind them, a background of the blood vessels you see with your eyes closed, slowly mutating too.
+  - The theme is "cannot sleep". Default: this sets the mood of this mode; pending the user's answer on whether it also renames the mode or the whole site.
+  - User's follow-up: "replace "yellow blobby fish" copy with "Dying to Sleep"". Rename the mode to "Dying to Sleep", written exactly like that, everywhere it appears (mode list, MODE cycle, playlists row). Anyone whose saved mode was yellow blobby fish opens on "Dying to Sleep".
+  - User's follow-up: "Dying to Sleep background should be the same background as Eigengrau". The background of Dying to Sleep is the same as Eigengrau's (the dim grey static with faint sparks), replacing the closed-eye blood vessels background. The dark, blurred, mutating fish stay on top.
+  - It follows the site-wide limit of no more than 3 flashes a second, and no spiral or swirling visuals.
+- "replace copy "silent blip" with "sleep" and make the starry background slowly mutate"
+- Meaning: rename the "silent blip" mode to "sleep" everywhere it appears (mode list, MODE cycle, playlists row). Its Milky Way starry background slowly mutates and changes shape over time, still with no flashing and no spirals. Anyone whose saved mode was silent blip opens on "sleep".
+
+## Round 81 (user's words)
+- "make all backgroud music to the theme of "apollo" by brian eno"
+- Meaning (Brian Eno, "Apollo: Atmospheres and Soundtracks"):
+  - Every mode's default Spotify music becomes Brian Eno's Apollo album, including AFX and Mayday. Visitors' own pinned playlists still take priority.
+  - User's follow-up: "all. but also keep 50% of music by Stars of the Lid". So all modes, including AFX and Mayday. Each time a mode's default music is picked, it's a 50/50 random choice between Brian Eno's Apollo and Stars of the Lid, so about half of the music is Stars of the Lid.
+  - The site's own ambient sound (the drone that fades in after 60 seconds) is reworked in the spirit of Apollo: weightless, floating, slowly swelling pads with no beat. Made by the site itself, without copying the album. No bell or ringing sounds.
+- "create a new theme called "Sleep Paralysis" with unnerving REM visuals in background"
+- Meaning: a new mode called "Sleep Paralysis", written exactly like that, with unnerving REM-sleep visuals in the background (the uneasy, half-awake feeling of sleep paralysis). Default: for everyone, not hidden behind "acid", and it gets the same default music as every other mode (the Apollo / Stars of the Lid 50/50 pick). It follows the site-wide limit of no more than 3 flashes a second, and no spiral or swirling visuals.

@@ -101,6 +101,18 @@ export const drawFish = (ctx, f, t, alpha) => {
   glow(ctx, f.x + dir * s * 0.1, f.y - s * 0.4, s * 0.12, "0,0%,100%", alpha * 1.6);
 };
 
+export const drawMutantFish = (ctx, f, t, alpha) => {
+  const s = f.size;
+  const col = `${f.hue},55%,20%`;
+  ctx.globalCompositeOperation = "lighter";
+  for (let i = 0; i < 5; i++) {
+    const a = f.ph * 3 + i * 1.26 + Math.sin(t * 0.23 + f.ph + i) * 1.1;
+    const d = s * (0.3 + 0.35 * Math.sin(t * 0.17 + i * 2.1 + f.ph));
+    const r = s * (0.8 + 0.35 * Math.sin(t * 0.21 + i * 1.7 + f.ph * 2));
+    glow(ctx, f.x + Math.cos(a) * d, f.y + Math.sin(a) * d * 0.8, r, col, alpha);
+  }
+};
+
 const steer = (f, k) => {
   if (performance.now() - pointer.last > 4000) return;
   const dx = pointer.x - f.x, dy = pointer.y - f.y;
@@ -130,7 +142,7 @@ export const createVessels = (w, h) => Array.from({ length: 4 }, () => makeFish(
 export const drawVessels = (ctx, school, w, h, t, p, k) => {
   school.forEach((f) => {
     moveFish(f, w, h, t, k);
-    drawFish(ctx, f, t, 0.05 + p * 0.03);
+    drawMutantFish(ctx, f, t, 0.06 + p * 0.03);
   });
   if (p > 0.01) {
     ctx.globalCompositeOperation = "lighter";
