@@ -7,6 +7,7 @@ const NHS = {
   paralysis: ["sleep paralysis", "https://www.nhs.uk/conditions/sleep-paralysis/"],
   hypnagogic: HALLUCINATIONS,
   eyelid: HALLUCINATIONS,
+  parasomnia: ["sleepwalking", "https://www.nhs.uk/conditions/sleepwalking/"],
   pruritus: ["itchy skin", "https://www.nhs.uk/symptoms/itchy-skin/"],
   exploding: ["sleep problems", "https://www.nhs.uk/every-mind-matters/mental-health-issues/sleep/"],
 };
@@ -20,7 +21,7 @@ const Item = ({ e, i, activeId, onSelect, className = "ml-item" }) => (
 
 export const ModeList = ({ activeId, showAcid, onSelect }) => (
   <nav className="hud hud-modes" aria-label="Modes" data-testid="mode-list">
-    <span className="ml-label">modes</span>
+    <span className="ml-label">sleepless modes</span>
     <ul>
       {EFFECTS.map((e, i) => ((ACID_MODES.includes(e.id) && !showAcid) || e.id === "milkyway" ? null : (
         <li key={e.id}><Item e={e} i={i} activeId={activeId} onSelect={onSelect} /></li>

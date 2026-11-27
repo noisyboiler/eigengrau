@@ -1,20 +1,22 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { fmtLeft } from "@/SleepFade";
 
-const MS = 60 * 60 * 1000;
-
-export const useSleepModeCountdown = (active) => {
-  const [left, setLeft] = useState(MS);
+// Now Sleep countdown, length set by the SLEEP slider (mins)
+export const useSleepModeCountdown = (active, mins) => {
+  const total = mins * 60000 * (window.__sleepModeScale || 1);
+  const start = useRef(0);
+  if (!active) start.current = 0;
+  else if (!start.current) start.current = Date.now();
+  const endsAt = start.current + total;
+  const [left, setLeft] = useState(total);
   useEffect(() => {
     if (!active) return;
-    const total = MS * (window.__sleepModeScale || 1);
-    const end = Date.now() + total;
-    const tick = () => { const l = Math.max(0, end - Date.now()); setLeft(l); window.__sleepModeLeft = l; };
+    const tick = () => { const l = Math.max(0, endsAt - Date.now()); setLeft(l); window.__sleepModeLeft = l; };
     tick();
     const id = setInterval(tick, 500);
-    return () => { clearInterval(id); setLeft(MS); };
-  }, [active]);
-  return { left, done: active && left === 0 };
+    return () => clearInterval(id);
+  }, [active, endsAt]);
+  return { left: active ? left : total, done: active && left === 0, endsAt };
 };
 
 export const SleepModeCountdown = ({ left }) => (

@@ -1,5 +1,5 @@
-export const AudioToggle = ({ on, onClick, icon, label, testId, ariaLabel }) => (
-  <button className="audio-toggle" onClick={onClick} data-active={on} aria-pressed={on} aria-label={ariaLabel} data-testid={testId}>
+export const AudioToggle = ({ on, onClick, icon, label, testId, ariaLabel, disabled = false }) => (
+  <button className="audio-toggle" onClick={onClick} disabled={disabled} data-active={on} aria-pressed={on} aria-label={ariaLabel} data-testid={testId}>
     <span className="at-led" />
     {icon}
     <span className="at-label">{label}</span>

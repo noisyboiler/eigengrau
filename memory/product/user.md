@@ -13,3 +13,4 @@
 - User calls Eigengrau "my root illness, and a home from illness". It is personal; keep it free of health links.
 - Likes hidden secrets (acid, memory, unreadable Eigengrau description).
 - The sleep-condition modes (insomnia, sleep paralysis, hypnagogic and eyelid hallucinations, exploding head syndrome, nocturnal pruritus) come from the user's own nights.
+- Parasomnia is also from the user's own nights.

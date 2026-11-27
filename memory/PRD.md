@@ -471,3 +471,12 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 ## Round 105 (Nov 2026) - DONE
 - Removed the "zi enzi" top-right link (ZI_SITE_URL removed from config).
 - Removed the Eigengrau drifting description and tap-to-reveal (SiteDesc.js, its CSS and the Rubik Glitch font deleted). Eigengrau shows no text. Checked by DOM check.
+
+## Round 106 (Nov 2026) - DONE
+- Now Sleep countdown synced with SLEEP: useSleepModeCountdown(active, sleepMins) gives one endsAt; the SLEEP panel ("sound off in" / "asleep in") and the orange countdown show the same time; the slider changes both (keeps elapsed time). SleepFade takes an endsAt prop so a fade started in Now Sleep ends exactly with the countdown.
+- The train track connects after the master fade gain (audio.js `post`), so it keeps playing after the countdown ends and is not in Memory recordings. Tested iteration_106/107 (100% after fix).
+
+## Round 107 (Nov 2026) - DONE
+- Mode list heading now reads "sleepless modes".
+- New "Parasomnia" mode (parasomnia.js): dim grey static with a constant, surging canvas shake, no flashes, total silence (hum/ambient/acid gated, and no story-close noise). SLEEP is disabled and switched off on entry with no dawn glow. NHS link: sleepwalking. A centred "wake up" button (parasomnia-wake-button) returns to Eigengrau. STOP/Esc freezes it.
+- Tested iteration_108 (100%); dawn/story-noise follow-ups applied after the test.

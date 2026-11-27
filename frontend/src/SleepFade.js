@@ -10,7 +10,7 @@ export const fmtLeft = (ms) => {
   return h ? `${h}:${mm}:${ss}` : `${mm}:${ss}`;
 };
 
-export const SleepFade = ({ mins, onTick, onWake }) => {
+export const SleepFade = ({ mins, endsAt, onTick, onWake }) => {
   const [op, setOp] = useState(0);
   const [night, setNight] = useState(0);
   const opRef = useRef(0);
@@ -21,8 +21,9 @@ export const SleepFade = ({ mins, onTick, onWake }) => {
     const now = ctx.currentTime;
     out.gain.cancelScheduledValues(now);
     out.gain.setValueAtTime(out.gain.value, now);
-    out.gain.linearRampToValueAtTime(0, now + secs * (1 - opRef.current));
-    const from = opRef.current, start = Date.now(), total = secs * 1000 * (1 - from), end = start + total;
+    const from = opRef.current, start = Date.now();
+    const total = endsAt ? Math.max(0, endsAt - start) : secs * 1000 * (1 - from), end = start + total;
+    out.gain.linearRampToValueAtTime(0, now + total / 1000);
     window.__sleepFadeEndsAt = end;
     window.__sleepFadeDone = false;
     let id;
@@ -47,7 +48,7 @@ export const SleepFade = ({ mins, onTick, onWake }) => {
     tick();
     id = setInterval(tick, 500);
     return () => clearInterval(id);
-  }, [secs, onTick]);
+  }, [secs, endsAt, onTick]);
 
   useEffect(() => () => {
     if (window.__lullabyMode === "sleep") stopLullaby();
@@ -67,7 +68,7 @@ export const SleepFade = ({ mins, onTick, onWake }) => {
   );
 };
 
-export const SleepPanel = ({ sleep, mins, setMins, leftMs, onToggle }) => {
+export const SleepPanel = ({ sleep, live, mins, setMins, leftMs, onToggle }) => {
   const [open, setOpen] = useState(false);
   const ref = useRef(null);
   useEffect(() => {
@@ -78,8 +79,8 @@ export const SleepPanel = ({ sleep, mins, setMins, leftMs, onToggle }) => {
   }, [open]);
   return (
   <aside ref={ref} className="sleep-panel" data-sleeping={sleep} data-open={open} data-testid="sleep-panel">
-    <span className="spn-label">{sleep ? "asleep in" : "sleep countdown"}</span>
-    <button className="spn-time" onClick={() => setOpen((o) => !o)} aria-expanded={open} data-testid="sleep-countdown">{fmtLeft(sleep ? leftMs : mins * 60000)}</button>
+    <span className="spn-label">{sleep ? "asleep in" : live ? "sound off in" : "sleep countdown"}</span>
+    <button className="spn-time" onClick={() => setOpen((o) => !o)} aria-expanded={open} data-testid="sleep-countdown">{fmtLeft(sleep || live ? leftMs : mins * 60000)}</button>
     <div className="spn-controls">
       <span className="spn-sub">fade over <b data-testid="sleep-length-value">{mins}</b> min</span>
       <Slider className="spn-slider" min={5} max={180} step={5} value={[mins]} onValueChange={([v]) => setMins(v)}

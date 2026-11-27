@@ -51,11 +51,11 @@ export const Stage = () => {
   const [sleepMins, setSleepMinsRaw] = useState(() => Number(localStorage.getItem("sleep-site-fade-mins")) || 60);
   const setSleepMins = useCallback((m) => { setSleepMinsRaw(m); localStorage.setItem("sleep-site-fade-mins", String(m)); }, []);
   const [sleepLeft, setSleepLeft] = useState(0);
-  const sleep = sleepOn;
+  const sleep = sleepOn && EFFECTS[index].id !== "parasomnia";
   const [dawn, setDawn] = useState(0);
   const wasAsleep = useRef(false);
   useEffect(() => {
-    if (wasAsleep.current && !sleepOn) setDawn((d) => d + 1);
+    if (wasAsleep.current && !sleepOn && EFFECTS[index].id !== "parasomnia") setDawn((d) => d + 1);
     wasAsleep.current = sleepOn;
   }, [sleepOn]);
   const endDawn = useCallback(() => setDawn(0), []);
@@ -73,8 +73,11 @@ export const Stage = () => {
     return () => document.removeEventListener("fullscreenchange", onFs);
   }, []);
   const effect = EFFECTS[index];
-  const sleepMode = useSleepModeCountdown(effect.id === "milkyway");
-  const silent = effect.id === "paralysis" || effect.id === "hypnagogic" || effect.id === "exploding" || sleepMode.done;
+  const sleepMode = useSleepModeCountdown(effect.id === "milkyway", sleepMins);
+  const nowSleep = effect.id === "milkyway";
+  const never = effect.id === "parasomnia";
+  useEffect(() => { if (never) setSleepOn(false); }, [never]);
+  const silent = never || effect.id === "paralysis" || effect.id === "hypnagogic" || effect.id === "exploding" || sleepMode.done;
   const secret = useSecret();
   const safety = useSafetyStop(() => setHum(true));
   const [welcome, setWelcome] = useState(true);
@@ -194,9 +197,9 @@ export const Stage = () => {
       <ColourBloom />
       <canvas ref={fishRef} className="fish-canvas" data-testid="fish-canvas" />
       <DroneShade />
-      {sleep && <SleepFade mins={sleepMins} onTick={setSleepLeft} onWake={() => setSleepOn(false)} />}
+      {sleep && <SleepFade mins={sleepMins} endsAt={nowSleep ? sleepMode.endsAt : undefined} onTick={setSleepLeft} onWake={() => setSleepOn(false)} />}
       {dawn > 0 && !sleep && <DawnGlow key={`dawn-${dawn}`} onDone={endDawn} />}
-      {(sleep || effect.id === "milkyway") && <SleepPanel sleep={sleep} mins={sleepMins} setMins={setSleepMins} leftMs={sleepLeft} onToggle={() => setSleepOn((s) => !s)} />}
+      {(sleep || effect.id === "milkyway") && <SleepPanel sleep={sleep} live={nowSleep} mins={sleepMins} setMins={setSleepMins} leftMs={nowSleep ? sleepMode.left : sleepLeft} onToggle={() => setSleepOn((s) => !s)} />}
       <CookieNote />
 
       {effect.id === "afx" && (
@@ -211,6 +214,9 @@ export const Stage = () => {
         </button>
       </header>
 
+      {never && (
+        <button className="wake-up-btn" onClick={() => setIndex(0)} data-testid="parasomnia-wake-button">wake up</button>
+      )}
       <ModeList activeId={effect.id} showAcid={acidUnlocked} onSelect={setIndex} />
 
       <footer className="hud hud-bottom">
@@ -220,7 +226,7 @@ export const Stage = () => {
         </div>
         <div className="bottom-right">
           <div className="bottom-chips">
-            <AudioToggle on={sleep} onClick={() => setSleepOn((s) => !s)} testId="sleep-button"
+            <AudioToggle on={sleep} disabled={never} onClick={() => setSleepOn((s) => !s)} testId="sleep-button"
               ariaLabel="Sleep: no acid or loud surprises, fade to black" icon={<Moon size={14} />} label="sleep" />
             <AudioToggle on={hum} onClick={() => setHum((h) => !h)} testId="hum-button" ariaLabel="Hum forever"
               icon={hum ? <Volume2 size={14} /> : <VolumeX size={14} />} label="hum" />
@@ -230,7 +236,7 @@ export const Stage = () => {
             )}
           </div>
           <div className="footer-links">
-            <SleepStory onClose={() => !sleep && playRandomNoise()} />
+            <SleepStory onClose={() => !sleep && !never && playRandomNoise()} />
             {acidUnlocked && (
               <a className="help-link" href={ACID_RAID_URL} target="_blank" rel="noopener noreferrer" data-testid="acid-raid-link">
                 acid raid <ArrowUpRight size={12} />

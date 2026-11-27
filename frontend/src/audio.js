@@ -29,7 +29,7 @@ export const getAudio = () => {
     const keepAlive = () => !audioStop.on && ctx.state === "suspended" && ctx.resume().catch(() => {});
     ctx.addEventListener("statechange", keepAlive);
     document.addEventListener("visibilitychange", keepAlive);
-    shared = { ctx, out, rec };
+    shared = { ctx, out, rec, post: bass };
   }
   if (!audioStop.on && shared.ctx.state === "suspended") shared.ctx.resume().catch(() => {});
   return shared;

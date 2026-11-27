@@ -1,0 +1,17 @@
+{
+  "summary": "Round 107 retest of the iteration 106 Now Sleep fade/countdown bug, frontend only, Playwright at 1920x1080. The bug is fixed. At __sleepModeScale=__sleepFadeScale=0.002: pressed SLEEP at 60 and __sleepFadeEndsAt minus (Date.now()+__sleepModeLeft) was -0.094s, with data-mins=60 and the label 'asleep in'. After 3s (overlay opacity 0.46) the slider was moved to 120 with the keyboard. The difference was then -0.12s. Opacity rose steadily (0.67, 0.73, 0.79, 0.86, 0.92, 0.99) while both displays showed the same time left (0:08, 0:06, 0:05, 0:03, 0:02). __sleepFadeDone only became true when __sleepModeLeft reached 0 and the orange label showed 'sound off'. So the screen did not go fully dark while time was still left. Afterwards __trainOn was true and __trainClacks kept rising (12, then 13). Regression: with localStorage cleared, both displays read 59:59 with the label 'sound off in'. Slider at 30 gave 29:58/29:58, at max (aria-valuenow 180) 2:59:57/2:59:57, and at 60 59:56/59:56. Leaving for Insomnia removed the panel and set __trainOn to false. In Insomnia at __sleepFadeScale=0.01, SLEEP gave data-mins=60 and __sleepFadeEndsAt-now=35.5s (36s expected). The sleep-panel-toggle wake-up removed the overlay. STOP showed safety-stop-screen with __safetyStopped true, and START set it back to false. No page errors.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {"ui_bugs": [], "integration_issues": [], "design_issues": []},
+  "test_report_links": [],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "SleepFade with endsAt: if endsAt is already in the past (e.g. SLEEP pressed after the Now Sleep countdown ended), total=0 and the screen goes dark at once. This is reasonable but worth knowing.",
+    "From iteration 106, still open: the train goes to post (bass), so Memory recordings made in Now Sleep will not include it. Minor, and may be intended."
+  ],
+  "updated_files": ["/app/test_reports/iteration_107.json"],
+  "success_rate": {"backend": "N/A", "frontend": "100%"},
+  "seed_data_creation": "none",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Headless starts stopped: click safety-stop-button after mouse.move. Now Sleep is mode-list-item-milkyway and Insomnia is mode-list-item-dream. Open the panel via sleep-countdown. The slider thumb is [data-testid=sleep-length-slider] [role=slider] (keyboard Arrow/End keys, step 5). Compare window.__sleepFadeEndsAt with Date.now()+window.__sleepModeLeft."
+}

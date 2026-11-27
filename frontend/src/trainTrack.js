@@ -28,11 +28,11 @@ const clack = (ctx, dest, buf, t, peak) => {
 export const useTrainTrack = (on) => {
   useEffect(() => {
     if (!on) return;
-    const { ctx, out } = getAudio();
+    const { ctx, post } = getAudio();
     const bus = ctx.createGain();
     bus.gain.setValueAtTime(0, ctx.currentTime);
     bus.gain.linearRampToValueAtTime(0.5, ctx.currentTime + 6);
-    bus.connect(out);
+    bus.connect(post);
     const buf = noise(ctx, 3);
     const rumble = ctx.createBufferSource();
     rumble.buffer = buf;

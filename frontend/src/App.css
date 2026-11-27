@@ -516,3 +516,10 @@ body, body *:not(svg):not(path) { font-family: Aptos, "Aptos Display", Figtree, 
   animation: groupHint 5s ease-in-out forwards; }
 @keyframes groupHint { 0% { opacity: 0; } 12%, 80% { opacity: 1; } 100% { opacity: 0; } }
 @media (max-width: 640px) { .group-hint { white-space: nowrap; font-size: 0.62rem; letter-spacing: 0.08em; } }
+.wake-up-btn { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 40; padding: 0.8rem 2rem; border-radius: 999px; cursor: pointer;
+  font-family: "JetBrains Mono", monospace; font-size: 0.85rem; letter-spacing: 0.3em; text-transform: uppercase; color: #f4efff;
+  background: rgba(20,18,26,0.7); border: 1px solid rgba(244,239,255,0.35); backdrop-filter: blur(12px);
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease; }
+.wake-up-btn:hover, .wake-up-btn:focus-visible { background: rgba(255,231,163,0.9); color: #14121a; border-color: transparent; }
+.audio-toggle:disabled { opacity: 0.35; cursor: not-allowed; }
+.stage.is-group .wake-up-btn { opacity: 0; pointer-events: none; }

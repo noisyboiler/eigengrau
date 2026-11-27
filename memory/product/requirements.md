@@ -661,3 +661,17 @@ User: "remove "zi enzi" link"
 (Remove the top-right "zi enzi" link to https://www.zienzi.dance/ completely.)
 User (also Round 105): "remove "description" effect"
 (Remove the drifting Eigengrau description "we are the colours of closed eyes" completely, including its tap-to-reveal. Eigengrau shows no text.)
+
+## Round 106
+User: "sync sleep coundowner to "now sleep" mode"
+(Read as: in Now Sleep, the right-side SLEEP countdown and the orange top-middle "sound off in" countdown run as one. They use the same time, set by the SLEEP slider (default 60 minutes, up to 3 hours), start together and show the same time left. Changing the slider changes both. The train track noise still keeps playing after the countdown ends, and STOP still works as before.)
+
+## Round 107
+User: "replace "modes" with "sleep modes""
+User then changed it: "replace with "sleepless modes""
+(Wherever the site shows the word "modes" to visitors, for example a heading over the mode list on the left, it should read "sleepless modes".)
+User (also Round 107): "add a "Parasomnia" sleepless mode where the sceeen just shakes and you can never sleep"
+(New mode in the left list, above Now Sleep. "You can never sleep" is read as: the SLEEP fade-to-black and its countdown don't work in this mode. STOP and Escape must still freeze the screen and silence everything, for safety. It's an illness mode, so it gets a real NHS link like the others, using the closest matching NHS page. Keep the global limit of no more than 3 flashes per second.)
+User chose the sound for Parasomnia (Round 107): "Silence, so only the shaking is felt"
+User (also Round 107): "add a "wake up" button that returns the user to "eigengrau""
+(In Parasomnia, a "wake up" button takes the visitor back to Eigengrau mode.)

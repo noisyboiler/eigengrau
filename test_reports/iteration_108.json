@@ -1,0 +1,20 @@
+{
+  "summary": "Round 107 Parasomnia mode, frontend only, tested with Playwright at 1920x800 and 390x844. Everything passed: the 'sleepless modes' heading, the list order (Parasomnia comes after Nocturnal Pruritus and Now Sleep stays separate in the footer), the continuous canvas shake (7 of 8 sampled transforms were different, __parasomniaShake about 7.2-7.5), a stable dim static background (canvas luminance 17.4-17.6, no flashes), silence (__ambientOn false even after START with hum ON), sleep blocked (button disabled, not-allowed cursor, opacity 0.35, a forced click does nothing, no fade overlay or panel), SLEEP that was on switches OFF on entry, the NHS sleepwalking link, the wake up button (goes to Eigengrau, transform reset to '', button removed), Escape freezing the transform and START resuming it, SLEEP working again after leaving, and regression in the other modes. No page errors. The only console errors were two 401s from the anonymous auth check, which existed before this round.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Parasomnia entry with SLEEP on", "issues": ["Turning sleepOn off on entry also starts the DawnGlow sunrise (sleepOn going from true to false causes dawn+1). For the first few seconds a pink gradient and birds show over the dim grey static. Minor: it is not a flash, but it is not plain grey static either."]}
+    ]
+  },
+  "test_report_links": [],
+  "action_items": ["Optional: do not start DawnGlow when sleep is switched off because Parasomnia was entered (for example skip setDawn when never is true)"],
+  "critical_code_review_comments": ["Audio is not fully covered by the silent gate: SleepStory onClose calls playRandomNoise() whenever !sleep, so closing the story in Parasomnia can still make a sound. Check it against never as well if total silence is required.", "Hum can only be confirmed through the gating code: useHum(hum && !silent). I verified the ambient beat (__ambientOn false) but did not measure the hum directly."],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A", "frontend": "100%"},
+  "seed_data_creation": "none",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Headless starts stopped: move the mouse, then click safety-stop-button. Parasomnia shake is read from canvas-experience style.transform and window.__parasomniaShake. Ambient beat state is window.__ambientOn. On mobile at 390x844, mode-list ends at y=371 and the wake button starts at y=398, so they do not overlap."
+}
