@@ -724,3 +724,11 @@ User: "add a "rotate" button that cycles through all modes every 120 seconds, an
 ## Round 115
 User: "remove "group night" feature"
 (Remove Group Night completely: the "group night" link at the top right, the G key shortcut, its hint, hidden controls and fuller sound. Keep the overall sound limiter so nothing is painfully loud. Everything else stays, including rotate and full screen.)
+
+## Round 116
+User: "put "full screen" option above "sleepless modes""
+(Move the "full screen" link from the top right to the left side, just above the "sleepless modes" heading. It works the same as now.)
+
+## Round 117
+User: "replace "hard stop" with the "wake up" button"
+(Meaning to be confirmed with the user.)

@@ -536,3 +536,4 @@ body, body *:not(svg):not(path) { font-family: Aptos, "Aptos Display", Figtree, 
 .rotate-slider > span:first-child > span { background: var(--sh-lav); }
 .rotate-scale { display: flex; justify-content: space-between; font-size: 0.6rem; color: var(--sh-mist); }
 @media (max-width: 640px) { .rotate-panel { position: fixed; left: auto; right: 12px; bottom: 132px; width: 190px; z-index: 40; } }
+.hud-modes .ml-fs { align-self: flex-start; margin: 0 0 0.5rem 0.65rem; pointer-events: auto; }

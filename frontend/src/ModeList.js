@@ -20,8 +20,9 @@ const Item = ({ e, i, activeId, onSelect, className = "ml-item" }) => (
   </button>
 );
 
-export const ModeList = ({ activeId, showAcid, onSelect }) => (
+export const ModeList = ({ top, activeId, showAcid, onSelect }) => (
   <nav className="hud hud-modes" aria-label="Modes" data-testid="mode-list">
+    {top}
     <span className="ml-label">sleepless modes</span>
     <ul>
       {EFFECTS.map((e, i) => ((ACID_MODES.includes(e.id) && !showAcid) || e.id === "milkyway" ? null : (
