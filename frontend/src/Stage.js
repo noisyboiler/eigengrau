@@ -3,7 +3,7 @@ import { ArrowUpRight, Moon, Volume2, VolumeX, Zap } from "lucide-react";
 import { ColourBloom } from "@/ColourBloom";
 import { SafetyStop, useSafetyStop } from "@/SafetyStop";
 import { ModeList, NowSleepLink } from "@/ModeList";
-import { SiteDesc } from "@/SiteDesc";
+import { GroupHint, GroupNightButton, useGroupNight } from "@/GroupNight";
 import { SleepFade, SleepPanel } from "@/SleepFade";
 import { DawnGlow } from "@/Dawn";
 import { CookieNote } from "@/CookieNote";
@@ -11,7 +11,7 @@ import { DroneShade } from "@/DroneShade";
 import { VisitorCount } from "@/VisitorCount";
 import { humFlags } from "@/humSurprise";
 import { playRandomNoise } from "@/noise";
-import { ACID_RAID_URL, ZI_SITE_URL } from "@/config";
+import { ACID_RAID_URL } from "@/config";
 import { useTinnitus } from "@/tinnitus";
 import { hypno, useExplodingHead, useHypnagogia } from "@/hypnoSounds";
 import { usePruritus } from "@/pruritusSounds";
@@ -61,6 +61,7 @@ export const Stage = () => {
   const endDawn = useCallback(() => setDawn(0), []);
   const acidRef = useRef(false);
   acidRef.current = acidUnlocked;
+  const [group, toggleGroup] = useGroupNight();
   const [isFull, setIsFull] = useState(false);
   const toggleFull = () => {
     const p = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.();
@@ -176,7 +177,7 @@ export const Stage = () => {
     };
   }, []);
 
-  const cls = ["stage", "dark", effect.id === "dream" && "is-dream", effect.id === "hypnagogic" || effect.id === "exploding" ? "is-black" : null, idle && "is-idle", sleep && "is-sleeping", secret.raving && "is-raving", safety.stopped && "is-stopped"].filter(Boolean).join(" ");
+  const cls = ["stage", "dark", effect.id === "dream" && "is-dream", effect.id === "hypnagogic" || effect.id === "exploding" ? "is-black" : null, idle && "is-idle", sleep && "is-sleeping", secret.raving && "is-raving", safety.stopped && "is-stopped", group && "is-group"].filter(Boolean).join(" ");
 
   return (
     <main className={cls} data-testid="visualiser-stage">
@@ -196,7 +197,6 @@ export const Stage = () => {
       {sleep && <SleepFade mins={sleepMins} onTick={setSleepLeft} onWake={() => setSleepOn(false)} />}
       {dawn > 0 && !sleep && <DawnGlow key={`dawn-${dawn}`} onDone={endDawn} />}
       {(sleep || effect.id === "milkyway") && <SleepPanel sleep={sleep} mins={sleepMins} setMins={setSleepMins} leftMs={sleepLeft} onToggle={() => setSleepOn((s) => !s)} />}
-      {effect.id === "eigengrau" && <SiteDesc />}
       <CookieNote />
 
       {effect.id === "afx" && (
@@ -204,8 +204,8 @@ export const Stage = () => {
           acid raid <ArrowUpRight size={14} />
         </a>
       )}
-      <a className="label-name title-main acid-site-link zi-site-link" href={ZI_SITE_URL} target="_blank" rel="noopener noreferrer" data-testid="zi-site-link">zi enzi</a>
       <header className="hud hud-top">
+        <GroupNightButton onClick={toggleGroup} />
         <button className="fs-link" onClick={toggleFull} data-testid="fullscreen-link">
           {isFull ? "exit full screen" : "full screen"}
         </button>
@@ -241,6 +241,7 @@ export const Stage = () => {
       </footer>
       {welcome && <div className="welcome-fade" data-testid="welcome-fade" aria-hidden="true" onAnimationEnd={() => setWelcome(false)} />}
       {effect.id === "milkyway" && <SleepModeCountdown left={sleepMode.left} />}
+      <GroupHint group={group} />
       <SafetyStop stopped={safety.stopped} onToggle={safety.toggle} checked={safety.checked} />
       {acidUnlocked && <a className="acid-strip" href={ACID_RAID_URL} target="_blank" rel="noopener noreferrer" aria-label="acid raid" data-testid="acid-strip-link" />}
     </main>

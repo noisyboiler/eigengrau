@@ -651,3 +651,13 @@ User (also Round 103): "increase font size of "now sleep" by 50%"
 (The "Now Sleep" link at the bottom left becomes 50% bigger than it is now. It stays on its own at the bottom left and still opens Now Sleep.)
 User chose the sound for Nocturnal Pruritus (Round 103): "Quiet scratching and rustling of sheets"
 (Made only from noise, with no synth or instrument sounds.)
+
+## Round 104
+User: "Group Night Mode: Add a big-screen mode for laptop group listens, with controls hidden and fuller sound"
+(Context: the user runs group listens on a laptop, both with sleepless friends and at art/rave nights. Hidden controls must still leave a way to stop: the Escape key keeps working as STOP/START. Keep the sound limiter so fuller sound is never painfully loud, and the global limit of no more than 3 flashes per second.)
+
+## Round 105
+User: "remove "zi enzi" link"
+(Remove the top-right "zi enzi" link to https://www.zienzi.dance/ completely.)
+User (also Round 105): "remove "description" effect"
+(Remove the drifting Eigengrau description "we are the colours of closed eyes" completely, including its tap-to-reveal. Eigengrau shows no text.)

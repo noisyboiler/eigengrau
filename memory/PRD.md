@@ -464,3 +464,10 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 - New "Nocturnal Pruritus" mode (pruritus.js): about 340 tiny wriggling flesh-tone dots on near-black, no flashes. Placed before the acid/Now Sleep entries. NHS link "itchy skin" (https://www.nhs.uk/symptoms/itchy-skin/).
 - Sound (pruritusSounds.js): noise-only quiet fingernail scratch bursts and sheet rustles every 1.5-5s, random pan. Ambient music stays on. STOP/SLEEP silence it.
 - Now Sleep link +50% (1.656rem desktop, 1.548rem mobile). Tested iteration_104 (100%).
+
+## Round 104 (Nov 2026) - DONE
+- Group Night mode (GroupNight.js): a "group night" header button or the G key hides all controls and the cursor, shows a 5s hint, and makes the sound fuller (+6dB low shelf, +2.5dB presence, 1.5x gain) through an always-on master limiter (audio.js). Esc still stops/starts, and START shows while stopped. G again leaves the mode. The Fullscreen API is deliberately not used, because browsers swallow Esc in fullscreen. Tested iteration_105 (100%). Follow-up fixes: blur the button after click, ignore G while a dialog is open, keep the hint on one line on mobile.
+
+## Round 105 (Nov 2026) - DONE
+- Removed the "zi enzi" top-right link (ZI_SITE_URL removed from config).
+- Removed the Eigengrau drifting description and tap-to-reveal (SiteDesc.js, its CSS and the Rubik Glitch font deleted). Eigengrau shows no text. Checked by DOM check.

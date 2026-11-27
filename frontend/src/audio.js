@@ -1,11 +1,29 @@
 let shared = null;
+const group = { nodes: null };
 export const audioStop = { on: false };
 
 export const getAudio = () => {
   if (!shared) {
     const ctx = new (window.AudioContext || window.webkitAudioContext)();
     const out = ctx.createGain();
-    out.connect(ctx.destination);
+    const bass = ctx.createBiquadFilter();
+    bass.type = "lowshelf";
+    bass.frequency.value = 140;
+    bass.gain.value = 0;
+    const presence = ctx.createBiquadFilter();
+    presence.type = "peaking";
+    presence.frequency.value = 3000;
+    presence.Q.value = 0.8;
+    presence.gain.value = 0;
+    const lift = ctx.createGain();
+    const limiter = ctx.createDynamicsCompressor();
+    limiter.threshold.value = -3;
+    limiter.knee.value = 0;
+    limiter.ratio.value = 20;
+    limiter.attack.value = 0.002;
+    limiter.release.value = 0.15;
+    out.connect(bass).connect(presence).connect(lift).connect(limiter).connect(ctx.destination);
+    group.nodes = { bass, presence, lift };
     const rec = ctx.createMediaStreamDestination ? ctx.createMediaStreamDestination() : null;
     if (rec) out.connect(rec);
     const keepAlive = () => !audioStop.on && ctx.state === "suspended" && ctx.resume().catch(() => {});
@@ -55,4 +73,15 @@ export const maybeEcho = (ctx, dest) => {
   setTimeout(() => [input, delay, fb, tone, echoOut, verb, verbOut].forEach((n) => n.disconnect()), 7000);
   window.__echoed = (window.__echoed || 0) + 1;
   return input;
+};
+
+// group night: fuller, louder sound into the master limiter
+export const setGroupSound = (on) => {
+  getAudio();
+  const { bass, presence, lift } = group.nodes;
+  const t = shared.ctx.currentTime;
+  bass.gain.setTargetAtTime(on ? 6 : 0, t, 0.3);
+  presence.gain.setTargetAtTime(on ? 2.5 : 0, t, 0.3);
+  lift.gain.setTargetAtTime(on ? 1.5 : 1, t, 0.3);
+  window.__groupSound = on;
 };

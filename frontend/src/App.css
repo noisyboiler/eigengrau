@@ -507,13 +507,12 @@ body, body *:not(svg):not(path) { font-family: Aptos, "Aptos Display", Figtree, 
 .now-sleep-link { font-size: 1.656rem; margin-bottom: 0.6rem; pointer-events: auto; }
 @media (max-width: 640px) { .now-sleep-link { font-size: 1.548rem; } }
 .hud-modes .nhs-mode-link { align-self: flex-start; margin: 0.4rem 0 0; padding-left: 0.65rem; font-size: 0.8rem; color: var(--sh-pearl); opacity: 0.85; pointer-events: auto; }
-.site-desc { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 5; margin: 0; padding: 12px; border: 0; background: none; cursor: pointer; pointer-events: auto; white-space: nowrap;
-  font-family: "Rubik Glitch", system-ui; font-weight: 400; font-size: clamp(0.11rem, 0.26vw, 0.2rem); letter-spacing: 0.12em; text-indent: 0.12em; color: rgba(244,239,255,0.72);
-  opacity: 0; filter: blur(1.4px); animation: siteDesc 26s ease-in-out 3s infinite; }
-@keyframes siteDesc { 0%, 100% { opacity: 0; filter: blur(1.4px); } 25%, 60% { opacity: 1; filter: blur(0); } 85% { opacity: 0; filter: blur(1.4px); } }
-@media (max-width: 640px) { .site-desc { letter-spacing: 0.18em; } }
-.site-desc.is-revealed { animation: siteReveal 4.5s ease-in-out 1 forwards; z-index: 30; }
-@keyframes siteReveal { 0% { opacity: 1; filter: blur(0); transform: translate(-50%, -50%) scale(1); }
-  20%, 70% { opacity: 1; filter: blur(0); transform: translate(-50%, -50%) scale(7); }
-  100% { opacity: 0; filter: blur(1.4px); transform: translate(-50%, -50%) scale(0.2); } }
-body .stage .site-desc { font-family: "Rubik Glitch", system-ui !important; }
+.hud.hud-top { gap: 1.4rem; }
+.stage.is-group { cursor: none; }
+.stage.is-group .hud, .stage.is-group .zi-site-link, .stage.is-group .afx-link, .stage.is-group .cookie-note,
+.stage.is-group .sleep-panel, .stage.is-group .sleep-mode-countdown, .stage.is-group .safety-stop[data-stopped="false"] { opacity: 0 !important; pointer-events: none !important; }
+.group-hint { position: fixed; left: 50%; bottom: 2.2rem; transform: translateX(-50%); z-index: 9998; margin: 0; pointer-events: none;
+  font-family: "JetBrains Mono", monospace; font-size: 0.72rem; letter-spacing: 0.22em; text-transform: uppercase; color: rgba(229,231,235,0.7);
+  animation: groupHint 5s ease-in-out forwards; }
+@keyframes groupHint { 0% { opacity: 0; } 12%, 80% { opacity: 1; } 100% { opacity: 0; } }
+@media (max-width: 640px) { .group-hint { white-space: nowrap; font-size: 0.62rem; letter-spacing: 0.08em; } }

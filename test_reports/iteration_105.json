@@ -1,0 +1,29 @@
+{
+  "summary": "Round 104 (Group Night Mode), frontend only, tested at 1920x800 and 390x844. All requested items pass. (1) group-night-button reads 'GROUP NIGHT' and sits just left of fullscreen-link with no overlap: on desktop x=1657-1759 and fs x=1781; on mobile x=107-186, fs x=209-283, zi enzi x=332. elementFromPoint at the centre of each returns the element itself. (2) Clicking the button, or pressing g/G, adds is-group to .stage. While it is on, the cursor is none; mode-list, hud-top, hud-bottom, zi-site-link, cookie-note, sleep-panel, sleep-mode-countdown and the running STOP button are all opacity 0 with pointer-events none; the canvas stays at opacity 1. eigengrau-description is not targeted by the group CSS and keeps its own 26s fade animation. (3) group-night-hint shows the exact text, and it is gone from the DOM at about 5.7s. (4) Escape in group mode shows safety-stop-screen and the button gets data-stopped=true, opacity 1, pointer-events auto, text 'start'. Escape again starts (no screen, button hidden again). Pressing g leaves group mode and the HUD comes back (mode-list opacity 1, stop button 0.7). (5) window.__groupSound is true in group mode and false after leaving. The audio.js chain is out -> lowshelf 140Hz -> peaking 3kHz -> lift gain -> DynamicsCompressor (threshold -3, ratio 20, knee 0) -> destination. It is built once and is always in the chain. setGroupSound ramps +6dB, +2.5dB and gain 1.5 with setTargetAtTime. I checked this in the code; the node values cannot be read at runtime. (6) g typed in a focused input is ignored, and Ctrl+G is ignored. (7) Regression passes on both viewports: clicking modes, keyboard Enter on a focused mode item, the NHS link (paralysis href correct), Now Sleep (data-active=true, sleep panel shows), and STOP/START button clicks. The only console errors were 2 unrelated 401 resource loads, and there were no page errors.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "GroupNightButton", "issue": "Focus stays on the hidden group-night-button after clicking it. Pressing Enter in group mode clicks it again and leaves group mode without warning (seen: after Enter -> is-group false). Space is safe because Stage prevents its default. Suggest calling e.currentTarget.blur() in onClick, or giving the button tabIndex=-1 in group mode.", "selector": "[data-testid='group-night-button']", "priority": "LOW"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Mobile 390x844 group-night-hint", "issues": ["The hint wraps to about 3 lines (195px wide, 52px tall) because of letter-spacing 0.22em. Consider white-space: nowrap with a smaller letter-spacing on mobile."]}
+    ]
+  },
+  "test_report_links": [],
+  "action_items": [
+    "Optional: blur group-night-button after click so that Enter does not leave group mode unexpectedly.",
+    "Optional: make the hint fit on one line on mobile."
+  ],
+  "critical_code_review_comments": [
+    "GroupNight.js keydown does not check document.querySelector('[role=\"dialog\"]'), unlike the Stage and hidden-trigger handlers. Pressing G while the Sleep Story dialog is open toggles group mode behind the dialog. Inputs are already guarded.",
+    "setGroupSound calls getAudio() on mount, so it creates the AudioContext at first render. That matches the existing SafetyStop behaviour, so it is harmless.",
+    "The limiter is always in the chain at threshold -3dB. In non-group mode this may slightly change loud peaks compared with before. This is intended."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A", "frontend": "100% of requested items (1 low-severity focus edge case)"},
+  "seed_data_creation": "none",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "The app starts stopped in headless mode: click safety-stop-button first, and call mouse.move before clicking HUD items. Check group mode with the .stage class is-group and window.__groupSound. There is no arrow-key mode switching; keyboard mode switching is Enter on a focused mode-list item. eigengrau-description opacity animates by itself (26s cycle), so a reading of 0 is not caused by group mode."
+}
