@@ -8,6 +8,7 @@ import { eyelid } from "@/eyelid";
 import { exploding } from "@/explodingHead";
 import { pruritus } from "@/pruritus";
 import { parasomnia } from "@/parasomnia";
+import { phosphenes } from "@/phosphenes";
 
 const rand = (a, b) => a + Math.random() * (b - a);
 
@@ -69,5 +70,5 @@ const dream = {
   },
 };
 
-export const EFFECTS = [eigengrau, dream, afx, paralysis, hypnagogic, eyelid, exploding, pruritus, parasomnia, mayday, milkyway];
+export const EFFECTS = [eigengrau, dream, afx, paralysis, hypnagogic, eyelid, exploding, pruritus, parasomnia, phosphenes, mayday, milkyway];
 export const ACID_MODES = ["afx", "mayday"];

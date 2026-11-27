@@ -675,3 +675,15 @@ User (also Round 107): "add a "Parasomnia" sleepless mode where the sceeen just 
 User chose the sound for Parasomnia (Round 107): "Silence, so only the shaking is felt"
 User (also Round 107): "add a "wake up" button that returns the user to "eigengrau""
 (In Parasomnia, a "wake up" button takes the visitor back to Eigengrau mode.)
+
+## Round 108
+User: "add Phosphenes sleepless mode with constant bright light and keep background music"
+(New mode in the "sleepless modes" list, above Now Sleep. The light is steady, not flashing, and the global limit of no more than 3 flashes per second still applies. The site's ambient music keeps playing. Phosphenes are seeing light with your eyes closed rather than an illness, so this mode gets no NHS link. (Changed, see below.) STOP and SLEEP work as normal.)
+User chose the look for Phosphenes (Round 108): "A bright patch in the centre, like pressing on your eyes", "but fills most of the screen, gradually"
+(The bright patch starts in the centre and slowly grows until it fills most of the screen. It grows smoothly, with no flashing.)
+User (also Round 108): "add link to https://www.nhs.uk/symptoms/floaters-and-flashes-in-the-eyes/ from phosphenes sleepless mode"
+(Phosphenes gets an NHS link like the other illness modes, to exactly https://www.nhs.uk/symptoms/floaters-and-flashes-in-the-eyes/)
+User (also Round 108): "dull the phosphenes colours to more like daylight"
+(The Phosphenes light should be duller, closer to soft daylight. It still starts in the centre and slowly grows to fill most of the screen, with no flashing.)
+User (feeling for Phosphenes, Round 108): "imagine curtains closed yet with eyes closed, you think it is daylight. but it is dead of night."
+(The light should feel like daylight seen through closed eyelids behind closed curtains: soft, dull and convincing, while it is really the middle of the night.)

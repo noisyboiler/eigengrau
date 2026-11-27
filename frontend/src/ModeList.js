@@ -8,6 +8,7 @@ const NHS = {
   hypnagogic: HALLUCINATIONS,
   eyelid: HALLUCINATIONS,
   parasomnia: ["sleepwalking", "https://www.nhs.uk/conditions/sleepwalking/"],
+  phosphenes: ["floaters and flashes", "https://www.nhs.uk/symptoms/floaters-and-flashes-in-the-eyes/"],
   pruritus: ["itchy skin", "https://www.nhs.uk/symptoms/itchy-skin/"],
   exploding: ["sleep problems", "https://www.nhs.uk/every-mind-matters/mental-health-issues/sleep/"],
 };

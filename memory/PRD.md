@@ -480,3 +480,7 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 - Mode list heading now reads "sleepless modes".
 - New "Parasomnia" mode (parasomnia.js): dim grey static with a constant, surging canvas shake, no flashes, total silence (hum/ambient/acid gated, and no story-close noise). SLEEP is disabled and switched off on entry with no dawn glow. NHS link: sleepwalking. A centred "wake up" button (parasomnia-wake-button) returns to Eigengrau. STOP/Esc freezes it.
 - Tested iteration_108 (100%); dawn/story-noise follow-ups applied after the test.
+
+## Round 108 (Nov 2026) - DONE
+- New "Phosphenes" mode (phosphenes.js): a dark room with a centred, muted daylight-through-eyelids patch (dull warm grey/peach) that grows smoothly over 45s (smoothstep, clamped frame dt so STOP freezes it) until it fills most of the screen. No flashing. Ambient music stays on. NHS link: floaters and flashes (https://www.nhs.uk/symptoms/floaters-and-flashes-in-the-eyes/).
+- .is-bright stage class hides vignette/grain/drone shade and puts dark glass panels behind the HUD (mobile margins fixed). Tested iteration_109 (100%); the dull colours, NHS link and mobile spacing were checked by screenshot after the test.

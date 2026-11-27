@@ -1,0 +1,25 @@
+{
+  "summary": "Round 108 Phosphenes mode tested in the frontend only, using Playwright at 1920x800 and 390x844. Everything requested works. List order: ...Parasomnia, Phosphenes, then Now Sleep (milkyway) in its own separate panel. Brightness over 50s at 1s samples: __phosGrow rose steadily from 0 to 1 and never went down (largest step per second 0.034). The centre was bright from the start (243 rising to 247). The point 40% out horizontally stayed at 11 until about 18s, then climbed steadily to 224 and never dropped. The point 30% out vertically went from 11 to 233. The corners stayed at 11. No flashing. At the end the patch fills most of the screen. __ambientOn was true and there is no nhs-mode-link. While stopped, growth was frozen (0.08778 stayed exactly the same for 5s). After START it moved only 0.005 in 150ms, so there is no jump. SLEEP showed sleep-fade-overlay. Switching to Eigengrau removed is-bright, coming back reset grow to about 0, and Parasomnia shake still works. No page errors. The dark glass panels show on the HUD and it is readable on both desktop and mobile. There are only small spacing issues on mobile.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Phosphenes mobile 390x844", "issues": [
+        ".hud-top dark panel runs from y=30 to 64 and goes edge to edge (x 0 to 390). The STOP button (y=54 to 80) sits over its bottom edge, so the two overlap by about 10px and it looks cramped.",
+        ".hud-modes panel spans x=12 to 390: it has a 12px gap on the left but touches the right edge of the screen. It looks off-centre; give it matching left and right margins (e.g. right: 12px or max-width: calc(100% - 24px)).",
+        "Nothing important overlaps. modes end at 403, title-stack is at 611-694, the sleep button is at 726-758 and the footer at 770-805. All text is readable."
+      ]},
+      {"screen": "Phosphenes desktop 1920x800", "issues": ["None. The panels are readable. The muted 'sleepless souls here now' text in the title-stack panel has low contrast but can still be read."]}
+    ]
+  },
+  "test_report_links": [],
+  "action_items": ["Optional: on mobile in .is-bright, keep the .hud-top panel clear of the STOP button and give .hud-modes even left and right margins"],
+  "critical_code_review_comments": ["phosphenes.js: growth uses a time step capped at 100ms, so it freezes while stopped. The ±1.5% radius wobble (sin t*0.25, about a 25s period) is slow and well below the flash limit. No issues found."],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A", "frontend": "100%"},
+  "seed_data_creation": "none",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Phosphenes: window.__phosGrow (0 to 1 over 45s, smoothstep). Read canvas pixels with getImageData on the canvas element. On mobile the panel rects are: hud-top 30-64, STOP 54-80, hud-modes 214-403 (x 12-390), title-stack 611-694, sleep button 726-758, footer 770-805."
+}

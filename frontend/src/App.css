@@ -523,3 +523,9 @@ body, body *:not(svg):not(path) { font-family: Aptos, "Aptos Display", Figtree, 
 .wake-up-btn:hover, .wake-up-btn:focus-visible { background: rgba(255,231,163,0.9); color: #14121a; border-color: transparent; }
 .audio-toggle:disabled { opacity: 0.35; cursor: not-allowed; }
 .stage.is-group .wake-up-btn { opacity: 0; pointer-events: none; }
+.stage.is-bright .vignette, .stage.is-bright .grain, .stage.is-bright .drone-shade { display: none; }
+.stage.is-bright .hud-modes, .stage.is-bright .title-stack, .stage.is-bright .footer-links, .stage.is-bright .hud-top { background: rgba(22,15,10,0.62); backdrop-filter: blur(14px); border-radius: 1rem; padding: 0.6rem 0.9rem; }
+@media (max-width: 640px) {
+  .stage.is-bright .hud-top { left: 12px; right: 12px; top: 88px; padding: 0.45rem 0.8rem; }
+  .stage.is-bright .hud-modes { right: 12px; max-width: calc(100% - 24px); }
+}
