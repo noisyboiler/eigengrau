@@ -550,3 +550,7 @@ User (addition to Round 86): "put a one line gap between that and all other mode
 ## Round 87
 User: "make the backgrounds of Eigengrau and Dying to Sleep much darker
 change the copy "Dying to Sleep" to "Desperate for Sleep""
+
+## Round 88
+User: "have a dark black background in "hypnagogic hallucinations" mode with no stars. noises shoud be those that can be heard in the insomniacs room: loud bangs, doors slamming, head explosions, electric fuzz in the head... but nothing that is like a synth or an instrument. bangs should be louder, shorter and sharper."
+(Keep the global limit of no more than 3 flashes per second. The STOP and SLEEP buttons must still silence this mode.)

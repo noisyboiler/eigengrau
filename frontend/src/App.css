@@ -523,3 +523,6 @@ body, body *:not(svg):not(path) { font-family: Aptos, "Aptos Display", Figtree, 
 .smc-time { font-size: 1.15rem; font-weight: 300; font-variant-numeric: tabular-nums; }
 @media (max-width: 640px) { .sleep-mode-countdown { top: 160px; } }
 .hud-modes li.ml-gap { margin-top: 1.4em; grid-column: 1 / -1; }
+.stage.is-black { background: #000; }
+.stage.is-black .vignette { background: radial-gradient(circle at center, transparent 40%, rgba(0,0,0,0.9) 100%); }
+.stage.is-black .vignette::before, .stage.is-black .grain { display: none; }

@@ -401,3 +401,7 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 
 ## Round 87 (Nov 2026) - DONE
 - Eigengrau background much darker (static base 7+rand*9, reduced breathing, dimmer sparks; mean ~13/255, was ~37). "Desperate for Sleep" (renamed from "Dying to Sleep", id dream) shares it, so equally darker; fish unchanged. Tested iteration_87 (100%).
+
+## Round 88 (Nov 2026) - DONE
+- Hypnagogic Hallucinations: pure black background (canvas + .stage.is-black hides navy vignette/grain), rising "stars" removed; only very faint passing ledges + flashes (>=1.2s apart).
+- Sounds now noise-only, no oscillators: short sharp loud bangs, door slams, head explosions, electric fuzz, knocks, footsteps; hard limiter (-8dB, 12:1). STOP/SLEEP still silence. Tested iteration_88 (functional 100%; navy-edge design issue fixed after and checked by screenshot).

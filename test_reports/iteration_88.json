@@ -1,0 +1,18 @@
+{
+  "summary": "Round 88 frontend test of Hypnagogic Hallucinations at 1920x1080. All functional checks passed, but there is one design issue: the screen edges look navy/purple instead of black. 1) Canvas is near-black: 567 of 600 samples (50ms apart, about 30s) were calm. Their average mean brightness was 0.019/255 and they had 0 pixels brighter than 30, so there are no stars or dots. 2) An init script counted calls to AudioContext.prototype.createOscillator. There were 0 calls in total, both before and in the 30s after hum-start-button. __hypnoNoise values seen were explosion, footsteps, fuzz and knock, all in the allowed set. 3) Flash onsets: 5 in about 30s, with gaps of 9381, 6725, 3476 and 7894ms (minimum 3.5s, well over 1s). 4) Safety STOP: __safetyStopped was true, and over 20s there were no new __hypnoNoise changes and no new __hypnoFlashes. 5) SLEEP: __hypnoOn was false and no noises played over 12s. After waking, __hypnoOn was true again and a noise played within 15s. 6) Clicking mode-list-item-eigengrau gave __hypnoOn false and __ambientOn true. The only console errors are the known 401s. DESIGN ISSUE: the canvas is pure black, but the shared .vignette DOM overlay (radial-gradient to rgba(18,15,42,0.88)) and the body/html background rgb(18,15,42) still show in this mode. The edges and corners of the screen therefore look visibly navy/purple, not the 'dark black background' the user asked for.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [{"screen": "Hypnagogic Hallucinations mode", "issues": ["Shared .vignette overlay (radial-gradient ... rgba(18,15,42,0.88) 100%) plus body/html background rgb(18,15,42) tint the screen edges navy/purple, so the screen is not fully black even though canvas-experience is pure #000. Suggest using a black vignette (or hiding it) when effect.id === 'hypnagogic', e.g. via a data-effect attribute on .stage."]}]
+  },
+  "test_report_links": [],
+  "action_items": ["In hypnagogic mode, make .vignette black (rgba(0,0,0,x)) or hide it, and make the stage/body background #000, so the whole screen is dark black rather than having navy/purple edges."],
+  "critical_code_review_comments": ["hypnoSounds.js: noiseBuf allocates a new AudioBuffer for every burst (slam makes 5). This is fine at the current rate, but buffers could be cached per length.", "hypnagogic.js draws its own canvas vignette as well as the DOM .vignette. The DOM one is what causes the navy tint."],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A", "frontend": "100% functional (1 design issue)"},
+  "seed_data_creation": "none",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Set localStorage 'closed-eyes-settings' {effectId:'hypnagogic'}, reload, wait 11.5s, then click hum-start-button. Count oscillators by patching AudioContext.prototype.createOscillator in an init script. Log noises with a defineProperty setter on window.__hypnoNoise. sleep-button toggles SLEEP. safety-stop-button toggles STOP. Canvas calm brightness is about 0.02, and flashes peak at about 107."
+}
