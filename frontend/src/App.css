@@ -536,3 +536,12 @@ body, body *:not(svg):not(path) { font-family: Aptos, "Aptos Display", Figtree, 
 .safety-stop[data-tip]:hover::after, .safety-stop[data-tip]:focus-visible::after { opacity: 1; }
 .stage .hud.hud-modes { opacity: 1 !important; pointer-events: auto !important; z-index: 9999; }
 .stage.is-sleeping .hud.hud-modes { z-index: 8; }
+.rotate-control { position: relative; }
+.rotate-panel { position: absolute; right: 0; bottom: calc(100% + 10px); width: 240px; padding: 0.7rem 0.9rem 0.6rem; border-radius: 0.9rem;
+  background: rgba(14,12,22,0.82); border: 1px solid rgba(201,184,255,0.2); backdrop-filter: blur(14px); display: flex; flex-direction: column; gap: 0.55rem; }
+.rotate-value { font-family: "JetBrains Mono", monospace; font-size: 0.7rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--sh-pearl); }
+.rotate-slider [role="slider"] { background: var(--sh-gold); border-color: var(--sh-gold); width: 16px; height: 16px; cursor: grab; }
+.rotate-slider > span:first-child { background: rgba(201,184,255,0.2); }
+.rotate-slider > span:first-child > span { background: var(--sh-lav); }
+.rotate-scale { display: flex; justify-content: space-between; font-size: 0.6rem; color: var(--sh-mist); }
+@media (max-width: 640px) { .rotate-panel { position: fixed; left: auto; right: 12px; bottom: 132px; width: 190px; z-index: 40; } }

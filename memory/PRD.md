@@ -501,3 +501,7 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 ## Round 113 (Nov 2026) - DONE
 - The full screen link uses true browser fullscreen (fullscreen.js: requestFullscreen with navigationUI "hide", webkit prefixes for Safari). In Chrome/Edge, Keyboard Lock captures Esc, so Esc stays hard stop inside full screen (hold Esc to leave). Other browsers still use Esc to leave full screen.
 - Added manifest.json (display fullscreen) and Apple/mobile web-app meta tags, so a home-screen install opens with no browser bars (iPhone Safari has no page fullscreen API). Checked by Playwright: fullscreen on, Esc locked, Esc -> hard stop while still fullscreen.
+
+## Round 114 (Nov 2026) - DONE
+- Rotate (Rotate.js): a "rotate" chip in the bottom-right. When on, a panel shows "every Ns" and a slider (60-1000s, step 20, final stop = "indefinite"). The default is 120s and the setting is saved in localStorage. It moves through EFFECTS in list order plus Now Sleep, with AFX/Mayday only after "acid". Picking a mode manually resets the timer. Hard stop pauses it. While SLEEP is on, Parasomnia is skipped so the fade isn't cancelled.
+- Tested iteration_112 (95%). Mobile panel overlap on Now Sleep fixed afterwards (fixed panel at bottom right; elementFromPoint confirms the link is clickable). Saved slider value clamped to 60-1020.

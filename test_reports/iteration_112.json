@@ -1,0 +1,26 @@
+{
+  "summary": "Round 114 rotate feature tested with Playwright (desktop 1920x800, mobile 390x844). Fixed one bug in the test hook: window.__rotateScale divided the tick instead of multiplying it, so scale 60 made rotation 60x slower. After the fix all functional checks pass: button off by default, panel shows 'every 120s', slider min 60 / max 1020 / step 20, the value is saved in localStorage and comes back after reload, order is correct with and without acid, indefinite holds the mode, 60 resumes, picking a mode resets the timer, hard stop and Esc pause rotate and START resumes it, and SLEEP skips Parasomnia while the fade keeps going. One layout issue on mobile: the open panel overlaps and blocks the 'Now Sleep' link.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "RotateControl panel (mobile 390x844)", "issue": "With rotate on, .rotate-panel (left:0 under 640px, y ~622-700) sits on top of the bottom-left 'Now Sleep' link (mode-list-item-milkyway, y 609-643). elementFromPoint at the link's center returns rotate-panel, so the link can't be clicked while the panel is open.", "selector": "[data-testid=rotate-panel], [data-testid=mode-list-item-milkyway]", "priority": "MEDIUM"}
+    ],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [],
+  "action_items": [
+    "Mobile: keep the rotate panel off the Now Sleep link. For example, anchor it right:0 or above the chip on mobile, make it narrower, or raise the title-stack. Check with elementFromPoint at 390x844.",
+    "Confirm the __rotateScale fix in Rotate.js (now elapsed += 1000 * scale)"
+  ],
+  "critical_code_review_comments": [
+    "Rotate.js: the __rotateScale hook was inverted (1000 / scale). The tester changed it to 1000 * scale; real behavior with no scale set is unchanged.",
+    "Rotate.js: Number(localStorage) || 120 accepts values off the step or out of range (for example '30'). Consider clamping to the 60-1020 range."
+  ],
+  "updated_files": ["/app/frontend/src/Rotate.js"],
+  "success_rate": {"backend": "N/A", "frontend": "95%"},
+  "seed_data_creation": "none",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Observed sequences: without acid eigengrau>dream>paralysis>hypnagogic>eyelid>exploding>pruritus>parasomnia>phosphenes>milkyway>eigengrau. With acid: dream>afx>...>phosphenes>mayday>milkyway. With SLEEP on: pruritus>phosphenes (parasomnia skipped). The site starts stopped after a reload, so click mode-list-item-eigengrau first. The only console errors are the expected 401s from /auth/me."
+}

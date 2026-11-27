@@ -5,6 +5,7 @@ import { SafetyStop, useSafetyStop } from "@/SafetyStop";
 import { ModeList, NowSleepLink } from "@/ModeList";
 import { GroupHint, GroupNightButton, useGroupNight } from "@/GroupNight";
 import { enterFull, exitFull, fullElement, onFullChange } from "@/fullscreen";
+import { RotateControl, useRotate } from "@/Rotate";
 import { SleepFade, SleepPanel } from "@/SleepFade";
 import { DawnGlow } from "@/Dawn";
 import { CookieNote } from "@/CookieNote";
@@ -74,6 +75,7 @@ export const Stage = () => {
   const silent = never || effect.id === "paralysis" || effect.id === "hypnagogic" || effect.id === "exploding" || sleepMode.done;
   const secret = useSecret();
   const safety = useSafetyStop(() => setHum(true));
+  const rotate = useRotate({ index, setIndex, acid: acidUnlocked, stopped: safety.stopped, sleep });
   const [welcome, setWelcome] = useState(true);
   const stoppedRef = useRef(false);
   stoppedRef.current = safety.stopped;
@@ -220,6 +222,7 @@ export const Stage = () => {
         </div>
         <div className="bottom-right">
           <div className="bottom-chips">
+            <RotateControl rotate={rotate} />
             <AudioToggle on={sleep} disabled={never} onClick={() => setSleepOn((s) => !s)} testId="sleep-button"
               ariaLabel="Sleep: no acid or loud surprises, fade to black" icon={<Moon size={14} />} label="sleep" />
             <AudioToggle on={hum} onClick={() => setHum((h) => !h)} testId="hum-button" ariaLabel="Hum forever"

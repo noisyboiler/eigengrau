@@ -716,3 +716,7 @@ User: "when click on "Eigengrau", start instantly"
 ## Round 113
 User: "make full screen hide all browser chrome"
 (The site's "full screen" link should put the site into the browser's true full screen, hiding the address bar, tabs and other browser bars, as far as each browser allows. Earlier note: with the site's full screen, pressing Esc leaves full screen instead of hard stop, because browsers keep that key for themselves.)
+
+## Round 114
+User: "add a "rotate" button that cycles through all modes every 120 seconds, and put a slider on the rotate from 60 seconds to 1000 seconds with final option indefinite"
+(Rotate moves through every mode in the sleepless modes list in order, plus Now Sleep. AFX and Mayday join only once "acid" has been typed. 120 seconds is the starting setting. The final slider option, "indefinite", means rotate stays on the current mode and doesn't move on. Hard stop pauses rotate, and SLEEP works as normal.)
