@@ -3,6 +3,7 @@ import { BLAST_MS, drawBlast } from "@/explodingHead";
 
 const rand = (a, b) => a + Math.random() * (b - a);
 const MIN_FLASH_GAP = 1200;
+const SHAKE_MS = 700;
 
 const ledge = (w, h) => ({ y: h + rand(20, h), x: rand(-w * 0.2, w * 0.6), len: rand(w * 0.3, w * 0.9), lit: Math.random() < 0.4 });
 
@@ -18,7 +19,7 @@ export const hypnagogic = {
   },
   draw(ctx, w, h, t, s, p, k) {
     const now = performance.now();
-    if (now > s.nextLurch) { s.lurch = 1; s.nextLurch = now + rand(6000, 15000); window.__hypnoLurches = (window.__hypnoLurches || 0) + 1; }
+    if (now > s.nextLurch) { s.lurch = 1; s.lurchAt = now; s.nextLurch = now + rand(6000, 15000); window.__hypnoLurches = (window.__hypnoLurches || 0) + 1; }
     s.lurch *= 0.95;
     const fall = (1.4 + s.lurch * 14) * k;
     ctx.globalCompositeOperation = "source-over";
@@ -52,5 +53,15 @@ export const hypnagogic = {
     ctx.fillStyle = v;
     ctx.fillRect(0, 0, w, h);
     if (!hypno.sleep && s.blastAge < BLAST_MS) drawBlast(ctx, w, h, s.blastAge, s.blast);
+    const shakeAge = now - Math.max(s.lastFlash, s.lurchAt || 0);
+    const style = ctx.canvas.style;
+    if (!hypno.sleep && shakeAge < SHAKE_MS) {
+      const a = (1 - shakeAge / SHAKE_MS) ** 2;
+      style.transform = `translate(${rand(-1, 1) * 38 * a}px, ${rand(-1, 1) * 30 * a}px) rotate(${rand(-1, 1) * 1.6 * a}deg) scale(1.08)`;
+      window.__hypnoShake = a;
+    } else if (style.transform !== "scale(1.08)") {
+      style.transform = "scale(1.08)";
+      window.__hypnoShake = 0;
+    }
   },
 };

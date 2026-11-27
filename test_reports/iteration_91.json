@@ -1,0 +1,14 @@
+{
+  "summary": "Round 91 frontend test (1920x1080) of the ambient music in Exploding Head. All requested checks PASS. I wrapped window.AudioContext in an init script so I could read the context state and the master gain (out). EXPLODING, after hum-start: __ambientOn=true, __ambientStyle='apollo', __headOn=true. Over 30s, __headCracks and __headFlashes rose together from 1 to 4. Flash gaps were about 9.6s and 4.3s, both at least 1s. STOP: AudioContext state was 'suspended' and no new booms or flashes fired. Resume: state was 'running' again and __ambientOn was still true. SLEEP (with __sleepFadeScale=0.002 so the fade runs fast): __headOn=false, master gain 0.58 at +3s and 0 at +13s, so the music fades with the master. There was no new boom after the fade started. One boom (count 4 to 5) fired in the roughly 3s between resume and the sleep click, which is expected. HYPNAGOGIC and PARALYSIS: __ambientOn was undefined, so the ambient music never started. EIGENGRAU: __ambientOn=true with style 'apollo'. The only console errors were the known 401s. Code: Stage.js line 95 is useAmbientBeat(!silent || (effect.id === 'exploding' && !sleepMode.done), 0). The hum stays off because useHum(hum && !silent) is unchanged.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {"ui_bugs": [], "integration_issues": [], "design_issues": []},
+  "test_report_links": [],
+  "action_items": [],
+  "critical_code_review_comments": ["Minor: in Hypnagogic and Paralysis, window.__ambientOn is undefined rather than false, because start() never runs there. It is falsy, so this is fine, but test hooks should treat undefined as off. During SLEEP, __ambientOn stays true while only the master gain fades to 0. This matches the spec ('master fades to silence')."],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A", "frontend": "100%"},
+  "seed_data_creation": "none",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Set localStorage 'closed-eyes-settings' {effectId}, reload, wait 11.5s, then click hum-start-button. Wrap window.AudioContext in an init script and push each instance and each createGain into window arrays: __gains[0] is the master out gain. Set window.__sleepFadeScale=0.002 before clicking sleep-button to make the fade fast. Move the mouse before clicking any HUD button."
+}

@@ -522,7 +522,9 @@ body, body *:not(svg):not(path) { font-family: Aptos, "Aptos Display", Figtree, 
 .smc-label { font-size: 0.6rem; letter-spacing: 0.18em; text-transform: uppercase; }
 .smc-time { font-size: 1.15rem; font-weight: 300; font-variant-numeric: tabular-nums; }
 @media (max-width: 640px) { .sleep-mode-countdown { top: 160px; } }
-.hud-modes li.ml-gap { margin-top: 1.4em; grid-column: 1 / -1; }
 .stage.is-black { background: #000; }
 .stage.is-black .vignette { background: radial-gradient(circle at center, transparent 40%, rgba(0,0,0,0.9) 100%); }
 .stage.is-black .vignette::before, .stage.is-black .grain { display: none; }
+.stage .zi-site-link { font-size: clamp(0.9rem, 2.4vw, 1.8rem); }
+.now-sleep-link { font-size: 1.104rem; margin-bottom: 0.6rem; pointer-events: auto; }
+@media (max-width: 640px) { .now-sleep-link { font-size: 1.032rem; } }

@@ -1,0 +1,17 @@
+{
+  "summary": "Rounds 92-94 frontend test (desktop 1920x1080 and 1920x800, mobile 390x844). All requested checks PASS. HYPNAGOGIC: in 30s I recorded 6 flashes and 4 lurches, giving 6 shake episodes. canvas-experience got transforms like 'translate(..px,..px) rotate(..deg) scale(1.08)'. The largest translate was 36.8px (cap 38). __hypnoShake decayed and returned to 0 with the transform cleared. The longest episode was 1150ms, where a flash and a lurch overlapped. Flash gaps were 1350, 3553, 5416 and 6031 ms, all at least 1s. SLEEP: over 20s, 0 samples had a shake or transform and no flashes fired. Lurches still counted, but no shake was applied. STOP mid-shake: the transform and __hypnoShake stayed exactly the same over 3s, so it froze, and the black safety screen covers the page. Switching to Eigengrau mid-shake left transform ''. SLEEP PANEL: hidden (count 0) on load in Eigengrau, Desperate for Sleep (dream), Paralysis, Eyelid and Exploding. With sleep-button ON it is visible and shows 'ASLEEP IN 59:40'. After turning sleep off it is removed (count 0). In Now Sleep it is visible ('SLEEP COUNTDOWN 1:00:00'). EXPLODING after hum-start: __headCracks=3, __ambientDucks=3, __ambientOn=true. ZI LINK: 28.8px at 1920 and 14.4px at 390, href https://www.zienzi.dance/. MODE LIST: no longer contains milkyway (6 items, 8 with afx and mayday after typing 'acid'). mode-list-item-milkyway sits bottom-left directly above visitor-count, with no overlap: desktop y 713-744 vs 755-772, mobile 615-640 vs 651-669. Its font is 17.664px desktop and 16.512px mobile. Clicking it sets data-active=true and shows the orange sleep-mode-countdown (rgba(255,178,120,0.78)) and the sleep panel. The MODE cycle runs dream, paralysis, hypnagogic, eyelid, exploding, milkyway (Now Sleep last), then eigengrau. I found no overlaps on desktop or mobile; on mobile in Now Sleep the sleep panel (y 112-151) sits above the countdown (y 160-188). The only console errors were the known 401s.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {"ui_bugs": [], "integration_issues": [], "design_issues": []},
+  "test_report_links": [],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "Minor: in hypnagogic.js lurch shakes still happen at 6-15s intervals with no flash. This is fine for photosensitivity, since there is no brightness change, but the shake applies scale(1.08) only while shaking, so the canvas visibly 'zooms' in and out at each episode start and end. If unintended, consider keeping the scale constant or easing it.",
+    "Minor: when STOP is pressed mid-shake, the canvas keeps its offset transform. It is hidden behind safety-screen, so this is acceptable."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A", "frontend": "100%"},
+  "seed_data_creation": "none",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Set localStorage 'closed-eyes-settings' {effectId}, reload, wait 11.5s, then click hum-start-button. Move the mouse before HUD clicks. To sample the shake, poll window.__hypnoShake and canvas-experience style.transform every 50ms; to count flashes, read window.__hypnoFlashes. data-effect on effect-flash gives the current mode id. Typing 'acid' unlocks afx and mayday."
+}

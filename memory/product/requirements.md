@@ -563,3 +563,21 @@ Breathing Pulse: Make Now Sleep's stars swell and fade slowly to guide calm brea
 ## Round 90
 User: "the high hat noises should be more like actual explosions that are condensed into someones subconcious. the effect should be a violent orange and white flash across the entire screen and not lightening."
 (The user said this while Hypnagogic Hallucinations was live and the Exploding Head mode was being built. It applies to the sharp crack/bang sounds and their flashes in both modes. Keep the global limit of no more than 3 flashes per second, keep the sound limiter so bangs are never painfully loud, and use no synth or instrument sounds.)
+
+## Round 91
+User: "add the music to "exploding head" mode"
+(Music is the site's own Apollo-style ambient sound, which is always on in other modes. Turn it on in Exploding Head, playing under the booms. The booms, orange flashes and STOP/SLEEP silencing stay as they are.)
+
+## Round 92
+User: "add a violent screen shake to "hypnagogic hallucinations" mode"
+(Keep the global limit of no more than 3 flashes per second. STOP and SLEEP must still freeze and silence the mode.)
+
+## Round 93
+User: "hide the sleep countdown unless sleep mode is turned on"
+(User confirmed: the sleep countdown on the right shows only while the SLEEP fade-to-black timer is running, and while the Now Sleep mode is open. Hide it at all other times.)
+
+## Round 94
+User chose for Exploding Head music: "Duck quietly for a moment, then swell back" (after each boom).
+User: "reduce font size of "zi enzi" by 60%" (the top-right zi enzi link)
+User (also Round 94): "move the "now sleep" option to the bottom left, and make it 20% larger in font size"
+(This is the "Now Sleep" mode link. It moves out of the mode list and sits on its own at the bottom left of the screen, 20% larger text than now. It keeps working as the mode button for Now Sleep.)

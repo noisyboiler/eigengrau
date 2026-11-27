@@ -96,6 +96,7 @@ const swell = (ctx, dest, buf, t, dur) => {
   s.stop(t + dur + 0.1);
 };
 
+export const ambientDuck = { fn: null };
 const start = () => {
   const { ctx, out } = getAudio();
   const now = ctx.currentTime;
@@ -173,7 +174,17 @@ const start = () => {
   window.__ambientOn = true;
   window.__ambientLevel = LEVEL;
   window.__ambientStyle = "apollo";
+  ambientDuck.fn = () => {
+    const n = ctx.currentTime;
+    bus.gain.cancelScheduledValues(n);
+    bus.gain.setValueAtTime(bus.gain.value, n);
+    bus.gain.linearRampToValueAtTime(LEVEL * 0.15, n + 0.08);
+    bus.gain.setValueAtTime(LEVEL * 0.15, n + 1.2);
+    bus.gain.linearRampToValueAtTime(LEVEL, n + 5);
+    window.__ambientDucks = (window.__ambientDucks || 0) + 1;
+  };
   return () => {
+    ambientDuck.fn = null;
     clearInterval(id);
     window.__ambientOn = false;
     bus.gain.cancelScheduledValues(ctx.currentTime);

@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { getAudio, audioStop } from "@/audio";
+import { ambientDuck } from "@/ambientBeat";
 
 const rand = (a, b) => a + Math.random() * (b - a);
 export const hypno = { flashAt: 0, flashes: 0, sleep: false };
@@ -70,6 +71,7 @@ export const useExplodingHead = (on) => {
     const loop = () => {
       if (!audioStop.on && !hypno.sleep && ctx.state === "running") {
         SOUNDS[Math.random() < 0.7 ? "explosion" : "bang"](ctx, comp);
+        ambientDuck.fn?.();
         window.__headCracks = (window.__headCracks || 0) + 1;
       }
       timer = setTimeout(loop, rand(3000, 12000));

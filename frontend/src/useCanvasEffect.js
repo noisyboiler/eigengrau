@@ -38,6 +38,7 @@ export const useCanvasEffect = (canvasRef, effect, pressureRef, speedRef, fishRe
     raf = requestAnimationFrame(loop);
     return () => {
       cancelAnimationFrame(raf);
+      canvas.style.transform = "";
       window.removeEventListener("resize", resize);
     };
   }, [canvasRef, effect, pressureRef, speedRef, fishRef, stoppedRef]);

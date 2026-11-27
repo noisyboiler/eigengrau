@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowUpRight, Moon, Volume2, VolumeX, Zap } from "lucide-react";
 import { ColourBloom } from "@/ColourBloom";
 import { SafetyStop, useSafetyStop } from "@/SafetyStop";
-import { ModeList } from "@/ModeList";
+import { ModeList, NowSleepLink } from "@/ModeList";
 import { SleepFade, SleepPanel } from "@/SleepFade";
 import { DawnGlow } from "@/Dawn";
 import { CookieNote } from "@/CookieNote";
@@ -92,7 +92,7 @@ export const Stage = () => {
   useHum(hum && !silent);
   useAcidSounds(acidOn && !silent);
   useMayday(effect.id === "mayday" && acidUnlocked);
-  useAmbientBeat(!silent, 0);
+  useAmbientBeat(!silent || effect.id === "exploding", 0);
   useTinnitus(effect.id === "paralysis");
   hypno.sleep = sleep;
   useHypnagogia(effect.id === "hypnagogic" && !sleep);
@@ -227,7 +227,7 @@ export const Stage = () => {
       <DroneShade />
       {sleep && <SleepFade mins={sleepMins} onTick={setSleepLeft} onWake={() => setSleepOn(false)} />}
       {dawn > 0 && !sleep && <DawnGlow key={`dawn-${dawn}`} onDone={endDawn} />}
-      <SleepPanel sleep={sleep} mins={sleepMins} setMins={setSleepMins} leftMs={sleepLeft} onToggle={() => setSleepOn((s) => !s)} />
+      {(sleep || effect.id === "milkyway") && <SleepPanel sleep={sleep} mins={sleepMins} setMins={setSleepMins} leftMs={sleepLeft} onToggle={() => setSleepOn((s) => !s)} />}
       {humBlocked && <HumStartButton onStart={startHum} />}
       <CookieNote />
 
@@ -247,6 +247,7 @@ export const Stage = () => {
 
       <footer className="hud hud-bottom">
         <div className="title-stack">
+          <NowSleepLink activeId={effect.id} onSelect={setIndex} />
           <VisitorCount />
         </div>
         <div className="bottom-right">

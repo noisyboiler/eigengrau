@@ -414,3 +414,12 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 ## Round 90 (Nov 2026) - DONE
 - Bang/explosion sounds (hypnoSounds.js boom) now muffled real-explosion booms (lowpass sweep, sub rumble, crackling debris), no hi-hat crack; noise-only, limiter kept.
 - Flashes in Exploding Head and Hypnagogic are a violent orange + white-hot full-screen blast (drawBlast in explodingHead.js, 650ms fade), no lightning lines; Hypnagogic blast drawn over its vignette so edges are fully orange. Min flash gap 1.2s. Tested iteration_90 (100%).
+
+## Round 91 (Nov 2026) - DONE
+- Exploding Head now plays the site's Apollo-style ambient under the booms (useAmbientBeat(!silent || exploding)). Hum stays off there; Hypnagogic and Sleep Paralysis still have no music. Booms, orange flashes, STOP/SLEEP unchanged. Tested iteration_91 (100%).
+
+## Rounds 92-94 (Nov 2026) - DONE
+- R92: Hypnagogic violent screen shake on each flash/bang and lurch (CSS transform on canvas, up to ~38px + rotation, decays 0.7s; constant scale 1.08 in this mode so no zoom pop); none during SLEEP; STOP freezes; cleared on mode change.
+- R93: right-side sleep panel only shows while SLEEP is running or in Now Sleep mode.
+- R94: Exploding Head ambient ducks to 15% after each boom, holds ~1.2s, swells back over ~4s (ambientDuck). zi enzi link 60% smaller. Now Sleep moved out of the mode list to bottom-left above the visitor counter, 20% larger (NowSleepLink, same testid).
+- Tested iteration_92 (100%).

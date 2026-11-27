@@ -7,3 +7,4 @@
 - Style: short, direct messages; decides quickly.
 
 - "Now Sleep" is the last stop of the night: visitors try the other modes first and end in Now Sleep before sleeping.
+- Ambient music in Exploding Head should duck after each boom (chosen).
