@@ -587,3 +587,39 @@ User: "remove "tap to start the hum" button and replace the "stop" button with a
 (The top-centre STOP button becomes one toggle that flips between START and STOP. Browsers only allow sound after a tap, so START is what visitors tap to begin the sound and visuals. STOP keeps its safety role: freeze visuals and silence all site audio, and Escape still works.)
 User (addition to Round 95): "start music and mode immediatly if the browser or preset cookies allow"
 (If the browser allows sound without a tap, or the visitor's saved settings show they've played before, start the music and their mode straight away and show STOP. Only show START when the browser blocks sound.)
+
+## Round 96
+User: "always start on "Eigengrau" mode - new visits and site refresh"
+(Every page load opens in Eigengrau, whether it's a first visit or a refresh, even if the visitor's saved settings remember a different mode.)
+
+## Round 97
+User: "make explosions more realistic and less like a drum machine sound"
+(Applies to the booms in Hypnagogic Hallucinations and Exploding Head. Earlier rule still holds: "more like actual explosions that are condensed into someones subconcious". No synth or instrument sounds, keep the sound limiter so they are never painfully loud, and keep the orange-and-white flash at no more than 3 flashes per second.)
+User (also Round 97): "replace "desperate for sleep" with "Desperation""
+(Rename the mode "Desperate for Sleep" to "Desperation" everywhere on the site.)
+User (also Round 97): "remove "mode" button and only let users select from left vertical nav"
+(Remove the MODE button. Visitors choose modes only from the mode list on the left, plus the separate Now Sleep link at the bottom left. The hidden "acid" modes still appear in that list when typed.)
+User (answer for Round 97 explosions): "kick drums and high hats should go"
+(Nothing in the booms should sound like a kick drum or a hi-hat.)
+
+## Round 98
+User (sound list for the explosion modes):
+"Explosions and bangs: Loud bombs, fireworks, or doors slamming.
+Sharp, sudden noises: Gunshots, clapping, crashing waves, or breaking glass.
+Buzzing and roars: Electrical buzzing, fizzing, sirens, or low roars.
+Voices: Occasional human voices."
+(Assumed to apply to Exploding Head and Hypnagogic Hallucinations, the two modes with booms. Still no kick drums, hi-hats, synth or instrument sounds. Keep the sound limiter so nothing is painfully loud, keep the orange-and-white flash at no more than 3 flashes per second, and STOP/SLEEP still silence everything.)
+User (also Round 98): "duration around half a second to a second"
+(Each of these sounds lasts about half a second to one second.)
+User chose for the occasional voices (Round 98): "A whisper close to your ear"
+User (context for Round 98): "Exploding head syndrome (EHS) causes sudden, painless perceptions of loud noises—such as explosions, gunshots, or thunder—as you fall asleep or wake up."
+(Add thunder to the sound list. Sounds should feel sudden but never painful.)
+User shared reference for Exploding Head (Round 98): https://my.clevelandclinic.org/health/diseases/21907-exploding-head-syndrome-ehs
+(Background reading for the builder on how the sounds feel. Not a link on the site unless the user asks.)
+
+## Round 99
+User: "reaplce "Desperation" with "Insomnia""
+(Rename the mode "Desperation" to "Insomnia" everywhere on the site.)
+User (also Round 99): "replace "Exploding Head" with "Exploding Head Syndrome""
+User (also Round 99): "add an NHS health link to all physical and mental illnesses, once selected, excluding "eigengrau", which is my root illness, and a home from illness"
+(When a visitor selects a mode named after a physical or mental illness or sleep condition, a link to the matching NHS health page shows for that mode. Use real NHS pages only. No link in Eigengrau.)

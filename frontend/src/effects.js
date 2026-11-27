@@ -53,7 +53,7 @@ const eigengrau = {
 
 const dream = {
   id: "dream",
-  name: "Desperate for Sleep",
+  name: "Insomnia",
   subtitle: "Cannot sleep: dark yellow shapes mutating in the grey behind your eyelids",
   init(w, h) {
     return { bg: eigengrau.init(w, h), school: Array.from({ length: 9 }, () => makeFish(w, h)) };

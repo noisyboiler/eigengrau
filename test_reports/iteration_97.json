@@ -1,0 +1,24 @@
+{
+  "summary": "Round 97 frontend-only test. All requested items PASS. (1) Rename: mode-list-item-dream reads 'Desperation'; the page text has no 'Desperate'. (2) MODE button removed: mode-button count 0. bottom-chips show only SLEEP and HUM, and 303 appears after typing 'acid'. Clicking all 7 list items (eigengrau, dream, paralysis, hypnagogic, eyelid, exploding, plus Now Sleep/milkyway) sets each one data-active=true. After typing 'acid', AFX and Mayday appear in the list and both can be selected. Mobile 390px layout is fine without the MODE button. (3) Exploding Head after START, over 35s: __headCracks=4, __headFlashes=4, __ambientDucks=4. Flash gaps were 7-10.5s. Instrumented createOscillator: none of the new oscillators came from boom; the ones created after the mode switch trace to ambientBeat.js pad(). createConvolver was called once from roomVerb<-boom, so one reverb is cached per bus. No audio errors. (4) Boom audio captured with a ScriptProcessor tap on the hypno compressor output (44.1kHz, 3 booms): the first 2ms peaks at only 3-6% of the boom's peak. RMS in 2ms blocks rises gradually: 0.03->0.06->0.22->0.45 of peak. The peak comes at 17-20ms. The largest sample-to-sample jump in the first 20ms is about 0.11 of peak, so there is no click. Energy below 1kHz is 99.5-99.8%, below 300Hz is 63-88%, and above 3kHz is about 0. (5) Hypnagogic over 50s: an explosion at 22.2s and a bang at 28.1s each triggered a blast flash and a canvas shake. The smallest flash gap was 2.26s, and lurches still happen. (6) STOP: __headCracks stayed the same for 15s. SLEEP: aria-pressed=true, no new hypno noise or flashes for 20s. The only console errors are the known 401s.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Mobile 390px Mayday (acid)", "issues": ["FULL SCREEN link sits right above the STOP pill and the 'acid techno radio' card at the top, which looks a little crowded. Cosmetic only; probably existed before this round."]}
+    ]
+  },
+  "test_report_links": ["/app/tests/boom_init.js"],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "hypnoSounds.js burst(): the attack uses exponentialRampToValueAtTime from 0.0001, so most of the gain rise happens in the last ~25% of the 12-25ms window (an effective rise of about 5-8ms). The measured result has no click. If an even softer pressure-wave onset is wanted, use linearRamp or setTargetAtTime for the attack.",
+    "boom(): noiseBuf allocates a fresh buffer of up to 3.8s for each of 10-13 layers on every boom (about 2MB of float data per boom at 48kHz). This works, but one pre-generated noise buffer per context, started at random offsets, would cut down GC churn.",
+    "roomVerb is cached in a WeakMap keyed by dest. A new comp/bus is made every time a mode is entered, so a new 3.2s IR is generated each time. The old ones get collected, so this is acceptable."
+  ],
+  "updated_files": ["/app/tests/boom_init.js (new test helper only)"],
+  "success_rate": {"backend": "N/A (skipped)", "frontend": "100%"},
+  "seed_data_creation": "none",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Page starts on Eigengrau. Click START (safety-stop-button), move the mouse, then click mode-list-item-<id>. mode-button no longer exists. For audio checks, use page.add_init_script(path='/app/tests/boom_init.js') and then page.reload(). It wraps BaseAudioContext createOscillator/createConvolver and records stacks in window.__oscStacks and window.__convStacks; the bundle is not minified, so function names like boom/roomVerb/pad show up. It also taps the first compressor created in hypnoSounds with a ScriptProcessor and records samples into window.__rec. Note: window.__oscHypno is NOT reliable because its regex also matches other files; check the stacks instead. Hypnagogic also makes random visual flashes on a timer (nextFlash), not only on bangs."
+}

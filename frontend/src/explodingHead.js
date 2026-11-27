@@ -23,7 +23,7 @@ export const drawBlast = (ctx, w, h, age, at = { x: 0.5, y: 0.5 }) => {
 
 export const exploding = {
   id: "exploding",
-  name: "Exploding Head",
+  name: "Exploding Head Syndrome",
   subtitle: "Total darkness, then an explosion going off inside your head",
   init() {
     return { seen: hypno.flashAt, at: -1e9, blast: null };

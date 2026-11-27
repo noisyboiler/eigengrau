@@ -1,4 +1,14 @@
+import { ArrowUpRight } from "lucide-react";
 import { EFFECTS, ACID_MODES } from "@/effects";
+
+const HALLUCINATIONS = ["hallucinations", "https://www.nhs.uk/mental-health/feelings-symptoms-behaviours/feelings-and-symptoms/hallucinations-hearing-voices/"];
+const NHS = {
+  dream: ["insomnia", "https://www.nhs.uk/conditions/insomnia/"],
+  paralysis: ["sleep paralysis", "https://www.nhs.uk/conditions/sleep-paralysis/"],
+  hypnagogic: HALLUCINATIONS,
+  eyelid: HALLUCINATIONS,
+  exploding: ["sleep problems", "https://www.nhs.uk/every-mind-matters/mental-health-issues/sleep/"],
+};
 
 const Item = ({ e, i, activeId, onSelect, className = "ml-item" }) => (
   <button className={className} data-active={e.id === activeId} aria-current={e.id === activeId} onClick={() => onSelect(i)}
@@ -15,6 +25,11 @@ export const ModeList = ({ activeId, showAcid, onSelect }) => (
         <li key={e.id}><Item e={e} i={i} activeId={activeId} onSelect={onSelect} /></li>
       )))}
     </ul>
+    {NHS[activeId] && (
+      <a className="help-link nhs-mode-link" href={NHS[activeId][1]} target="_blank" rel="noopener noreferrer" data-testid="nhs-mode-link">
+        NHS: {NHS[activeId][0]} <ArrowUpRight size={12} />
+      </a>
+    )}
   </nav>
 );
 

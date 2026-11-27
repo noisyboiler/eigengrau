@@ -16,7 +16,6 @@ import { hypno, useExplodingHead, useHypnagogia } from "@/hypnoSounds";
 import { useTrainTrack } from "@/trainTrack";
 import { SleepModeCountdown, useSleepModeCountdown } from "@/SleepModeCountdown";
 import { AudioToggle } from "@/AudioToggle";
-import { RaveModeButton } from "@/RaveModeButton";
 import { SecretLink, useSecret } from "@/SecretLink";
 import { SleepStory } from "@/SleepStory";
 import { EFFECTS, ACID_MODES } from "@/effects";
@@ -32,17 +31,8 @@ import { api, useAuth } from "@/auth";
 import { SecretGate } from "@/SecretGate";
 import { useHiddenTriggers } from "@/useHiddenTriggers";
 
-const EFFECT_KEY = "closed-eyes-settings";
-
 const loadIndex = () => {
-  const home = EFFECTS.findIndex((e) => e.id === "eigengrau");
-  try {
-    const id = JSON.parse(localStorage.getItem(EFFECT_KEY))?.effectId;
-    const i = EFFECTS.findIndex((e) => e.id === id);
-    return ACID_MODES.includes(id) || i < 0 ? home : i;
-  } catch {
-    return home;
-  }
+  return EFFECTS.findIndex((e) => e.id === "eigengrau");
 };
 
 export const Stage = () => {
@@ -145,15 +135,6 @@ export const Stage = () => {
   useEffect(() => {
     if (!acidUnlocked && ACID_MODES.includes(effect.id)) setIndex(0);
   }, [acidUnlocked, effect.id]);
-  useEffect(() => {
-    localStorage.setItem(EFFECT_KEY, JSON.stringify({ effectId: effect.id }));
-  }, [effect.id]);
-
-  const next = useCallback(() => setIndex((i) => {
-    let n = (i + 1) % EFFECTS.length;
-    while (!acidRef.current && ACID_MODES.includes(EFFECTS[n].id)) n = (n + 1) % EFFECTS.length;
-    return n;
-  }), []);
 
   useEffect(() => {
     let timer;
@@ -190,7 +171,7 @@ export const Stage = () => {
       window.removeEventListener("keydown", onKey);
       window.removeEventListener("blur", onBlur);
     };
-  }, [next]);
+  }, []);
 
   const cls = ["stage", "dark", effect.id === "dream" && "is-dream", effect.id === "hypnagogic" || effect.id === "exploding" ? "is-black" : null, idle && "is-idle", sleep && "is-sleeping", secret.raving && "is-raving", safety.stopped && "is-stopped"].filter(Boolean).join(" ");
 
@@ -243,7 +224,6 @@ export const Stage = () => {
               <AudioToggle on={acidOn} testId="acid-sounds-button" ariaLabel="Random acid sounds" icon={<Zap size={14} />} label="303"
                 onClick={() => { if (!acidOn) window.open(ACID_RAID_URL, "_blank", "noopener,noreferrer"); setAcidOn(!acidOn); }} />
             )}
-            <RaveModeButton onClick={next} />
           </div>
           <div className="footer-links">
             <SleepStory onClose={() => !sleep && playRandomNoise()} />

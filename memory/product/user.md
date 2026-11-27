@@ -10,3 +10,4 @@
 - Ambient music in Exploding Head should duck after each boom (chosen).
 - Devices: visitors use phones in bed, and laptops for group listens (shared sessions).
 - Group listens are both sleepless friends together and art/rave nights.
+- User calls Eigengrau "my root illness, and a home from illness". It is personal; keep it free of health links.

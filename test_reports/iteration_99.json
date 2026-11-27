@@ -1,0 +1,19 @@
+{
+  "summary": "Round 99 frontend test: everything requested passes on desktop (1920x800) and mobile (390x844). (1) mode-list-item-dream reads 'Insomnia' and mode-list-item-exploding reads 'Exploding Head Syndrome'. 'Desperation' does not appear in the page HTML. (2) nhs-mode-link is absent on Eigengrau (default), on Now Sleep (milkyway), and on afx and mayday after typing 'acid'. (3) Each mode shows the correct href with target=_blank and visible text: Insomnia -> /conditions/insomnia/, Sleep Paralysis -> /conditions/sleep-paralysis/, Hypnagogic and Eyelid -> hallucinations-hearing-voices/, EHS -> every-mind-matters/.../sleep/ ('NHS: sleep problems'). An elementFromPoint check at 3 points on the link found nothing on top of it in any mode or viewport. Clicking the link opened a new tab at the NHS URL. (4) Regression: the page loads with START plus safety-stop-screen. Clicking START dismisses the screen, and STOP brings it back. mode-button count is 0. Now Sleep is the last mode item. No pageerrors.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {"ui_bugs": [], "integration_issues": [], "design_issues": [
+    {"screen": "Mode list", "issues": ["The NHS link is right-aligned under the list (both viewports). It is not left-aligned under the item names. It is dim grey and small (about 11px). It is readable, but contrast is on the low side. Cosmetic."]}
+  ]},
+  "test_report_links": [],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "When Insomnia is selected, the mode NHS link and the footer 'Can't sleep? NHS insomnia help' are both on screen. If they point to the same page this is a duplicate; acceptable but optional to dedupe.",
+    ".nhs-mode-link sets padding-left: 0.65rem, but the inherited help-link layout right-aligns it, so the padding has no visible effect."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A", "frontend": "100%"},
+  "seed_data_creation": "none",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "In headless mode the page starts in the stopped state (START + safety-stop-screen). Click data-testid=safety-stop-button first. Call page.mouse.move before clicking mode items because the UI auto-hides. Typing 'acid' reveals afx/mayday. The NHS map is in ModeList.js."
+}

@@ -1,0 +1,18 @@
+{
+  "summary": "Round 98 frontend-only test of the new Exploding Head / Hypnagogic sound palette. All requested items PASS. (1) The app loads on Eigengrau. The mode list shows Desperation. mode-button count is 0. Typing 'acid' reveals AFX and Mayday and the 303 chip. (2) Exploding Head, real timing, 85s: 11 sounds (whisper, slam, whisper, wave, clap, roar, bomb, slam, thunder, siren, fizz). Only the impact sounds caused flashes (4 flashes, gaps 40s/6.2s/4.2s). (3) Sped-up runs: an init script divided the loop setTimeout by 8; the sound code itself was not changed. Exploding Head, 60 sounds: all 13 names appeared (bomb 7, slam 7, whisper 7, gunshot 6, roar 6, siren 5, thunder 4, clap 4, buzz/glass/fizz/firework 3, wave 2). Hypnagogic, 81 sounds: all 15 names appeared, including knock and footsteps. No pageerrors, window errors or unhandled rejections. The only console errors are the known 401s. (4) Flashes: even at 8x sound density, the smallest gap was 1.24s for __headFlashes and 1.20s for __hypnoFlashes, and there was at most 1 flash in any 1s window. That is within the 3/sec limit. (5) STOP in Hypnagogic: __ehsLog stayed empty for 12s and the button read START. After START, sounds came back. SLEEP: aria-pressed=true, no new sounds and no new hypno flashes for 12s.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {"ui_bugs": [], "integration_issues": [], "design_issues": []},
+  "test_report_links": ["/app/tests/ehs_init.js"],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "clap lasts about 0.2s, and knock/footsteps last about 0.3-0.9s with no voice()/pan. These are shorter than or different from the '~0.5-1s each' spec. Cosmetic.",
+    "In play(), the 10% whisper override applies on top of the list pick, so whisper is one of the most frequent sounds in Exploding Head (7/60, same as bomb). If whispers should be 'occasional', lower the rate to about 4-5%.",
+    "Every burst() allocates a fresh noise buffer (glass makes 11-18 per hit). A shared, pre-generated noise buffer per context, started at random offsets, would cut GC churn. Not a bug."
+  ],
+  "updated_files": ["/app/tests/ehs_init.js (new test helper only)"],
+  "success_rate": {"backend": "N/A", "frontend": "100%"},
+  "seed_data_creation": "none",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Use page.add_init_script(path='/app/tests/ehs_init.js'). It records window.__flashT.head/hypno timestamps and window.__errs. If localStorage '__speed'=N is set before reload, it divides the setTimeout delays of the function named loop (1.5-12s) by N, so all sounds can be exercised quickly. The UI auto-hides: call page.mouse.move before clicking mode-list items, or the canvas intercepts the click. Remove __speed afterwards."
+}

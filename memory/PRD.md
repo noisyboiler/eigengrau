@@ -427,3 +427,21 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 ## Round 95 (Nov 2026) - DONE
 - "tap to start the hum" button removed (HumStartButton.js + CSS deleted). Top-centre button flips START/STOP (SafetyStop.js). On load tries to resume audio; if the browser allows sound it starts straight away (hum on, ambient, visuals); otherwise shows START over the dark screen. START begins sound + visuals (first start turns hum on); STOP freezes + silences; Escape toggles. If Escape starts while audio is still blocked, the next click/tap/key unlocks the sound.
 - Tested iteration_93-95 (100% after fixes).
+
+## Round 96 (Nov 2026) - DONE
+- Every page load (first visit or refresh) opens on Eigengrau; saved-mode localStorage ('closed-eyes-settings') no longer read or written. Tested iteration_96 (100%).
+
+## Round 97 (Nov 2026) - DONE
+- Booms (hypnoSounds.js boom) rebuilt as realistic muffled explosions: no click/hi-hat transient and no pitch-swept kick; soft-attack pressure wave, 4-6 randomized overlapping low rumble layers, rolling crackle debris, closing muffle lowpass, generated 3.2s convolution room reverb. Noise only, limiter kept, flashes unchanged.
+- "Desperate for Sleep" renamed "Desperation".
+- MODE button removed (RaveModeButton.js deleted); modes chosen only from the left list + Now Sleep link; acid modes still appear when typed.
+- Tested iteration_97 (100%; boom onset rises gradually, 99.5%+ energy below 1kHz).
+
+## Round 98 (Nov 2026) - DONE
+- Exploding Head + Hypnagogic sound palette (hypnoSounds.js): bomb, firework, door slam, gunshot, clap, crashing wave, breaking glass, electrical buzz, fizz, distant siren, low roar, thunder, plus an occasional (5%) dry whisper hard-panned to one ear. Each ~0.5-1s, short 1.1s room reverb, random pan, limiter kept. Hypnagogic also keeps knock/footsteps. Only impact sounds flash (<=3/sec). STOP/SLEEP silence all.
+- Tested iteration_98 (100%).
+
+## Round 99 (Nov 2026) - DONE
+- Renamed Desperation -> "Insomnia", Exploding Head -> "Exploding Head Syndrome".
+- ModeList shows an NHS link (data-testid nhs-mode-link) under the mode list for the selected illness mode: Insomnia, Sleep Paralysis, Hypnagogic/Eyelid (hallucinations page), EHS (NHS sleep problems page, because NHS has no EHS page). None on Eigengrau, Now Sleep, or acid modes.
+- Tested iteration_99 (100%).
