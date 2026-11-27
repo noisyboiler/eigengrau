@@ -176,14 +176,6 @@ html, body, #root { height: 100%; background: #0a0a0c; overflow: hidden; }
 .pl-title { font-size: 0.72rem; color: #e5e7eb; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .pl-remove { color: #6b7280; padding: 0.4rem; cursor: pointer; }
 .pl-remove:hover { color: #fb7185; }
-.pl-pin { color: #6b7280; padding: 0.4rem; cursor: pointer; transition: color 0.2s ease; }
-.pl-pin:hover { color: #e5e7eb; }
-.pl-pin[data-pinned="true"] { color: var(--sh-lav, #c9b8ff); }
-.pl-mode { display: flex; align-items: center; gap: 0.5rem; margin: 0.6rem 0 0.2rem; padding: 0.45rem 0.6rem; border-radius: 0.6rem; background: rgba(255,255,255,0.05); font-size: 0.7rem; }
-.pl-mode-label { text-transform: uppercase; letter-spacing: 0.14em; font-size: 0.6rem; color: #9ca3af; white-space: nowrap; }
-.pl-mode-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #e5e7eb; }
-.pl-mode-reset { color: #9ca3af; cursor: pointer; padding: 0.2rem; }
-.pl-mode-reset:hover { color: #fff; }
 .pl-note { font-size: 0.6rem; color: #6b7280; line-height: 1.4; }
 
 .stage.is-raving .stage-canvas { animation: rave-canvas 3.2s linear infinite; }
@@ -526,3 +518,8 @@ body, body *:not(svg):not(path) { font-family: Aptos, "Aptos Display", Figtree, 
 .welcome-fade { position: fixed; inset: 0; z-index: 9000; background: #000; pointer-events: none; animation: welcome-open 7s cubic-bezier(0.45,0,0.25,1) 0.6s forwards; }
 @keyframes welcome-open { from { opacity: 1; } to { opacity: 0; } }
 .stage.is-dream .fish-canvas { filter: blur(10px) brightness(calc(1 - var(--drone, 0) * 0.4)); }
+
+.refresh-music { display: inline-flex; align-items: center; gap: 0.3rem; margin-right: auto; font-size: 0.62rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--sh-mist, #c9c3e6); cursor: pointer; transition: color 0.2s ease; }
+.refresh-music:hover { color: var(--sh-gold, #ffe7a3); }
+.refresh-music:disabled { opacity: 0.4; cursor: default; }
+@media (max-width: 640px) { .refresh-music, .spotify-login { padding: 0.55rem 0.2rem; } }

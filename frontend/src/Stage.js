@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowUpRight, AudioWaveform, Moon, Volume2, VolumeX, Zap } from "lucide-react";
 import { ColourBloom } from "@/ColourBloom";
 import { SafetyStop, useSafetyStop } from "@/SafetyStop";
@@ -12,14 +12,15 @@ import { VisitorCount } from "@/VisitorCount";
 import { humFlags } from "@/humSurprise";
 import { playRandomNoise } from "@/noise";
 import { ACID_RAID_URL, INSOMNIA_HELP_URL, ZI_SITE_URL } from "@/config";
-import { pickDefaultMusic, useModeMusic } from "@/modeMusic";
+import { isHouseTrack, pickTrack } from "@/modeMusic";
+import { useTinnitus } from "@/tinnitus";
+import { musicHold } from "@/audio";
 import { AudioCluster } from "@/AudioCluster";
 import { AudioToggle } from "@/AudioToggle";
 import { RaveModeButton } from "@/RaveModeButton";
 import { SecretLink, useSecret } from "@/SecretLink";
 import { PlaylistPanel } from "@/PlaylistPanel";
 import { SleepStory } from "@/SleepStory";
-import { SLEEP_PLAYLIST } from "@/SpotifyPlayer";
 import { EFFECTS, ACID_MODES } from "@/effects";
 import { useCanvasEffect } from "@/useCanvasEffect";
 import { pointer, rave } from "@/vessels";
@@ -90,18 +91,20 @@ export const Stage = () => {
     document.addEventListener("fullscreenchange", onFs);
     return () => document.removeEventListener("fullscreenchange", onFs);
   }, []);
-  const [activeUri, setActiveUri] = useState(() => localStorage.getItem(URI_KEY) || SLEEP_PLAYLIST);
+  const [activeUri, setActiveUri] = useState(() => localStorage.getItem(URI_KEY) || pickTrack());
   const effect = EFFECTS[index];
+  const silent = effect.id === "paralysis";
   const secret = useSecret();
   const safety = useSafetyStop(spotifyRef);
   const [welcome, setWelcome] = useState(true);
   const stoppedRef = useRef(false);
   stoppedRef.current = safety.stopped;
   useCanvasEffect(canvasRef, effect, pressureRef, speedRef, fishRef, stoppedRef);
-  useHum(hum);
-  useAcidSounds(acidOn);
+  useHum(hum && !silent);
+  useAcidSounds(acidOn && !silent);
   useMayday(effect.id === "mayday" && acidUnlocked);
-  useAmbientBeat(beatOn);
+  useAmbientBeat(beatOn && !silent);
+  useTinnitus(silent);
   useNightRainThunder(activeUri === NIGHT_RAIN && musicOn);
   const [humBlocked, setHumBlocked] = useState(false);
   useEffect(() => {
@@ -193,17 +196,24 @@ export const Stage = () => {
   playUriRef.current = playUri;
   const [spotifyReady, setSpotifyReady] = useState(false);
   const onSpotifyReady = useCallback(() => setSpotifyReady(true), []);
-  const modeMusic = useModeMusic();
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  const defaultMusic = useMemo(() => pickDefaultMusic(), [effect.id]);
-  const modeUri = modeMusic.mine[effect.id] || defaultMusic.uri;
   const sleepRef = useRef(sleep);
   sleepRef.current = sleep;
+  const refreshMusic = () => playUri(pickTrack(activeUri));
+  const resumeAfter = useRef(false);
   useEffect(() => {
-    if (!spotifyReady || sleepRef.current || !modeUri) return;
-    playUriRef.current(modeUri);
-    window.__modeMusic = `${effect.id}|${modeUri}`;
-  }, [effect.id, spotifyReady, modeUri]);
+    musicHold.on = silent;
+    const c = spotifyRef.current;
+    if (silent) {
+      resumeAfter.current = !!c?.__playing;
+      try { if (c?.__playing) c.pause(); } catch { /* not ready */ }
+      return;
+    }
+    if (resumeAfter.current) { try { c?.resume(); } catch { /* not ready */ } }
+    resumeAfter.current = false;
+  }, [silent, spotifyRef]);
+  const onTrackEnd = useCallback((uri) => {
+    if (!musicHold.on && !sleepRef.current && isHouseTrack(uri)) playUriRef.current(pickTrack(uri));
+  }, []);
 
   useEffect(() => {
     let timer;
@@ -279,8 +289,7 @@ export const Stage = () => {
       </header>
 
       <div className="hud hud-playlists">
-        <PlaylistPanel activeUri={activeUri} onPlay={playUri} modeName={effect.name} defaultName={defaultMusic.name}
-          pinned={modeMusic.mine[effect.id]} onPin={(uri) => modeMusic.pin(effect.id, uri)} />
+        <PlaylistPanel activeUri={activeUri} onPlay={playUri} />
       </div>
       <ModeList activeId={effect.id} showAcid={acidUnlocked} onSelect={setIndex} />
 
@@ -302,7 +311,8 @@ export const Stage = () => {
             )}
             <RaveModeButton onClick={next} />
           </div>
-          <AudioCluster controllerRef={spotifyRef} initialUri={activeUri} onWake={() => setIdle(false)} onReady={onSpotifyReady} />
+          <AudioCluster controllerRef={spotifyRef} initialUri={activeUri} onWake={() => setIdle(false)} onReady={onSpotifyReady}
+            onRefresh={refreshMusic} refreshOff={silent} onTrackEnd={onTrackEnd} />
           <div className="footer-links">
             <SleepStory onClose={() => !sleep && playRandomNoise()} />
             {acidUnlocked && (

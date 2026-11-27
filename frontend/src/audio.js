@@ -1,5 +1,6 @@
 let shared = null;
 export const audioStop = { on: false };
+export const musicHold = { on: false };
 
 export const getAudio = () => {
   if (!shared) {

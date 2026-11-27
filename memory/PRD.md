@@ -374,3 +374,8 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 - Default music for every mode (incl. AFX, Mayday): 50/50 random per mode change between Brian Eno "Apollo" (Extended, spotify:album:1Km58i317Pm5bQR3wPHKcO) and Stars Of The Lid. Pins still win. MODE_MUSIC map removed (modeMusic.js pickDefaultMusic).
 - Ambient sound (ambientBeat.js, after 60s) reworked Apollo-style: no thumps/dust, sine/triangle swelling pads in open major voicings, slow gliding sine voices, no bells (__ambientStyle 'apollo').
 - New mode "Sleep Paralysis" (paralysis.js): violet-grey static, blurred shadow figure that slowly grows/fades at one side (46s cycle), REM eye-glow saccades, breathing vignette. Tested iteration_79 (100%).
+
+## Round 82 (Nov 2026) - DONE
+- Mode changes no longer switch/stop music; per-mode pins removed. Music comes from house track lists (modeMusic.js: 23 Apollo Extended + 10 Stars Of The Lid tracks), 50/50 source pick. "refresh music" button loads a different random house track; house tracks auto-continue to another at track end. Pasted playlists still work.
+- Sleep Paralysis: Spotify paused (resumes same track on leaving), hum/beat/acid sounds silent, music-on-entry held; quiet varying tinnitus (tinnitus.js: soft 3.8-8.2kHz sine tones + faint swept hiss). Refresh disabled there.
+- Sleep Paralysis visuals: eye glows removed; random scenes every 28-60s (figure position/size, tint, door-light slit, creeping shadow hands, ceiling shadow, chest-weight darkness). Tested iteration_80 (100%).

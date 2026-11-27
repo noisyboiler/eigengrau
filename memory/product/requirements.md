@@ -499,3 +499,12 @@
   - The site's own ambient sound (the drone that fades in after 60 seconds) is reworked in the spirit of Apollo: weightless, floating, slowly swelling pads with no beat. Made by the site itself, without copying the album. No bell or ringing sounds.
 - "create a new theme called "Sleep Paralysis" with unnerving REM visuals in background"
 - Meaning: a new mode called "Sleep Paralysis", written exactly like that, with unnerving REM-sleep visuals in the background (the uneasy, half-awake feeling of sleep paralysis). Default: for everyone, not hidden behind "acid", and it gets the same default music as every other mode (the Apollo / Stars of the Lid 50/50 pick). It follows the site-wide limit of no more than 3 flashes a second, and no spiral or swirling visuals.
+
+## Round 82 (user's words)
+- "don't stop music between mode change. keep the same track playing.  remove "movig eyes" effect. add a button. to "refresh music". turn of music in "Sleep Paralysis" mode and only play tinnitus sounds, which vary over time. vary the imagary more in "Sleep Paralysis" mode."
+- Meaning:
+  - Changing mode no longer switches or stops the music. The same track keeps playing across mode changes. This replaces the per-mode music switching from Round 75. Default: the per-mode pins in the playlists box go, since modes no longer change the music. Visitors can still paste and play their own playlists.
+  - Add a "refresh music" button that switches to new music (the Apollo / Stars of the Lid 50/50 pick, a different track).
+  - Remove the "moving eyes" effect (the two faint glows darting side to side in Sleep Paralysis).
+  - In Sleep Paralysis, all music is off: Spotify pauses, and the site's ambient sound, hum and beat are silent. Only tinnitus sounds play, varying over time. This is the one exception to the earlier "no ringing sounds" rule, by the user's request. Keep the tinnitus quiet and gentle so it's never painful. Leaving Sleep Paralysis brings back the same track that was playing before.
+  - Vary the imagery more in Sleep Paralysis, so it keeps changing and doesn't feel like the same loop. Still no flashing above 3 a second, and no spirals.

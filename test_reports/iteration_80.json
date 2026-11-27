@@ -1,0 +1,40 @@
+{
+  "summary": "Round 82 frontend tested with a stubbed Spotify controller (aborted **/embed/iframe-api/**, init-script createController that records loadUri/play/pause/resume and emits playback_update). All 9 requested checks passed: switching modes never calls loadUri; the initial uri for a fresh visitor is a house track; refresh music works; per-mode pins are gone and pasting a playlist still works; Sleep Paralysis pauses the music and plays tinnitus only; leaving it resumes the same track; track-end auto-continue works; paralysis visuals vary; safety stop works; mobile layout is fine. The only console errors were the known 401s.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Mobile 390x844 audio row", "issues": ["refresh-music-button and spotify-login-link are only 15px tall. That is a small touch target. Consider adding padding (min ~32px height). There is no overlap."]}
+    ]
+  },
+  "test_report_links": [],
+  "action_items": [
+    "Optional: if a visitor lands directly in Sleep Paralysis, their first click sets the music-on-entry done flag without playing (by design). When they later switch to another mode, resumeAfter is false, so no music starts until they press play or refresh. Consider auto-playing on the first gesture after leaving paralysis.",
+    "Optional: refresh-music and playlist clicks while in Sleep Paralysis will still start Spotify, so music plays on top of the tinnitus. Consider disabling refresh-music-button in paralysis, or accept this as an explicit user action.",
+    "Optional: enlarge the mobile touch targets for refresh music and Spotify login."
+  ],
+  "critical_code_review_comments": [
+    "Stage.js silent effect: resumeAfter is captured from c.__playing at entry. If the user plays music manually during paralysis, leaving does not resume or pause it. This is acceptable.",
+    "AudioCluster onPlayback is stable (onTrackEnd useCallback []), so the SpotifyPlayer controller is not recreated. Good.",
+    "pickTrack excludes the current uri only within the chosen list. Since the lists are disjoint, a duplicate is impossible. Verified: no consecutive duplicates in 10 clicks."
+  ],
+  "verified": [
+    "Fresh visitor initial uri spotify:track:30BavOyMpZnvVlAtxuWZIX (apollo)",
+    "Mode changes through list (dream/milkyway/eigengrau) and 2x mode-button: zero Spotify calls",
+    "10 refresh clicks: 10 loadUri + 10 play calls, sources {apollo, sotl}, no consecutive duplicate uri, label 'REFRESH MUSIC'",
+    "0 mode-music-row and 0 playlist-pin-* elements; pasting a playlist URL (oembed routed) gave loadUri spotify:playlist:37i9dQZF1DX4sWSpwq3LiO followed by play",
+    "Entering paralysis while playing called pause(); __tinnitusOn true; __ambientOn false even after toggling beat off/on with __ambientDelay=1000 (control: true in eigengrau)",
+    "A page click in paralysis made no calls (no music-on-entry play)",
+    "Leaving paralysis called resume() and set __tinnitusOn false; a round trip when not playing made no calls",
+    "House track end (pos 198000/200000 then paused at 0) gave loadUri of another house track followed by play; a non-house track end made no calls",
+    "Paralysis brightness sampled every 100ms for 3s: 11.89-12.04, max delta 0.09 (no flashes); __paralysisScenes went 1 to 2 after 62s; tinnitus tones 14 with varying Hz; no eye glows in screenshots",
+    "Safety stop called pause() and set is-stopped; mobile refresh button visible at y=736 with no overlap with the embed (650-730), now-playing (757) or footer (789)"
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A", "frontend": "100%"},
+  "seed_data_creation": "None. localStorage only, holding a TEST_List playlist in the test browser.",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Stub Spotify: page.route('**/embed/iframe-api/**', abort) + add_init_script defining window.SpotifyIframeAPI.createController that stores window.__ctrl with emit(); call ready via setTimeout. Mode list testids: mode-list-item-{eigengrau,dream,milkyway,paralysis}. Route **/oembed** to fake the playlist meta. Ambient needs a gesture, so toggle beat-button twice after a click. The paralysis scene changes within 28-60s."
+}
