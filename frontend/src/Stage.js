@@ -217,7 +217,7 @@ export const Stage = () => {
       {never && (
         <button className="wake-up-btn" onClick={() => setIndex(0)} data-testid="parasomnia-wake-button">wake up</button>
       )}
-      <ModeList activeId={effect.id} showAcid={acidUnlocked} onSelect={setIndex} />
+      <ModeList activeId={effect.id} showAcid={acidUnlocked} onSelect={(i) => { setIndex(i); if (EFFECTS[i].id === "eigengrau" && safety.stopped) safety.toggle(); }} />
 
       <footer className="hud hud-bottom">
         <div className="title-stack">

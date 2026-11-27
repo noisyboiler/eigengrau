@@ -14,3 +14,4 @@
 - Likes hidden secrets (acid, memory, unreadable Eigengrau description).
 - The sleep-condition modes (insomnia, sleep paralysis, hypnagogic and eyelid hallucinations, exploding head syndrome, nocturnal pruritus) come from the user's own nights.
 - Parasomnia is also from the user's own nights.
+- Loves the Apollo-style ambient background music; asked for 3-4 blending variations.

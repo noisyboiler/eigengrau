@@ -1,0 +1,24 @@
+{
+  "summary": "Round 110 ambient variations tested in the frontend only, with Playwright at 1920x1080, using __ambientVarScale=0.02 and __ambientDelay=0 set by an init script. After START, __ambientVariation went apollo -> re-entry (about 6s) -> lunar (12s) -> deep field (16s) -> abyss (22s). __ambientVariations counted 1, 2, 3, 4, then stayed at 4 for more than 60s at abyss with no loop back. Code check: each next variation has a lower drone and a lower padCut (650/580/500/420/340). Blending happens in voice(), where the new gain goes 0->1 over BLEND and old.fade goes 1->0 and then kills the old nodes. Oscillator probe (wrapped createOscillator start and ended): the live count was 26 at apollo and peaked at about 124 while blends overlapped in fast mode. It then settled to 27 at abyss, which is one voice plus the wobble LFO. So old variations are cleaned up and there is no unbounded growth. Silent modes: Sleep Paralysis set __ambientOn false and returned to eigengrau as true. It resumed at 'lunar' (not apollo) and then went on to 'deep field'. Parasomnia set it false. Exploding Head kept it true. STOP suspended the AudioContext (state 'suspended') and START resumed it ('running'). SLEEP (sleep-button) showed sleep-fade-overlay with the 'asleep in 59:57' countdown. No page errors. The only console errors were the existing 401 responses from /api/auth/me for logged-out users. The Now Sleep countdown finishing (sleepMode.done) was not run to the end. It uses the same silent flag, so it was checked by reading the code only.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [],
+  "action_items": [
+    "Optional: the advance setInterval runs on wall-clock time, so it keeps going while STOP has the AudioContext suspended. Long STOP pauses will still move the night forward, and the blend ramps get scheduled at the frozen currentTime. Consider pausing the timer, or checking ctx.state === 'running' in advance().",
+    "Optional: the kill timeout in fade() uses unscaled v.bar*4.5+1 seconds. This only matters in test mode with __ambientVarScale, where up to about 4 voices overlap. At real speed it is fine."
+  ],
+  "critical_code_review_comments": [
+    "__ambientVariations is a cumulative window counter, and it is not reset when start() runs again. This is fine for testing.",
+    "night.vi lives at module level, so a page reload starts again at apollo. This is expected."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A", "frontend": "100%"},
+  "seed_data_creation": "none",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Ambient probes: window.__ambientVariation, __ambientVariations, __ambientOn. Set __ambientVarScale=0.02 and __ambientDelay=0 in add_init_script. Then move the mouse and click safety-stop-button to START. Click mode items with JS (document.querySelector('[data-testid=mode-list-item-X]').click()) because the HUD auto-hides. Silent modes are paralysis, hypnagogic and parasomnia. Exploding Head keeps the ambient music on. sleep-button starts the 60-minute fade."
+}

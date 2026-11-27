@@ -3,15 +3,27 @@ import { getAudio } from "@/audio";
 
 const FADE_IN = 40;
 const LEVEL = 0.34;
-const BAR = 5;
-const DRONE = [36.71, 55, 73.42];
-const CHORDS = [
-  [146.83, 220, 293.66, 369.99],
-  [123.47, 185, 246.94, 293.66],
-  [130.81, 196, 261.63, 329.63],
-  [110, 164.81, 220, 277.18],
+// variation 0 is the original Apollo piece; each next one is darker and deeper, ending on the deepest
+const VARIATIONS = [
+  { name: "apollo", bar: 5, drone: [36.71, 55, 73.42], padCut: 650, wind: 0.05,
+    chords: [[146.83, 220, 293.66, 369.99], [123.47, 185, 246.94, 293.66], [130.81, 196, 261.63, 329.63], [110, 164.81, 220, 277.18]],
+    glide: [440, 369.99, 554.37, 493.88, 587.33] },
+  { name: "re-entry", bar: 5.5, drone: [32.7, 49, 65.41], padCut: 580, wind: 0.055,
+    chords: [[130.81, 196, 261.63, 329.63], [110, 164.81, 220, 261.63], [87.31, 130.81, 174.61, 220], [98, 146.83, 196, 246.94]],
+    glide: [392, 523.25, 440, 659.25] },
+  { name: "lunar", bar: 6, drone: [27.5, 41.2, 55], padCut: 500, wind: 0.065,
+    chords: [[87.31, 130.81, 174.61, 220], [98, 146.83, 196, 246.94], [110, 164.81, 220, 261.63], [82.41, 123.47, 164.81, 196]],
+    glide: [329.63, 392, 440, 523.25] },
+  { name: "deep field", bar: 7, drone: [24.5, 36.71, 49], padCut: 420, wind: 0.075,
+    chords: [[98, 146.83, 196, 233.08], [77.78, 116.54, 155.56, 196], [116.54, 174.61, 233.08, 293.66], [87.31, 130.81, 174.61, 220]],
+    glide: [293.66, 349.23, 392, 466.16] },
+  { name: "abyss", bar: 8, drone: [20.6, 30.87, 41.2], padCut: 340, wind: 0.085,
+    chords: [[82.41, 123.47, 164.81, 196], [73.42, 110, 146.83, 174.61], [65.41, 98, 130.81, 164.81], [61.74, 92.5, 123.47, 146.83]],
+    glide: [246.94, 220, 293.66, 196] },
 ];
-const GLIDE = [440, 369.99, 554.37, 493.88, 587.33];
+const HOLD = 210;
+const night = { vi: 0 };
+const BLEND = 50;
 const CURVE = Float32Array.from({ length: 1024 }, (_, i) => Math.tanh(((i / 512) - 1) * 1.3));
 
 const noise = (ctx, secs) => {
@@ -61,11 +73,11 @@ const pad = (ctx, dest, wobble, freqs, t, dur) => {
   }));
 };
 
-const glide = (ctx, dest, t) => {
+const glide = (ctx, dest, t, notes) => {
   const o = ctx.createOscillator();
   const g = ctx.createGain();
-  const from = GLIDE[Math.floor(Math.random() * GLIDE.length)];
-  const to = GLIDE[Math.floor(Math.random() * GLIDE.length)];
+  const from = notes[Math.floor(Math.random() * notes.length)];
+  const to = notes[Math.floor(Math.random() * notes.length)];
   o.type = "sine";
   o.frequency.setValueAtTime(from, t);
   o.frequency.linearRampToValueAtTime(from, t + 4);
@@ -96,6 +108,77 @@ const swell = (ctx, dest, buf, t, dur) => {
   s.stop(t + dur + 0.1);
 };
 
+// one variation: drone, pads, wind, glides, swells; fades in over `blend` seconds
+const voice = (ctx, send, wobble, v, now, blend) => {
+  const vg = ctx.createGain();
+  vg.gain.setValueAtTime(blend ? 0 : 1, now);
+  if (blend) vg.gain.linearRampToValueAtTime(1, now + blend);
+  vg.connect(send);
+  const nodes = [];
+  const droneF = ctx.createBiquadFilter();
+  droneF.type = "lowpass";
+  droneF.frequency.value = 260;
+  droneF.Q.value = 5;
+  nodes.push(lfo(ctx, 0.03, 160, droneF.frequency, now));
+  const droneG = ctx.createGain();
+  droneG.gain.value = 0.22;
+  droneF.connect(droneG).connect(vg);
+  v.drone.forEach((f, i) => [-6, 6].forEach((det) => {
+    const o = ctx.createOscillator();
+    o.type = i === 0 ? "triangle" : "sine";
+    o.frequency.value = f;
+    o.detune.value = det;
+    wobble.connect(o.detune);
+    o.connect(droneF);
+    o.start(now);
+    nodes.push(o);
+  }));
+  const padF = ctx.createBiquadFilter();
+  padF.type = "lowpass";
+  padF.frequency.value = v.padCut;
+  nodes.push(lfo(ctx, 0.02, 250, padF.frequency, now));
+  padF.connect(vg);
+  const wind = ctx.createBufferSource();
+  wind.buffer = noise(ctx, 4);
+  wind.loop = true;
+  const windF = ctx.createBiquadFilter();
+  windF.type = "bandpass";
+  windF.frequency.value = 500;
+  windF.Q.value = 1.4;
+  nodes.push(lfo(ctx, 0.017, 300, windF.frequency, now));
+  const windG = ctx.createGain();
+  windG.gain.value = v.wind;
+  wind.connect(windF).connect(windG).connect(vg);
+  wind.start(now);
+  nodes.push(wind);
+  const buf = noise(ctx, 2);
+  let bar = 0;
+  let next = now + 0.5;
+  const loop = () => {
+    while (next < ctx.currentTime + 0.5) {
+      if (bar % 4 === 0) pad(ctx, padF, wobble, v.chords[(bar / 4) % v.chords.length], next, v.bar * 4.5);
+      if (bar % 3 === 1 && Math.random() < 0.7) glide(ctx, vg, next + Math.random() * v.bar, v.glide);
+      if (bar % 8 === 6) swell(ctx, vg, buf, next, v.bar * 2);
+      next += v.bar;
+      bar++;
+    }
+  };
+  const id = setInterval(loop, 200);
+  loop();
+  const kill = () => {
+    clearInterval(id);
+    nodes.forEach((x) => { try { x.stop(); } catch { /* stopped */ } });
+    vg.disconnect();
+  };
+  const fade = (t, secs) => {
+    vg.gain.cancelScheduledValues(t);
+    vg.gain.setValueAtTime(vg.gain.value, t);
+    vg.gain.linearRampToValueAtTime(0, t + secs);
+    setTimeout(kill, (secs + v.bar * 4.5 + 1) * 1000);
+  };
+  return { fade, kill };
+};
+
 export const ambientDuck = { fn: null };
 const start = () => {
   const { ctx, out } = getAudio();
@@ -121,56 +204,22 @@ const start = () => {
   send.connect(verb);
   const wobble = ctx.createGain();
   const nodes = [lfo(ctx, 0.11, 7, wobble, now)];
-  const droneF = ctx.createBiquadFilter();
-  droneF.type = "lowpass";
-  droneF.frequency.value = 260;
-  droneF.Q.value = 5;
-  nodes.push(lfo(ctx, 0.03, 160, droneF.frequency, now));
-  const droneG = ctx.createGain();
-  droneG.gain.value = 0.22;
-  droneF.connect(droneG).connect(send);
-  DRONE.forEach((f, i) => [-6, 6].forEach((det) => {
-    const o = ctx.createOscillator();
-    o.type = i === 0 ? "triangle" : "sine";
-    o.frequency.value = f;
-    o.detune.value = det;
-    wobble.connect(o.detune);
-    o.connect(droneF);
-    o.start(now);
-    nodes.push(o);
-  }));
-  const padF = ctx.createBiquadFilter();
-  padF.type = "lowpass";
-  padF.frequency.value = 650;
-  nodes.push(lfo(ctx, 0.02, 250, padF.frequency, now));
-  padF.connect(send);
-  const wind = ctx.createBufferSource();
-  wind.buffer = noise(ctx, 4);
-  wind.loop = true;
-  const windF = ctx.createBiquadFilter();
-  windF.type = "bandpass";
-  windF.frequency.value = 500;
-  windF.Q.value = 1.4;
-  nodes.push(lfo(ctx, 0.017, 300, windF.frequency, now));
-  const windG = ctx.createGain();
-  windG.gain.value = 0.05;
-  wind.connect(windF).connect(windG).connect(send);
-  wind.start(now);
-  nodes.push(wind);
-  const buf = noise(ctx, 2);
-  let bar = 0;
-  let next = now + 0.5;
-  const loop = () => {
-    while (next < ctx.currentTime + 0.5) {
-      if (bar % 4 === 0) pad(ctx, padF, wobble, CHORDS[(bar / 4) % CHORDS.length], next, BAR * 4.5);
-      if (bar % 3 === 1 && Math.random() < 0.7) glide(ctx, send, next + Math.random() * BAR);
-      if (bar % 8 === 6) swell(ctx, send, buf, next, BAR * 2);
-      next += BAR;
-      bar++;
-    }
+  const scale = window.__ambientVarScale || 1;
+  let vi = night.vi;
+  let cur = voice(ctx, send, wobble, VARIATIONS[vi], now, 0);
+  const advance = () => {
+    if (vi === VARIATIONS.length - 1 || ctx.state !== "running") return;
+    const old = cur;
+    vi += 1;
+    night.vi = vi;
+    const t = ctx.currentTime;
+    cur = voice(ctx, send, wobble, VARIATIONS[vi], t, BLEND * scale);
+    old.fade(t, BLEND * scale);
+    window.__ambientVariation = VARIATIONS[vi].name;
+    window.__ambientVariations = (window.__ambientVariations || 0) + 1;
   };
-  const id = setInterval(loop, 200);
-  loop();
+  window.__ambientVariation = VARIATIONS[vi].name;
+  const turn = setInterval(advance, (HOLD + BLEND) * 1000 * scale);
   window.__ambientOn = true;
   window.__ambientLevel = LEVEL;
   window.__ambientStyle = "apollo";
@@ -185,11 +234,11 @@ const start = () => {
   };
   return () => {
     ambientDuck.fn = null;
-    clearInterval(id);
+    clearInterval(turn);
     window.__ambientOn = false;
     bus.gain.cancelScheduledValues(ctx.currentTime);
     bus.gain.setTargetAtTime(0, ctx.currentTime, 0.3);
-    setTimeout(() => { nodes.forEach((x) => { try { x.stop(); } catch { /* stopped */ } }); bus.disconnect(); }, 2000);
+    setTimeout(() => { cur.kill(); nodes.forEach((x) => { try { x.stop(); } catch { /* stopped */ } }); bus.disconnect(); }, 2000);
   };
 };
 

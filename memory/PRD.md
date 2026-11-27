@@ -484,3 +484,16 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 ## Round 108 (Nov 2026) - DONE
 - New "Phosphenes" mode (phosphenes.js): a dark room with a centred, muted daylight-through-eyelids patch (dull warm grey/peach) that grows smoothly over 45s (smoothstep, clamped frame dt so STOP freezes it) until it fills most of the screen. No flashing. Ambient music stays on. NHS link: floaters and flashes (https://www.nhs.uk/symptoms/floaters-and-flashes-in-the-eyes/).
 - .is-bright stage class hides vignette/grain/drone shade and puts dark glass panels behind the HUD (mobile margins fixed). Tested iteration_109 (100%); the dull colours, NHS link and mobile spacing were checked by screenshot after the test.
+
+## Round 109 (Nov 2026) - DONE
+- Phosphenes redrawn as daylight through closed eyelids, not a sun disc: per-pixel low-res glow with no edge, warm red-orange (deep red when dim, salmon when bright), gently uneven (very large slow value-noise swell), brighter above and dimmer at the lid edges. The fabric/curtain look was dropped. Still grows smoothly from the centre over 45s, no flashing; ambient music and NHS link kept. Checked by screenshot at 15s and 42s.
+
+## Round 110 (Nov 2026) - DONE
+- Ambient music (ambientBeat.js) now has 5 variations in a "darker and deeper as the night goes on" order: apollo (original) -> re-entry -> lunar -> deep field -> abyss (lower drones, darker pads, slower bars, more wind). Each holds 210s and then crossfades over 50s. It stops at abyss with no loop, and progress is kept across silent-mode restarts (resets on reload). Variations don't advance while STOP is on. All silencing goes through the shared bus, as before. Tested iteration_110 (100%).
+
+## Round 111 (Nov 2026) - DONE
+- The left "sleepless modes" list is always visible and clickable (opacity 1, z-index 9999) through idle, Group Night, the stopped/START screen, the intro fade and every mode. Only during SLEEP does it drop under the fade overlay (z 8 < 9), so it darkens with the screen.
+- The STOP side of the safety button now reads "hard stop", with a hover tooltip "stop all music and effects instantly" (data-tip ::after). The button is 25% larger. START and Esc are unchanged. Tested iteration_111 (100%).
+
+## Round 112 (Nov 2026) - DONE
+- Clicking "Eigengrau" in the mode list starts the site at once (same as START) from the initial START screen or from hard stop. The click counts as the audio gesture. Other modes picked while stopped stay stopped. Checked by Playwright script (stopped -> Eigengrau click -> running, ambient on).

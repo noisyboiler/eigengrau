@@ -65,9 +65,10 @@ export const SafetyStop = ({ stopped, onToggle, checked }) => (
     {stopped && <div className="safety-screen" data-testid="safety-stop-screen" aria-hidden="true" />}
     {checked && (
       <button className="safety-stop" data-stopped={stopped} onClick={onToggle} data-testid="safety-stop-button"
-        aria-label={stopped ? "Start sound and visuals" : "Safety stop: stop all sound and effects now (Esc)"}>
-        {stopped ? <Play size={11} /> : <Square size={10} />}
-        <span>{stopped ? "start" : "stop"}</span>
+        aria-label={stopped ? "Start sound and visuals" : "Hard stop: stop all music and effects instantly (Esc)"}
+        data-tip={stopped ? undefined : "stop all music and effects instantly"}>
+        {stopped ? <Play size={14} /> : <Square size={12.5} />}
+        <span>{stopped ? "start" : "hard stop"}</span>
       </button>
     )}
   </>

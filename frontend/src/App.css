@@ -529,3 +529,10 @@ body, body *:not(svg):not(path) { font-family: Aptos, "Aptos Display", Figtree, 
   .stage.is-bright .hud-top { left: 12px; right: 12px; top: 88px; padding: 0.45rem 0.8rem; }
   .stage.is-bright .hud-modes { right: 12px; max-width: calc(100% - 24px); }
 }
+.safety-stop { font-size: 0.775rem; padding: 0.35rem 0.875rem; gap: 0.44rem; }
+.safety-stop[data-tip]::after { content: attr(data-tip); position: absolute; top: calc(100% + 8px); left: 50%; transform: translateX(-50%); white-space: nowrap;
+  padding: 0.3rem 0.6rem; border-radius: 6px; font-size: 0.68rem; font-weight: 500; letter-spacing: 0.04em; text-transform: none; color: #f4efff;
+  background: rgba(14,12,18,0.92); border: 1px solid rgba(255,120,120,0.3); opacity: 0; pointer-events: none; transition: opacity 0.15s ease; }
+.safety-stop[data-tip]:hover::after, .safety-stop[data-tip]:focus-visible::after { opacity: 1; }
+.stage .hud.hud-modes { opacity: 1 !important; pointer-events: auto !important; z-index: 9999; }
+.stage.is-sleeping .hud.hud-modes { z-index: 8; }

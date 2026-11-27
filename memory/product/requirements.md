@@ -687,3 +687,28 @@ User (also Round 108): "dull the phosphenes colours to more like daylight"
 (The Phosphenes light should be duller, closer to soft daylight. It still starts in the centre and slowly grows to fill most of the screen, with no flashing.)
 User (feeling for Phosphenes, Round 108): "imagine curtains closed yet with eyes closed, you think it is daylight. but it is dead of night."
 (The light should feel like daylight seen through closed eyelids behind closed curtains: soft, dull and convincing, while it is really the middle of the night.)
+
+## Round 109
+User: "Phosphenes still needs to be more like natrual light and less like the sun"
+(Right now it looks like a round glowing disc, which reads as the sun. It should feel like natural daylight seen through closed eyelids and curtains: "imagine curtains closed yet with eyes closed, you think it is daylight. but it is dead of night." It still grows slowly from the centre to fill most of the screen, with no flashing, and the ambient music and NHS link stay.)
+User chose (Round 109): "Uneven, a little brighter in places, like light through fabric"
+User (also Round 109): "and consider natural light through eyelids"
+User correction (Round 109): "not through fabric... through EYELIDS"
+(Ignore the "light through fabric" idea. The light must look like natural daylight seen through closed EYELIDS. It is still a little uneven, but only the way light through eyelids is, never like fabric or the sun.)
+
+## Round 110
+User: "the background music is great. can you add 3 or 4 more variations of it that transcend into each other?"
+(The site's own Apollo-style ambient music stays as it is, and 3 or 4 new variations of it are added. They slowly blend from one into the next, with no gaps or sudden changes. It's still made by the site, with no Spotify or copied recordings. Everything that silences the music now, like STOP, SLEEP, the Now Sleep countdown and the silent modes, works the same on every variation.)
+User chose the order for the music variations (Round 110): "Slowly getting darker and deeper as the night goes on"
+
+## Round 111
+User: "keep left hand nav visibal at all times"
+(The "sleepless modes" list on the left must always stay on screen and usable, in every mode and state, and never fade out or hide.)
+User chose (Round 111): keep the list visible in Group Night too ("Yes, keep it visible in Group Night"). One exception: when the SLEEP fade reaches black, the list fades with the screen ("No, let it fade with the screen").
+User (also Round 111): "reaplce "stop" button copy with "hard stop" with rollover text "stop all music and effects instantly", and make the button 25% larger"
+(The top-centre START/STOP button: its STOP side now reads "hard stop", and hovering over it shows "stop all music and effects instantly". The button is 25% larger. The START side and what the button does, including the Escape key, stay the same.)
+
+## Round 112
+User: "when click on "Eigengrau", start instantly"
+(Clicking "Eigengrau" in the sleepless modes list starts the site straight away: music and visuals begin at once, the same as pressing START, even if START hasn't been pressed yet or the site is on hard stop. Browsers count that click as permission to play sound.)
+(User confirmed for Round 112: only "Eigengrau" starts the site instantly; other modes stay stopped until START.)

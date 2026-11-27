@@ -1,0 +1,21 @@
+{
+  "summary": "Round 111, frontend only. Tested with Playwright at 1920x800 and 390x844. Everything requested passed. (1) The mode list (.hud.hud-modes) had opacity 1, pointer-events auto and z-index 9999 in every state tested: during the intro welcome-fade, on the stopped/START screen, after 11s idle (while hud-top and hud-bottom went to opacity 0), in Group Night (G key and group-night-button), and in Phosphenes (is-bright), Hypnagogic and Exploding Head (is-black), Insomnia (is-dream), Eyelid, Pruritus and Parasomnia. elementFromPoint on a mode item always returned that item. Real clicks selected modes while stopped (stayed stopped), while idle and in Group Night. (2) SLEEP with __sleepFadeScale=0.002: the mode list z-index drops to 8 under sleep-fade-overlay (z-index 9) in the same stage stacking context. The overlay opacity rose 0.13 to 1, so the list darkens fully to black. Once the overlay passed 0.6 it took the hits, as designed. (3) safety-stop-button reads 'START' while stopped (no data-tip) and 'HARD STOP' while running, with data-tip and title 'stop all music and effects instantly'. On hover the ::after tooltip had opacity 1 and the right content. Font size is 12.4px, which is 0.775rem; the old 0.62rem was 9.92px, so +25%. Esc toggled stop then start again, and click toggles. (4) Layout: on desktop the button sits at y 14-46 and the tooltip below it, with no overlap. On mobile the button is at 54-86 and the tooltip at about 94-122. hud-top ends at 44 and the mode list starts at 214, so nothing overlaps. A Radix dialog (sleep-story) correctly covers the mode list, which is fine for a modal.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "The mode list's z-index 9999 matches safety-stop-button and is above safety-screen (9998), welcome-fade (9000) and group-hint (9998). This works today because they don't overlap spatially. Any future panel or popup that overlaps the left column (for example a mobile sheet with z-index below 9999) will render under the mode list.",
+    "Sleep is the only state that lowers it (.stage.is-sleeping → z-index 8). If the user wakes, is-sleeping is removed and the list goes back to 9999. This is fine."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A", "frontend": "100%"},
+  "seed_data_creation": "none",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Mode items: testids are mode-list-item-{eigengrau,dream(=Insomnia),paralysis,hypnagogic,eyelid,exploding,pruritus,parasomnia,phosphenes}. There is no 'insomnia' id. Headless starts stopped, so move the mouse and click safety-stop-button. The mode list is now clickable even while stopped or idle. The sleep-panel-toggle was not rendered in this session. The browser tool mangles f-strings in screenshot paths, so use literal paths."
+}
