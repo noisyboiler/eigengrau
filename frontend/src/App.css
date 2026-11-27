@@ -508,21 +508,12 @@ body, body *:not(svg):not(path) { font-family: Aptos, "Aptos Display", Figtree, 
 @media (max-width: 640px) { .now-sleep-link { font-size: 1.548rem; } }
 .hud-modes .nhs-mode-link { align-self: flex-start; margin: 0.4rem 0 0; padding-left: 0.65rem; font-size: 0.8rem; color: var(--sh-pearl); opacity: 0.85; pointer-events: auto; }
 .hud.hud-top { gap: 1.4rem; }
-.stage.is-group { cursor: none; }
-.stage.is-group .hud, .stage.is-group .zi-site-link, .stage.is-group .afx-link, .stage.is-group .cookie-note,
-.stage.is-group .sleep-panel, .stage.is-group .sleep-mode-countdown, .stage.is-group .safety-stop[data-stopped="false"] { opacity: 0 !important; pointer-events: none !important; }
-.group-hint { position: fixed; left: 50%; bottom: 2.2rem; transform: translateX(-50%); z-index: 9998; margin: 0; pointer-events: none;
-  font-family: "JetBrains Mono", monospace; font-size: 0.72rem; letter-spacing: 0.22em; text-transform: uppercase; color: rgba(229,231,235,0.7);
-  animation: groupHint 5s ease-in-out forwards; }
-@keyframes groupHint { 0% { opacity: 0; } 12%, 80% { opacity: 1; } 100% { opacity: 0; } }
-@media (max-width: 640px) { .group-hint { white-space: nowrap; font-size: 0.62rem; letter-spacing: 0.08em; } }
 .wake-up-btn { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 40; padding: 0.8rem 2rem; border-radius: 999px; cursor: pointer;
   font-family: "JetBrains Mono", monospace; font-size: 0.85rem; letter-spacing: 0.3em; text-transform: uppercase; color: #f4efff;
   background: rgba(20,18,26,0.7); border: 1px solid rgba(244,239,255,0.35); backdrop-filter: blur(12px);
   transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease; }
 .wake-up-btn:hover, .wake-up-btn:focus-visible { background: rgba(255,231,163,0.9); color: #14121a; border-color: transparent; }
 .audio-toggle:disabled { opacity: 0.35; cursor: not-allowed; }
-.stage.is-group .wake-up-btn { opacity: 0; pointer-events: none; }
 .stage.is-bright .vignette, .stage.is-bright .grain, .stage.is-bright .drone-shade { display: none; }
 .stage.is-bright .hud-modes, .stage.is-bright .title-stack, .stage.is-bright .footer-links, .stage.is-bright .hud-top { background: rgba(22,15,10,0.62); backdrop-filter: blur(14px); border-radius: 1rem; padding: 0.6rem 0.9rem; }
 @media (max-width: 640px) {

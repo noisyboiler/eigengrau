@@ -3,7 +3,6 @@ import { ArrowUpRight, Moon, Volume2, VolumeX, Zap } from "lucide-react";
 import { ColourBloom } from "@/ColourBloom";
 import { SafetyStop, useSafetyStop } from "@/SafetyStop";
 import { ModeList, NowSleepLink } from "@/ModeList";
-import { GroupHint, GroupNightButton, useGroupNight } from "@/GroupNight";
 import { enterFull, exitFull, fullElement, onFullChange } from "@/fullscreen";
 import { RotateControl, useRotate } from "@/Rotate";
 import { SleepFade, SleepPanel } from "@/SleepFade";
@@ -63,7 +62,6 @@ export const Stage = () => {
   const endDawn = useCallback(() => setDawn(0), []);
   const acidRef = useRef(false);
   acidRef.current = acidUnlocked;
-  const [group, toggleGroup] = useGroupNight();
   const [isFull, setIsFull] = useState(false);
   const toggleFull = () => (fullElement() ? exitFull() : enterFull());
   useEffect(() => onFullChange(setIsFull), []);
@@ -176,7 +174,7 @@ export const Stage = () => {
     };
   }, []);
 
-  const cls = ["stage", "dark", effect.id === "dream" && "is-dream", effect.id === "hypnagogic" || effect.id === "exploding" ? "is-black" : null, effect.id === "phosphenes" && "is-bright", idle && "is-idle", sleep && "is-sleeping", secret.raving && "is-raving", safety.stopped && "is-stopped", group && "is-group"].filter(Boolean).join(" ");
+  const cls = ["stage", "dark", effect.id === "dream" && "is-dream", effect.id === "hypnagogic" || effect.id === "exploding" ? "is-black" : null, effect.id === "phosphenes" && "is-bright", idle && "is-idle", sleep && "is-sleeping", secret.raving && "is-raving", safety.stopped && "is-stopped"].filter(Boolean).join(" ");
 
   return (
     <main className={cls} data-testid="visualiser-stage">
@@ -204,7 +202,6 @@ export const Stage = () => {
         </a>
       )}
       <header className="hud hud-top">
-        <GroupNightButton onClick={toggleGroup} />
         <button className="fs-link" onClick={toggleFull} data-testid="fullscreen-link">
           {isFull ? "exit full screen" : "full screen"}
         </button>
@@ -244,7 +241,6 @@ export const Stage = () => {
       </footer>
       {welcome && <div className="welcome-fade" data-testid="welcome-fade" aria-hidden="true" onAnimationEnd={() => setWelcome(false)} />}
       {effect.id === "milkyway" && <SleepModeCountdown left={sleepMode.left} />}
-      <GroupHint group={group} />
       <SafetyStop stopped={safety.stopped} onToggle={safety.toggle} checked={safety.checked} />
       {acidUnlocked && <a className="acid-strip" href={ACID_RAID_URL} target="_blank" rel="noopener noreferrer" aria-label="acid raid" data-testid="acid-strip-link" />}
     </main>

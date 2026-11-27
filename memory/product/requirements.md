@@ -720,3 +720,7 @@ User: "make full screen hide all browser chrome"
 ## Round 114
 User: "add a "rotate" button that cycles through all modes every 120 seconds, and put a slider on the rotate from 60 seconds to 1000 seconds with final option indefinite"
 (Rotate moves through every mode in the sleepless modes list in order, plus Now Sleep. AFX and Mayday join only once "acid" has been typed. 120 seconds is the starting setting. The final slider option, "indefinite", means rotate stays on the current mode and doesn't move on. Hard stop pauses rotate, and SLEEP works as normal.)
+
+## Round 115
+User: "remove "group night" feature"
+(Remove Group Night completely: the "group night" link at the top right, the G key shortcut, its hint, hidden controls and fuller sound. Keep the overall sound limiter so nothing is painfully loud. Everything else stays, including rotate and full screen.)

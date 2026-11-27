@@ -505,3 +505,6 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 ## Round 114 (Nov 2026) - DONE
 - Rotate (Rotate.js): a "rotate" chip in the bottom-right. When on, a panel shows "every Ns" and a slider (60-1000s, step 20, final stop = "indefinite"). The default is 120s and the setting is saved in localStorage. It moves through EFFECTS in list order plus Now Sleep, with AFX/Mayday only after "acid". Picking a mode manually resets the timer. Hard stop pauses it. While SLEEP is on, Parasomnia is skipped so the fade isn't cancelled.
 - Tested iteration_112 (95%). Mobile panel overlap on Now Sleep fixed afterwards (fixed panel at bottom right; elementFromPoint confirms the link is clickable). Saved slider value clamped to 60-1020.
+
+## Round 115 (Nov 2026) - DONE
+- Group Night removed completely: header link, G shortcut, hint, hidden-controls CSS and fuller-sound EQ (GroupNight.js deleted, setGroupSound removed). The master limiter (threshold -3, ratio 20) stays on all output, and the train track's `post` now feeds the limiter directly. Rotate and full screen are unchanged. Checked by Playwright: no group button or hint, G does nothing, music runs.

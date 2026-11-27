@@ -7,3 +7,4 @@
 
 - (Suggest after Round 86) Gentle nudge: after a long time in the other modes, a soft hint to move to "Now Sleep". Not yet pitched.
 - (Idea, not pitched) Group listen mode for laptops: big-screen friendly, controls hidden, louder room-filling sound.
+- Removed Group Night (Round 115). Do not pitch Group Night ideas again (Group Rotate, Group Full Screen, Night Timer for Group Night).
