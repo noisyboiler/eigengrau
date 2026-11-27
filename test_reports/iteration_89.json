@@ -1,0 +1,17 @@
+{
+  "summary": "Round 89 frontend test (1920x1080 + 390x844). All requested checks PASS. 1) Mode list order: eigengrau, dream, paralysis, hypnagogic, eyelid, exploding, then milkyway (Now Sleep) last with li.ml-gap. With acid unlocked, the order was checked in code only (EFFECTS = [eigengrau, dream, afx, paralysis, hypnagogic, eyelid, exploding, mayday, milkyway]); I did not unlock acid in the UI. 2) Exploding Head: stage class has is-black and the .vignette is a black radial gradient (rgba(0,0,0,0.9)), so there is no navy edge. Over 40s (800 samples at 50ms) the calm canvas mean brightness was 0.0013/255, and the screenshot is fully black. __headCracks went 0->5, with crack times about 1.4s after the click, then gaps of 10.9s, 3.5s, 10.3s and 10.9s (all within 3-12s). __headFlashes matched (5 flash onsets, minimum gap 3.46s, which is more than 1.2s). Peak mean brightness during a flash was about 43. Patched createOscillator: 0 calls. __ambientOn stays falsy and __headOn is true. 3) STOP: over 20s cracks and flashes stayed 5/5 and __safetyStopped was true. After resume, cracks went to 7. SLEEP: stage has is-sleeping, __headOn is false and there were 0 cracks or flashes over 14s. After waking, __headOn is true and cracks resumed. 4) Leaving to Eigengrau: __headOn false, __ambientOn true, is-black removed, and no cracks over 13s. Going back to Exploding: __headOn true, __ambientOn false. 5) Now Sleep breathing: __breath sampled every 100ms for 20s ranged 0.0001-0.99999. Minima were at 57.4s and 67.4s (a 10s cycle). Each rise took about 4s (min->max) and each fall about 6s, with a smooth cosine shape. Canvas mean brightness followed it smoothly (20.7 to 33.4, correlation 0.996 with __breath, largest step 1.04 per 100ms). The orange 'SOUND OFF IN 59:38' countdown shows, __trainOn is true and __trainClacks rose to 14. 6) Mobile 390x844: the mode list is a 2-column grid with no overlap, and Now Sleep is on its own row after the gap. The only console errors are the known 401s. Note: my first SLEEP and Eigengrau clicks failed because the HUD was idle (pointer-events:none). That was a mistake in my script, not an app bug; with a mouse move first, the clicks work.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {"ui_bugs": [], "integration_issues": [], "design_issues": []},
+  "test_report_links": [],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "explodingHead.js and hypnagogic both use the shared hypno.flashAt. This is fine because only one mode runs at a time, but a crack sound fired just before switching modes could flash in the next mode (minor).",
+    "useExplodingHead and useHypnagogia repeat the same compressor setup (about 8 lines). It could be moved into one shared helper."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A", "frontend": "100%"},
+  "seed_data_creation": "none",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Set localStorage 'closed-eyes-settings' {effectId:'exploding'|'milkyway'}, reload, wait 11.5s, then click hum-start-button. Before any HUD click (sleep-button, mode-list-item-*), call page.mouse.move: the HUD goes idle after 3s and gets pointer-events:none. To measure brightness, sample the canvas by drawing it into a 96x54 offscreen canvas on a 50-100ms setInterval."
+}

@@ -1,4 +1,5 @@
 import { hypno } from "@/hypnoSounds";
+import { BLAST_MS, drawBlast } from "@/explodingHead";
 
 const rand = (a, b) => a + Math.random() * (b - a);
 const MIN_FLASH_GAP = 1200;
@@ -37,20 +38,19 @@ export const hypnagogic = {
       if (bangFlash && now - hypno.flashAt > 1500) s.seenBang = hypno.flashAt;
       if ((bangFlash || now > s.nextFlash) && now - s.lastFlash >= MIN_FLASH_GAP) {
         s.lastFlash = now;
+        s.blast = { x: rand(0.25, 0.75), y: rand(0.3, 0.7) };
         s.seenBang = hypno.flashAt;
         s.nextFlash = now + rand(5000, 14000);
         window.__hypnoFlashes = (window.__hypnoFlashes || 0) + 1;
       }
       const age = now - s.lastFlash;
-      if (age < 350) {
-        ctx.fillStyle = `rgba(235,230,255,${0.55 * (1 - age / 350)})`;
-        ctx.fillRect(0, 0, w, h);
-      }
+      s.blastAge = age;
     }
     const v = ctx.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.25, w / 2, h / 2, Math.max(w, h) * 0.7);
     v.addColorStop(0, "rgba(0,0,0,0)");
     v.addColorStop(1, "rgba(0,0,0,0.6)");
     ctx.fillStyle = v;
     ctx.fillRect(0, 0, w, h);
+    if (!hypno.sleep && s.blastAge < BLAST_MS) drawBlast(ctx, w, h, s.blastAge, s.blast);
   },
 };

@@ -554,3 +554,12 @@ change the copy "Dying to Sleep" to "Desperate for Sleep""
 ## Round 88
 User: "have a dark black background in "hypnagogic hallucinations" mode with no stars. noises shoud be those that can be heard in the insomniacs room: loud bangs, doors slamming, head explosions, electric fuzz in the head... but nothing that is like a synth or an instrument. bangs should be louder, shorter and sharper."
 (Keep the global limit of no more than 3 flashes per second. The STOP and SLEEP buttons must still silence this mode.)
+
+## Round 89
+User: "Exploding Head Mode: Add a mode built around exploding head syndrome, with sudden cracks in total darkness
+Breathing Pulse: Make Now Sleep's stars swell and fade slowly to guide calm breathing"
+(The new mode goes above "Now Sleep" in the list, so Now Sleep stays last with its gap. Keep the global limit of no more than 3 flashes per second, no synth or instrument sounds in the new mode, and STOP and SLEEP must silence it.)
+
+## Round 90
+User: "the high hat noises should be more like actual explosions that are condensed into someones subconcious. the effect should be a violent orange and white flash across the entire screen and not lightening."
+(The user said this while Hypnagogic Hallucinations was live and the Exploding Head mode was being built. It applies to the sharp crack/bang sounds and their flashes in both modes. Keep the global limit of no more than 3 flashes per second, keep the sound limiter so bangs are never painfully loud, and use no synth or instrument sounds.)

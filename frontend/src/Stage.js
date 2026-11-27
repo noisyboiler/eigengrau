@@ -12,7 +12,7 @@ import { humFlags } from "@/humSurprise";
 import { playRandomNoise } from "@/noise";
 import { ACID_RAID_URL, INSOMNIA_HELP_URL, ZI_SITE_URL } from "@/config";
 import { useTinnitus } from "@/tinnitus";
-import { hypno, useHypnagogia } from "@/hypnoSounds";
+import { hypno, useExplodingHead, useHypnagogia } from "@/hypnoSounds";
 import { useTrainTrack } from "@/trainTrack";
 import { SleepModeCountdown, useSleepModeCountdown } from "@/SleepModeCountdown";
 import { AudioToggle } from "@/AudioToggle";
@@ -82,7 +82,7 @@ export const Stage = () => {
   }, []);
   const effect = EFFECTS[index];
   const sleepMode = useSleepModeCountdown(effect.id === "milkyway");
-  const silent = effect.id === "paralysis" || effect.id === "hypnagogic" || sleepMode.done;
+  const silent = effect.id === "paralysis" || effect.id === "hypnagogic" || effect.id === "exploding" || sleepMode.done;
   const secret = useSecret();
   const safety = useSafetyStop();
   const [welcome, setWelcome] = useState(true);
@@ -96,6 +96,7 @@ export const Stage = () => {
   useTinnitus(effect.id === "paralysis");
   hypno.sleep = sleep;
   useHypnagogia(effect.id === "hypnagogic" && !sleep);
+  useExplodingHead(effect.id === "exploding" && !sleep);
   useTrainTrack(effect.id === "milkyway");
   const [humBlocked, setHumBlocked] = useState(false);
   useEffect(() => {
@@ -207,7 +208,7 @@ export const Stage = () => {
     };
   }, [next]);
 
-  const cls = ["stage", "dark", effect.id === "dream" && "is-dream", effect.id === "hypnagogic" && "is-black", idle && "is-idle", sleep && "is-sleeping", secret.raving && "is-raving", safety.stopped && "is-stopped"].filter(Boolean).join(" ");
+  const cls = ["stage", "dark", effect.id === "dream" && "is-dream", effect.id === "hypnagogic" || effect.id === "exploding" ? "is-black" : null, idle && "is-idle", sleep && "is-sleeping", secret.raving && "is-raving", safety.stopped && "is-stopped"].filter(Boolean).join(" ");
 
   return (
     <main className={cls} data-testid="visualiser-stage">

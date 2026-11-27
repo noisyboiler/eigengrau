@@ -405,3 +405,12 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 ## Round 88 (Nov 2026) - DONE
 - Hypnagogic Hallucinations: pure black background (canvas + .stage.is-black hides navy vignette/grain), rising "stars" removed; only very faint passing ledges + flashes (>=1.2s apart).
 - Sounds now noise-only, no oscillators: short sharp loud bangs, door slams, head explosions, electric fuzz, knocks, footsteps; hard limiter (-8dB, 12:1). STOP/SLEEP still silence. Tested iteration_88 (functional 100%; navy-edge design issue fixed after and checked by screenshot).
+
+## Round 89 (Nov 2026) - DONE
+- New mode "Exploding Head" (explodingHead.js + useExplodingHead in hypnoSounds.js), above Now Sleep: total black (is-black), noise-only crack/bang every 3-12s with a white jagged fracture + glow fading over 0.7s (flashes >=1.2s apart). Music/ambient/hum silent; STOP/SLEEP silence it.
+- Now Sleep breathing pulse: stars and Milky Way band swell over 4s and fade over 6s (10s cycle, window.__breath).
+- Tested iteration_89 (100%).
+
+## Round 90 (Nov 2026) - DONE
+- Bang/explosion sounds (hypnoSounds.js boom) now muffled real-explosion booms (lowpass sweep, sub rumble, crackling debris), no hi-hat crack; noise-only, limiter kept.
+- Flashes in Exploding Head and Hypnagogic are a violent orange + white-hot full-screen blast (drawBlast in explodingHead.js, 650ms fade), no lightning lines; Hypnagogic blast drawn over its vignette so edges are fully orange. Min flash gap 1.2s. Tested iteration_90 (100%).

@@ -1,4 +1,5 @@
 const rand = (a, b) => a + Math.random() * (b - a);
+const INHALE = 4, BREATH = 10;
 const gauss = () => (Math.random() + Math.random() + Math.random() - 1.5) / 1.5;
 
 const sky = (size) => {
@@ -42,26 +43,31 @@ const sky = (size) => {
 export const milkyway = {
   id: "milkyway",
   name: "Now Sleep",
-  subtitle: "A soft river of stars, slowly changing shape across the night",
+  subtitle: "A soft river of stars that swells and fades to guide slow, calm breathing",
   init(w, h) {
     const size = Math.ceil(Math.hypot(w, h)) + 40;
     const stars = Array.from({ length: 140 }, () => ({
       x: rand(0, w), y: rand(0, h), r: rand(0.6, 1.8), ph: rand(0, Math.PI * 2), sp: rand(0.15, 0.5),
     }));
     const clumps = Array.from({ length: 7 }, (_, i) => ({ u: (i + 0.5) / 7, ph: rand(0, 6.28), hue: [220, 265, 30, 200][i % 4] }));
-    return { bg: sky(size), size, stars, clumps };
+    return { bg: sky(size), size, stars, clumps, born: performance.now() };
   },
   draw(ctx, w, h, t, s) {
+    const ph = ((performance.now() - s.born) / 1000) % BREATH;
+    const breath = ph < INHALE ? 0.5 - 0.5 * Math.cos((ph / INHALE) * Math.PI) : 0.5 + 0.5 * Math.cos(((ph - INHALE) / (BREATH - INHALE)) * Math.PI);
+    window.__breath = breath;
     ctx.globalCompositeOperation = "source-over";
     ctx.fillStyle = "#04050c";
     ctx.fillRect(0, 0, w, h);
     const ox = (s.size - w) / 2, oy = (s.size - h) / 2;
     const n = 48, sw = Math.ceil(w / n);
     const bend = (u) => h * (0.07 * Math.sin(u * 2.3 + t * 0.11) + 0.045 * Math.sin(u * 5.2 - t * 0.07 + 1.3));
+    ctx.globalAlpha = 0.55 + breath * 0.45;
     for (let i = 0; i < n; i++) {
       const dy = bend(i / n);
       ctx.drawImage(s.bg, ox + i * sw, oy - dy, sw + 1, h, i * sw, 0, sw + 1, h);
     }
+    ctx.globalAlpha = 1;
     window.__milkyBend = bend(0.5);
     ctx.globalCompositeOperation = "lighter";
     s.clumps.forEach((c) => {
@@ -75,10 +81,10 @@ export const milkyway = {
       ctx.fillRect(x - r, y - r, r * 2, r * 2);
     });
     s.stars.forEach((st) => {
-      const a = 0.35 + 0.35 * Math.sin(t * st.sp + st.ph);
+      const a = (0.25 + 0.15 * Math.sin(t * st.sp + st.ph)) * (0.4 + breath * 0.9);
       ctx.fillStyle = `rgba(235,240,255,${a})`;
       ctx.beginPath();
-      ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
+      ctx.arc(st.x, st.y, st.r * (0.7 + breath * 1.1), 0, Math.PI * 2);
       ctx.fill();
     });
     ctx.globalCompositeOperation = "source-over";
