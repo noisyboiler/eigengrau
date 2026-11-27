@@ -772,3 +772,7 @@ User (also Round 122): "change site title to Eigengrau and site description to S
 (The page title shown in the browser tab, search results and link previews is exactly "Eigengrau". The site description used by search engines and link previews is exactly "Sleepless". No text is added on screen.)
 (User confirmed for Round 122: only the middle-of-screen Parasomnia wake up button was meant; it is already removed. The top wake up button stays in Parasomnia.)
 User change (Round 122): "remove the shaking images on that mode and just keep the background" — confirmed: drop the twitchy human figures in Parasomnia completely; keep only the shaking grey background (as fixed in Round 121). The site title "Eigengrau" and description "Sleepless" still go ahead.
+
+## Round 123
+User: "parasomnia can have the music"
+(Parasomnia is no longer silent: the site's ambient music plays there, carrying on through its darker versions as in other modes. The shaking grey background stays, SLEEP stays switched off, and the top wake up button and Esc still stop everything.)

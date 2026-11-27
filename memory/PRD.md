@@ -537,3 +537,6 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 ## Round 122 (Nov 2026) - DONE
 - Site title is "Eigengrau" (tab, og:title, twitter:title, manifest name/short_name) and the description is "Sleepless" (meta description, og/twitter description). No on-screen text added.
 - Twitchy human figures for Parasomnia were built, then cancelled by the user and removed. Parasomnia is back to the Round 121 version (shaking fixed grey texture, silent, SLEEP off, top wake up button). Tested iteration_116 (metadata 100%).
+
+## Round 123 (Nov 2026) - DONE
+- Parasomnia is no longer silent: removed from the `silent` set, so the ambient music (and its darker night progression) and hum play there. Shake, SLEEP off and wake up/Esc are unchanged.

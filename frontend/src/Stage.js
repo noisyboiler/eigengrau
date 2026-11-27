@@ -72,7 +72,7 @@ export const Stage = () => {
   const nowSleep = effect.id === "milkyway";
   const never = effect.id === "parasomnia";
   useEffect(() => { if (never) setSleepOn(false); }, [never]);
-  const silent = never || effect.id === "paralysis" || effect.id === "hypnagogic" || effect.id === "exploding" || sleepMode.done;
+  const silent = effect.id === "paralysis" || effect.id === "hypnagogic" || effect.id === "exploding" || sleepMode.done;
   const secret = useSecret();
   const safety = useSafetyStop(() => setHum(true));
   const wasStopped = useRef(true);
