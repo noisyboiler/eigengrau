@@ -497,3 +497,7 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 
 ## Round 112 (Nov 2026) - DONE
 - Clicking "Eigengrau" in the mode list starts the site at once (same as START) from the initial START screen or from hard stop. The click counts as the audio gesture. Other modes picked while stopped stay stopped. Checked by Playwright script (stopped -> Eigengrau click -> running, ambient on).
+
+## Round 113 (Nov 2026) - DONE
+- The full screen link uses true browser fullscreen (fullscreen.js: requestFullscreen with navigationUI "hide", webkit prefixes for Safari). In Chrome/Edge, Keyboard Lock captures Esc, so Esc stays hard stop inside full screen (hold Esc to leave). Other browsers still use Esc to leave full screen.
+- Added manifest.json (display fullscreen) and Apple/mobile web-app meta tags, so a home-screen install opens with no browser bars (iPhone Safari has no page fullscreen API). Checked by Playwright: fullscreen on, Esc locked, Esc -> hard stop while still fullscreen.

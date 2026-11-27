@@ -4,6 +4,7 @@ import { ColourBloom } from "@/ColourBloom";
 import { SafetyStop, useSafetyStop } from "@/SafetyStop";
 import { ModeList, NowSleepLink } from "@/ModeList";
 import { GroupHint, GroupNightButton, useGroupNight } from "@/GroupNight";
+import { enterFull, exitFull, fullElement, onFullChange } from "@/fullscreen";
 import { SleepFade, SleepPanel } from "@/SleepFade";
 import { DawnGlow } from "@/Dawn";
 import { CookieNote } from "@/CookieNote";
@@ -63,15 +64,8 @@ export const Stage = () => {
   acidRef.current = acidUnlocked;
   const [group, toggleGroup] = useGroupNight();
   const [isFull, setIsFull] = useState(false);
-  const toggleFull = () => {
-    const p = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.();
-    p?.catch(() => {});
-  };
-  useEffect(() => {
-    const onFs = () => setIsFull(!!document.fullscreenElement);
-    document.addEventListener("fullscreenchange", onFs);
-    return () => document.removeEventListener("fullscreenchange", onFs);
-  }, []);
+  const toggleFull = () => (fullElement() ? exitFull() : enterFull());
+  useEffect(() => onFullChange(setIsFull), []);
   const effect = EFFECTS[index];
   const sleepMode = useSleepModeCountdown(effect.id === "milkyway", sleepMins);
   const nowSleep = effect.id === "milkyway";

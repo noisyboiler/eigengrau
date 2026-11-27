@@ -712,3 +712,7 @@ User (also Round 111): "reaplce "stop" button copy with "hard stop" with rollove
 User: "when click on "Eigengrau", start instantly"
 (Clicking "Eigengrau" in the sleepless modes list starts the site straight away: music and visuals begin at once, the same as pressing START, even if START hasn't been pressed yet or the site is on hard stop. Browsers count that click as permission to play sound.)
 (User confirmed for Round 112: only "Eigengrau" starts the site instantly; other modes stay stopped until START.)
+
+## Round 113
+User: "make full screen hide all browser chrome"
+(The site's "full screen" link should put the site into the browser's true full screen, hiding the address bar, tabs and other browser bars, as far as each browser allows. Earlier note: with the site's full screen, pressing Esc leaves full screen instead of hard stop, because browsers keep that key for themselves.)
