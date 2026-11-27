@@ -28,7 +28,9 @@ import { useHum } from "@/useHum";
 import { getAudio } from "@/audio";
 import { useAcidSounds } from "@/useAcidSounds";
 import { useMayday } from "@/mayday";
-import { useAmbientBeat } from "@/ambientBeat";
+import { setAmbientLevel, useAmbientBeat } from "@/ambientBeat";
+
+const NS_MAX = 8;
 import { useMemory } from "@/useMemory";
 import { api, useAuth } from "@/auth";
 import { SecretGate } from "@/SecretGate";
@@ -78,6 +80,8 @@ export const Stage = () => {
     if (wasStopped.current && !safety.stopped) setIndex(0);
     wasStopped.current = safety.stopped;
   }, [safety.stopped]);
+  const [nsClicks, setNsClicks] = useState(0);
+  useEffect(() => { setAmbientLevel(1 - 0.08 * nsClicks); }, [nsClicks]);
   const rotate = useRotate({ index, setIndex, acid: acidUnlocked, stopped: safety.stopped, sleep });
   const [welcome, setWelcome] = useState(true);
   const stoppedRef = useRef(false);
@@ -214,7 +218,10 @@ export const Stage = () => {
 
       <footer className="hud hud-bottom">
         <div className="title-stack">
-          <NowSleepLink activeId={effect.id} onSelect={setIndex} />
+          <NowSleepLink activeId={effect.id} scale={1 + 0.08 * nsClicks} onSelect={(i) => {
+            setIndex(i);
+            setNsClicks((c) => Math.min(NS_MAX, c + 1));
+          }} />
           <VisitorCount />
         </div>
         <div className="bottom-right">

@@ -1,0 +1,33 @@
+{
+  "summary": "Round 121 frontend testing. I found and fixed one CRITICAL crash: Hypnagogic crashed the app with 'Cannot read properties of undefined (reading strong)' whenever it was opened within about 10s of page load. After the fix, all requested features pass. (1) fullscreen-link computed left is 24px at 1920 and 16px at 390, and also in Phosphenes (padding 12.8px = 0.8rem). It toggles full screen (EXIT FULL SCREEN, document.fullscreenElement set) and toggles back. (2) Now Sleep: each click raises --ns-scale by 0.08 (1.08 ... 1.64). Desktop font-size goes 26.496px -> 43.4534px; mobile goes 24.768px -> 40.62px. __ambientTrim goes 0.92 ... 0.36. The ambient bus ramp target equals LEVEL(0.34)*trim (last ramp 0.1224 = 0.34*0.36). The 9th and 10th clicks change nothing. At max size the link is fully on screen and overlaps nothing: desktop [44,662,295,732] with visitor-count starting at y=743 and the chips at x>=1443; mobile [24,590,250,643] with visitor-count at y~655. The link stays selected (data-active=true). (3) Hypnagogic, after the fix: canvas sampled for 50-60s. Peak average luminance is 25/255 and the brightest pixel is 67/255, a warm brown-orange (centre about 52,33,17). Exploding Head peaks at 131 average / 251 brightest pixel, so it still has its own white blast. The glow rises smoothly over about 3.5s and fades by about 10s. Events were 1.2-13s apart (bang events add extras, all >= 1.2s apart). Shake max translate is about 14px, a smooth sway. (4) SLEEP in Hypnagogic: no new __hypnoFlashes, max average luminance 0.29, is-sleeping set. STOP: the canvas is frozen (identical hashes over 7.5s) and the AudioContext is suspended. START goes back to Eigengrau. One remaining minor issue: when a new event (timer, bang or lurch) starts while the previous glow or shake is still running, both reset at once. The glow drops to black in one frame (seen as a -20.7 average-luminance drop when an event came 2.8s after the previous one) and the sway snaps from about 7.5px to 0.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "hypnagogic.js draw()", "issue": "FIXED by testing agent. init sets lastFlash:0 and s.blast undefined. When performance.now() < 10000 (Hypnagogic opened within about 10s of page load, the usual first-visit path), blastAge < GLOW_MS, so sunrise() read at.strong on undefined. The throw killed the rAF loop, left a black canvas and opened the Emergent runtime-error overlay. Fix: guard 's.blast &&' before calling sunrise (same pattern as explodingHead.js).", "selector": "[data-testid=canvas-experience]", "priority": "CRITICAL"},
+      {"component": "hypnagogic.js event overlap", "issue": "A new event (timer, bang or lurch) during an active glow or shake sets lastFlash/lurchAt to now. The glow envelope restarts from 0 and the shake amplitude a=sin(0)=0. Result: the warm glow disappears in one frame (measured -20.7 average luminance when an event came 2.8s after the previous one, near the glow's peak) and the canvas translate snaps from about (-4.5,-7.5)px to 0. This is a visible 'reverse flash' or jolt, against the 'no frame-to-frame jumps' requirement. Suggestion: start the new glow from the current envelope (e.g. keep the max of the old and new envelopes, or draw both glows), and blend the shake amplitude instead of resetting it.", "selector": "[data-testid=canvas-experience]", "priority": "MEDIUM"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Now Sleep active", "issues": ["now-sleep-word is rgb(194,81,15) only while Now Sleep is inactive. Clicking selects Now Sleep, and the existing rule .now-sleep-link[data-active=true] .ns-sleep turns it #9a3a05 = rgb(154,58,5) on the light pill. It is still dark orange and readable, but not the exact rgb(194,81,15) in the brief. Confirm this is intended."]}
+    ]
+  },
+  "test_report_links": [],
+  "action_items": [
+    "Keep the s.blast guard in hypnagogic.js, or initialise lastFlash to -1e9 as in explodingHead.js",
+    "Hypnagogic: avoid the hard reset of glow and shake when a new event starts while the previous one is still visible (start from the current envelope instead of 0)",
+    "Confirm whether the active-state Sleep colour #9a3a05 is acceptable or should stay #c2510f"
+  ],
+  "critical_code_review_comments": [
+    "hypnagogic.js: lastFlash:0 combined with performance.now() is fragile. Use -Infinity/-1e9 for 'never' timestamps, as explodingHead.js does",
+    "Stage.js: 'const NS_MAX = 8;' sits between import statements. It works, but move it below the imports",
+    "nsClicks never resets (not even on STOP/START or when leaving Now Sleep), so the ambient trim stays at 0.36 for the whole session. Check this is intended",
+    "Playwright note: locator.click() sometimes scrolls the overflow:hidden <main> by about 200px, because the .grain layer overflows (scrollHeight about 1300). Real mouse clicks do not do this. It is pre-existing and not user-facing, but .grain could use inset:0 or the stage could use overflow:clip"
+  ],
+  "updated_files": ["/app/frontend/src/hypnagogic.js"],
+  "success_rate": {"backend": "N/A", "frontend": "90% (all features pass after the crash fix; event-overlap discontinuity open)"},
+  "seed_data_creation": "none",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "The site starts stopped; click mode-list-item-eigengrau to start. To sample the canvas, drawImage canvas-experience into a 64x32 canvas inside rAF and read average luminance; record window.__hypnoFlashes, window.__hypnoLurches and canvas.style.transform. Hypnagogic peak average luminance is about 25 and Exploding about 131. To capture the ambient gain, wrap AudioParam.prototype.linearRampToValueAtTime in add_init_script. window.__ambientLevel=0.34. On mobile, use page.mouse.click at coordinates instead of locator.click, to avoid an artificial scroll of <main>.",
+  "rca of the issue": "Hypnagogic crash. Repro: load the page, click Eigengrau, then click Hypnagogic within about 10s of load. Result: runtime error 'reading strong' and a black canvas. Cause: s.lastFlash=0, so s.blastAge = performance.now() < GLOW_MS(10000), so sunrise(ctx,w,h,age,s.blast) runs with s.blast undefined. Fix: added a s.blast guard. Verified: no page errors and glows render normally."
+}

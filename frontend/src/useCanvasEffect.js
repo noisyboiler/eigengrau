@@ -39,6 +39,7 @@ export const useCanvasEffect = (canvasRef, effect, pressureRef, speedRef, fishRe
     return () => {
       cancelAnimationFrame(raf);
       canvas.style.transform = "";
+      if (canvas.parentElement) canvas.parentElement.style.transform = "";
       window.removeEventListener("resize", resize);
     };
   }, [canvasRef, effect, pressureRef, speedRef, fishRef, stoppedRef]);

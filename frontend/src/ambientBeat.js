@@ -180,12 +180,15 @@ const voice = (ctx, send, wobble, v, now, blend) => {
 };
 
 export const ambientDuck = { fn: null };
+// user volume trim (Now Sleep clicks), 0..1
+export const ambientLevel = { v: 1, apply: null };
+export const setAmbientLevel = (v) => { ambientLevel.v = v; window.__ambientTrim = v; ambientLevel.apply?.(); };
 const start = () => {
   const { ctx, out } = getAudio();
   const now = ctx.currentTime;
   const bus = ctx.createGain();
   bus.gain.setValueAtTime(0, now);
-  bus.gain.linearRampToValueAtTime(LEVEL, now + FADE_IN * (window.__ambientScale || 1));
+  bus.gain.linearRampToValueAtTime(LEVEL * ambientLevel.v, now + FADE_IN * (window.__ambientScale || 1));
   const tape = ctx.createWaveShaper();
   tape.curve = CURVE;
   const dark = ctx.createBiquadFilter();
@@ -227,12 +230,19 @@ const start = () => {
     const n = ctx.currentTime;
     bus.gain.cancelScheduledValues(n);
     bus.gain.setValueAtTime(bus.gain.value, n);
-    bus.gain.linearRampToValueAtTime(LEVEL * 0.15, n + 0.08);
-    bus.gain.setValueAtTime(LEVEL * 0.15, n + 1.2);
-    bus.gain.linearRampToValueAtTime(LEVEL, n + 5);
+    bus.gain.linearRampToValueAtTime(LEVEL * ambientLevel.v * 0.15, n + 0.08);
+    bus.gain.setValueAtTime(LEVEL * ambientLevel.v * 0.15, n + 1.2);
+    bus.gain.linearRampToValueAtTime(LEVEL * ambientLevel.v, n + 5);
     window.__ambientDucks = (window.__ambientDucks || 0) + 1;
   };
+  ambientLevel.apply = () => {
+    const n = ctx.currentTime;
+    bus.gain.cancelScheduledValues(n);
+    bus.gain.setValueAtTime(bus.gain.value, n);
+    bus.gain.linearRampToValueAtTime(LEVEL * ambientLevel.v, n + 1.5);
+  };
   return () => {
+    ambientLevel.apply = null;
     ambientDuck.fn = null;
     clearInterval(turn);
     window.__ambientOn = false;

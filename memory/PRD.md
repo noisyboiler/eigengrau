@@ -526,3 +526,14 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 
 ## Round 120 (Nov 2026) - DONE
 - The "full screen" link's left edge now lines up exactly with the "sleepless modes" heading text (desktop left calc(2.5rem + 0.65rem), mobile calc(12px + 0.3rem + 0.65rem), with matching rules for Phosphenes' panel padding). Measured equal to 0.1px: desktop 50.4/50.4, mobile 27.2/27.2, Phosphenes 64.8/64.8 and 36.8/36.8.
+
+## Round 121 (Nov 2026) - DONE
+- Round 120 alignment undone: full screen link back at left 1.5rem desktop / 1rem mobile (top-left corner).
+- Now Sleep link: each click grows it 8% (--ns-scale) and lowers the ambient music 8% (setAmbientLevel), up to 8 clicks (1.64x size, 36% volume). Session only.
+- Hypnagogic: only the lights changed. The orange/white blast is replaced by a slow warm sunrise glow (3.5s rise, 10s fade, separate glows per event). Sounds, bangs and the violent shake are as before.
+- Shake bug (never visible): both Hypnagogic (black) and Parasomnia (per-frame random static) had featureless backgrounds, so moving only the canvas looked still. Hypnagogic now shakes the whole .stage. Parasomnia has a fixed blotchy texture and no overscale. The shake ignores Reduce motion (user choice). Body background is black behind the shaking stage in black modes.
+- Tested iteration_114/115 (100%, including Reduce motion on/off).
+
+## Round 122 (Nov 2026) - DONE
+- Site title is "Eigengrau" (tab, og:title, twitter:title, manifest name/short_name) and the description is "Sleepless" (meta description, og/twitter description). No on-screen text added.
+- Twitchy human figures for Parasomnia were built, then cancelled by the user and removed. Parasomnia is back to the Round 121 version (shaking fixed grey texture, silent, SLEEP off, top wake up button). Tested iteration_116 (metadata 100%).

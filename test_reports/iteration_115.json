@@ -1,0 +1,26 @@
+{
+  "summary": "Round 121 follow-up. Frontend only, laptop size 1440x900, using /app/tests/ehs_init.js with __speed=4. ALL REQUESTED CHECKS PASS. (A) Hypnagogic over 35s: 11 stage shakes, each about 680-700ms, then .stage style.transform resets to ''. One shake lasted about 1370ms because a lurch and a flash overlapped (expected). Max translate 32.6px/28.5px, rotate 1.82deg. No strong bang hit the 1.6x path during the window. The mode-list-item-eigengrau getBoundingClientRect moved up to 53.9px, so the shake is clearly visible. Lights: peak average luminance 38/255 and the brightest pixel 106/255, a warm glow (screenshot shows an amber sunrise from the bottom). Exploding Head reached 240 average / 253 brightest pixel. The largest luminance drop between samples (every 6 frames) was 6, so no sudden cuts. Events were 1.2-6s apart (minimum 1207ms). (B) Parasomnia: canvas transform changed on 283 of 283 frames, translate 0.7-36px, 2-3 surges in 15s. The canvas texture is fixed (pixel diff at a fixed region <=1). Two screenshots 50ms apart differ by mean 6.4; the best match was the content shifted (19,4)px, error 0.87 versus 6.46 with no shift, so the visible texture really moves. parentElement transform stays ''. (C) With reduced_motion='reduce' emulated (matchMedia confirmed true), Parasomnia still shakes (285/285 frames, up to 36.7px). Hypnagogic still shakes the stage: 107 shake frames, up to 35px, HUD moved up to 41.7px. (D) Esc during a Hypnagogic shake and wake up in Parasomnia both freeze the transform (one unique value over 2s). START goes to Eigengrau and resets the transform to ''. Switching Hypnagogic->Eigengrau during a shake gives stage transform '' (steady over 1.5s). Parasomnia->Eigengrau gives canvas transform ''. SLEEP in Hypnagogic: 0 new flashes, 0 shake frames, max average red 0.08. (E) Regression: Exploding Head white blast works (scale(1.08) shake, up to 22.5px, 9 flashes, stage transform untouched). Now Sleep: --ns-scale goes 1.08 to 1.64, font 28.6px to 43.45px, __ambientTrim 0.92 to 0.36, clicks 9 and 10 change nothing. The full screen link is at left 24px. No page errors and no window.__errs. The only console errors are the expected 401s from /api/auth/me (logged-out visitor).",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Hypnagogic shake / stopped state", "issues": [
+        "While .stage is translated or rotated, the body background shows as a navy/indigo strip at the exposed edges, not black. It is most visible when stopped mid-shake: the frozen stage stays tilted (e.g. translate 24px, rotate 0.54deg), with a navy border along the top and left, until START is pressed. Optional: set body/html background to #000 in Hypnagogic, or clear the stage transform when stopped. The spec says freeze, so this is a cosmetic note only."
+      ]}
+    ]
+  },
+  "test_report_links": ["/app/tests/ehs_init.js"],
+  "action_items": ["Optional cosmetic: black body background behind the shaking .stage (navy edge strip visible during and after a frozen shake)"],
+  "critical_code_review_comments": [
+    "hypnagogic.js: lurches still increment window.__hypnoLurches and set s.lurchAt during SLEEP. The shake is suppressed by the !hypno.sleep guard, but on wake, if a lurch happened <700ms before, a shake will start. Harmless.",
+    "Parasomnia texture is generated at init/resize only, which is good. ctx.drawImage with imageSmoothing scales a 1/10-size noise image into blotches, as intended.",
+    "No JS reduced-motion checks exist anywhere (grep matchMedia shows none). The only prefers-reduced-motion CSS affects the rave animation, which is consistent with the user choice 'always shake'."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A", "frontend": "100%"},
+  "seed_data_creation": "none",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Use ehs_init.js via add_init_script plus localStorage __speed=4, and click Eigengrau first (site starts stopped). Stage shakes are on .stage style.transform (Hypnagogic). Parasomnia and Exploding Head use the canvas style.transform. The SLEEP toggle is data-testid=sleep-button (move the mouse first so the HUD is not idle-hidden). Safety stop is safety-stop-button or Esc."
+}

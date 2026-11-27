@@ -749,3 +749,26 @@ User: "left up the link to "full screen" to the top left"
 ## Round 120
 User: "same padding left on "full screen" link as left nav - please align them"
 (The "full screen" link in the top-left corner currently starts further left than the "sleepless modes" heading and list. Give it the same left spacing so its left edge lines up exactly with the "sleepless modes" heading, on desktop and phone.)
+
+## Round 121
+User: "every time click "now sleep", ignore instruction and make button bigger and music quieter"
+User explained "ignore instruction" means: "Cancel my last request"
+(Undo Round 120: put the "full screen" link back where it was before Round 120's alignment change, still in the top-left corner.)
+User chose: "Yes, a bit more each click, up to a limit"
+(Each click on the "Now Sleep" link at the bottom left makes that link a little bigger and the music a little quieter, building up with every click until a limit. The link must stay on screen and readable at its biggest, and the dark orange "Sleep" stays.)
+User: "the hypnagogic hallocinations are too bright and fast. think about the sun rising and slower, natural light."
+(Hypnagogic Hallucinations mode should be less bright and slower, with the feel of slow, natural light like a sunrise. Keep the global limit of no more than 3 flashes per second. STOP/wake up and SLEEP still work.)
+User clarified for Hypnagogic Hallucinations (Round 121): "only the lights are wrong" (keep the sounds, bangs and screen shake exactly as they are; change only the light).
+
+## Bug (reported during Round 121)
+User: "the shakes have never worked"
+(On a laptop/desktop, on both the preview and eigengrau.life, the screen shake never shows in Hypnagogic Hallucinations or Parasomnia. The user isn't sure whether "Reduce motion" is on in their system settings. The shake should be clearly visible on a normal laptop browser.)
+User chose (shake bug): "Yes, always shake, whatever the setting" (the shake plays even when the visitor has Reduce motion turned on).
+
+## Round 122
+User: "make "parasonia" a twitchy mode. have "twitchy" human flashing (blurred) visuals."
+(Parasomnia becomes a twitchy mode, with blurred, twitchy human figures or body parts flashing on screen. Keep the global limit of no more than 3 flashes per second. It stays silent, SLEEP stays switched off, and the top wake up button and Esc still stop everything, unless the user decides otherwise about wake up (question pending). The screen shake fix from the current round stays.)
+User (also Round 122): "change site title to Eigengrau and site description to Sleepless"
+(The page title shown in the browser tab, search results and link previews is exactly "Eigengrau". The site description used by search engines and link previews is exactly "Sleepless". No text is added on screen.)
+(User confirmed for Round 122: only the middle-of-screen Parasomnia wake up button was meant; it is already removed. The top wake up button stays in Parasomnia.)
+User change (Round 122): "remove the shaking images on that mode and just keep the background" — confirmed: drop the twitchy human figures in Parasomnia completely; keep only the shaking grey background (as fixed in Round 121). The site title "Eigengrau" and description "Sleepless" still go ahead.

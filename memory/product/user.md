@@ -15,3 +15,4 @@
 - The sleep-condition modes (insomnia, sleep paralysis, hypnagogic and eyelid hallucinations, exploding head syndrome, nocturnal pruritus) come from the user's own nights.
 - Parasomnia is also from the user's own nights.
 - Loves the Apollo-style ambient background music; asked for 3-4 blending variations.
+- Purpose update: eigengrau.life is personal self-expression (art about their own sleepless nights). No SEO or growth plans yet. Do not pitch marketing/SEO/growth ideas.

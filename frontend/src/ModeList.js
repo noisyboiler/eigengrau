@@ -13,8 +13,8 @@ const NHS = {
   exploding: ["sleep problems", "https://www.nhs.uk/every-mind-matters/mental-health-issues/sleep/"],
 };
 
-const Item = ({ e, i, activeId, onSelect, className = "ml-item", label }) => (
-  <button className={className} data-active={e.id === activeId} aria-current={e.id === activeId} onClick={() => onSelect(i)}
+const Item = ({ e, i, activeId, onSelect, className = "ml-item", label, style }) => (
+  <button className={className} style={style} data-active={e.id === activeId} aria-current={e.id === activeId} onClick={() => onSelect(i)}
     data-testid={`mode-list-item-${e.id}`}>
     <span className="ml-dot" />{label || e.name}
   </button>
@@ -36,8 +36,8 @@ export const ModeList = ({ activeId, showAcid, onSelect }) => (
   </nav>
 );
 
-export const NowSleepLink = ({ activeId, onSelect }) => {
+export const NowSleepLink = ({ activeId, onSelect, scale = 1 }) => {
   const i = EFFECTS.findIndex((e) => e.id === "milkyway");
-  return <Item e={EFFECTS[i]} i={i} activeId={activeId} onSelect={onSelect} className="ml-item now-sleep-link"
+  return <Item e={EFFECTS[i]} i={i} activeId={activeId} onSelect={onSelect} className="ml-item now-sleep-link" style={{ "--ns-scale": scale }}
     label={<>Now <span className="ns-sleep" data-testid="now-sleep-word">Sleep</span></>} />;
 };

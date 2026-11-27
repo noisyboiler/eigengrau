@@ -1,0 +1,20 @@
+{
+  "summary": "Round 122, frontend only, 1440x900. ALL REQUESTED CHECKS PASS. (1) Metadata: document.title 'Eigengrau' (also after starting modes), meta description 'Sleepless', og:title 'Eigengrau', og:description 'Sleepless', twitter:title 'Eigengrau', twitter:description 'Sleepless', manifest.json name and short_name 'Eigengrau'. The word 'Sleepless' does not appear in body innerText (the existing 'sleepless modes' heading and 'sleepless souls' are CSS-uppercased/pre-existing, not new). (2) Parasomnia over a 30s rAF-sampled window: 27 figures (window.__parasomniaFigures matched the timestamps I recorded). Minimum gap 521ms, maximum 1794ms (about 0.9/sec, well under 3/sec). Luminance from a 144x90 downsample every 3 frames: baseline max pixel about 36/255, with figures P90 143 and peak 158/255, so they are clearly visible. Screenshots taken 90ms after a spawn show a blurred pale face with dark eye sockets and mouth, and a blurred whole-body silhouette (head plus tapered torso), both warm grey on the dark grain texture. (3) __ambientOn is false and sleep-button is disabled. The canvas style.transform changed on 559 of 560 frames, translate up to 32.9px (surges). Wake up: canvas toDataURL identical over 2s, figure counter frozen, transform frozen, and the button reads START. Pressing START switches to Eigengrau (aria-current true) and both canvases have transform ''. Esc in Parasomnia also freezes pixels, figures and transform. (4) Quick switch through Hypnagogic, Exploding, Insomnia (dream) and Phosphenes gave no errors, and the figure counter did not grow outside Parasomnia. The only console errors are the expected 401s from /api/auth/me.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {"ui_bugs": [], "integration_issues": [], "design_issues": [
+    {"screen": "Parasomnia HUD", "issues": ["The HUM toggle shows ON in Parasomnia, although the mode is silent (useHum(hum && !silent)). This was already the case before this round, because the safety stop sets hum true. It could confuse a user. Optional: show it as disabled in silent modes, like SLEEP."]}
+  ]},
+  "test_report_links": [],
+  "action_items": ["Optional: show HUM as disabled or OFF in silent modes such as Parasomnia, to match SLEEP"],
+  "critical_code_review_comments": [
+    "parasomnia.js: ctx.filter blur is set per figure inside save/restore, which is correct. Blurring a large figure (up to 0.55*min(w,h)) every frame costs some CPU, but it runs smoothly at 1440x900.",
+    "The 'body' figure has no arms or legs (head plus trapezoid torso). That is acceptable for 'blurred human shape'. Optional: add arms for a more humanlike look.",
+    "MIN_GAP 400 is enforced both by lastFig and by nextFig = now + rand(400,1800), so the gap can never be under 400ms. This meets the 3/sec global limit."
+  ],
+  "updated_files": ["/app/test_reports/iteration_116.json"],
+  "success_rate": {"backend": "N/A", "frontend": "100%"},
+  "seed_data_creation": "none",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Site starts stopped. Click mode-list-item-eigengrau, then the target mode. Parasomnia figure count: window.__parasomniaFigures. The shake is on the largest canvas's style.transform. safety-stop-button toggles WAKE UP/START. Sample luminance by drawImage onto a small canvas."
+}
