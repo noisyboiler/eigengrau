@@ -24,7 +24,6 @@ import { useCanvasEffect } from "@/useCanvasEffect";
 import { pointer, rave } from "@/vessels";
 import { useHum } from "@/useHum";
 import { getAudio } from "@/audio";
-import { HumStartButton } from "@/HumStartButton";
 import { useAcidSounds } from "@/useAcidSounds";
 import { useMayday } from "@/mayday";
 import { useAmbientBeat } from "@/ambientBeat";
@@ -84,7 +83,7 @@ export const Stage = () => {
   const sleepMode = useSleepModeCountdown(effect.id === "milkyway");
   const silent = effect.id === "paralysis" || effect.id === "hypnagogic" || effect.id === "exploding" || sleepMode.done;
   const secret = useSecret();
-  const safety = useSafetyStop();
+  const safety = useSafetyStop(() => setHum(true));
   const [welcome, setWelcome] = useState(true);
   const stoppedRef = useRef(false);
   stoppedRef.current = safety.stopped;
@@ -98,21 +97,6 @@ export const Stage = () => {
   useHypnagogia(effect.id === "hypnagogic" && !sleep);
   useExplodingHead(effect.id === "exploding" && !sleep);
   useTrainTrack(effect.id === "milkyway");
-  const [humBlocked, setHumBlocked] = useState(false);
-  useEffect(() => {
-    const { ctx } = getAudio();
-    const sync = () => {
-      const running = ctx.state === "running";
-      setHumBlocked(!running);
-      if (!running) return;
-      setHum(true);
-      ctx.removeEventListener("statechange", sync);
-    };
-    const t = setTimeout(sync, 400);
-    ctx.addEventListener("statechange", sync);
-    return () => { clearTimeout(t); ctx.removeEventListener("statechange", sync); };
-  }, []);
-  const startHum = () => { getAudio(); setHum(true); setHumBlocked(false); };
   const memory = useMemory(canvasRef, fishRef);
   const auth = useAuth();
   const [gate, setGate] = useState(null);
@@ -228,7 +212,6 @@ export const Stage = () => {
       {sleep && <SleepFade mins={sleepMins} onTick={setSleepLeft} onWake={() => setSleepOn(false)} />}
       {dawn > 0 && !sleep && <DawnGlow key={`dawn-${dawn}`} onDone={endDawn} />}
       {(sleep || effect.id === "milkyway") && <SleepPanel sleep={sleep} mins={sleepMins} setMins={setSleepMins} leftMs={sleepLeft} onToggle={() => setSleepOn((s) => !s)} />}
-      {humBlocked && <HumStartButton onStart={startHum} />}
       <CookieNote />
 
       {effect.id === "afx" && (
@@ -277,7 +260,7 @@ export const Stage = () => {
       </footer>
       {welcome && <div className="welcome-fade" data-testid="welcome-fade" aria-hidden="true" onAnimationEnd={() => setWelcome(false)} />}
       {effect.id === "milkyway" && <SleepModeCountdown left={sleepMode.left} />}
-      <SafetyStop stopped={safety.stopped} onToggle={safety.toggle} />
+      <SafetyStop stopped={safety.stopped} onToggle={safety.toggle} checked={safety.checked} />
       {acidUnlocked && <a className="acid-strip" href={ACID_RAID_URL} target="_blank" rel="noopener noreferrer" aria-label="acid raid" data-testid="acid-strip-link" />}
     </main>
   );

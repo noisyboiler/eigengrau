@@ -1,0 +1,27 @@
+{
+  "summary": "Round 95 START/STOP toggle tested in Playwright on desktop 1920x1080 and mobile 390x844. With sound blocked (the default headless policy), everything works: hum-start-button never appears (a MutationObserver confirmed it), the button is hidden at 200ms, then shows START at 700ms over the dark safety screen with __safetyStopped true and __autoStarted false, and the canvas stays frozen. START flips the label to STOP, removes the overlay, sets the AudioContext running, turns __ambientOn and hum on, and the visuals animate. STOP freezes the canvas, brings the overlay back and suspends the context, and it stays suspended. Escape works both ways, including as the very first key press on a blocked page and when pressed at 150ms. Hypnagogic keeps __ambientOn false, the Now Sleep countdown ticks, the mobile button sits at top 54px with no overlap with the full screen link, and there were no console errors apart from the known 401s. FAILED: the autoplay-allowed case. In a Chromium launched with --autoplay-policy=no-user-gesture-required, a plain AudioContext reaches 'running', but the app still shows START with the overlay and __autoStarted false.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "SafetyStop.js useSafetyStop", "issue": "Auto-start never happens when the browser allows autoplay. The mount-time effect for stopped=true calls ctx.suspend() straight after the first effect's ctx.resume(), and its 500ms interval keeps suspending the context. So the 500ms check always sees 'suspended' and START is always shown. Wrapped resume/suspend log: ['resume 503','suspend 503','resume 508','suspend 508','state suspended 537'].", "selector": "[data-testid=safety-stop-button]", "priority": "HIGH"}
+    ],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [],
+  "action_items": [
+    "Fix auto-start in SafetyStop.js: do not suspend the AudioContext (no ctx.suspend() and no suspend interval) until the 500ms check has run. For example, guard the [stopped] effect with `if (stopped && !checked) return;`, add `checked` to its dependencies, and suspend only after the check. Or skip suspend while the autoplay check is pending. Then retest with Chromium --autoplay-policy=no-user-gesture-required: expect __autoStarted true, label STOP and no overlay.",
+    "Optional: the Now Sleep 'sound off in' countdown keeps ticking while safety-stopped (59:56 to 59:53 across a stop). Decide whether this is intended."
+  ],
+  "critical_code_review_comments": [
+    "toggle() calls begin() (side effects) inside a setState updater. Under StrictMode the updater runs twice. It is harmless today because of the started ref, but it is fragile; move the side effects out of the updater.",
+    "Escape pressed in the first 500ms followed by the timer: after the tick, __autoStarted read false even though the user had started. Minor."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A", "frontend": "~90% (autoplay auto-start failing)"},
+  "seed_data_creation": "none",
+  "retest_needed": true,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "hum-start-button is gone. Wait about 0.9s, then click safety-stop-button (START). To test autoplay, launch a second browser with page.context.browser.browser_type.launch(args=['--autoplay-policy=no-user-gesture-required']). This works inside the browser_automation tool. Wrap window.AudioContext in an init script to read ctx.state and log resume/suspend calls.",
+  "rca of the issue": "SafetyStop.js: useState(true) means the [stopped] effect runs on mount with stopped=true. It calls ctx.suspend() at once and starts a 500ms interval that suspends the context whenever it is running. This cancels the ctx.resume() from the mount effect, so the setTimeout(500) check never sees 'running'. Repro: Chromium with the no-user-gesture-required flag, load the app, wait 1.5s: START is shown and __autoStarted is false."
+}

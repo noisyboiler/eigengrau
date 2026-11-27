@@ -581,3 +581,9 @@ User chose for Exploding Head music: "Duck quietly for a moment, then swell back
 User: "reduce font size of "zi enzi" by 60%" (the top-right zi enzi link)
 User (also Round 94): "move the "now sleep" option to the bottom left, and make it 20% larger in font size"
 (This is the "Now Sleep" mode link. It moves out of the mode list and sits on its own at the bottom left of the screen, 20% larger text than now. It keeps working as the mode button for Now Sleep.)
+
+## Round 95
+User: "remove "tap to start the hum" button and replace the "stop" button with a flip "start/stop""
+(The top-centre STOP button becomes one toggle that flips between START and STOP. Browsers only allow sound after a tap, so START is what visitors tap to begin the sound and visuals. STOP keeps its safety role: freeze visuals and silence all site audio, and Escape still works.)
+User (addition to Round 95): "start music and mode immediatly if the browser or preset cookies allow"
+(If the browser allows sound without a tap, or the visitor's saved settings show they've played before, start the music and their mode straight away and show STOP. Only show START when the browser blocks sound.)

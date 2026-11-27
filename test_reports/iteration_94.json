@@ -1,0 +1,25 @@
+{
+  "summary": "Round 95 START/STOP retest of SafetyStop.js. The iteration_93 bug is FIXED: auto-start now works when the browser allows sound. Tested in Chromium with --autoplay-policy=no-user-gesture-required at 1920 and 390 widths. After 1.5s: __autoStarted true, label STOP, no safety-stop-screen, AudioContext running, __ambientOn true, hum on (__humCycleStart set), canvas animating. The resume/suspend log shows only resume calls and no suspend before the check. STOP suspends the context and it stays suspended; Escape starts it again. Blocked mode (default headless) also passes: at 0.7s the label is START with the overlay, __autoStarted false and the canvas frozen. START gives STOP, a running context, ambient and hum on, and animating visuals. STOP gives START, the overlay comes back, and the context stays suspended 2.5s later (no resume loop) with the canvas frozen. Escape during the first 500ms: the label stays STOP after the timer fires, with no double toggle. hum-start-button is absent, the mobile button sits at y=54, and the only console errors are the known 401s. NEW ISSUE: in a fresh browser context with sound blocked, pressing Escape as the first key (at 150ms or 900ms) shows STOP and the visuals animate, but the AudioContext stays 'suspended' and __ambientOn is never set. The app says it has started but plays no sound. iteration_93 passed this case only because its page already had a click from earlier steps.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "SafetyStop.js toggle via Escape", "issue": "With sound blocked, Escape as the first key (no earlier click) flips to STOP and starts the visuals, but ctx.resume() does not unlock audio, so the context stays suspended and ambient/hum never start. Seen 3 out of 3 times in fresh contexts. Likely cause: per the HTML spec, an Escape keydown does not count as user activation in Chromium, so resume() inside that handler is not allowed. Clicking STOP and then START afterwards recovers the sound.", "selector": "[data-testid=safety-stop-button]", "priority": "MEDIUM"}
+    ],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [],
+  "action_items": [
+    "Escape-start while blocked: after begin(), if ctx.state is still not 'running', add a one-time pointerdown/keydown (non-Escape)/touchstart listener that calls ctx.resume() and starts ambient/hum. Alternatively, ignore Escape-to-START until the context can run, or show a 'tap for sound' hint. Then retest in a fresh context with Escape as the first key."
+  ],
+  "critical_code_review_comments": [
+    "begin() sets started.current=true even when resume() fails. onFirstStart then runs while the context is suspended and never runs again; this is the path in the Escape-first case.",
+    "In the Escape-early case __autoStarted mirrors ctx.state at 500ms rather than whether it was a genuine auto-start. This is minor and only matters as a test hook."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A", "frontend": "~95% (all requested checks pass except audio not unlocking on Escape-first in a fresh context)"},
+  "seed_data_creation": "none",
+  "retest_needed": true,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Use a fresh browser context (page.context.browser.new_context()) for any first-key or Escape test. The default page may already carry user activation from earlier clicks, which hides the bug. For autoplay, use page.context.browser.browser_type.launch(args=['--autoplay-policy=no-user-gesture-required']). Wrap AudioContext in add_init_script to record its state and log resume/suspend calls."
+}

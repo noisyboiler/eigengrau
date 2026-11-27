@@ -423,3 +423,7 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 - R93: right-side sleep panel only shows while SLEEP is running or in Now Sleep mode.
 - R94: Exploding Head ambient ducks to 15% after each boom, holds ~1.2s, swells back over ~4s (ambientDuck). zi enzi link 60% smaller. Now Sleep moved out of the mode list to bottom-left above the visitor counter, 20% larger (NowSleepLink, same testid).
 - Tested iteration_92 (100%).
+
+## Round 95 (Nov 2026) - DONE
+- "tap to start the hum" button removed (HumStartButton.js + CSS deleted). Top-centre button flips START/STOP (SafetyStop.js). On load tries to resume audio; if the browser allows sound it starts straight away (hum on, ambient, visuals); otherwise shows START over the dark screen. START begins sound + visuals (first start turns hum on); STOP freezes + silences; Escape toggles. If Escape starts while audio is still blocked, the next click/tap/key unlocks the sound.
+- Tested iteration_93-95 (100% after fixes).

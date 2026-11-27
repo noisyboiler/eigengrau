@@ -331,28 +331,6 @@ html, body, #root { background: #120f2a; }
 .acid-strip { position: absolute; left: 0; right: 0; bottom: 0; height: 10px; z-index: 40; background: #ffe600; opacity: 0; cursor: pointer;
   transition: opacity 0.25s ease; }
 .acid-strip:hover, .acid-strip:focus-visible, .acid-strip:active { opacity: 1; }
-.hum-start { position: absolute; left: 50%; top: 42%; transform: translate(-50%, -50%); z-index: 25; width: min(46vmin, 360px); aspect-ratio: 1;
-  border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1rem; cursor: pointer;
-  color: var(--sh-ink); background: radial-gradient(circle at 35% 30%, #fffaf0, var(--sh-gold) 45%, var(--sh-lav) 100%);
-  box-shadow: 0 0 80px rgba(255,231,163,0.55), 0 0 160px rgba(201,184,255,0.35); font-family: "Mulish", sans-serif;
-  animation: hum-start-in 0.8s cubic-bezier(.2,.8,.2,1) both, hum-breathe 4s ease-in-out 0.8s infinite; transition: filter 0.2s ease; }
-.hum-start:hover { filter: brightness(1.08); }
-.hum-start:active { transform: translate(-50%, -50%) scale(0.95); }
-.hum-start-icon { margin-left: 10px; }
-.hum-start-label { font-weight: 700; font-size: 0.78rem; letter-spacing: 0.22em; text-transform: uppercase; }
-.hum-start-ring { position: absolute; inset: -14px; border-radius: 50%; border: 1px solid rgba(255,231,163,0.6); animation: hum-ring 2.6s ease-out infinite; pointer-events: none; }
-@keyframes hum-start-in { from { opacity: 0; transform: translate(-50%, -50%) scale(0.7); } to { opacity: 1; transform: translate(-50%, -50%) scale(1); } }
-@keyframes hum-breathe { 50% { box-shadow: 0 0 120px rgba(255,231,163,0.75), 0 0 220px rgba(201,184,255,0.45); } }
-@keyframes hum-ring { from { opacity: 0.9; transform: scale(1); } to { opacity: 0; transform: scale(1.35); } }
-@media (max-width: 640px) {
-  .hum-start { top: 168px; left: 1.25rem; transform: none; width: auto; aspect-ratio: auto; flex-direction: row; gap: 0.5rem; padding: 0.7rem 1.1rem;
-    border-radius: 999px; animation: hum-pill-in 0.6s ease both, hum-breathe 4s ease-in-out 0.6s infinite; }
-  .hum-start:active { transform: scale(0.96); }
-  .hum-start-icon { width: 18px; height: 18px; margin-left: 0; }
-  .hum-start-label { font-size: 0.66rem; letter-spacing: 0.16em; }
-  .hum-start-ring { border-radius: 999px; inset: -6px; }
-}
-@keyframes hum-pill-in { from { opacity: 0; } to { opacity: 1; } }
 .sleep-night { position: absolute; inset: 0; z-index: 9; background: #000; pointer-events: none; }
 .stage-canvas { filter: saturate(calc(1 + var(--bloom, 0) * 1.3)) contrast(calc(1 + var(--bloom, 0) * 0.08)); }
 .fish-canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 3; pointer-events: none; }

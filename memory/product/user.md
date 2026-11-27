@@ -8,3 +8,5 @@
 
 - "Now Sleep" is the last stop of the night: visitors try the other modes first and end in Now Sleep before sleeping.
 - Ambient music in Exploding Head should duck after each boom (chosen).
+- Devices: visitors use phones in bed, and laptops for group listens (shared sessions).
+- Group listens are both sleepless friends together and art/rave nights.
