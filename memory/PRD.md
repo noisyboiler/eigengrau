@@ -350,3 +350,6 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 - Per-mode Spotify music (modeMusic.js MODE_MUSIC): every mode change loads that mode's artist page (skipped during SLEEP). Circuit keeps Boards of Canada.
 - Personal per-mode playlists: pin button on each playlist item pins it to current mode; mode-music-row shows current mode's music with reset; stored in localStorage 'closed-eyes-mode-music'.
 - Mobile: open playlist panel now sits above the mode list. Tested iteration_72 (desktop all pass; mobile overlap fixed and re-checked).
+
+## Round 76 (Sep 2026) - DONE
+- Removed tron, circuit board, star wars, donnie darko modes (files deleted), Tron hum (tronHum.js), and their music (Daft Punk, Boards of Canada, Vangelis, Tears For Fears). Default/fallback mode is now Eigengrau. Tested iteration_73 (100%).

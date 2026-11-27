@@ -448,3 +448,8 @@
 - User's answer: each mode has its own matching music. The user skipped who picks, so the builder picks fitting Spotify music (an artist page or playlist) for every mode, including AFX and Mayday. Circuit board keeps Boards of Canada.
 - Every mode change switches the Spotify player to that mode's music, even if the visitor had pasted their own playlist. During SLEEP, the sleep playlist and the fade take priority. Tell me which music was picked for each mode.
 - Update, user's words: "allow personal playlists for all modes". Each visitor can choose their own Spotify playlist for any mode. When they switch to that mode, their chosen playlist plays instead of the default matching music. Modes they haven't set keep the default. Saved in their browser. How visitors set it is the builder's choice (e.g. from the playlists box).
+
+## Round 76 (user's words)
+- "remove tron, circuit board, star wars and donnie darko"
+- Meaning: remove these four modes completely, from the mode list and the MODE cycle, along with their sounds and their matching music (e.g. Boards of Canada for circuit board).
+- Tron was the default mode. Default from now on: new visitors start on Eigengrau, and anyone whose saved mode was one of these four (or another removed mode) starts on Eigengrau too.

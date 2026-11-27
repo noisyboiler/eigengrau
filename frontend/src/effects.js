@@ -3,10 +3,6 @@ import { microdot } from "@/microdot";
 import { snake, worm } from "@/modes";
 import { afx } from "@/afx";
 import { mayday } from "@/maydayMode";
-import { starwars } from "@/starwars";
-import { darko } from "@/darko";
-import { tron } from "@/tron";
-import { circuit } from "@/circuit";
 import { milkyway } from "@/milkyway";
 
 const rand = (a, b) => a + Math.random() * (b - a);
@@ -168,5 +164,5 @@ const dream = {
   },
 };
 
-export const EFFECTS = [eigengrau, phosphenes, kaleidoscope, afterglow, dream, microdot, snake, worm, afx, tron, circuit, milkyway, starwars, darko, mayday];
+export const EFFECTS = [eigengrau, phosphenes, kaleidoscope, afterglow, dream, microdot, snake, worm, afx, milkyway, mayday];
 export const ACID_MODES = ["afx", "mayday"];

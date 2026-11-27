@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { BOARDS_OF_CANADA_URI } from "@/config";
 
 const artist = (id, name) => ({ uri: `spotify:artist:${id}`, name });
 
@@ -13,11 +12,7 @@ export const MODE_MUSIC = {
   snake: artist("0dmPX6ovclgOy8WWJaFEUU", "Kraftwerk"),
   worm: artist("0uCCBpmg6MrPb1KY2msceF", "Burial"),
   afx: artist("6kBDZFXuLrZgHnvmPu9NsG", "Aphex Twin"),
-  tron: artist("4tZwfgrHOc3mvqYlEYSvVi", "Daft Punk"),
-  circuit: { uri: BOARDS_OF_CANADA_URI, name: "Boards of Canada" },
   milkyway: artist("7MSUfLeTdDEoZiJPDSBXgi", "Brian Eno"),
-  starwars: artist("4P70aqttdpJ9vuYFDmf7f6", "Vangelis"),
-  darko: artist("4bthk9UfsYUYdcFyqxmSUU", "Tears For Fears"),
   mayday: artist("0v6N0xV7AfHHKVcgUOjC51", "Derrick May"),
 };
 

@@ -11,7 +11,6 @@ import { useNightRainThunder } from "@/RainLayer";
 import { playCrashRain } from "@/rainSound";
 import { CookieNote } from "@/CookieNote";
 import { DroneShade } from "@/DroneShade";
-import { useTronHum } from "@/tronHum";
 import { VisitorCount } from "@/VisitorCount";
 import { humFlags } from "@/humSurprise";
 import { playRandomNoise } from "@/noise";
@@ -42,13 +41,13 @@ const EFFECT_KEY = "closed-eyes-settings";
 const URI_KEY = "closed-eyes-active-uri";
 
 const loadIndex = () => {
-  const tron = EFFECTS.findIndex((e) => e.id === "tron");
+  const home = EFFECTS.findIndex((e) => e.id === "eigengrau");
   try {
     const id = JSON.parse(localStorage.getItem(EFFECT_KEY))?.effectId;
     const i = EFFECTS.findIndex((e) => e.id === id);
-    return ACID_MODES.includes(id) || i < 0 ? tron : i;
+    return ACID_MODES.includes(id) || i < 0 ? home : i;
   } catch {
-    return tron;
+    return home;
   }
 };
 
@@ -106,7 +105,6 @@ export const Stage = () => {
   useAcidSounds(acidOn);
   useMayday(effect.id === "mayday" && acidUnlocked);
   useAmbientBeat(beatOn);
-  useTronHum(effect.id === "tron" && !sleepOn);
   useNightRainThunder(activeUri === NIGHT_RAIN && musicOn);
   const [humBlocked, setHumBlocked] = useState(false);
   useEffect(() => {
@@ -220,7 +218,6 @@ export const Stage = () => {
     if (!spotifyReady || sleepRef.current || !modeUri) return;
     playUriRef.current(modeUri);
     window.__modeMusic = `${effect.id}|${modeUri}`;
-    if (effect.id === "circuit") window.__circuitMusic = (window.__circuitMusic || 0) + 1;
   }, [effect.id, spotifyReady, modeUri]);
 
   useEffect(() => {

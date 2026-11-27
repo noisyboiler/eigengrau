@@ -1,0 +1,14 @@
+{
+  "summary": "Round 76 (removing tron, circuit, starwars and darko) passed all frontend checks, run with a stubbed Spotify. The mode list is exactly Eigengrau, Phosphenes, Kaleidoscope, Afterglow, yellow blobby fish, Microdot, Snake, Worm and silent blip. After typing 'acid', afx and mayday also appear, with afx before silent blip and mayday after it. There are no tron, circuit, starwars or darko list items. MODE cycles through the 9 modes and wraps back to Eigengrau. With acid unlocked it cycles through 11 modes and wraps. A fresh visitor starts on Eigengrau and loads Stars Of The Lid (36pCa1JHc6hlGbfEmLzJQc). A saved effectId of tron, circuit, starwars, darko, soggy, birdsong, clouds or afx starts on Eigengrau after reload; a saved snake is kept. Daft Punk and Boards of Canada uris were never loaded. Pinning a playlist to worm saves it and loads it again when you return to worm. The sleep countdown, sleep overlay and safety stop screen all work. The only console errors are the known 401s. The source has no references to useTronHum, Daft Punk or Boards of Canada.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {"ui_bugs": [], "integration_issues": [], "design_issues": []},
+  "test_report_links": [],
+  "action_items": [],
+  "critical_code_review_comments": [],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A (skipped)", "frontend": "100%"},
+  "seed_data_creation": "none",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Spotify stub: add_init_script that defines window.SpotifyIframeAPI with a getter; createController records loadUri calls in window.__loads and emits 'ready' after 300ms. The MODE button is found with get_by_role('button', name='MODE'). Type 'acid' after clicking the canvas to unlock afx and mayday. Pin buttons use data-testid playlist-pin-*. The safety stop button is at the top centre."
+}
