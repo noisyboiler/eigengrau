@@ -1,0 +1,14 @@
+{
+  "summary": "Round 77 Gentle Welcome fade, frontend only. Everything passed on desktop 1920x1080 and mobile 390x844. welcome-fade is a fixed black overlay (z 9000, pointer-events none, opacity about 1 at the start). Opacity sampled over time: 0.99999 at about 1.1s (before the 0.6s delay had visibly started), 0.959 at 2s, 0.425 at 4s, 0.071 at 6s, 0.00009 at 8s. It went down every time, with no flashing, and the overlay was gone from the DOM by 9s. Eigengrau shows underneath once the fade ends. At 1s the STOP button (z 9999) is the top element at its own centre and can be seen above the black. Clicking STOP pauses the fade (opacity stayed at 0.980 over 1.5s). Resume and Escape (stop, then resume) both work during the fade. A mode list item (phosphenes) under the overlay passes the hit test and switches the mode when clicked during the fade. Console errors: only the known 401s.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {"ui_bugs": [], "integration_issues": [], "design_issues": []},
+  "test_report_links": [],
+  "action_items": [],
+  "critical_code_review_comments": ["Minor: the mode-list item's class did not change after the click (stayed 'ml-item'). The mode did switch (screenshot shows phosphenes), so the active state probably sits on another element. Not a bug.", "Minor: the fade cannot be skipped and runs 7.6s with no reduced-motion handling. That is fine because it does not block input."],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A", "frontend": "100%"},
+  "seed_data_creation": "none",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Opacity of welcome-fade was sampled through getComputedStyle with wait_until=commit. Use the testids mode-list-item-*, safety-stop-button and welcome-fade. Use '.is-stopped' to detect the stop state. The browser tool rewrites screenshot paths, so don't use f-strings in them."
+}

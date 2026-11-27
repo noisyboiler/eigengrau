@@ -453,3 +453,16 @@
 - "remove tron, circuit board, star wars and donnie darko"
 - Meaning: remove these four modes completely, from the mode list and the MODE cycle, along with their sounds and their matching music (e.g. Boards of Canada for circuit board).
 - Tron was the default mode. Default from now on: new visitors start on Eigengrau, and anyone whose saved mode was one of these four (or another removed mode) starts on Eigengrau too.
+
+## Round 77 (user's words)
+- "Gentle Welcome: Fade Eigengrau in slowly from black when someone first arrives, like closing your eyes"
+- Meaning: when a visitor first opens the site, the screen starts black and Eigengrau slowly fades in, like closing your eyes. The safety STOP button stays usable throughout.
+
+## Round 78 (user's words)
+- "remove kaleidoscope"
+- Meaning: remove the Kaleidoscope mode completely, from the mode list and the MODE cycle, along with its matching music (Four Tet). Anyone whose saved mode was Kaleidoscope starts on Eigengrau.
+- "remove microdot"
+- Meaning: remove the Microdot mode completely, from the mode list and the MODE cycle, along with its matching music (Autechre). Anyone whose saved mode was Microdot starts on Eigengrau.
+- "remove worm" and "remove snake"
+- Meaning: remove the Worm mode (and its Burial music) and the Snake mode (and its Kraftwerk music) completely. Removing Snake also removes everything that belongs to it: the snake score, the shared world record and nicknames, the orange dot and its scary noise, and the crash with its fire and rain sound. Anyone whose saved mode was Worm or Snake starts on Eigengrau.
+- Modes left after this round: Eigengrau, Phosphenes, Afterglow, yellow blobby fish and silent blip, plus AFX and Mayday after typing "acid".

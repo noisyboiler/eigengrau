@@ -1,6 +1,4 @@
 import { glow, makeFish, moveFish, drawFish } from "@/vessels";
-import { microdot } from "@/microdot";
-import { snake, worm } from "@/modes";
 import { afx } from "@/afx";
 import { mayday } from "@/maydayMode";
 import { milkyway } from "@/milkyway";
@@ -83,43 +81,6 @@ const phosphenes = {
   },
 };
 
-const kaleidoscope = {
-  id: "kaleidoscope",
-  name: "Kaleidoscope",
-  subtitle: "Form constants from the visual cortex",
-  init() {
-    return { seg: 12 };
-  },
-  draw(ctx, w, h, t, s, p) {
-    fade(ctx, w, h, 0.12);
-    const R = Math.hypot(w, h) / 2;
-    s.seg = p > 0.5 ? 16 : 12;
-    ctx.save();
-    ctx.translate(w / 2, h / 2);
-    ctx.globalCompositeOperation = "lighter";
-    ctx.lineWidth = 2.5;
-    for (let i = 0; i < s.seg; i++) {
-      ctx.save();
-      ctx.rotate((i * TAU) / s.seg);
-      if (i % 2) ctx.scale(1, -1);
-      for (let k = 0; k < 7; k++) {
-        const d = ((k / 7 + t * 0.04) % 1) * R;
-        const hue = (t * 12 + k * 40) % 360;
-        const a = (0.6 + p * 0.3) * Math.sin((d / R) * Math.PI);
-        ctx.strokeStyle = `hsla(${hue},85%,60%,${a})`;
-        ctx.beginPath();
-        ctx.moveTo(d, 0);
-        ctx.lineTo(d * 0.6, d * Math.tan(Math.PI / s.seg) * 0.6);
-        ctx.stroke();
-        ctx.globalCompositeOperation = "lighter";
-        glow(ctx, d * 0.85, d * 0.12, 6 + (d / R) * 18, `${(hue + 120) % 360},90%,65%`, a * 0.45);
-        ctx.globalCompositeOperation = "lighter";
-      }
-      ctx.restore();
-    }
-    ctx.restore();
-  },
-};
 
 const afterglow = {
   id: "afterglow",
@@ -164,5 +125,5 @@ const dream = {
   },
 };
 
-export const EFFECTS = [eigengrau, phosphenes, kaleidoscope, afterglow, dream, microdot, snake, worm, afx, milkyway, mayday];
+export const EFFECTS = [eigengrau, phosphenes, afterglow, dream, afx, milkyway, mayday];
 export const ACID_MODES = ["afx", "mayday"];

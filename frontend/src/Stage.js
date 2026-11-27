@@ -2,13 +2,10 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowUpRight, AudioWaveform, Moon, Volume2, VolumeX, Zap } from "lucide-react";
 import { ColourBloom } from "@/ColourBloom";
 import { SafetyStop, useSafetyStop } from "@/SafetyStop";
-import { SnakeScore, ScaryFlash } from "@/SnakeScore";
 import { ModeList } from "@/ModeList";
-import { startLullaby } from "@/lullaby";
 import { SleepFade, SleepPanel, NIGHT_RAIN } from "@/SleepFade";
 import { DawnGlow } from "@/Dawn";
 import { useNightRainThunder } from "@/RainLayer";
-import { playCrashRain } from "@/rainSound";
 import { CookieNote } from "@/CookieNote";
 import { DroneShade } from "@/DroneShade";
 import { VisitorCount } from "@/VisitorCount";
@@ -66,7 +63,6 @@ export const Stage = () => {
   const [sleepMins, setSleepMinsRaw] = useState(() => Number(localStorage.getItem("sleep-site-fade-mins")) || 30);
   const setSleepMins = useCallback((m) => { setSleepMinsRaw(m); localStorage.setItem("sleep-site-fade-mins", String(m)); }, []);
   const [sleepLeft, setSleepLeft] = useState(0);
-  const [crashFx, setCrashFx] = useState({ exploding: false, crashing: false });
   const [beatOn, setBeatOn] = useState(() => localStorage.getItem("sleep-site-beat") !== "0");
   const toggleBeat = () => setBeatOn((b) => { localStorage.setItem("sleep-site-beat", b ? "0" : "1"); return !b; });
   const sleep = sleepOn;
@@ -98,6 +94,7 @@ export const Stage = () => {
   const effect = EFFECTS[index];
   const secret = useSecret();
   const safety = useSafetyStop(spotifyRef);
+  const [welcome, setWelcome] = useState(true);
   const stoppedRef = useRef(false);
   stoppedRef.current = safety.stopped;
   useCanvasEffect(canvasRef, effect, pressureRef, speedRef, fishRef, stoppedRef);
@@ -157,20 +154,6 @@ export const Stage = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  useEffect(() => {
-    let quake, blood;
-    const onCrash = () => {
-      clearTimeout(quake);
-      clearTimeout(blood);
-      setCrashFx({ exploding: true, crashing: true });
-      quake = setTimeout(() => setCrashFx((c) => ({ ...c, exploding: false })), 900);
-      blood = setTimeout(() => setCrashFx({ exploding: false, crashing: false }), 5600);
-      startLullaby();
-      playCrashRain();
-    };
-    window.addEventListener("snake-crash", onCrash);
-    return () => { clearTimeout(quake); clearTimeout(blood); window.removeEventListener("snake-crash", onCrash); };
-  }, []);
   useEffect(() => { rave.on = secret.raving; }, [secret.raving]);
   useEffect(() => {
     humFlags.quiet = sleep;
@@ -257,7 +240,7 @@ export const Stage = () => {
     };
   }, [next]);
 
-  const cls = ["stage", "dark", effect.id === "dream" && "is-dream", idle && "is-idle", sleep && "is-sleeping", secret.raving && "is-raving", crashFx.exploding && "is-exploding", crashFx.crashing && "is-crashing", safety.stopped && "is-stopped"].filter(Boolean).join(" ");
+  const cls = ["stage", "dark", effect.id === "dream" && "is-dream", idle && "is-idle", sleep && "is-sleeping", secret.raving && "is-raving", safety.stopped && "is-stopped"].filter(Boolean).join(" ");
 
   return (
     <main className={cls} data-testid="visualiser-stage">
@@ -274,8 +257,6 @@ export const Stage = () => {
       <ColourBloom />
       <canvas ref={fishRef} className="fish-canvas" data-testid="fish-canvas" />
       <DroneShade />
-      <ScaryFlash />
-      {effect.id === "snake" && <SnakeScore />}
       {sleep && <SleepFade mins={sleepMins} spotifyRef={spotifyRef} onTick={setSleepLeft} onWake={() => setSleepOn(false)} />}
       {dawn > 0 && !sleep && <DawnGlow key={`dawn-${dawn}`} onDone={endDawn} />}
       <SleepPanel sleep={sleep} mins={sleepMins} setMins={setSleepMins} leftMs={sleepLeft} onToggle={() => setSleepOn((s) => !s)}
@@ -335,6 +316,7 @@ export const Stage = () => {
           </div>
         </div>
       </footer>
+      {welcome && <div className="welcome-fade" data-testid="welcome-fade" aria-hidden="true" onAnimationEnd={() => setWelcome(false)} />}
       <SafetyStop stopped={safety.stopped} onToggle={safety.toggle} />
       {acidUnlocked && <a className="acid-strip" href={ACID_RAID_URL} target="_blank" rel="noopener noreferrer" aria-label="acid raid" data-testid="acid-strip-link" />}
     </main>

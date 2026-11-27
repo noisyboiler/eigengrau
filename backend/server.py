@@ -12,7 +12,6 @@ from datetime import datetime, timezone
 import boto3
 from auth import auth_router
 from payments import payments_router
-from snake import snake_router
 from presence import presence_router
 
 ROOT_DIR = Path(__file__).parent
@@ -85,7 +84,6 @@ async def get_status_checks():
 app.include_router(api_router)
 app.include_router(auth_router)
 app.include_router(payments_router)
-app.include_router(snake_router)
 app.include_router(presence_router)
 
 

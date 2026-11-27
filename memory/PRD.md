@@ -353,3 +353,10 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 
 ## Round 76 (Sep 2026) - DONE
 - Removed tron, circuit board, star wars, donnie darko modes (files deleted), Tron hum (tronHum.js), and their music (Daft Punk, Boards of Canada, Vangelis, Tears For Fears). Default/fallback mode is now Eigengrau. Tested iteration_73 (100%).
+
+## Round 77 (Sep 2026) - DONE
+- Gentle Welcome: on every page load a black overlay (welcome-fade, z 9000, pointer-events none) fades out over 7s after a 0.6s pause, revealing Eigengrau. STOP button (z 9999) stays on top and usable; STOP pauses the fade. Tested iteration_74 (100%).
+
+## Round 78 (Sep 2026) - DONE
+- Removed Kaleidoscope, Microdot, Worm, Snake modes and their music (Four Tet, Autechre, Burial, Kraftwerk). Snake removal included score UI, world record + nicknames (backend snake.py/router deleted, snake_record collection dropped), orange dot + scary noise/flash, crash quake/fire/rain sound. Saved removed modes -> Eigengrau.
+- Modes now: Eigengrau, Phosphenes, Afterglow, yellow blobby fish, silent blip (+ AFX, Mayday after "acid"). Tested iteration_75 (backend 100%, frontend 100%).
