@@ -776,3 +776,19 @@ User change (Round 122): "remove the shaking images on that mode and just keep t
 ## Round 123
 User: "parasomnia can have the music"
 (Parasomnia is no longer silent: the site's ambient music plays there, carrying on through its darker versions as in other modes. The shaking grey background stays, SLEEP stays switched off, and the top wake up button and Esc still stop everything.)
+
+## Round 124
+User: "when hit "rotate" default back to the start which is eigengrau sleepless mode"
+(Turning rotate on always jumps straight to Eigengrau first, whatever mode the visitor is in, then moves through the list in order and ends on Now Sleep as now. This replaces the old rule that rotate starts from the current mode, and that turning it on in Now Sleep just switches it off.)
+
+## Round 125
+User: ""full screen" button padding should match the other elements better"
+(Earlier the user cancelled the Round 120 alignment. Now they want the "full screen" link's spacing to fit in with the other elements on screen, like the "sleepless modes" list, Now Sleep and the bottom row: matching gaps from the screen edges, on desktop and phone. The builder chooses the exact spacing so it looks consistent.)
+
+## Round 126
+User: "move the "wake up" button down 20 px and change the copy to "if you want to wake up, click here""
+(The top-middle wake up button moves 20px lower. While the site is running, its label reads exactly "if you want to wake up, click here". What it does is unchanged: it stops all music and effects instantly, START begins again in Eigengrau, and Esc still works. The START label stays as it is.)
+
+## Round 127
+User: "replace "sleepless patience" with "I still have sleepless patience""
+(Wherever the site shows the words "sleepless patience", for example in the story that opens from "Why I built sleep site", it should read exactly "I still have sleepless patience".)

@@ -68,7 +68,7 @@ export const SafetyStop = ({ stopped, onToggle, checked }) => (
         aria-label={stopped ? "Start sound and visuals" : "Wake up: stop all music and effects instantly, then start again in Eigengrau (Esc)"}
         data-tip={stopped ? undefined : "stop all music and effects instantly, then wake up in Eigengrau"}>
         {stopped ? <Play size={14} /> : <Square size={12.5} />}
-        <span>{stopped ? "start" : "wake up"}</span>
+        <span>{stopped ? "start" : "if you want to wake up, click here"}</span>
       </button>
     )}
   </>

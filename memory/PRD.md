@@ -540,3 +540,15 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 
 ## Round 123 (Nov 2026) - DONE
 - Parasomnia is no longer silent: removed from the `silent` set, so the ambient music (and its darker night progression) and hum play there. Shake, SLEEP off and wake up/Esc are unchanged.
+
+## Round 124 (Nov 2026) - DONE
+- Turning rotate on always jumps to Eigengrau first, then moves through the list in order and ends on Now Sleep (switching itself off). This replaces "start from the current mode".
+
+## Round 125 (Nov 2026) - DONE
+- The full screen link now sits on the same edge frame as the other corner elements: 40px from the top and left on desktop (matching the bottom-left and bottom-right blocks' 40px), and 20px on phones (matching the 20px side margins).
+
+## Round 126 (Nov 2026) - DONE
+- The top safety button moved 20px lower (desktop top 34px, mobile 74px). While running it reads exactly "if you want to wake up, click here" (no uppercase, slightly smaller on phones so it fits). The START label and all behaviour are unchanged.
+
+## Round 127 (Nov 2026) - DONE
+- The story text (SleepStory.js, the only place with "sleepless patience") now reads exactly "I still have sleepless patience".

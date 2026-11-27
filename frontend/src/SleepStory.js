@@ -8,7 +8,7 @@ export const SleepStory = ({ onClose }) => (
     </DialogTrigger>
     <DialogContent className="story-dialog" data-testid="sleep-story-dialog">
       <DialogTitle className="sr-only">Why I built sleep site</DialogTitle>
-      <DialogDescription className="story-body" data-testid="sleep-story-text">sleepless patience</DialogDescription>
+      <DialogDescription className="story-body" data-testid="sleep-story-text">I still have sleepless patience</DialogDescription>
     </DialogContent>
   </Dialog>
 );

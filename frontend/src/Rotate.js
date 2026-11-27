@@ -36,7 +36,11 @@ export const useRotate = ({ index, setIndex, acid, stopped, sleep }) => {
     }, 1000);
     return () => clearInterval(id);
   }, [on, stopped, setIndex]);
-  return { on, toggle: () => setOn((o) => !o), secs, setSecs };
+  const toggle = () => {
+    if (!on) setIndex(0);
+    setOn(!on);
+  };
+  return { on, toggle, secs, setSecs };
 };
 
 export const RotateControl = ({ rotate }) => (
