@@ -1,0 +1,18 @@
+{
+  "summary": "Round 102 (echo + soft reverb on about 50% of sudden sounds), frontend only, at 1920x800 with /app/tests/ehs_init.js and __speed=8. All 5 items pass. (1) Echo share in Hypnagogic: 27 of 61 events (44%). Play calls were counted with a defineProperty setter on window.__ehsLog. (2) Echo share in Exploding Head: 23 of 46 events (50%). An earlier run gave 25 of 47 (53%). Stubbed createDelay calls matched __echoed (26 vs 25), and createConvolver counts included the per-voice room. Echo-node disconnects kept pace: 22 of 26 and 53 of 58 had run when sampled, and the rest were still inside the 7s window. (3) playRandomNoise: the sleep story was opened and closed 12 times in a running state. 12 noises played (siren/crash/horn/boom/static) and 8 of 12 were echoed, which fits a 50% rate. No errors 8s later. (4) STOP and SLEEP: 8s each at 8x speed gave 0 new events and 0 new echoes in both modes. (5) Regression: at most 1 flash in any 1s window. Forcing Math.random gave 12 jolts in Hypnagogic and 10 in Exploding (__ehsSound='jolt'). No page errors and window.__errs was empty. The only console errors were 401s from unrelated resource loads.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {"ui_bugs": [], "integration_issues": [], "design_issues": []},
+  "test_report_links": ["/app/tests/ehs_init.js"],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "maybeEcho adds one more Math.random() call per sound. That is harmless, but tests that stub Math.random to force jolts will also force every echo.",
+    "The echo nodes are disconnected after a fixed 7s. All current sounds last 1.2s or less (plus delays of up to about 0.8s), so nothing gets cut. A future sound longer than about 6.5s would lose its dry path early, because the dry signal also goes through `input`.",
+    "softRoom caches one impulse response per ctx in a WeakMap, so the 2.4s buffer is built only once. Good."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A", "frontend": "100%"},
+  "seed_data_creation": "none",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Count play() events with an init script: Object.defineProperty(window,'__ehsLog',{set(x){v=x;window.__ev++},get(){return v}}). The ratio is window.__echoed / __ev. The sleep story trigger is sleep-story-button, and it only plays a noise on close when sleep is off. dispatch_event('click') or a real mouse.click at the button centre both work. One force-click loop failed to open the dialog: the page showed START (stopped) and I did not track down why. A plain mouse.click works. Force jolts by wrapping Math.random to return 0.01 while window.__force=1."
+}

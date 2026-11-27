@@ -18,6 +18,10 @@ export const drawBlast = (ctx, w, h, age, at = { x: 0.5, y: 0.5 }) => {
   g.addColorStop(1, `rgba(120,30,0,${0.4 * k})`);
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, w, h);
+  if (at.strong) {
+    ctx.fillStyle = `rgba(255,252,240,${0.9 * k * k})`;
+    ctx.fillRect(0, 0, w, h);
+  }
   ctx.restore();
 };
 
@@ -37,11 +41,16 @@ export const exploding = {
       s.seen = hypno.flashAt;
       if (!hypno.sleep && now - s.at >= MIN_GAP) {
         s.at = now;
-        s.blast = { x: rand(0.3, 0.7), y: rand(0.3, 0.7) };
+        s.blast = { x: rand(0.3, 0.7), y: rand(0.3, 0.7), strong: hypno.strong };
         window.__headFlashes = (window.__headFlashes || 0) + 1;
       }
     }
     const age = now - s.at;
     if (age < BLAST_MS && s.blast) drawBlast(ctx, w, h, age, s.blast);
+    const style = ctx.canvas.style;
+    if (s.blast?.strong && age < 900) {
+      const a = (1 - age / 900) ** 2;
+      style.transform = `translate(${rand(-1, 1) * 50 * a}px, ${rand(-1, 1) * 40 * a}px) scale(1.08)`;
+    } else if (style.transform) style.transform = "";
   },
 };

@@ -450,3 +450,17 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 - Eigengrau only: centred "the colours of closed eyes" slowly blurs in, holds, then blurs out on a 26s loop (Stage.js eigengrau-description, App.css .site-desc). Paused by STOP.
 - Tested iteration_100 (100%).
 - Round 100 change: description shrunk to 10% size (about 3px on desktop, 1.8px on mobile; blur scaled to 1.4px). Each cycle picks a random position (10-90%) and colour (SiteDesc.js, onAnimationIteration). Tested iteration_101 (100%).
+
+## Round 101 (Nov 2026) - DONE
+- Secret Reveal: tapping the tiny Eigengrau line (now a button) grows it to 7x for 4.5s, then shrinks it away and re-rolls its position (left 22-78%).
+- Text is now "we are the colours of closed eyes" in the Rubik Glitch font (overrides the global Aptos !important rule).
+- Footer insomnia link removed; each illness mode has one NHS link (nhs-mode-link).
+- Waking Jolt: 5% of sound events in EHS/Hypnagogic are an extra-loud jolt (1.8x into the limiter) with a white flash and a strong shake. Flash gap stays at least 1.2s; STOP and SLEEP block it. Tested iteration_102 (100%).
+
+## Round 102 (Nov 2026) - DONE
+- maybeEcho (audio.js): about 50% of sudden sounds (hypnoSounds play() for EHS/Hypnagogic, and noise.js playRandomNoise) get an echo (0.28-0.42s delay, 0.35 feedback, lowpass) plus a soft 2.4s reverb, through the existing limiters. Tested iteration_103 (100%).
+
+## Round 103 (Nov 2026) - DONE
+- New "Nocturnal Pruritus" mode (pruritus.js): about 340 tiny wriggling flesh-tone dots on near-black, no flashes. Placed before the acid/Now Sleep entries. NHS link "itchy skin" (https://www.nhs.uk/symptoms/itchy-skin/).
+- Sound (pruritusSounds.js): noise-only quiet fingernail scratch bursts and sheet rustles every 1.5-5s, random pan. Ambient music stays on. STOP/SLEEP silence it.
+- Now Sleep link +50% (1.656rem desktop, 1.548rem mobile). Tested iteration_104 (100%).

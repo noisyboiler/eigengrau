@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { getAudio, audioStop } from "@/audio";
+import { getAudio, audioStop, maybeEcho } from "@/audio";
 import { ambientDuck } from "@/ambientBeat";
 
 const rand = (a, b) => a + Math.random() * (b - a);
@@ -30,7 +30,7 @@ const burst = (ctx, dest, { secs, type, freq, q = 0.7, peak, attack = 0.002, swe
   s.stop(n + secs + 0.05);
 };
 
-const flash = () => { hypno.flashAt = performance.now(); hypno.flashes += 1; };
+const flash = (strong = false) => { hypno.flashAt = performance.now(); hypno.flashes += 1; hypno.strong = strong; };
 
 const rooms = new WeakMap();
 const roomVerb = (ctx, dest) => {
@@ -84,7 +84,7 @@ const fade = (t, T, a = 0.03, r = 0.15) => Math.min(1, t / a, (T - t) / r);
 const D = () => rand(0.5, 1);
 const nz = () => Math.random() * 2 - 1;
 
-const boom = (ctx, d) => {
+const boom = (ctx, d, strong = false) => {
   const T = D();
   const n = ctx.currentTime;
   const muffle = ctx.createBiquadFilter();
@@ -96,12 +96,23 @@ const boom = (ctx, d) => {
   for (let i = 0; i < 4; i++) burst(ctx, muffle, { secs: T * rand(0.7, 1), type: "lowpass", freq: rand(140, 380), q: 0.3, peak: rand(0.3, 0.55), attack: rand(0.04, 0.12), delay: rand(0, 0.12) });
   for (let i = 0; i < 4; i++) burst(ctx, muffle, { secs: rand(0.2, 0.4), type: "bandpass", freq: rand(250, 800), q: 0.6, peak: rand(0.06, 0.14), attack: 0.03, delay: rand(0.1, T - 0.3), crackle: 0.04 });
   setTimeout(() => muffle.disconnect(), 3000);
-  flash();
+  flash(strong);
   window.__hypnoBangs = (window.__hypnoBangs || 0) + 1;
 };
 
 const SOUNDS = {
-  bomb: boom,
+  bomb: (ctx, d) => boom(ctx, d),
+  jolt: (ctx, d) => {
+    const g = ctx.createGain();
+    g.gain.value = 1.8;
+    g.connect(d);
+    const v = voice(ctx, g, { wet: 0.4, pan: 0 });
+    burst(ctx, v, { secs: 0.09, type: "lowpass", freq: 3000, peak: 0.9, attack: 0.002 });
+    for (let i = 0; i < 3; i++) burst(ctx, v, { secs: rand(0.7, 1), type: "lowpass", freq: rand(120, 260), q: 0.4, peak: 0.6, attack: rand(0.01, 0.04), delay: rand(0, 0.06) });
+    boom(ctx, g, true);
+    setTimeout(() => g.disconnect(), 3000);
+    window.__jolts = (window.__jolts || 0) + 1;
+  },
   firework: (ctx, d) => {
     const T = D(), v = voice(ctx, d, { wet: 0.5 });
     burst(ctx, v, { secs: 0.12, type: "lowpass", freq: 2500, peak: 0.6, attack: 0.002 });
@@ -191,8 +202,9 @@ const SOUNDS = {
 };
 const pick = (l) => l[Math.floor(Math.random() * l.length)];
 const play = (ctx, d, list) => {
-  const name = Math.random() < 0.05 ? "whisper" : pick(list);
-  SOUNDS[name](ctx, d);
+  const r = Math.random();
+  const name = r < 0.05 ? "jolt" : r < 0.1 ? "whisper" : pick(list);
+  SOUNDS[name](ctx, maybeEcho(ctx, d));
   window.__ehsSound = name;
   window.__ehsLog = [...(window.__ehsLog || []), name].slice(-50);
   return name;

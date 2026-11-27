@@ -504,11 +504,16 @@ body, body *:not(svg):not(path) { font-family: Aptos, "Aptos Display", Figtree, 
 .stage.is-black .vignette { background: radial-gradient(circle at center, transparent 40%, rgba(0,0,0,0.9) 100%); }
 .stage.is-black .vignette::before, .stage.is-black .grain { display: none; }
 .stage .zi-site-link { font-size: clamp(0.9rem, 2.4vw, 1.8rem); }
-.now-sleep-link { font-size: 1.104rem; margin-bottom: 0.6rem; pointer-events: auto; }
-@media (max-width: 640px) { .now-sleep-link { font-size: 1.032rem; } }
+.now-sleep-link { font-size: 1.656rem; margin-bottom: 0.6rem; pointer-events: auto; }
+@media (max-width: 640px) { .now-sleep-link { font-size: 1.548rem; } }
 .hud-modes .nhs-mode-link { align-self: flex-start; margin: 0.4rem 0 0; padding-left: 0.65rem; font-size: 0.8rem; color: var(--sh-pearl); opacity: 0.85; pointer-events: auto; }
-.site-desc { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 5; margin: 0; pointer-events: none; white-space: nowrap;
-  font-family: "Mulish", sans-serif; font-weight: 300; font-size: clamp(0.11rem, 0.26vw, 0.2rem); letter-spacing: 0.32em; text-indent: 0.32em; color: rgba(244,239,255,0.72);
+.site-desc { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 5; margin: 0; padding: 12px; border: 0; background: none; cursor: pointer; pointer-events: auto; white-space: nowrap;
+  font-family: "Rubik Glitch", system-ui; font-weight: 400; font-size: clamp(0.11rem, 0.26vw, 0.2rem); letter-spacing: 0.12em; text-indent: 0.12em; color: rgba(244,239,255,0.72);
   opacity: 0; filter: blur(1.4px); animation: siteDesc 26s ease-in-out 3s infinite; }
 @keyframes siteDesc { 0%, 100% { opacity: 0; filter: blur(1.4px); } 25%, 60% { opacity: 1; filter: blur(0); } 85% { opacity: 0; filter: blur(1.4px); } }
 @media (max-width: 640px) { .site-desc { letter-spacing: 0.18em; } }
+.site-desc.is-revealed { animation: siteReveal 4.5s ease-in-out 1 forwards; z-index: 30; }
+@keyframes siteReveal { 0% { opacity: 1; filter: blur(0); transform: translate(-50%, -50%) scale(1); }
+  20%, 70% { opacity: 1; filter: blur(0); transform: translate(-50%, -50%) scale(7); }
+  100% { opacity: 0; filter: blur(1.4px); transform: translate(-50%, -50%) scale(0.2); } }
+body .stage .site-desc { font-family: "Rubik Glitch", system-ui !important; }

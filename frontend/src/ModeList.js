@@ -7,6 +7,7 @@ const NHS = {
   paralysis: ["sleep paralysis", "https://www.nhs.uk/conditions/sleep-paralysis/"],
   hypnagogic: HALLUCINATIONS,
   eyelid: HALLUCINATIONS,
+  pruritus: ["itchy skin", "https://www.nhs.uk/symptoms/itchy-skin/"],
   exploding: ["sleep problems", "https://www.nhs.uk/every-mind-matters/mental-health-issues/sleep/"],
 };
 

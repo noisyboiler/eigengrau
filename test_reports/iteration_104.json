@@ -1,0 +1,19 @@
+{
+  "summary": "Round 103 (Nocturnal Pruritus mode plus Now Sleep font +50%), frontend only, at 1920x800 and 390x844. All items pass. (1) mode-list-item-pruritus 'Nocturnal Pruritus' is inside mode-list, right after Exploding Head Syndrome. Now Sleep (mode-list-item-milkyway) is outside the list at the bottom left (y=688). (2) Canvas shows small dots on a near-black #0c0a0b background (mean brightness about 11/255). Pixel sums differ between frames 300ms apart, so the dots move. 20 brightness samples over 2s stayed between 11.04 and 11.07, so there are no flashes. (3) nhs-mode-link reads 'NHS: itchy skin', href https://www.nhs.uk/symptoms/itchy-skin/, target _blank. (4) Sound: 7 events in 25s, 2.0-4.2s apart, with __pruritusSound mixing scratch and rustle (4 scratch, 3 rustle). STOP: count stayed at 9 for 10s and the canvas was frozen (identical pixel sum after 1s). SLEEP: count stayed at 10 for 10s. The only console errors were 2 unrelated 401 resource loads, and there were no page errors. (5) Now Sleep computed font-size is 26.496px (1.656rem) on desktop and 24.768px (1.548rem) on mobile. scrollWidth equals clientWidth, so it is not clipped. elementFromPoint at its centre returns the link itself, so nothing overlaps it. Clicking it sets data-active=true on both sizes. (6) Regression: the NHS links for dream, paralysis, hypnagogic, eyelid and exploding are unchanged. Eigengrau has no NHS link. eigengrau-description shows only on Eigengrau (count 1 there, 0 in the other modes).",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {"ui_bugs": [], "integration_issues": [], "design_issues": []},
+  "test_report_links": [],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "pruritus.js: d.ph is in [0,10], so the red channel reaches 220 and green 140. That is fine, but the colour is built as a template string with float channel values every frame for about 340 dots. Rounding, or caching the colour per dot, would save a little garbage collection.",
+    "pruritusSounds.js: every grain makes a new noise AudioBuffer (up to about 2.5s at 48kHz) per call. A rustle makes 4 of these, around 0.5M samples. Reusing one cached noise buffer per ctx would cut allocation. Not a bug.",
+    "The cleanup disconnects the bus after 3s. A rustle can schedule grains up to about 1.5s + 2.5s = 4s ahead, so a rustle that starts just before a mode switch can be cut short. It is harmless because it goes silent, but it is a small inconsistency.",
+    "One headless screenshot taken 10s into SLEEP showed the canvas drawn over only the top-left part of the viewport. It did not happen again, and getBoundingClientRect of the canvas was always the full 1920x800. Treated as a screenshot capture artifact, not a bug."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A", "frontend": "100%"},
+  "seed_data_creation": "none",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Click safety-stop-button first, because the app starts stopped. Call mouse.move before clicking mode items so the HUD shows. Pruritus sound is checked with window.__pruritusCount and __pruritusSound. To check motion or freezing, sum getImageData pixels on the canvas. Mobile screenshots right after load are almost black because of the intro fade, so check the HUD with computed styles and elementFromPoint."
+}

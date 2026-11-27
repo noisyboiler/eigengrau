@@ -11,9 +11,10 @@ import { DroneShade } from "@/DroneShade";
 import { VisitorCount } from "@/VisitorCount";
 import { humFlags } from "@/humSurprise";
 import { playRandomNoise } from "@/noise";
-import { ACID_RAID_URL, INSOMNIA_HELP_URL, ZI_SITE_URL } from "@/config";
+import { ACID_RAID_URL, ZI_SITE_URL } from "@/config";
 import { useTinnitus } from "@/tinnitus";
 import { hypno, useExplodingHead, useHypnagogia } from "@/hypnoSounds";
+import { usePruritus } from "@/pruritusSounds";
 import { useTrainTrack } from "@/trainTrack";
 import { SleepModeCountdown, useSleepModeCountdown } from "@/SleepModeCountdown";
 import { AudioToggle } from "@/AudioToggle";
@@ -87,6 +88,7 @@ export const Stage = () => {
   hypno.sleep = sleep;
   useHypnagogia(effect.id === "hypnagogic" && !sleep);
   useExplodingHead(effect.id === "exploding" && !sleep);
+  usePruritus(effect.id === "pruritus" && !sleep);
   useTrainTrack(effect.id === "milkyway");
   const memory = useMemory(canvasRef, fishRef);
   const auth = useAuth();
@@ -234,9 +236,6 @@ export const Stage = () => {
                 acid raid <ArrowUpRight size={12} />
               </a>
             )}
-            <a className="help-link" href={INSOMNIA_HELP_URL} target="_blank" rel="noopener noreferrer" data-testid="insomnia-help-link">
-              Can't sleep? NHS insomnia help <ArrowUpRight size={12} />
-            </a>
           </div>
         </div>
       </footer>

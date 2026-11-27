@@ -16,3 +16,43 @@ export const getAudio = () => {
   if (!audioStop.on && shared.ctx.state === "suspended") shared.ctx.resume().catch(() => {});
   return shared;
 };
+
+const softRooms = new WeakMap();
+const softRoom = (ctx) => {
+  if (softRooms.has(ctx)) return softRooms.get(ctx);
+  const len = Math.ceil(ctx.sampleRate * 2.4);
+  const ir = ctx.createBuffer(2, len, ctx.sampleRate);
+  for (let c = 0; c < 2; c++) {
+    const d = ir.getChannelData(c);
+    let lp = 0;
+    for (let i = 0; i < len; i++) { lp += 0.25 * ((Math.random() * 2 - 1) - lp); d[i] = lp * Math.pow(1 - i / len, 2.5); }
+  }
+  softRooms.set(ctx, ir);
+  return ir;
+};
+
+// half of calls: route through echo + soft reverb into dest
+export const maybeEcho = (ctx, dest) => {
+  if (Math.random() >= 0.5) return dest;
+  const input = ctx.createGain();
+  input.connect(dest);
+  const delay = ctx.createDelay(1);
+  delay.delayTime.value = 0.28 + Math.random() * 0.14;
+  const fb = ctx.createGain();
+  fb.gain.value = 0.35;
+  const tone = ctx.createBiquadFilter();
+  tone.type = "lowpass";
+  tone.frequency.value = 2200;
+  const echoOut = ctx.createGain();
+  echoOut.gain.value = 0.35;
+  input.connect(delay).connect(tone).connect(fb).connect(delay);
+  tone.connect(echoOut).connect(dest);
+  const verb = ctx.createConvolver();
+  verb.buffer = softRoom(ctx);
+  const verbOut = ctx.createGain();
+  verbOut.gain.value = 0.3;
+  input.connect(verb).connect(verbOut).connect(dest);
+  setTimeout(() => [input, delay, fb, tone, echoOut, verb, verbOut].forEach((n) => n.disconnect()), 7000);
+  window.__echoed = (window.__echoed || 0) + 1;
+  return input;
+};

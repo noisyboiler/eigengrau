@@ -631,3 +631,23 @@ User chose the description: "the colours of closed eyes"
 User (also Round 100): "reduce font of description to 10% and randmoly change it's colour and position"
 (Make the text 10% of the size it is now, so it is very small. Each time it blurs in, it appears in a new random place on the screen with a new random colour. Keep it in Eigengrau only.)
 - Round 100: user chose to keep the Eigengrau description tiny and unreadable, "like a hidden secret".
+
+## Round 101
+User: "Secret Reveal: Let a visitor tap the tiny line to make it briefly grow readable, then shrink away
+Single NHS Link: Remove the footer insomnia link so each mode shows just one NHS link
+Waking Jolt: Add a rare extra-loud jolt with a stronger flash, like waking with a start"
+(Waking Jolt is for the explosion modes, Exploding Head Syndrome and Hypnagogic Hallucinations. Keep the global limit of no more than 3 flashes per second and the sound limiter so it is never painfully loud. STOP and SLEEP still silence it. No kick drum, hi-hat, synth or instrument sounds.)
+User (also Round 101): "replace "the colours of closed eyes" with "we are the colours of closed eyes" and make the font "wired""
+(The Eigengrau description text becomes exactly "we are the colours of closed eyes". "wired" is read as a weird, unsettling-looking font; if the user meant a specific font called "Wired", they will say so. Keep it tiny, random colour and position, Eigengrau only, with the tap-to-reveal.)
+
+## Round 102
+User: "put an echo and soft reverb on 50% of sounds"
+(Assumed to mean the sudden sounds across the site, for example the bangs, booms, cracks and room noises. About half of them, picked at random, get an echo and a soft reverb. Keep the sound limiter so nothing becomes painfully loud, and STOP and SLEEP still silence everything.)
+
+## Round 103
+User: "add "Nocturnal Pruritus" mode with random wriggling small dots in background"
+(Nocturnal pruritus is night-time itching. The new mode goes in the left mode list above "Now Sleep", so Now Sleep stays on its own at the bottom left. It's a physical illness, so it gets an NHS link like the other illness modes: use the real NHS itching page. Keep the global limit of no more than 3 flashes per second. STOP and SLEEP still freeze and silence it.)
+User (also Round 103): "increase font size of "now sleep" by 50%"
+(The "Now Sleep" link at the bottom left becomes 50% bigger than it is now. It stays on its own at the bottom left and still opens Now Sleep.)
+User chose the sound for Nocturnal Pruritus (Round 103): "Quiet scratching and rustling of sheets"
+(Made only from noise, with no synth or instrument sounds.)

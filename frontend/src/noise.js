@@ -1,4 +1,4 @@
-import { getAudio } from "@/audio";
+import { getAudio, maybeEcho } from "@/audio";
 
 const noiseBuffer = (ctx, secs) => {
   const b = ctx.createBuffer(1, ctx.sampleRate * secs, ctx.sampleRate);
@@ -80,7 +80,8 @@ export const playRandomNoise = () => {
   const name = NOISE_NAMES[Math.floor(Math.random() * NOISE_NAMES.length)];
   const g = ctx.createGain();
   const comp = ctx.createDynamicsCompressor();
-  g.connect(comp).connect(out);
+  g.connect(maybeEcho(ctx, comp));
+  comp.connect(out);
   const dur = SOUNDS[name](ctx, g);
   env(ctx, g, 0.7, dur);
   setTimeout(() => g.disconnect(), dur * 1000 + 300);

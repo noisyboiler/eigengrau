@@ -1,0 +1,22 @@
+{
+  "summary": "Round 101 tested at 1920x800, frontend only. (1) Secret Reveal works. eigengrau-description is a BUTTON with a 92x29 hit area (12px padding) and pointer-events auto. Clicking it adds is-revealed and runs the siteReveal animation (4.5s, z-index 30). At 1.5s the transform is matrix(7,...) with opacity 1, so the text is readable. After about 4.8s the class is removed, the siteDesc loop is back and left/top are re-rolled (39%/71% -> 27%/70%). In the worst case (left 22%) the enlarged bbox starts at x=101, so nothing is clipped. The mode list still gets clicks while the text is enlarged over it: elementFromPoint returns the mode item. All 7 mode-list items were clickable with the description present. (2) insomnia-help-link count is 0 in all 7 modes. nhs-mode-link appears exactly once in dream, paralysis, hypnagogic, eyelid and exploding, and 0 times in eigengrau and milkyway. (3) Waking jolt was forced by stubbing Math.random. It fires in both Exploding Head and Hypnagogic (window.__jolts increments, __ehsSound='jolt'). Each jolt draws a near-white flash (centre pixel about [251,228,199]) and shakes the canvas: Exploding gives translate(23.6px,18.8px) scale(1.08), which clears to '' within 1.2s; Hypnagogic gives translate(49px,40px) rotate scale(1.08), which goes back to scale(1.08). With __speed=4 and jolts forced on every 3rd random for 20s, flash gaps were at least 1428ms (Exploding, 5 jolts) and at least 1215ms (Hypnagogic, 9 jolts), so they never went below 1.2s. While STOP or SLEEP was active, forcing jolts for 5s gave 0 jolts in both modes. No page errors and no window.__errs.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [{"screen": "Eigengrau reveal", "issues": ["When the random position is near left 22% / top 25-35%, the 7x text overlaps the mode list items for the 4.5s reveal. The mode list stays on top and clickable, but the two texts collide. Consider a left minimum of about 30% or clamping top away from the list."]}]
+  },
+  "test_report_links": ["/app/tests/ehs_init.js"],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "In SiteDesc, the onAnimationEnd handler covers the siteReveal end. The infinite siteDesc loop never fires animationend, so this is safe.",
+    "hypno.strong stays true after a jolt until the next flash() call. In Exploding, if the jolt's flash is dropped by MIN_GAP, the next accepted flash reads the current hypno.strong, which is reset by that flash, so this is correct. It is fine, just worth knowing.",
+    "SLEEP unmounts the sound hooks (on=false) and STOP is gated by audioStop.on, so jolts are blocked in both cases."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A", "frontend": "100%"},
+  "seed_data_creation": "none",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Force jolts with an init script that wraps Math.random to return 0.01 while window.__force=1. The SLEEP button testid is sleep-button. Move the mouse before clicking hud items, because idle mode hides the HUD."
+}

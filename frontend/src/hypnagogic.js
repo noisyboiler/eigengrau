@@ -39,7 +39,7 @@ export const hypnagogic = {
       if (bangFlash && now - hypno.flashAt > 1500) s.seenBang = hypno.flashAt;
       if ((bangFlash || now > s.nextFlash) && now - s.lastFlash >= MIN_FLASH_GAP) {
         s.lastFlash = now;
-        s.blast = { x: rand(0.25, 0.75), y: rand(0.3, 0.7) };
+        s.blast = { x: rand(0.25, 0.75), y: rand(0.3, 0.7), strong: bangFlash && hypno.strong };
         s.seenBang = hypno.flashAt;
         s.nextFlash = now + rand(5000, 14000);
         window.__hypnoFlashes = (window.__hypnoFlashes || 0) + 1;
@@ -56,7 +56,7 @@ export const hypnagogic = {
     const shakeAge = now - Math.max(s.lastFlash, s.lurchAt || 0);
     const style = ctx.canvas.style;
     if (!hypno.sleep && shakeAge < SHAKE_MS) {
-      const a = (1 - shakeAge / SHAKE_MS) ** 2;
+      const a = (1 - shakeAge / SHAKE_MS) ** 2 * (s.blast?.strong && s.lastFlash >= (s.lurchAt || 0) ? 1.6 : 1);
       style.transform = `translate(${rand(-1, 1) * 38 * a}px, ${rand(-1, 1) * 30 * a}px) rotate(${rand(-1, 1) * 1.6 * a}deg) scale(1.08)`;
       window.__hypnoShake = a;
     } else if (style.transform !== "scale(1.08)") {
