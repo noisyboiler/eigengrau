@@ -57,11 +57,24 @@ const hitLayer = (ctx, dest, buf, t, { type, freq, q, peak, decay }) => {
   s.stop(t + decay + 0.05);
 };
 
-// deep wheel-on-rail hit, softened by distance: low thunk, deep body, faint tick so laptop speakers still hear it
+const ping = (ctx, dest, t, freq, peak, decay) => {
+  const o = ctx.createOscillator();
+  o.frequency.value = freq;
+  const g = ctx.createGain();
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(peak, t + 0.003);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + decay);
+  o.connect(g).connect(dest);
+  o.start(t);
+  o.stop(t + decay + 0.05);
+};
+
+// steel wheel over a rail joint: dull low thump plus a short inharmonic metal ring (no hollow woody knock, which reads as hooves)
+const RING = [910, 1370, 1840];
 const clack = (ctx, dest, buf, t, peak) => {
-  hitLayer(ctx, dest, buf, t, { type: "lowpass", freq: 150, q: 0.7, peak: peak * 0.8, decay: 0.18 });
-  hitLayer(ctx, dest, buf, t, { type: "bandpass", freq: 600 + Math.random() * 200, q: 1.4, peak, decay: 0.09 });
-  hitLayer(ctx, dest, buf, t, { type: "bandpass", freq: 1300, q: 2, peak: peak * 0.2, decay: 0.05 });
+  hitLayer(ctx, dest, buf, t, { type: "lowpass", freq: 130, q: 0.7, peak: peak * 0.7, decay: 0.07 });
+  hitLayer(ctx, dest, buf, t, { type: "highpass", freq: 1500, q: 0.7, peak: peak * 0.06, decay: 0.025 });
+  RING.forEach((f, i) => ping(ctx, dest, t, f * (1 + (Math.random() - 0.5) * 0.01), peak * (0.05 - i * 0.012), 0.14 - i * 0.03));
 };
 
 // visitor's train volume (0-1.5), separate from the music
@@ -76,13 +89,15 @@ export const setTrainVolume = (v) => {
   if (n) n.gain.setTargetAtTime(v, n.context.currentTime, 0.1);
 };
 
+const BASE = 0.38;
+
 export const useTrainTrack = (on) => {
   useEffect(() => {
     if (!on) return;
     const { ctx, post } = getAudio();
     const bus = ctx.createGain();
     bus.gain.setValueAtTime(0, ctx.currentTime);
-    bus.gain.linearRampToValueAtTime(0.6, ctx.currentTime + 4);
+    bus.gain.linearRampToValueAtTime(BASE, ctx.currentTime + 4);
     // far away: highs dulled by distance, a wide night-air reverb, and a slow approach/recede swell
     const air = ctx.createBiquadFilter();
     air.type = "lowpass";
@@ -155,6 +170,14 @@ export const useTrainTrack = (on) => {
     depth.gain.value = 0.15;
     const hDepth = ctx.createGain();
     hDepth.gain.value = 0.03;
+    // steady steel-wheel roll on the rails, a train's continuous roar rather than separate footfalls
+    const roll = ctx.createBiquadFilter();
+    roll.type = "bandpass";
+    roll.frequency.value = 700;
+    roll.Q.value = 0.8;
+    const rlg = ctx.createGain();
+    rlg.gain.value = 0.05;
+    rumble.connect(roll).connect(rlg).connect(bus);
     swell.connect(depth).connect(rg.gain);
     swell.connect(hDepth).connect(hg.gain);
     swell.start();
@@ -178,9 +201,9 @@ export const useTrainTrack = (on) => {
           param.linearRampToValueAtTime(peak, t + PASS * 0.55);
           param.linearRampToValueAtTime(base, t + PASS);
         };
-        ramp(bus.gain, 0.6, 0.6 + 0.45 / Math.max(1, trainLevel.v));
+        ramp(bus.gain, BASE, BASE + 0.3 / Math.max(1, trainLevel.v));
         ramp(air.frequency, 1800, 3600);
-        ramp(wet.gain, 7, 3.5);
+        ramp(wet.gain, 7, 5);
         window.__trainPasses = (window.__trainPasses || 0) + 1;
         window.__trainPassAt = Date.now();
         // crosses in front: drifts from one ear, through the middle at its closest, to the other
@@ -196,15 +219,16 @@ export const useTrainTrack = (on) => {
       passTimer = setTimeout(pass, (120000 + Math.random() * 120000) / (window.__passSpeed || 1));
     };
     passTimer = setTimeout(pass, (60000 + Math.random() * 30000) / (window.__passSpeed || 1));
-    const PERIOD = 1.7;
+    // clickety-clack: two bogies cross each joint (da-da ... da-da), then a car length of rolling, evenly timed
+    const PERIOD = 2.1;
     let next = ctx.currentTime + 0.3;
     const id = setInterval(() => {
       while (next < ctx.currentTime + 0.6) {
-        clack(ctx, hits, hit, next, 1.15);
-        clack(ctx, hits, hit, next + 0.16, 0.95);
-        clack(ctx, hits, hit, next + PERIOD * 0.5, 0.85);
-        clack(ctx, hits, hit, next + PERIOD * 0.5 + 0.16, 0.7);
-        next += PERIOD + (Math.random() - 0.5) * 0.06;
+        clack(ctx, hits, hit, next, 1);
+        clack(ctx, hits, hit, next + 0.085, 0.9);
+        clack(ctx, hits, hit, next + 0.36, 1);
+        clack(ctx, hits, hit, next + 0.445, 0.9);
+        next += PERIOD;
         window.__trainClacks = (window.__trainClacks || 0) + 1;
       }
     }, 200);

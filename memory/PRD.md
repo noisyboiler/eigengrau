@@ -605,3 +605,7 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 ## Round 140 (Nov 2026) - DONE
 - Close passes now pan across the stereo field (one ear -> centre at closest -> other ear, random side) via StereoPanner after train volume.
 - PassGlow (Now Sleep only): faint warm radial glow from the bottom, 40s ease-in-out in time with each pass, no flashing, pauses on wake/Esc. Tested iteration_129 (100%).
+
+## Round 141 (Nov 2026) - DONE
+- Train rebuilt to not sound like hooves: removed hollow 600-800Hz woody knock; clack = low thump + faint tick + metal ring pings (910/1370/1840Hz); even clickety-clack (0, .085, .36, .445s every 2.1s, no jitter); steady 700Hz wheel roll.
+- Quieter: base bus 0.6 -> 0.38 (~-25 dB RMS vs -20 before); pass peak BASE+0.3/max(1,vol), wet dip 7->5 so passes still feel closer. Tested iteration_130 (100%).

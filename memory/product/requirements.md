@@ -861,3 +861,7 @@ User chose (Round 139): the train passes close "Often, every few minutes".
 User: "Train Direction: Make each close pass drift from one ear to the other, as if crossing in front of you
 Passing Glow: Give Now Sleep's sky a faint warm glow that rises and fades with each pass"
 (Now Sleep only. The glow rises and fades smoothly, in time with each close pass, with no flashing. The breathing stars carry on underneath. The train volume slider, MUTE, M, wake up and Esc work as before.)
+
+## Round 141
+User: "the train sound effect sounds like a horse. can you try and regenerate to sound like a train and make it quieter?"
+(The Now Sleep train currently sounds like a horse, most likely because the clacks in pairs sound like hooves. Rebuild the train sound so it clearly sounds like a train on the tracks, not a horse, and make it quieter overall. Keep what the user chose before: deep, "Far away, rumbling in the distance", passing close every few minutes, crossing between the ears, with the warm glow, the distant horn and the train volume slider. Still made by the site, only in Now Sleep, audible on laptop speakers, and silenced by MUTE, M, wake up and Esc.)
