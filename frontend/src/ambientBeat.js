@@ -20,6 +20,10 @@ const VARIATIONS = [
   { name: "abyss", bar: 8, drone: [20.6, 30.87, 41.2], padCut: 340, wind: 0.085,
     chords: [[82.41, 123.47, 164.81, 196], [73.42, 110, 146.83, 174.61], [65.41, 98, 130.81, 164.81], [61.74, 92.5, 123.47, 146.83]],
     glide: [246.94, 220, 293.66, 196] },
+  // Round 175: the deepest hours; reached last, then the apollo turns stay here
+  { name: "nadir", bar: 9, drone: [18.35, 27.5, 36.71], padCut: 280, wind: 0.09,
+    chords: [[73.42, 87.31, 110, 130.81], [65.41, 77.78, 98, 116.54], [61.74, 73.42, 92.5, 110], [55, 65.41, 82.41, 98]],
+    glide: [196, 174.61, 220, 164.81] },
 ];
 // Round 173: two more soundtracks; the music rotates apollo -> lullaby -> machinery -> apollo (one step darker) ...
 const music = (ctx, dest, t, f, len, peak) => {
@@ -278,7 +282,7 @@ const start = () => {
     window.__ambientTrack = ROTATION[ti];
     window.__ambientVariation = pick().name;
   };
-  // every few minutes blend into the next soundtrack; each return to apollo is one step darker (until abyss)
+  // every few minutes blend into the next soundtrack; each return to apollo is one step darker (until nadir)
   const advance = () => {
     if (ctx.state !== "running") return;
     const old = cur;

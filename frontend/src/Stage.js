@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowUpRight, BellOff, Moon, Volume2, VolumeX, Zap } from "lucide-react";
+import { BellOff, Moon, Volume2, VolumeX, Zap } from "lucide-react";
 import { ColourBloom } from "@/ColourBloom";
 import { About, AboutCorner, AboutText } from "@/About";
 import { SafetyStop, useSafetyStop } from "@/SafetyStop";
@@ -12,7 +12,6 @@ import { CookieNote } from "@/CookieNote";
 import { DroneShade } from "@/DroneShade";
 import { VisitorCount } from "@/VisitorCount";
 import { humFlags } from "@/humSurprise";
-import { ACID_RAID_URL } from "@/config";
 import { useTinnitus } from "@/tinnitus";
 import { hypno, useExplodingHead, useHypnagogia } from "@/hypnoSounds";
 import { usePruritus } from "@/pruritusSounds";
@@ -21,7 +20,7 @@ import { useRbdThud } from "@/rbdSounds";
 import { useEyelidChoir } from "@/eyelidChoir";
 import { useSleepModeCountdown } from "@/SleepModeCountdown";
 import { AudioToggle } from "@/AudioToggle";
-import { SecretLink, useSecret } from "@/SecretLink";
+import { useSecret } from "@/SecretLink";
 import { EFFECTS, ACID_MODES } from "@/effects";
 import { useCanvasEffect } from "@/useCanvasEffect";
 import { pointer, rave } from "@/vessels";
@@ -285,7 +284,6 @@ export const Stage = () => {
       <div className="grain" />
       <div key={effect.id} className="effect-flash" data-testid="effect-flash" data-effect={effect.id} />
       {secret.raving && <div key={`rave-${secret.hits}`} className="rave-layer" data-testid="rave-overlay"><div className="rave-flash" data-testid="rave-flash" /></div>}
-      {secret.open && <SecretLink onClose={secret.close} />}
       {memory.recording && (
         <div className="memory-indicator" data-testid="memory-indicator"><span className="rec-dot" /> {memory.left}</div>
       )}
@@ -297,12 +295,6 @@ export const Stage = () => {
       {dawn > 0 && !sleep && <DawnGlow key={`dawn-${dawn}`} onDone={endDawn} />}
       {(sleep || effect.id === "milkyway") && <SleepPanel sleep={sleep} live={nowSleep} mins={sleepMins} setMins={setSleepMins} leftMs={nowSleep ? sleepMode.left : sleepLeft} onToggle={() => setSleepOn((s) => !s)} />}
       <CookieNote />
-
-      {effect.id === "afx" && (
-        <a className="afx-link" href={ACID_RAID_URL} target="_blank" rel="noopener noreferrer" data-testid="afx-acid-raid-link">
-          acid raid <ArrowUpRight size={14} />
-        </a>
-      )}
 
       <AboutCorner />
       <AboutText />
@@ -331,21 +323,13 @@ export const Stage = () => {
             <About />
             {acidUnlocked && (
               <AudioToggle on={acidOn} testId="acid-sounds-button" ariaLabel="Random acid sounds" icon={<Zap size={14} />} label="303"
-                onClick={() => { if (!acidOn) window.open(ACID_RAID_URL, "_blank", "noopener,noreferrer"); setAcidOn(!acidOn); }} />
-            )}
-          </div>
-          <div className="footer-links">
-            {acidUnlocked && (
-              <a className="help-link" href={ACID_RAID_URL} target="_blank" rel="noopener noreferrer" data-testid="acid-raid-link">
-                acid raid <ArrowUpRight size={12} />
-              </a>
+                onClick={() => setAcidOn(!acidOn)} />
             )}
           </div>
         </div>
       </footer>
       {welcome && <div className="welcome-fade" data-testid="welcome-fade" aria-hidden="true" onAnimationEnd={() => setWelcome(false)} />}
       <SafetyStop stopped={safety.stopped} onToggle={safety.toggle} checked={safety.checked} />
-      {acidUnlocked && <a className="acid-strip" href={ACID_RAID_URL} target="_blank" rel="noopener noreferrer" aria-label="acid raid" data-testid="acid-strip-link" />}
     </main>
   );
 };

@@ -1,7 +1,5 @@
 import { useEffect, useState } from "react";
 
-export const SECRET_URL = "https://acidtechnoradio.dance";
-
 export const useSecret = () => {
   const [open, setOpen] = useState(false);
   const [raving, setRaving] = useState(false);
@@ -17,11 +15,3 @@ export const useSecret = () => {
 
   return { open, raving, hits, reveal, close: () => setOpen(false), calm: () => { setOpen(false); setRaving(false); } };
 };
-
-export const SecretLink = ({ onClose }) => (
-  <a className="secret-link" href={SECRET_URL} target="_blank" rel="noopener noreferrer" onClick={onClose} data-testid="secret-link">
-    <span className="secret-kicker">you found it</span>
-    <span className="secret-title">acid techno radio</span>
-    <span className="secret-url">acidtechnoradio.dance ↗</span>
-  </a>
-);

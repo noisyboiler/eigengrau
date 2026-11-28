@@ -1036,3 +1036,9 @@ User (also Round 172): "move the "if you want to wake up" button to the bottom o
 User: "replace button copy "about" to "about eigengrau"
 move the "full screen" button underneath the "if you want to wake up" button"
 (Both about buttons, top left and bottom row, now read exactly "about eigengrau". The "full screen" button moves out of the top-left corner to sit just below the START / "if you want to wake up, click here" button under the modes list, with the NHS link placed so nothing overlaps. The top-left corner then has only "about eigengrau". Everything still works the same and fits on desktop and phone.)
+
+## Round 175
+User: "Deeper Apollo: Add a fourth, even darker Apollo version for the deepest hours of the night"
+(Add one more Apollo version, darker and deeper than Abyss, which the music reaches last and then stays in. The lullaby and machinery soundtracks and the blending every 4½ minutes stay as they are.)
+User: "remove all links and references to the acid site"
+(Remove every link to and mention of https://acidtechnoradio.dance, including the "acid techno radio" card, the invisible full-width yellow link at the bottom and any secret link. Assumed: the hidden AFX and Mayday modes, the 303 and typing "acid" stay, since they are part of this site, unless the user says otherwise.)
