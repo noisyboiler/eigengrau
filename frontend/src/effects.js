@@ -7,6 +7,7 @@ import { hypnagogic } from "@/hypnagogic";
 import { eyelid } from "@/eyelid";
 import { exploding } from "@/explodingHead";
 import { pruritus } from "@/pruritus";
+import { rbdEvents } from "@/rbdSounds";
 import { parasomnia } from "@/parasomnia";
 import { phosphenes } from "@/phosphenes";
 
@@ -95,6 +96,7 @@ const rbd = {
       s.power = rand(0.7, 1);
       s.nextJolt = now + rand(3500, 11000);
       window.__rbdJolts = (window.__rbdJolts || 0) + 1;
+      rbdEvents.onJolt?.(s.power);
     }
     const age = now - s.joltAt;
     const style = ctx.canvas.parentElement.style;

@@ -1,0 +1,24 @@
+{
+  "summary": "Round 138 retest (frontend audio only, 1440x900, Playwright with train_init_r139.js + r141_horn_live.js, apnoea_init_r137.js + r138_probe.js, and an offline thud render in r141_offline.js). Everything passes. HORN at its default (no __hornPeak, so 0.7), __hornSpeed=8, __sleepModeScale=1, 75s, 5 horns at 3.9/18.8/32.6/51.0/60.8s: >300 Hz peak median during horns -16.3 dBFS (p90 -13.9). The clack p90 between horns is -15.1 and the bed median is -19.0, so the horn sits a bit under the clacks. Each horn's median was -15.5 to -17.4. 300-480 Hz band: -39.5 during horns vs -47.0 for the bed (+7.5 dB). >300 Hz RMS -27.0 vs -30.2 (+3.2 dB), so it is still audible over the bed. Master (limiter output) peak: -3.1 dBFS on horn frames vs -3.7 dBFS on bed frames. The limiter's largest gain reduction during horns was -0.0001 dB (-0.004 dB over the whole run), so it no longer ducks the train. The -3.1 peak comes from the bed plus hum (on by default); the horn adds at most about 0.6 dB to it. RBD THUD offline in isolation (bus 0.7 then limiter -3/0/20/2ms/150ms, 3 trials each, power 0.7/0.8/0.9/1.0): >300 Hz max 43ms RMS -26.3 to -24.6 dB at 0.7-0.8 and -24.0 to -21.1 dB at 0.9-1.0. That is 4-9 dB louder than the -30 target. >300 Hz 200ms mean -32.8 to -27.7 dB. Full peak -13.3 to -9.0 dBFS, so well under -3. RBD live over 30s: thuds 4 = jolts 4 (5/5 including the jolt at Esc), master peak -9.6 dBFS. REGRESSION: apnoea at speed 1: snores at 1.5/5.8/9.8/14.6/18.5s (about 4.2s apart). The silence phase was 651 frames, all at -120 dB. Gasp at 35.6s (-22.9 dB), then snoring again at 39.9s. Snoring phase max RMS -37 dB, master peak -12 dBFS, the same as before. MUTE in Apnoea and in Now Sleep takes post-mute to -120. Unmute brings back about -15 dB in Now Sleep. Esc mid-jolt: the transform was translate(70.8px,-41.0px) rotate(1.13deg), went to '' at once and stayed '' for 5s, and jolts/thuds froze at 5/5. Esc in Now Sleep: ctx suspended, currentTime and the horn/clack counters froze for 10s (horns 2->2). START after that goes to Eigengrau with __trainOn false. Gating: no snores in RBD or Phosphenes, no thuds in Phosphenes (5->5 over 10s), no horns outside Now Sleep (0). Console: only the expected 401 on /api/auth/me (logged out), no page errors.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": ["/app/tests/r141_offline.js", "/app/tests/r141_horn_live.js", "/app/tests/r141_horn_live.json", "/app/tests/train_init_r139.js", "/app/tests/r138_probe.js", "/app/tests/apnoea_init_r137.js"],
+  "action_items": [
+    "None required. Keep the horn peak at 0.7: it meets every horn target. 0.5 would give about -19 peak median and about +4.6 dB band, which is just under the +5 target. Do not go lower than 0.6.",
+    "Optional: the thud's >300 Hz now reaches -26 to -21 dB, 4-9 dB louder than the -30 target, while the full peak is still -9 dBFS or lower. To land closer to -30, set the 320 Hz peak to about 1.1 x power and the 900 Hz peak to about 0.55 x power (about -5 dB). Leaving it as it is also meets 'about -30 or louder'."
+  ],
+  "critical_code_review_comments": [
+    "trainTrack.js: horn() is gated on ctx.state === 'running' && !audioStop.on, and the hornLoop timer is cleared on cleanup. Both are correct.",
+    "rbdSounds.js: the thud layers match the brief (320 Hz 2.0 x power, 900 Hz 1.0 x power). The 1000 ms bus disconnect after unmount covers the 0.35 s decay."
+  ],
+  "updated_files": ["/app/tests/r141_offline.js", "/app/tests/r141_horn_live.js", "/app/tests/r141_offline_run.py"],
+  "success_rate": {"backend": "N/A", "frontend": "100%"},
+  "seed_data_creation": "none",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "To start, click safety-stop-button (START). The modes are mode-list-item-<id>: apnoea, rbd, phosphenes, milkyway (Now Sleep). Esc calls ctx.suspend(), so analysers hold stale data afterwards: check __actx.state and currentTime, not post RMS. Horn live: load train_init_r139.js, then r141_horn_live.js (sets scale 1 and hornSpeed 8, logs __hornTimes), then call __startSampling(); __bandStart(), wait 75s and call __bandAnalyse(). Offline thud: add_script_tag r141_offline.js, then __thudOffline(powers, u320, u900). Playwright is not installed for local python; use the browser_automation tool. Hum is on by default and adds to the master peak (about -3.7 dBFS bed)."
+}

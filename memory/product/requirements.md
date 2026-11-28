@@ -843,3 +843,10 @@ User: "create a "Sleep Apnoea" with eigengrau background and random sound effect
 User (also Round 137): "create an RBD sleepless mode with eigengrau background where the screen does massive, huge jolts randomly"
 (A new "RBD" sleepless mode, for REM sleep behaviour disorder, in the left list above Now Sleep. Background is the same as Eigengrau. At random moments the whole screen does massive, huge jolts. Lesson from the earlier shake bug: the jolts must be clearly visible on this background, so check them with a real moving view, not just code. The shake plays whatever the visitor's Reduce motion setting. It's an illness mode, so it gets the closest real NHS page as its link. It joins the cycle in list order. Keep the limit of no more than 3 flashes per second if any light changes. STOP/wake up, Esc, MUTE and SLEEP work as normal.)
 (Default until the user says otherwise, Round 137: Sleep Apnoea is a quiet room with no music, so the gasps break the silence. RBD keeps the ambient music as normal.)
+
+## Round 138
+User: "Apnoea Snoring: Add faint snoring breaths that stop just before each gasp, so the silence feels tense
+Jolt Thud: Add a deep body-thump sound to each RBD jolt, like a limb hitting the bed
+Straight Stop: Make RBD snap back level when wake up or Esc is pressed mid-jolt
+Distant Horn: Add a rare, faint train horn far off in Now Sleep's night"
+(All sounds are made by the site, with no copied recordings, and stay inside the volume limit. The thud must be audible on laptop speakers, not only deep bass, as learned with the train. Snoring, thud and horn stay in their own modes. MUTE, M, wake up and Esc silence them all. Sleep Apnoea still has no music.)

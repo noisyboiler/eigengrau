@@ -49,6 +49,19 @@ const gasp = (ctx, dest, buf) => {
   setTimeout(() => snort.disconnect(), 5000);
 };
 
+// one faint snore: rattling throat inhale, then a softer breath out
+const snore = (ctx, dest, buf, t) => {
+  const rattle = ctx.createGain();
+  rattle.connect(dest);
+  const rate = rand(28, 40);
+  const curve = Float32Array.from({ length: 128 }, (_, i) => 0.35 + 0.65 * Math.abs(Math.sin((i / 127) * 1.3 * rate * Math.PI)));
+  rattle.gain.setValueCurveAtTime(curve, t, 1.3);
+  layer(ctx, rattle, buf, t, { type: "lowpass", from: 260, to: 380, q: 3, env: [[0.4, 0.16], [1.0, 0.14], [1.3, 0]] });
+  layer(ctx, rattle, buf, t, { type: "bandpass", from: 600, to: 850, q: 2, env: [[0.4, 0.06], [1.0, 0.05], [1.3, 0]] });
+  layer(ctx, dest, buf, t + 1.5, { type: "bandpass", from: 900, to: 500, q: 0.8, env: [[0.3, 0.05], [1.0, 0.03], [1.5, 0]] });
+  setTimeout(() => rattle.disconnect(), 6000);
+};
+
 export const useApnoea = (on) => {
   useEffect(() => {
     if (!on) return;
@@ -58,14 +71,28 @@ export const useApnoea = (on) => {
     bus.gain.value = 0.7;
     bus.connect(out);
     let timer;
-    const loop = () => {
-      if (!audioStop.on && ctx.state === "running") {
-        gasp(ctx, bus, buf);
-        window.__apnoeaGasps = (window.__apnoeaGasps || 0) + 1;
-      }
-      timer = setTimeout(loop, rand(8000, 22000) / (window.__apnoeaSpeed || 1));
+    const sp = () => window.__apnoeaSpeed || 1;
+    const live = () => !audioStop.on && ctx.state === "running";
+    // a few snores, then breathing stops (tense silence), then the gasp
+    const cycle = () => {
+      let n = 3 + Math.floor(Math.random() * 4);
+      const breathe = () => {
+        if (n-- > 0) {
+          if (live()) { snore(ctx, bus, buf, ctx.currentTime + 0.05); window.__apnoeaSnores = (window.__apnoeaSnores || 0) + 1; }
+          timer = setTimeout(breathe, rand(3800, 4800) / sp());
+          return;
+        }
+        window.__apnoeaPhase = "silence";
+        timer = setTimeout(() => {
+          if (live()) { gasp(ctx, bus, buf); window.__apnoeaGasps = (window.__apnoeaGasps || 0) + 1; }
+          window.__apnoeaPhase = "gasp";
+          timer = setTimeout(cycle, rand(4000, 7000) / sp());
+        }, rand(6000, 14000) / sp());
+      };
+      window.__apnoeaPhase = "snoring";
+      breathe();
     };
-    timer = setTimeout(loop, rand(3000, 6000) / (window.__apnoeaSpeed || 1));
+    timer = setTimeout(cycle, 1500 / sp());
     return () => { clearTimeout(timer); setTimeout(() => bus.disconnect(), 5000); };
   }, [on]);
 };

@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { getAudio } from "@/audio";
+import { getAudio, audioStop } from "@/audio";
 
 const noise = (ctx, secs) => {
   const b = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * secs), ctx.sampleRate);
@@ -14,6 +14,31 @@ const white = (ctx, secs) => {
   const d = b.getChannelData(0);
   for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
   return b;
+};
+
+// faint distant train horn: noise through narrow resonances on a minor chord, two long blasts
+const HORN = [311, 370, 466];
+const horn = (ctx, dest, buf) => {
+  const t0 = ctx.currentTime + 0.1;
+  [[0, 1.6], [2.1, 2.4]].forEach(([at, len]) => HORN.forEach((f) => {
+    const s = ctx.createBufferSource();
+    s.buffer = buf;
+    s.loop = true;
+    const bp = ctx.createBiquadFilter();
+    bp.type = "bandpass";
+    bp.frequency.value = f * (1 + (Math.random() - 0.5) * 0.004);
+    bp.Q.value = 40;
+    const g = ctx.createGain();
+    const t = t0 + at;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(window.__hornPeak || 0.7, t + 0.35);
+    g.gain.setValueAtTime(window.__hornPeak || 0.7, t + len - 0.5);
+    g.gain.linearRampToValueAtTime(0.0001, t + len);
+    s.connect(bp).connect(g).connect(dest);
+    s.start(t, Math.random());
+    s.stop(t + len + 0.1);
+  }));
+  window.__trainHorns = (window.__trainHorns || 0) + 1;
 };
 
 const hitLayer = (ctx, dest, buf, t, { type, freq, q, peak, decay }) => {
@@ -117,6 +142,12 @@ export const useTrainTrack = (on) => {
     swell.connect(hDepth).connect(hg.gain);
     swell.start();
     rumble.start();
+    let hornTimer;
+    const hornLoop = () => {
+      if (ctx.state === "running" && !audioStop.on) horn(ctx, hits, hit);
+      hornTimer = setTimeout(hornLoop, (60000 + Math.random() * 120000) / (window.__hornSpeed || 1));
+    };
+    hornTimer = setTimeout(hornLoop, (25000 + Math.random() * 20000) / (window.__hornSpeed || 1));
     const PERIOD = 1.7;
     let next = ctx.currentTime + 0.3;
     const id = setInterval(() => {
@@ -132,6 +163,7 @@ export const useTrainTrack = (on) => {
     window.__trainOn = true;
     return () => {
       clearInterval(id);
+      clearTimeout(hornTimer);
       clearInterval(mid);
       window.__trainOn = false;
       bus.gain.cancelScheduledValues(ctx.currentTime);

@@ -590,3 +590,10 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 - New "Sleep Apnoea" mode (id apnoea): Eigengrau background in a silent room (ambient off). Every 8-22s, a site-made gasp from filtered noise only: a fluttering throat snort, a sharp rushing inhale (900 Hz to 2.6 kHz) and a shaky exhale (apnoeaSounds.js). Inhale about -23 dB RMS, peak -10 dBFS. NHS sleep apnoea link.
 - New "RBD" mode (id rbd): Eigengrau background with ambient music. Every 3.5-11s the whole .stage jolts massively (up to about 95px/75px/3.5deg, 900ms decay), visible with Reduce motion on too. NHS link: night terrors and nightmares (closest).
 - Both sit after Phosphenes and join the cycle in order. Tested iteration_125 (100%). Afterwards the jolt power was capped at 0.7-1.0 and the snort's oscillator flutter replaced with a gain curve, so the sound is pure noise.
+
+## Round 138 (Nov 2026) - DONE
+- Apnoea snoring: 3-6 faint rattling snores about 4.3s apart (about -37 dB RMS, with laptop-audible 600-850 Hz content), then a tense 6-14s total silence, then the gasp, repeating. Still no music.
+- RBD thud (rbdSounds.js): every jolt plays a site-made limb-on-bed thud: a 110 Hz thump, a 320 Hz mattress body and a 900 Hz frame knock, about -25 dB above 300 Hz (laptop-audible), peak -9 dBFS.
+- Straight stop: wake up/Esc in RBD resets the .stage transform at once.
+- Distant horn (trainTrack.js): every 1-3 min in Now Sleep, two long faint blasts of a 311/370/466 Hz minor chord made from noise through narrow resonances, sent through the train's night reverb, just under the clack level (peak 0.7).
+- All gated to their own mode and silenced by MUTE/M/Esc. Tested iterations 126-127 (100% after horn/thud level fixes).

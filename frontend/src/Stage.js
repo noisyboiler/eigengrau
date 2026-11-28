@@ -17,6 +17,7 @@ import { useTinnitus } from "@/tinnitus";
 import { hypno, useExplodingHead, useHypnagogia } from "@/hypnoSounds";
 import { usePruritus } from "@/pruritusSounds";
 import { useApnoea } from "@/apnoeaSounds";
+import { useRbdThud } from "@/rbdSounds";
 import { useTrainTrack } from "@/trainTrack";
 import { useSleepModeCountdown } from "@/SleepModeCountdown";
 import { AudioToggle } from "@/AudioToggle";
@@ -113,6 +114,14 @@ export const Stage = () => {
   useExplodingHead(effect.id === "exploding" && !sleep);
   usePruritus(effect.id === "pruritus" && !sleep);
   useApnoea(effect.id === "apnoea" && !sleep);
+  useRbdThud(effect.id === "rbd" && !sleep);
+  useEffect(() => {
+    // RBD snaps back level when stopped mid-jolt
+    if (safety.stopped && effect.id === "rbd") {
+      const st = document.querySelector(".stage");
+      if (st) st.style.transform = "";
+    }
+  }, [safety.stopped, effect.id]);
   useTrainTrack(effect.id === "milkyway");
   const memory = useMemory(canvasRef, fishRef);
   const auth = useAuth();
