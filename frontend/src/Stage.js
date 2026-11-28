@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowUpRight, Moon, Volume2, VolumeX, Zap } from "lucide-react";
+import { ArrowUpRight, BellOff, Moon, Volume2, VolumeX, Zap } from "lucide-react";
 import { ColourBloom } from "@/ColourBloom";
 import { SafetyStop, useSafetyStop } from "@/SafetyStop";
 import { ModeList, NowSleepLink } from "@/ModeList";
@@ -25,7 +25,7 @@ import { EFFECTS, ACID_MODES } from "@/effects";
 import { useCanvasEffect } from "@/useCanvasEffect";
 import { pointer, rave } from "@/vessels";
 import { useHum } from "@/useHum";
-import { getAudio } from "@/audio";
+import { getAudio, setMuted } from "@/audio";
 import { useAcidSounds } from "@/useAcidSounds";
 import { useMayday } from "@/mayday";
 import { setAmbientLevel, useAmbientBeat } from "@/ambientBeat";
@@ -80,6 +80,8 @@ export const Stage = () => {
     if (wasStopped.current && !safety.stopped) setIndex(0);
     wasStopped.current = safety.stopped;
   }, [safety.stopped]);
+  const [muted, setMutedState] = useState(false);
+  useEffect(() => { setMuted(muted); }, [muted]);
   const [nsClicks, setNsClicks] = useState(0);
   useEffect(() => { setAmbientLevel(1 - 0.08 * nsClicks); }, [nsClicks]);
   const rotate = useRotate({ index, setIndex, acid: acidUnlocked, stopped: safety.stopped, sleep });
@@ -231,6 +233,8 @@ export const Stage = () => {
               ariaLabel="Sleep: no acid or loud surprises, fade to black" icon={<Moon size={14} />} label="sleep" />
             <AudioToggle on={hum} onClick={() => setHum((h) => !h)} testId="hum-button" ariaLabel="Hum forever"
               icon={hum ? <Volume2 size={14} /> : <VolumeX size={14} />} label="hum" />
+            <AudioToggle on={muted} onClick={() => setMutedState((m) => !m)} testId="mute-button" ariaLabel="Mute all site sound"
+              icon={<BellOff size={14} />} label="mute" />
             {acidUnlocked && (
               <AudioToggle on={acidOn} testId="acid-sounds-button" ariaLabel="Random acid sounds" icon={<Zap size={14} />} label="303"
                 onClick={() => { if (!acidOn) window.open(ACID_RAID_URL, "_blank", "noopener,noreferrer"); setAcidOn(!acidOn); }} />

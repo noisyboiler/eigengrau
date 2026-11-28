@@ -555,3 +555,7 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 
 ## Round 128 (Nov 2026) - DONE
 - In full screen only (.stage.is-full), when idle (3s with no mouse move, tap or key) every control fades out: mode list, full screen link, wake up/START button, Now Sleep, bottom row, cookie note and the Now Sleep countdown. The cursor is hidden too. Any mouse move, tap or key brings them back. Outside full screen the mode list is still always visible. Esc still works while hidden.
+
+## Round 129 (Nov 2026) - DONE
+- MUTE button (mute-button) in the bottom-right row after SLEEP and HUM. It sets a final gain node after the master limiter (audio.js setMuted) to 0, so all site sound (music, hum, booms, train) is silenced while the visuals keep running. Pressing it again restores sound. It is separate from wake up.
+- Round 129 input: mute is never remembered. Every visit or reload starts with sound on (in-memory state only, default false).

@@ -11,13 +11,14 @@ export const getAudio = () => {
     limiter.ratio.value = 20;
     limiter.attack.value = 0.002;
     limiter.release.value = 0.15;
-    out.connect(limiter).connect(ctx.destination);
+    const mute = ctx.createGain();
+    out.connect(limiter).connect(mute).connect(ctx.destination);
     const rec = ctx.createMediaStreamDestination ? ctx.createMediaStreamDestination() : null;
     if (rec) out.connect(rec);
     const keepAlive = () => !audioStop.on && ctx.state === "suspended" && ctx.resume().catch(() => {});
     ctx.addEventListener("statechange", keepAlive);
     document.addEventListener("visibilitychange", keepAlive);
-    shared = { ctx, out, rec, post: limiter };
+    shared = { ctx, out, rec, post: limiter, mute };
   }
   if (!audioStop.on && shared.ctx.state === "suspended") shared.ctx.resume().catch(() => {});
   return shared;
@@ -63,3 +64,10 @@ export const maybeEcho = (ctx, dest) => {
   return input;
 };
 
+
+// silence all site sound at the very end of the chain; visuals keep running
+export const setMuted = (on) => {
+  const { ctx, mute } = getAudio();
+  mute.gain.setTargetAtTime(on ? 0 : 1, ctx.currentTime, 0.05);
+  window.__muted = on;
+};

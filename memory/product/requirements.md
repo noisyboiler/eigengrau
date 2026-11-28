@@ -796,3 +796,8 @@ User: "replace "sleepless patience" with "I still have sleepless patience""
 ## Round 128
 User: "when in full screen mode, hide all nav controls unless mouse moves"
 (Only while the site is in full screen: every control fades out, including the "sleepless modes" list, "full screen", the wake up button, Now Sleep and the bottom row. They all come back as soon as the mouse moves, or the screen is tapped on a phone, then fade out again when it goes still. Outside full screen, the Round 111 rule stays: the mode list is always visible. Esc keeps working while controls are hidden.)
+
+## Round 129
+User: "add mute button besides hum and sleep"
+(A new MUTE button in the bottom-right row next to HUM and SLEEP. It silences all site sound, music included, while the visuals keep running. Pressing it again brings the sound back. It's separate from the wake up button, which still stops everything.)
+User chose (Round 129): "No, start with sound each time" (mute is not remembered; every visit or reload starts unmuted).
