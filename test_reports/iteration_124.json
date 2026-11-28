@@ -1,0 +1,14 @@
+{
+  "summary": "Round 140 retest of the Now Sleep 'distant train' with wet.gain 7 and bus 0.6, frontend only, at 1440x900. The code matches the review request (IR 1.5s pow 2.5, far LP 1000, hum 0.08/0.03, depth 0.15). I updated the test hooks to the new defaults: train_offline_r139.js now uses wet 7 / bus 0.6, and the dry-clack tap in train_init_r139.js now uses x0.6. I ran 72s live and three 90s offline renders. Every target passed. Tail >300 Hz at 0.3s (total vs dry): +3.1 dB live, and +2.4, +2.5 and +2.4 dB offline. It decays to +0.5 live and +0.4 offline by 0.8s. Centroid: 109.8 Hz live, offline 115.0, 115.1 and 109.7. RMS >300 Hz: -30.1 live, offline -29.95, -30.09 and -30.18. Contrast: +3.76 live, offline +3.52, +3.20 and +3.25. Train peak: -7.26 live (worst), offline -7.81, -7.77 and -8.05; wet-only peak about -16. Master/post peak: -3.96. Full-band swell: 3.27 live, offline 3.1, 3.3 and 3.3. Regression all passed: no train in Eigengrau, Dream or Eyelid; it plays only in Now Sleep. It keeps going after the countdown ends (sleepModeLeft reached 0, trainOn stayed true and clacks kept advancing). The MUTE button and the M key both take post to -120 dB, and unmuting brings it back to about -22 dB. Esc suspends the context and shows the safety screen; pressing resume restarts in Eigengrau as designed. After leaving Now Sleep the train is at -62.6 dB at 2.0s and -120 at 3.0s. No page errors; the only console errors were the expected anonymous 401s from /api/auth/me.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {"ui_bugs": [], "integration_issues": [], "design_issues": []},
+  "test_report_links": ["/app/tests/train_init_r139.js", "/app/tests/train_offline_r139.js", "/app/tests/r140_live.json", "/app/tests/r140_offline.json"],
+  "action_items": [],
+  "critical_code_review_comments": ["No issues. trainTrack.js cleanup ramps both bus and wet to 0 with tau 0.4, then disconnects after 2.5s. That matches the measured silence by 3s."],
+  "updated_files": ["/app/tests/train_offline_r139.js", "/app/tests/train_init_r139.js"],
+  "success_rate": {"backend": "N/A", "frontend": "100%"},
+  "seed_data_creation": "none",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "The hooks /app/tests/train_init_r139.js (dry-clack tap x0.6) and /app/tests/train_offline_r139.js (__offline4 defaults wet 7 / bus 0.6) match the current trainTrack.js. Live reads about 0.5 dB more tail than offline (live +3.1 vs offline about +2.4 at 0.3s). Most of the headroom is in peak (-7.3 worst) and contrast (+3.2 to +3.8). Tail at 0.3s offline is only 0.4 dB above the +2 target, so any cut to wet or rise in bus/rumble could fail it. The /api/auth/me 401s are expected for anonymous users."
+}

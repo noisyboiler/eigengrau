@@ -70,5 +70,44 @@ const dream = {
   },
 };
 
-export const EFFECTS = [eigengrau, dream, afx, paralysis, hypnagogic, eyelid, exploding, pruritus, parasomnia, phosphenes, mayday, milkyway];
+const apnoea = {
+  ...eigengrau,
+  id: "apnoea",
+  name: "Sleep Apnoea",
+  subtitle: "Silence, then a sudden gasp for air after not breathing in your sleep",
+};
+
+// REM sleep behaviour disorder: massive random jolts of the whole stage (the grey is too even to show a canvas-only shake)
+const JOLT_MS = 900;
+const rbd = {
+  ...eigengrau,
+  id: "rbd",
+  name: "RBD",
+  subtitle: "REM sleep behaviour disorder: the body acts out its dreams in huge sudden jolts",
+  init(w, h) {
+    return { ...eigengrau.init(w, h), joltAt: -1e9, nextJolt: performance.now() + rand(2500, 6000), power: 1 };
+  },
+  draw(ctx, w, h, t, s, p, k) {
+    eigengrau.draw(ctx, w, h, t, s, p, k);
+    const now = performance.now();
+    if (now > s.nextJolt) {
+      s.joltAt = now;
+      s.power = rand(0.7, 1);
+      s.nextJolt = now + rand(3500, 11000);
+      window.__rbdJolts = (window.__rbdJolts || 0) + 1;
+    }
+    const age = now - s.joltAt;
+    const style = ctx.canvas.parentElement.style;
+    if (age < JOLT_MS) {
+      const a = (1 - age / JOLT_MS) ** 2 * s.power;
+      style.transform = `translate(${rand(-1, 1) * 95 * a}px, ${rand(-1, 1) * 75 * a}px) rotate(${rand(-1, 1) * 3.5 * a}deg)`;
+      window.__rbdShake = a;
+    } else if (style.transform) {
+      style.transform = "";
+      window.__rbdShake = 0;
+    }
+  },
+};
+
+export const EFFECTS = [eigengrau, dream, afx, paralysis, hypnagogic, eyelid, exploding, pruritus, parasomnia, phosphenes, apnoea, rbd, mayday, milkyway];
 export const ACID_MODES = ["afx", "mayday"];

@@ -581,3 +581,12 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 ## Round 135 (Nov 2026) - DONE
 - Removed the duplicated orange "sound off in" countdown from the top middle of Now Sleep (and its CSS). The SLEEP panel countdown is unchanged.
 - Bug "we cannot hear the train tracks": the train measured -47 dB RMS with nearly all energy below 300 Hz (inaudible on laptop speakers). Fix: rumble lowpass 520 Hz at gain 0.35, a 700 Hz rail hum, and clacks on their own white-noise buffer at 1.1-1.4 kHz with a sharp 2 ms attack and higher peaks. Now about -25 dB RMS, peak about -6.5 dBFS, with clacks about 7 dB above the bed. Plays only in Now Sleep, keeps going after the countdown, and is silenced by MUTE/wake up/Esc. Tested iterations 117-119 (100%); clack peaks trimmed 5% afterwards for headroom.
+
+## Round 136 (Nov 2026) - DONE
+- The Now Sleep train is now much deeper and far away. Rumble lowpass 260 Hz (0.45) plus a sub layer (80 Hz, 0.5) and a 380 Hz rail hum (0.08). Each clack is a low thunk (150 Hz), a deep body (600-800 Hz) and a faint 1.3 kHz tick, with a softer 10 ms attack. Distance comes from a 1800 Hz air lowpass, a slow 40s approach/recede swell (about 3.3 dB), and the clacks only sent to a 1.5s night-air reverb (lowpass 1000 Hz, wet 7). Bus 0.6.
+- Measured (iteration 124): centroid about 110 Hz, about -30 dB RMS above 300 Hz (laptop-audible), clack contrast about +3.5 dB, reverb tail about +2.5-3 dB at 0.3s, train peak -7.3 dBFS, master -4 dBFS. Plays only in Now Sleep, continues after the countdown, silenced by MUTE/M/Esc, and fades to silence within 3s on leaving. Tested iterations 120-124.
+
+## Round 137 (Nov 2026) - DONE
+- New "Sleep Apnoea" mode (id apnoea): Eigengrau background in a silent room (ambient off). Every 8-22s, a site-made gasp from filtered noise only: a fluttering throat snort, a sharp rushing inhale (900 Hz to 2.6 kHz) and a shaky exhale (apnoeaSounds.js). Inhale about -23 dB RMS, peak -10 dBFS. NHS sleep apnoea link.
+- New "RBD" mode (id rbd): Eigengrau background with ambient music. Every 3.5-11s the whole .stage jolts massively (up to about 95px/75px/3.5deg, 900ms decay), visible with Reduce motion on too. NHS link: night terrors and nightmares (closest).
+- Both sit after Phosphenes and join the cycle in order. Tested iteration_125 (100%). Afterwards the jolt power was capped at 0.7-1.0 and the snort's oscillator flutter replaced with a gain curve, so the sound is pure noise.

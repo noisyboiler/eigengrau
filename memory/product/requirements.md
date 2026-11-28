@@ -831,3 +831,15 @@ User: "remove duplicated "sound off" from top of site. my bad."
 ## Bug (reported with Round 135)
 User: "we cannot hear the train tracks"
 (On laptop speakers and headphones, on both the preview and eigengrau.life, the train track sound is never heard at any point in Now Sleep, while the ambient music plays fine. Expected: a soft but clearly audible train track rumble with a gentle clack-clack throughout Now Sleep, carrying on after the sound off countdown ends.)
+
+## Round 136
+User: "make the train track sound much deeper"
+(The Now Sleep train track should sound much deeper and heavier. Careful: in Round 135 the train was silent on laptop speakers because it was almost all below 300 Hz. It must stay clearly audible on laptop speakers and headphones, so the deep weight should come with enough higher detail, like the clack-clack, to carry on small speakers. Still only in Now Sleep, still inside the volume limit, and MUTE, M, wake up and Esc still silence it.)
+User chose (Round 136): "Far away, rumbling in the distance" (the deep train should feel distant in the night, while staying audible on laptop speakers).
+
+## Round 137
+User: "create a "Sleep Apnoea" with eigengrau background and random sound effects of peopole waking up and suddenly inhaling air as they have not been breathing in their sleep"
+(A new "Sleep Apnoea" sleepless mode in the left list, above Now Sleep. Background is the same as Eigengrau. At random moments it plays the sound of someone waking with a sudden gasp for air, after not breathing in their sleep. The gasps are made by the site, with no copied recordings, synths or instruments, and stay inside the volume limit. It's an illness mode, so it gets the real NHS sleep apnoea page as its link. It joins the cycle in list order. STOP/wake up, MUTE, M and SLEEP work as normal.)
+User (also Round 137): "create an RBD sleepless mode with eigengrau background where the screen does massive, huge jolts randomly"
+(A new "RBD" sleepless mode, for REM sleep behaviour disorder, in the left list above Now Sleep. Background is the same as Eigengrau. At random moments the whole screen does massive, huge jolts. Lesson from the earlier shake bug: the jolts must be clearly visible on this background, so check them with a real moving view, not just code. The shake plays whatever the visitor's Reduce motion setting. It's an illness mode, so it gets the closest real NHS page as its link. It joins the cycle in list order. Keep the limit of no more than 3 flashes per second if any light changes. STOP/wake up, Esc, MUTE and SLEEP work as normal.)
+(Default until the user says otherwise, Round 137: Sleep Apnoea is a quiet room with no music, so the gasps break the silence. RBD keeps the ambient music as normal.)

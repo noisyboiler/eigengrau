@@ -1,0 +1,24 @@
+{
+  "summary": "Round 137 frontend test at 1440x900 of the new Sleep Apnoea (apnoea) and RBD (rbd) modes. Everything requested passed. LIST: the order is ... Phosphenes, Sleep Apnoea, RBD, then the Now Sleep link. The NHS links are correct: apnoea goes to /conditions/sleep-apnoea/ and rbd to /conditions/night-terrors/ ('night terrors and nightmares'). Both draw the Eigengrau grey; canvas mean R is about 11. APNOEA: __ambientOn is false. At __apnoeaSpeed=1.5 over 44s there were 5 gasps, with -120 dB silence between them (76% of frames silent). The inhale peaked at about -23 dB RMS (max -22.3) and the exhale tail ran from -30 to -45. The master peak was -9.9 dBFS at worst. The spectrum from loud frames was 84% in 600 Hz-4 kHz, 6% under 600 Hz and 10% over 4 kHz, with a centroid of about 2.2 kHz. The biggest local peak was only +2.4 dB, so there is no tonal peak. The MUTE button and the M key both take post-mute to -120 dB, and unmuting brings it back to about -22. SLEEP stopped new gasps (11 to 11 over 4s) and sound went to -120; gasps came back after SLEEP was turned off. Esc suspends the context and shows the safety screen; gasps stayed at 16. Leaving to Insomnia stops gasps (18 to 18), and ambient comes back on. RBD, with Reduce motion emulated (the media query matched): .stage style.transform jolts reached up to 92px x, 68px y and 3.6deg over 3 jolts in 25s. They started at 3.9s, then gaps of 10.8s and 6.8s. Each jolt lasted about 920ms, then the transform went back to ''. __rbdShake was 0.93-1.23 at jolt start. Screenshots about 60ms apart during a jolt show the whole HUD and mode list shifted about 40px and visibly rotated, with dark bands at the edges. Luminance stayed steady (canvas mean 10.4-13.6), so no flashing. __ambientOn is true. Esc mid-jolt freezes the transform (same value 12s later, jolt counter does not move). Resume resets it to '' in Eigengrau. Leaving RBD mid-jolt resets it to '' at once. CYCLE (__rotateScale=60): eigengrau, dream, paralysis, hypnagogic, eyelid, exploding, pruritus, parasomnia, phosphenes, apnoea, rbd, milkyway, then rotate turns off. No stage transform was seen outside rbd. No page errors; the only console errors were the expected anonymous 401s from /api/auth/me.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "RBD + Esc", "issues": ["If Esc or wake up is pressed mid-jolt, the stage stays tilted and offset (for example translate(27px,48px) rotate(2.7deg)) for as long as it is stopped. The safety screen is inside .stage, so the html background shows at the edges. This matches 'freezes it', but resetting the transform when stopped may look cleaner. Optional."]}
+    ]
+  },
+  "test_report_links": ["/app/tests/apnoea_init_r137.js"],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "rbd: s.power = rand(0.7,1.3), so the maximum jolt is about 123px / 97px / 4.5deg, not 'about 95/75/3.5'. The largest measured was 92/68/3.6. Use the 0.7-1.0 range if the cap must be strict.",
+    "apnoeaSounds.js uses an OscillatorNode as a 24-34 Hz amplitude LFO on the snort gain. It is never routed to audio (the measured tonal peak was only +2.4 dB), but strictly speaking it is an oscillator in a 'filtered noise only' sound. A noise-driven or setValueCurve gain flutter would avoid it.",
+    "In rbd.draw, ctx.canvas.parentElement.style is written every frame from inside the effect. It works and the useCanvasEffect cleanup resets it, but it ties the effect to the DOM structure."
+  ],
+  "updated_files": ["/app/tests/apnoea_init_r137.js"],
+  "success_rate": {"backend": "N/A", "frontend": "100%"},
+  "seed_data_creation": "none",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "/app/tests/apnoea_init_r137.js hooks the limiter (threshold -3), adding an analyser for the master and one for the post-mute gain. Use window.__start(), __stop() and __stats() to get band fractions and the tonal peak. At __apnoeaSpeed=10 the gasps overlap into near-continuous sound, so use about 1.5 to check the silence between them. HUD auto-hides after 3s, so keep moving the mouse while waiting for RBD jolts. Wait for a jolt with wait_for_function('__rbdShake>0.6')."
+}

@@ -1,0 +1,38 @@
+{
+  "summary": "Round 136/137 'distant train' wet-tail retest (frontend only, 1440x900). New init /app/tests/train_init_r138.js (same taps as r137: dry = 'air' LP1800 -> post, wet = convolver-fed GainNode -> post; plus a dry-clack-only tap hits x0.7 -> LP1800 -> HP300). New offline render /app/tests/train_offline_r138.js (__offline3(DUR, wetGain)) reproduces the current graph exactly. Results: 72s live + 3 offline 90s renders at wet 2.0 agree. All level/spectrum targets PASS except the main one this round: the REVERB TAIL IS STILL NOT AUDIBLE. Above 300 Hz the wet tail sits ~9-14 dB under the rumble floor, so total is only +0.4 to +0.6 dB above dry at 0.3s (target +2-3 dB). Train output peak is about -6 dBFS (live -5.6, i.e. 0.4 dB over; offline -6.09/-5.98/-6.93). Regression all PASS.",
+  "measurements": {
+    "live_wet2": {"centroid_hz": 94.8, "below200": 0.905, "above1k": 0.006, "rms_above300_db": -30.6, "clack_contrast_above300_db": 5.4, "train_output_peak_dbfs": -5.6, "dry_peak_dbfs": -5.84, "wet_peak_dbfs": -23.7, "master_peak_dbfs": -3.16, "out_rms_db": -20.6, "dry_rms_db": -20.7, "wet_rms_db": -40.7, "swell_full_db": 2.9, "swell_above300_db": 4.2, "swell_shape": "clean ~40s cycle, max ~10s/50s, min ~28s/68s", "__trainLevel": "rms -24 / peak -6"},
+    "live_epoch_above300_50ms_bins": "dry-clack-only peak bin -31.1 dB (0ms) and -32.3 (150ms). Rumble floor (dry 300-800ms) -31.5. Wet: -40.6 (0ms), -39.4 (150-250ms), -40.2 (300ms), -41.8 (450ms), -42.9 (600ms), -44.6 (800ms). Total vs dry: +0.6 dB at 300ms, +0.4 at 450ms, +0.3 at 600ms, +0.2 at 800ms. Wet vs dry clack peak: -9.1 dB at 0.3s, -11.2 at 0.5s, -13.5 at 0.8s. Wet vs total clack peak bin (-28.0): -12 to -17 dB.",
+    "offline_wet2_x3": "centroid 90.0-96.2 Hz, peak -6.09/-5.98/-6.93 dBFS, wet peak -24.6..-26.1, hp RMS -30.7..-30.8, wet hp RMS -42.1 (dry hp -31.0), contrast +4.7..+5.0, swell 2.9-3.2 / 4.1-4.3 dB, total-dry at 300ms +0.5 dB",
+    "offline_wet4": "centroid 114.7, peak -7.5, contrast +4.0, hp RMS -29.7, swell 2.9/3.6, total-dry: +1.5 dB @300ms, +1.0 @500ms, +0.8 @650ms",
+    "offline_wet6": "centroid 157 (FAILS 80-130), contrast +2.6 (FAILS +3), peak -6.0, total-dry +2.9 @300ms, +2.2 @500ms, +1.8 @650ms; wet envelope is almost flat (-31.2 -> -35.7 over 0.15-0.8s), a wash rather than a per-pair decay"
+  },
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [
+      {"flow": "Now Sleep train reverb tail (trainTrack.js wet=2.0)", "issue": "Tail still inaudible. Wet above 300 Hz is about -40 to -45 dB against a rumble floor of -31.5 dB, so total is only +0.4 to +0.6 dB above the dry floor in 0.3-0.8s (target is at least +2-3 dB). Cause: the normalized 3.5s IR spreads each ~90ms clack over 3.5s (energy about -9.5 dB). On top of that the 380 Hz hum keeps the >300 Hz floor high. Raising wet 2->0.3 gave only about +9.5 dB over the old wet level, because the rumble no longer feeds the verb.", "affected_selectors": ["mode-list-item-milkyway"]}
+    ],
+    "design_issues": [
+      {"screen": "Now Sleep audio", "issues": ["Train output peak about -6 dBFS, borderline: live -5.6 (0.4 dB over -6), offline -5.98..-6.93. The peak comes from the DRY path (dry peak -5.84, wet -23.7), so the 12% clack trim did not reliably buy headroom", "Full-band swell 2.9 dB live (2.9-3.2 offline), just under the 3-4 dB target. Above 300 Hz it is 4.2 dB, OK"]}
+    ]
+  },
+  "test_report_links": ["/app/tests/train_init_r138.js", "/app/tests/train_offline_r138.js", "/app/tests/r138_live.json", "/app/tests/r138_offline.json"],
+  "action_items": [
+    "Make the tail audible without breaking centroid/contrast. Wet alone has to rise about 9 dB (about x5.6) to reach +3 dB, and at wet 6 the centroid goes to 157 Hz and contrast to +2.6, so gain alone does not work. Options: (a) shorter IR, about 1.2-1.8s with a faster decay, so the energy stays close to each pair (the tail decays inside the 0.85s pair gap instead of building a wash); (b) set wet to about 4 and lowpass the wet send around 900-1000 Hz so it does not lift the centroid much; (c) lower the 380 Hz hum (hg 0.12 -> about 0.08) so the tail stands out above the >300 Hz floor. RMS >300 Hz has about 3 dB of headroom against the -34 target",
+    "Peak headroom: the dry path reaches -5.6..-6.9 dBFS. Trim bus 0.7 -> about 0.65, or the sub/clack-low layer, if a strict -6 is wanted. Re-measure with __offline3 several times, because the peak varies by about 1 dB per render",
+    "Optional: deepen the full-band swell slightly (depth 0.13 -> about 0.15) to bring it back to 3-4 dB"
+  ],
+  "critical_code_review_comments": [
+    "The wet path bypasses bus. hits -> verb -> wet -> post skips the bus 0->0.7 fade-in and the 'air' lowpass, so the wet clacks are not distance-filtered and are about 3 dB hotter relative to the dry clacks (no x0.7). Intentional or not, this should be documented",
+    "wet.gain.value=2 is set statically, with no fade-in. It is harmless only because hits is silent until the first clack at +0.3s",
+    "Cleanup is correct: wet setTargetAtTime(0, 0.4), with verb/hits/wet disconnected at 2.5s. Measured fade: out -60.7 dB at 2.5s, -73.7 at 3.0s, -120 by 3.25s (counted from just before the click)"
+  ],
+  "regression": "PASS. Eigengrau, phosphenes and parasomnia: no train (__trainOn unset, 0 clacks, no tap, no limiter connections). Now Sleep: only the air BiquadFilter and the wet GainNode connect to the limiter. __sleepModeLeft reached 0 and the train went on (__trainOn true, clacks 7->10, out -19 dB). The MUTE button and the M key both give post-mute -120 dB (wet tail included, since it sits upstream of the mute) and restore -18 dB after unmute. Leaving Now Sleep: fully silent including wet within about 3s (-73.7 at 3.0s, -120 at 3.25s). Esc suspends the AudioContext and the button shows START. No page errors; only the old 401 resource console errors.",
+  "updated_files": ["/app/tests/train_init_r138.js", "/app/tests/train_offline_r138.js"],
+  "success_rate": {"backend": "N/A", "frontend": "Regression 100%; distant-train targets 6 of 8 (tail audibility FAIL, peak borderline -5.6 live)"},
+  "seed_data_creation": "none",
+  "retest_needed": true,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Use /app/tests/train_init_r138.js as the init script (same API as r137, plus T.cHp, the dry-clack-only >300 Hz tap, and T.dFull; __epoch(since, nbins) also returns clk). Use __offline3(90, wetGain) in /app/tests/train_offline_r138.js to render the exact current graph (channel 5 = dry clack). Click safety-stop-button first, move the mouse before each click, no force=True. Now Sleep = mode-list-item-milkyway. Figures this round (wet 2.0): wet >300 Hz -40..-45 against a -31.5 floor, total-dry +0.6 dB at 0.3s, peak -5.6 live / about -6 offline, centroid 95, contrast +5.4, swell 2.9/4.2."
+}

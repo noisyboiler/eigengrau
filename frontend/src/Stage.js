@@ -16,6 +16,7 @@ import { ACID_RAID_URL } from "@/config";
 import { useTinnitus } from "@/tinnitus";
 import { hypno, useExplodingHead, useHypnagogia } from "@/hypnoSounds";
 import { usePruritus } from "@/pruritusSounds";
+import { useApnoea } from "@/apnoeaSounds";
 import { useTrainTrack } from "@/trainTrack";
 import { useSleepModeCountdown } from "@/SleepModeCountdown";
 import { AudioToggle } from "@/AudioToggle";
@@ -72,7 +73,7 @@ export const Stage = () => {
   const nowSleep = effect.id === "milkyway";
   const never = effect.id === "parasomnia";
   useEffect(() => { if (never) setSleepOn(false); }, [never]);
-  const silent = effect.id === "paralysis" || effect.id === "hypnagogic" || effect.id === "exploding" || sleepMode.done;
+  const silent = effect.id === "paralysis" || effect.id === "apnoea" || effect.id === "hypnagogic" || effect.id === "exploding" || sleepMode.done;
   const secret = useSecret();
   const safety = useSafetyStop(() => setHum(true));
   const wasStopped = useRef(true);
@@ -111,6 +112,7 @@ export const Stage = () => {
   useHypnagogia(effect.id === "hypnagogic" && !sleep);
   useExplodingHead(effect.id === "exploding" && !sleep);
   usePruritus(effect.id === "pruritus" && !sleep);
+  useApnoea(effect.id === "apnoea" && !sleep);
   useTrainTrack(effect.id === "milkyway");
   const memory = useMemory(canvasRef, fishRef);
   const auth = useAuth();

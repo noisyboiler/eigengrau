@@ -16,20 +16,27 @@ const white = (ctx, secs) => {
   return b;
 };
 
-const clack = (ctx, dest, buf, t, peak) => {
+const hitLayer = (ctx, dest, buf, t, { type, freq, q, peak, decay }) => {
   const s = ctx.createBufferSource();
   s.buffer = buf;
   const f = ctx.createBiquadFilter();
-  f.type = "bandpass";
-  f.frequency.value = 1100 + Math.random() * 300;
-  f.Q.value = 1.6;
+  f.type = type;
+  f.frequency.value = freq;
+  f.Q.value = q;
   const g = ctx.createGain();
   g.gain.setValueAtTime(0.0001, t);
-  g.gain.exponentialRampToValueAtTime(peak, t + 0.002);
-  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.07);
+  g.gain.exponentialRampToValueAtTime(peak, t + 0.01);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + decay);
   s.connect(f).connect(g).connect(dest);
   s.start(t, Math.random());
-  s.stop(t + 0.25);
+  s.stop(t + decay + 0.05);
+};
+
+// deep wheel-on-rail hit, softened by distance: low thunk, deep body, faint tick so laptop speakers still hear it
+const clack = (ctx, dest, buf, t, peak) => {
+  hitLayer(ctx, dest, buf, t, { type: "lowpass", freq: 150, q: 0.7, peak: peak * 0.8, decay: 0.18 });
+  hitLayer(ctx, dest, buf, t, { type: "bandpass", freq: 600 + Math.random() * 200, q: 1.4, peak, decay: 0.09 });
+  hitLayer(ctx, dest, buf, t, { type: "bandpass", freq: 1300, q: 2, peak: peak * 0.2, decay: 0.05 });
 };
 
 export const useTrainTrack = (on) => {
@@ -38,8 +45,29 @@ export const useTrainTrack = (on) => {
     const { ctx, post } = getAudio();
     const bus = ctx.createGain();
     bus.gain.setValueAtTime(0, ctx.currentTime);
-    bus.gain.linearRampToValueAtTime(0.8, ctx.currentTime + 4);
-    bus.connect(post);
+    bus.gain.linearRampToValueAtTime(0.6, ctx.currentTime + 4);
+    // far away: highs dulled by distance, a wide night-air reverb, and a slow approach/recede swell
+    const air = ctx.createBiquadFilter();
+    air.type = "lowpass";
+    air.frequency.value = 1800;
+    bus.connect(air).connect(post);
+    const len = Math.ceil(ctx.sampleRate * 1.5);
+    const ir = ctx.createBuffer(2, len, ctx.sampleRate);
+    for (let c = 0; c < 2; c++) {
+      const d = ir.getChannelData(c);
+      for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.5);
+    }
+    const verb = ctx.createConvolver();
+    verb.buffer = ir;
+    const wet = ctx.createGain();
+    wet.gain.value = 7;
+    const far = ctx.createBiquadFilter();
+    far.type = "lowpass";
+    far.frequency.value = 1000;
+    // only the clacks echo into the night, so the tail reads as distance, not more rumble
+    const hits = ctx.createGain();
+    hits.connect(bus);
+    hits.connect(verb).connect(far).connect(wet).connect(post);
     const meter = ctx.createAnalyser();
     meter.fftSize = 2048;
     bus.connect(meter);
@@ -60,27 +88,43 @@ export const useTrainTrack = (on) => {
     rumble.loop = true;
     const lp = ctx.createBiquadFilter();
     lp.type = "lowpass";
-    lp.frequency.value = 520;
+    lp.frequency.value = 260;
     const rg = ctx.createGain();
-    rg.gain.value = 0.35;
+    rg.gain.value = 0.45;
     rumble.connect(lp).connect(rg).connect(bus);
+    // sub weight for headphones
+    const sub = ctx.createBiquadFilter();
+    sub.type = "lowpass";
+    sub.frequency.value = 80;
+    const sg = ctx.createGain();
+    sg.gain.value = 0.5;
+    rumble.connect(sub).connect(sg).connect(bus);
     // rail hum in the range laptop speakers can play
     const hum = ctx.createBiquadFilter();
     hum.type = "bandpass";
-    hum.frequency.value = 700;
+    hum.frequency.value = 380;
     hum.Q.value = 1.2;
     const hg = ctx.createGain();
     hg.gain.value = 0.08;
     rumble.connect(hum).connect(hg).connect(bus);
+    const swell = ctx.createOscillator();
+    swell.frequency.value = 0.025;
+    const depth = ctx.createGain();
+    depth.gain.value = 0.15;
+    const hDepth = ctx.createGain();
+    hDepth.gain.value = 0.03;
+    swell.connect(depth).connect(rg.gain);
+    swell.connect(hDepth).connect(hg.gain);
+    swell.start();
     rumble.start();
     const PERIOD = 1.7;
     let next = ctx.currentTime + 0.3;
     const id = setInterval(() => {
       while (next < ctx.currentTime + 0.6) {
-        clack(ctx, bus, hit, next, 1.3);
-        clack(ctx, bus, hit, next + 0.16, 1.05);
-        clack(ctx, bus, hit, next + PERIOD * 0.5, 0.95);
-        clack(ctx, bus, hit, next + PERIOD * 0.5 + 0.16, 0.8);
+        clack(ctx, hits, hit, next, 1.15);
+        clack(ctx, hits, hit, next + 0.16, 0.95);
+        clack(ctx, hits, hit, next + PERIOD * 0.5, 0.85);
+        clack(ctx, hits, hit, next + PERIOD * 0.5 + 0.16, 0.7);
         next += PERIOD + (Math.random() - 0.5) * 0.06;
         window.__trainClacks = (window.__trainClacks || 0) + 1;
       }
@@ -92,7 +136,8 @@ export const useTrainTrack = (on) => {
       window.__trainOn = false;
       bus.gain.cancelScheduledValues(ctx.currentTime);
       bus.gain.setTargetAtTime(0, ctx.currentTime, 0.4);
-      setTimeout(() => { rumble.stop(); bus.disconnect(); }, 2500);
+      wet.gain.setTargetAtTime(0, ctx.currentTime, 0.4);
+      setTimeout(() => { rumble.stop(); swell.stop(); bus.disconnect(); air.disconnect(); hits.disconnect(); verb.disconnect(); far.disconnect(); wet.disconnect(); }, 2500);
     };
   }, [on]);
 };

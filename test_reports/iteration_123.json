@@ -1,0 +1,46 @@
+{
+  "summary": "Round 139 retest of the 'distant train' (frontend only, 1440x900). I made new test hooks: /app/tests/train_init_r139.js (the wet tap is now the GainNode after the 'far' lowpass going into post, and the dry-clack tap uses x0.65 for the new bus) and /app/tests/train_offline_r139.js, which adds __offline4(DUR, wetGain, {irLen, irPow, far, hum, humDepth, bus, depth}) and reproduces the current trainTrack.js graph exactly. Measured: 72s live plus three 90s offline renders of the current config (wet 4, 1.5s IR at pow 2.5, far LP 1000 Hz, hum 0.08/0.03, bus 0.65, depth 0.15). Every level and spectrum target passes except the main goal: the reverb tail above 300 Hz is still too quiet. Total is only +1.3 dB over dry at 0.3s live (offline +0.8, +0.9 and +0.9), against a target of at least +2 dB. Wet >300 Hz at 0.3s is -36.2 live and about -38 offline, while the dry floor is about -31.8 / -31.4. Lowering the hum does not help: the >300 Hz floor comes from rumble leaking through, not the 380 Hz hum (hum 0.05 vs 0.08 left dry at 0.3s unchanged at -31.2). In an offline sweep, wet 7 with bus 0.6 met every target in 3 out of 3 renders. Regression all PASS.",
+  "measurements_current_config": {
+    "live_72s": {"centroid_hz": 85.7, "hp300_rms_db": -30.8, "clack_contrast_db": 4.8, "train_peak_dbfs": -7.5, "wet_peak_dbfs": -22.0, "master_peak_dbfs": -4.3, "swell_full_db": 3.4, "swell_hp_db": 4.8, "total_minus_dry_db": {"0.25s": 1.5, "0.3s": 1.3, "0.5s": 0.5, "0.8s": 0.2}, "wet_vs_dry_at_0.3s": "-36.2 vs -31.8"},
+    "offline_90s_x3": {"centroid_hz": [95.1, 96.9, 96.7], "train_peak_dbfs": [-6.20, -7.99, -6.67], "worst_peak": -6.20, "hp300_rms_db": [-30.4, -30.5, -30.7], "contrast_db": [3.8, 4.4, 5.2], "swell_full_db": [3.7, 3.2, 3.1], "total_minus_dry_0.3s": [0.8, 0.9, 0.9], "total_minus_dry_0.8s": [0.0, 0.1, 0.2], "wet_vs_dry_at_0.3s": "about -38 vs -31.4"}
+  },
+  "offline_sweep": [
+    "wet 6, bus 0.65: tail +1.7 at 0.3s (FAIL), peak -5.32 in one render (FAIL)",
+    "wet 8, bus 0.65 (x3): tail +2.3 to +3.0, but peak -5.16 in one render (FAIL), contrast 3.1-3.4",
+    "wet 8, bus 0.6 (x3): tail +2.3 to +3.7, peak worst -7.5, but contrast 2.9 in one render (borderline FAIL), centroid 111-124",
+    "wet 10: tail +3.7 to +3.8, but contrast 2.5-3.1 (FAIL), centroid 128-132 (at the edge)",
+    "RECOMMENDED: wet 7, bus 0.6, other values unchanged (IR 1.5s pow 2.5, far 1000, hum 0.08/0.03, depth 0.15). Three 90s renders: tail at 0.3s +2.7/+2.6/+2.4 dB, at 0.5s +1.2 to +1.4, at 0.8s +0.3 to +0.4 (decays); centroid 112/110/116; peak -8.46/-8.24/-6.25 (worst -6.25); hp300 RMS -30.0 to -30.3; contrast 3.5/3.5/3.4; full swell 3.5/3.3/3.5"
+  ],
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [
+      {"flow": "Now Sleep train reverb tail", "issue": "The wet tail is still under target: total vs dry above 300 Hz at 0.3s is +1.3 dB live and +0.8 to +0.9 dB offline (target at least +2). The wet send needs about 3-4 dB more relative to the dry floor.", "affected_selectors": ["frontend/src/trainTrack.js wet.gain / bus gain"]}
+    ],
+    "design_issues": []
+  },
+  "regression": {
+    "only_in_now_sleep": "PASS (in Eigengrau __trainOn is unset and no clacks in 3s)",
+    "continues_after_countdown": "PASS (__sleepModeLeft reached 0 and clacks kept coming, +2 cycles in 4s, master -6.6)",
+    "mute_button": "PASS (post-mute -120 dB, back to normal when unmuted)",
+    "M_key": "PASS (post-mute -120, back when pressed again)",
+    "Esc": "PASS (ctx suspended and stopped; a second Esc resumes into Eigengrau as designed)",
+    "leaving": "PASS (train peak -11 to -65 dB by 2.5s and -120 by 2.75s; __trainOn false)",
+    "errors": "No page errors. The only console errors are the expected 401s from /api/auth/me for the anonymous session"
+  },
+  "test_report_links": ["/app/tests/train_init_r139.js", "/app/tests/train_offline_r139.js", "/app/tests/r139_live.json", "/app/tests/r139_offline.json", "/app/tests/r139_sweep1.json", "/app/tests/r139_sweep2.json"],
+  "action_items": [
+    "trainTrack.js: set wet.gain.value 4 -> 7 and the bus target linearRampToValueAtTime(0.65 -> 0.6). Leave everything else as it is. Offline this gives +2.4 to +2.7 dB at 0.3s, decaying to +0.3 at 0.8s, with all other targets met (worst peak -6.25)."
+  ],
+  "critical_code_review_comments": [
+    "Lowering the hum does not raise the tail: the >300 Hz floor is rumble (LP260 at 0.45, 12 dB/oct) leaking through. Raising the wet relative to the bus is the lever that works.",
+    "Train peak is set by random brown-noise rumble excursions (renders spread from -5.2 to -8.5 at the same settings), so bus 0.65 sometimes goes past -6. Bus 0.6 gives about 0.7 dB of margin.",
+    "Contrast drops as wet rises because the tail fills the gaps between clacks. Wet 8 or more puts contrast at about 3 or lower."
+  ],
+  "updated_files": ["/app/tests/train_init_r139.js", "/app/tests/train_offline_r139.js"],
+  "success_rate": {"backend": "N/A", "frontend": "Regression 6/6; audio targets 6/7 (reverb tail fails)"},
+  "seed_data_creation": "none",
+  "retest_needed": true,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Use /app/tests/train_init_r139.js with page.add_init_script(path=...). Its wet tap is the GainNode fed by the far biquad (convolver -> BiquadFilter -> GainNode -> post), and cHp is hits x0.65 -> LP1800 -> HP300. Use __offline4(90, wetGain, {bus, hum, humDepth, irLen, irPow, far, depth}) from /app/tests/train_offline_r139.js. Defaults equal the current code; update them if the code changes. Click safety-stop-button first and move the mouse before each click (no force). Live epoch reads about 0.5 dB more tail than offline. If the main agent applies wet 7 / bus 0.6, expect offline tail about +2.5 at 0.3s, worst peak about -6.3, contrast about 3.4."
+}
