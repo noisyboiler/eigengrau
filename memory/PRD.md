@@ -652,3 +652,6 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 
 ## Round 153 (Nov 2026) - DONE
 - About copy typo fix: "Eigengrau as a quiet" -> "Eigengrau is a quiet".
+
+## Round 154 (Nov 2026) - DONE
+- Sleep Apnoea: softer, quieter female-like snore (bandpass 480-620 + 1150-1400Hz, light fast flutter; ~5-6 dB quieter than before, centroid ~340 -> ~980Hz). Gasp faster/more desperate: quick throat catch, two fast gulps (~0.29s + 0.24s), three short panting breaths. Pattern unchanged. Tested iteration_142 (100%); snore nudged +4 dB after test so it stays audible on laptops.

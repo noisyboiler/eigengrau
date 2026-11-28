@@ -921,3 +921,7 @@ User: "add an "about" link in the footer and when it is clicked, slowly surface 
 
 ## Round 153
 User confirmed a typo fix in the about copy: change "Eigengrau as a quiet" to "Eigengrau is a quiet". The rest of the copy stays exactly as written.
+
+## Round 154
+User: "make the snore effect quieter and softer. the inhale after waking up should be faster and more dsperate. use a female snore."
+(Sleep Apnoea only. The snoring becomes quieter and softer, and sounds like a woman snoring. The gasp for air after waking becomes faster and more desperate. Still made by the site, with no copied recordings, inside the volume limit, and still no music in this mode. The pattern stays the same: snores, then 6 to 14 seconds of silence, then the gasp. MUTE, M, wake up and Esc still silence it.)

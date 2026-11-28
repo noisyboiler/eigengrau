@@ -1,0 +1,20 @@
+{
+  "summary": "Frontend-only test of Round 154 (Sleep Apnoea: quieter, softer female snore; faster, more desperate gasp). Offline A/B render in Chromium (OfflineAudioContext, 8 renders each, with the 0.7 bus gain and the site limiter). The old functions came from git HEAD. SNORE: peak -26.6 -> -36.2 dBFS (-9.6 dB), RMS -8.3 dB, loudest 23ms window -36.7 -> -46.4 dBFS. Through a 300Hz laptop-speaker high-pass the RMS is -6.6 dB (loudest window -38.2 -> -45.4 dBFS), so the snore still gets through small speakers. Spectral centroid 339Hz -> 979Hz, so it is higher and lighter (female-like). GASP: the first gulp is 0.29s on average (old inhale 0.66s, about 2.3x shorter). There is now a second gulp of 0.24s, then 3 panting breaths; the whole event ends at about 2.6s (old 2.8s). Gasp centroid 2274 -> 2678Hz. Gasp peak -10.9 dBFS (old -12.8), so it stays well under 0 dBFS. The envelope attacks are 25/20ms by design (old 60ms). My noise-envelope 90%-of-peak measurement gave 76ms vs 88ms, which mostly reflects noise fluctuation. LIVE, at real speed (analyser tapped via an AudioNode.prototype.connect init script): phases snoring (5 snores, about 4.2s apart) -> silence 10.65s (within 6-14s) -> gasp -> snoring. The __apnoeaSnores/__apnoeaGasps counters count up. Live snore 23ms-window max -46.3 dBFS (avg -57), and the silence phase measures digital silence (-180 dB). That also means no ambient music in apnoea; by comparison Eigengrau music is about -28 dBFS. Gasp live peak -10.9 dBFS. __apnoeaSpeed=4 works. The MUTE button (-115 dB), the M key (-180 dB, __muted true), wake up (ctx suspended, counters frozen) and Esc (suspended, -180 dB) all silence it. Unmuting restores sound. In RBD and Eigengrau the snore/gasp counters did not count up, and their own music plays. No console errors except the expected 401 /api/auth/me.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Sleep Apnoea audio", "issues": ["The snore is now very quiet: loudest 23ms window about -46 dBFS live, with an average of about -57 dBFS during snoring. That is around 18 dB below Eigengrau's music. It should be faintly audible on laptop speakers in a quiet room at normal volume, but it may vanish at low system volume. The gasp is about 35 dB louder than the snore peak, so the startle contrast is now much bigger than before (about 14 dB more). This matches the request, but is worth a real listen."]}
+    ]
+  },
+  "test_report_links": ["/app/tests/apnoea_offline.js"],
+  "action_items": [],
+  "critical_code_review_comments": ["apnoeaSounds.js is clean and well under 700 lines. Snore/gasp parameters match the review request exactly. Minor: the snore/gasp counters and the phase keep advancing while muted, and while stopped (the timers keep running; only live() gates the sound). That is harmless but means __apnoeaSnores is not an 'audible snores' count. Minor: the duplicated 'disconnect after 5-6s' setTimeouts are not cleared on unmount (harmless)."],
+  "updated_files": ["/app/tests/apnoea_offline.js (new, test-only offline A/B renderer)"],
+  "success_rate": {"backend": "N/A", "frontend": "100%"},
+  "seed_data_creation": "none",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "To run /app/tests/apnoea_offline.js, evaluate it in the page with page.evaluate(src from 'async'). It renders the old (git HEAD) and new snore/gasp offline and returns dB, centroid and timing metrics. For live checks, tap audio by patching AudioNode.prototype.connect in an init script so an analyser attaches to the node feeding AudioDestinationNode (post-mute). Mode ids: mode-list-item-<id>; the mute button is mute-button; START/wake is safety-stop-button. Move the mouse before clicking."
+}
