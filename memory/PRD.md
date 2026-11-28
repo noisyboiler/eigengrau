@@ -625,3 +625,6 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 ## Round 145 (Nov 2026) - DONE
 - Eyelid Hallucinations: 20 original religious paintings (rel1-20). New 12 evenly mixed: saints/stern faces (madonna, bishops, hermit, ecstasy), angels/many-eyed (night-angel, angel-choir, seraphim, archangel), cathedrals/candles/glass (candle-nave, cloister, saints-glass, tomb). All free of made-up writing/horror after regenerations.
 - Loading: images resized 1152w q60 (~2.9MB), fetched one at a time from the start painting; quiet warm-up 3s after load; fade-in from black; slot painting fixed per slot (no hard cuts). Tested iterations 134-136 (final 100%).
+
+## Round 146 (Nov 2026) - DONE
+- Eyelid Hallucinations: new painting every 10s (HOLD 9400 + FADE 600 blend). Verified via browser sampling (slot changes every ~10s).

@@ -37,7 +37,7 @@ const cover = (ctx, img, w, h) => {
   ctx.drawImage(img, (w - dw) / 2, (h - dh) / 2, dw, dh);
 };
 
-const HOLD = 1800, FADE = 600;
+const HOLD = 9400, FADE = 600;
 
 export const eyelid = {
   id: "eyelid",
