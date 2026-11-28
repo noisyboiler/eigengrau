@@ -805,3 +805,7 @@ User chose (Round 129): "No, start with sound each time" (mute is not remembered
 ## Round 130
 User: "hide all nav items after 3 seconds of no input"
 (The Round 128 full screen behaviour now applies all the time, in and out of full screen. After 3 seconds with no mouse move, tap or key press, every control fades out: the "sleepless modes" list, "full screen", the wake up button, Now Sleep, the bottom row (rotate, SLEEP, HUM, MUTE), the NHS link and the cookie note. They all come back on the next mouse move, tap or key press. This replaces the Round 111 rule that the mode list is always visible. The START button stays visible while the site is stopped, so visitors can always begin. Esc keeps working while controls are hidden.)
+
+## Round 131
+User: "M Key Mute: Let the M key switch mute on and off, even with every control hidden"
+(Pressing M switches MUTE on and off, the same as the MUTE button, even when all controls are hidden. The hidden word "memory" starts with M and also contains one, so typing it must still unlock the memory secret, without leaving the site muted by accident.)

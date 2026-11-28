@@ -562,3 +562,6 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 
 ## Round 130 (Nov 2026) - DONE
 - The Round 128 auto-hide now applies all the time: after 3s with no mouse move, tap or key, all controls fade out (mode list, NHS link, full screen, wake up button, Now Sleep, bottom row incl. rotate/SLEEP/HUM/MUTE, cookie note, Now Sleep countdown) and the cursor hides. The next input brings them back. The START button stays visible while stopped. This replaces the Round 111 "mode list always visible" rule. Esc works while hidden.
+
+## Round 131 (Nov 2026) - DONE
+- The M key toggles MUTE like the button, even with all controls hidden. The toggle waits 600ms and is cancelled if another letter follows, so typing "memory" (or any word) never mutes and still unlocks the memory secret.
