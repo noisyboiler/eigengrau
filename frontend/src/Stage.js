@@ -18,9 +18,6 @@ import { hypno, useExplodingHead, useHypnagogia } from "@/hypnoSounds";
 import { usePruritus } from "@/pruritusSounds";
 import { useApnoea } from "@/apnoeaSounds";
 import { useRbdThud } from "@/rbdSounds";
-import { useTrainTrack } from "@/trainTrack";
-import { TrainVolume } from "@/TrainVolume";
-import { PassGlow } from "@/PassGlow";
 import { useSleepModeCountdown } from "@/SleepModeCountdown";
 import { AudioToggle } from "@/AudioToggle";
 import { SecretLink, useSecret } from "@/SecretLink";
@@ -124,7 +121,6 @@ export const Stage = () => {
       if (st) st.style.transform = "";
     }
   }, [safety.stopped, effect.id]);
-  useTrainTrack(effect.id === "milkyway");
   const memory = useMemory(canvasRef, fishRef);
   const auth = useAuth();
   const [gate, setGate] = useState(null);
@@ -228,10 +224,9 @@ export const Stage = () => {
       <ColourBloom />
       <canvas ref={fishRef} className="fish-canvas" data-testid="fish-canvas" />
       <DroneShade />
-      {effect.id === "milkyway" && <PassGlow />}
       {sleep && <SleepFade mins={sleepMins} endsAt={nowSleep ? sleepMode.endsAt : undefined} onTick={setSleepLeft} onWake={() => setSleepOn(false)} />}
       {dawn > 0 && !sleep && <DawnGlow key={`dawn-${dawn}`} onDone={endDawn} />}
-      {(sleep || effect.id === "milkyway") && <SleepPanel sleep={sleep} live={nowSleep} mins={sleepMins} setMins={setSleepMins} leftMs={nowSleep ? sleepMode.left : sleepLeft} onToggle={() => setSleepOn((s) => !s)}>{effect.id === "milkyway" && <TrainVolume />}</SleepPanel>}
+      {(sleep || effect.id === "milkyway") && <SleepPanel sleep={sleep} live={nowSleep} mins={sleepMins} setMins={setSleepMins} leftMs={nowSleep ? sleepMode.left : sleepLeft} onToggle={() => setSleepOn((s) => !s)} />}
       <CookieNote />
 
       {effect.id === "afx" && (

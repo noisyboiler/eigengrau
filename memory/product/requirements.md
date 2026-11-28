@@ -869,3 +869,7 @@ User: "the train sound effect sounds like a horse. can you try and regenerate to
 ## Round 142
 User: "Train Speed: Let visitors pick a slower, sleepier train or a faster one from the train panel"
 (A speed choice in Now Sleep's train panel, next to the train volume slider. Slower makes the clack rhythm and passes slower and sleepier, faster makes them quicker. It must keep the steady "da-da … da-da" train rhythm at every speed so it never sounds like a horse again. Remembered between visits like the volume. Only in Now Sleep, and MUTE, M, wake up and Esc still silence it.)
+
+## Round 143
+User: "remove train effect"
+(Remove the Now Sleep train completely: the rumble, clacks, wheel roll, close passes, ear-to-ear crossing, distant horn, the warm passing glow, the train volume slider and the speed buttons. Now Sleep keeps its breathing stars, the music, the sleep countdown and the "Now Sleep" click effect. When the countdown ends, all sound goes off, since there is no train to carry on. Saved train settings are no longer used.)

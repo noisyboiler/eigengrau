@@ -1,0 +1,18 @@
+{
+  "summary": "Round 143 'remove train effect' verified on the public preview (frontend only). Now Sleep has no train-volume/train-volume-slider/train-speed*/pass-glow nodes, and no data-testid contains 'train' or 'glow'. window.__trainOn is undefined. While Now Sleep played for 17s, the oscillators used only music frequencies (0,37,55,73,83,110,147,220,294,370,440 Hz), with no 910/1370/1840 Hz train pings. Stars canvas animates. The sleep-panel shows 'SOUND OFF IN' and the countdown runs (59:59 -> 59:56), with the slider and toggle present. Music plays: master RMS was about 0.17. A faster countdown (5 min, __sleepModeScale=0.03) reached 0:00, then master peak was 0 for 5s while stars kept animating. Leaving to Eigengrau brings sound back. MUTE button, M key, safety-stop wake/START and Esc work. Other modes switch normally and show no sleep panel. No console errors. Grep finds no leftover train/PassGlow imports in src; webpack compiles.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {"ui_bugs": [], "integration_issues": [], "design_issues": []},
+  "test_report_links": [],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "Stage.js line 34: const NS_MAX sits between import statements. It works, but move it below the imports.",
+    "Pre-existing eslint warning: Stage.js line 64 useEffect is missing the 'index' dependency.",
+    "Old probes in /app/tests (r139-r142) still reference train nodes. Delete them or mark them obsolete."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A", "frontend": "100%"},
+  "seed_data_creation": "none",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "To check audio, use an init script that patches AudioNode.prototype.connect so an AnalyserNode taps whatever connects to ctx.destination, then measure RMS. To speed up the Now Sleep countdown, set localStorage sleep-site-fade-mins=5 and window.__sleepModeScale=0.03 (about a 9s countdown). Now Sleep is reached via mode-list-item-milkyway after safety-stop-button START. Esc stops the stage (is-stopped)."
+}

@@ -547,16 +547,5 @@ html:has(.stage.is-black), html:has(.stage.is-black) body, html:has(.stage.is-bl
   .bottom-chips .rotate-control .at-label { white-space: normal; text-align: left; line-height: 1.25; }
 }
 
-.train-volume { display: flex; align-items: center; gap: 0.5rem; margin-top: 0.7rem; padding-top: 0.6rem; border-top: 1px solid rgba(255,255,255,0.08); color: rgba(255,255,255,0.55); font-size: 0.72rem; letter-spacing: 0.08em; }
-.train-volume .tv-slider { flex: 1; }
-.train-volume .tv-value { min-width: 2.6rem; text-align: right; font-variant-numeric: tabular-nums; }
 
-.pass-glow { position: absolute; inset: 0; z-index: 2; pointer-events: none; opacity: 0;
-  background: radial-gradient(ellipse 120% 70% at 50% 100%, rgba(255,170,90,0.22), rgba(255,140,70,0.08) 45%, transparent 75%); mix-blend-mode: screen; }
-.pass-glow.is-passing { animation: pass-glow var(--pass-secs, 40s) ease-in-out forwards; }
-@keyframes pass-glow { 0% { opacity: 0; } 45%, 55% { opacity: 1; } 100% { opacity: 0; } }
 
-.train-speed { display: flex; align-items: center; gap: 0.35rem; margin-top: 0.5rem; color: rgba(255,255,255,0.55); font-size: 0.72rem; letter-spacing: 0.08em; }
-.train-speed .ts-opt { flex: 1; padding: 0.25rem 0; border-radius: 999px; border: 1px solid rgba(255,255,255,0.12); background: transparent; color: inherit; font: inherit; cursor: pointer; transition: background-color 0.2s, color 0.2s, border-color 0.2s; }
-.train-speed .ts-opt:hover { border-color: rgba(255,255,255,0.3); }
-.train-speed .ts-opt[aria-pressed="true"] { background: rgba(255,170,90,0.16); border-color: rgba(255,170,90,0.45); color: rgba(255,220,180,0.95); }

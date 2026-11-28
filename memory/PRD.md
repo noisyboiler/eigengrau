@@ -613,3 +613,7 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 ## Round 142 (Nov 2026) - DONE
 - Train speed choice (slower 0.7 / steady 1 / faster 1.4) under the train volume slider in Now Sleep's panel; saved in localStorage sleep-site-train-speed.
 - Speed scales the whole clack car pattern evenly (shape unchanged), pass duration 40/rate and pass intervals. Tested iteration_131 (100%).
+
+## Round 143 (Nov 2026) - DONE
+- Train removed entirely from Now Sleep (trainTrack.js, TrainVolume.js, PassGlow.js deleted; rumble, clacks, passes, pan, horn, glow, volume/speed controls gone). Saved train settings unused.
+- Now Sleep keeps stars, music, countdown; countdown end silences all sound. Tested iteration_132 (100%).
