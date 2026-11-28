@@ -183,7 +183,7 @@ export const Stage = () => {
     };
   }, []);
 
-  const cls = ["stage", "dark", effect.id === "dream" && "is-dream", effect.id === "hypnagogic" || effect.id === "exploding" ? "is-black" : null, effect.id === "phosphenes" && "is-bright", idle && "is-idle", sleep && "is-sleeping", secret.raving && "is-raving", safety.stopped && "is-stopped"].filter(Boolean).join(" ");
+  const cls = ["stage", "dark", effect.id === "dream" && "is-dream", effect.id === "hypnagogic" || effect.id === "exploding" ? "is-black" : null, effect.id === "phosphenes" && "is-bright", idle && "is-idle", sleep && "is-sleeping", secret.raving && "is-raving", safety.stopped && "is-stopped", isFull && "is-full"].filter(Boolean).join(" ");
 
   return (
     <main className={cls} data-testid="visualiser-stage">

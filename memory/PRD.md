@@ -552,3 +552,6 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 
 ## Round 127 (Nov 2026) - DONE
 - The story text (SleepStory.js, the only place with "sleepless patience") now reads exactly "I still have sleepless patience".
+
+## Round 128 (Nov 2026) - DONE
+- In full screen only (.stage.is-full), when idle (3s with no mouse move, tap or key) every control fades out: mode list, full screen link, wake up/START button, Now Sleep, bottom row, cookie note and the Now Sleep countdown. The cursor is hidden too. Any mouse move, tap or key brings them back. Outside full screen the mode list is still always visible. Esc still works while hidden.

@@ -792,3 +792,7 @@ User: "move the "wake up" button down 20 px and change the copy to "if you want 
 ## Round 127
 User: "replace "sleepless patience" with "I still have sleepless patience""
 (Wherever the site shows the words "sleepless patience", for example in the story that opens from "Why I built sleep site", it should read exactly "I still have sleepless patience".)
+
+## Round 128
+User: "when in full screen mode, hide all nav controls unless mouse moves"
+(Only while the site is in full screen: every control fades out, including the "sleepless modes" list, "full screen", the wake up button, Now Sleep and the bottom row. They all come back as soon as the mouse moves, or the screen is tapped on a phone, then fade out again when it goes still. Outside full screen, the Round 111 rule stays: the mode list is always visible. Esc keeps working while controls are hidden.)
