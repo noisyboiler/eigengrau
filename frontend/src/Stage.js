@@ -11,7 +11,6 @@ import { CookieNote } from "@/CookieNote";
 import { DroneShade } from "@/DroneShade";
 import { VisitorCount } from "@/VisitorCount";
 import { humFlags } from "@/humSurprise";
-import { playRandomNoise } from "@/noise";
 import { ACID_RAID_URL } from "@/config";
 import { useTinnitus } from "@/tinnitus";
 import { hypno, useExplodingHead, useHypnagogia } from "@/hypnoSounds";
@@ -22,7 +21,6 @@ import { useEyelidChoir } from "@/eyelidChoir";
 import { useSleepModeCountdown } from "@/SleepModeCountdown";
 import { AudioToggle } from "@/AudioToggle";
 import { SecretLink, useSecret } from "@/SecretLink";
-import { SleepStory } from "@/SleepStory";
 import { EFFECTS, ACID_MODES } from "@/effects";
 import { useCanvasEffect } from "@/useCanvasEffect";
 import { pointer, rave } from "@/vessels";
@@ -265,7 +263,6 @@ export const Stage = () => {
             )}
           </div>
           <div className="footer-links">
-            <SleepStory onClose={() => !sleep && !never && playRandomNoise()} />
             {acidUnlocked && (
               <a className="help-link" href={ACID_RAID_URL} target="_blank" rel="noopener noreferrer" data-testid="acid-raid-link">
                 acid raid <ArrowUpRight size={12} />

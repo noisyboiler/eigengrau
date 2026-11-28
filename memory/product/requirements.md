@@ -892,3 +892,11 @@ User: "Slow Drift: Make each painting drift slowly closer over its 10 seconds, a
 Whispered Choir: Add a faint, distant choir hum that plays only in Eyelid Hallucinations
 Dreamy Blend: Make paintings melt slowly into each other over a few seconds"
 (All in Eyelid Hallucinations only. Paintings still change every 10 seconds, still full screen and dulled by half, with no flashing. The drift is smooth and slow. The choir is made by the site, with no copied recordings, and sits faintly under the ambient music, inside the volume limit. MUTE, M, wake up, Esc and SLEEP silence or freeze it as normal.)
+
+## Round 148
+User: "remove "why did i build this""
+(This is the "Why I built sleep site" link at the bottom right. Remove the link and the story it opens, "I still have sleepless patience", completely, along with the random sound that plays when the story closes. Everything else in the bottom row stays.)
+
+## Round 149
+User: "add google analytics <script async src="https://www.googletagmanager.com/gtm.js?id=G-WBPD43XXSK"></script> <script> window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);} gtag('js', new Date()); </script>"
+(Google Analytics with this same ID, G-WBPD43XXSK, was already added in an earlier round with the cookie choice. The pasted snippet won't work as written: it loads gtm.js, which is for Tag Manager "GTM-" IDs, and it has no gtag('config', 'G-WBPD43XXSK') line. Check the existing Analytics setup is still on every page after all the recent rounds, uses the correct gtag.js?id=G-WBPD43XXSK loader with the config line, and sends page views. Keep the cookie choice.)
