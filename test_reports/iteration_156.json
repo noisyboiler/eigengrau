@@ -1,0 +1,22 @@
+{
+  "summary": "Frontend-only test of Round 169 (cycle modes button moved under Now Sleep). Almost everything passes; the one problem is 740x360 landscape. DOM: rotate-button is inside .title-stack, in the order mode-list-item-milkyway -> rotate-button -> visitor-count, and is not inside .bottom-chips. Its text reads 'cycle modes OFF/ON'. Turning it on jumps to Eigengrau and shows rotate-panel to the right of the button (desktop: button 40-205px, panel 217-457px). Slider by keyboard: 2 -> 4 min (ArrowRight x2), Home -> 'every 1 min'. With __rotateScale=60 it did 11 rotations, ended on Now Sleep (milkyway aria-current) and turned itself OFF. Idle: after ~4.5 s the stage has is-idle and hud-bottom opacity is 0; a mouse move brings it back (opacity ~1). Overlap check (bounding boxes of Now Sleep, rotate-button, rotate-panel, visitor-count, sleep/hum/mute/about) found no overlaps and nothing off-screen at 1920x1080, 1366x768, 1280x720, 390x844, 360x740 and 740x360, with cycle ON and OFF, and also in phosphenes (is-bright). No console errors. PROBLEM: at 740x360 landscape the left mode-list nav (330px tall in a 360px viewport) sits on top of the footer. Now Sleep overlaps Eigengrau/Insomnia, the cycle button overlaps Sleep Paralysis/Hypnagogic, and the visitor count overlaps Hypnagogic/Eyelid. This existed before (without the cycle button, Now Sleep already overlapped Insomnia/Paralysis and the chips overlapped Exploding/Pruritus). The new button pushes the footer about 35px higher and adds rotate-button overlaps. The cookie note also sits over the bottom chips row at 740x360.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "Footer title-stack vs ModeList at short landscape (740x360)", "issue": "Mode-list nav overlaps Now Sleep, rotate-button (cycle modes) and visitor-count, so links are covered or ambiguous to tap. This was there before but the new button makes it worse (now also overlaps rotate-button).", "selector": "[data-testid=rotate-button], [data-testid=mode-list-item-paralysis], [data-testid=mode-list-item-hypnagogic]", "priority": "MEDIUM"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "740x360 landscape", "issues": ["Cookie note pill sits over the sleep/hum/mute chip row", "Mode list and bottom HUD collide; consider a max-height media query (e.g. max-height:420px) to compact or scroll the nav, or put Now Sleep, cycle and the counter in a row"]}
+    ]
+  },
+  "test_report_links": [],
+  "action_items": ["Fix the overlap between the mode list and the footer at short landscape heights (740x360): give the nav a max-height and scroll it, or compact it, or lay out the title-stack horizontally when max-height <= ~420px"],
+  "critical_code_review_comments": ["Rotate.js/Stage.js change is small and clean. The CSS panel at max-width 640px uses width min(190px, 100vw - 216px), which worked at 360px (panel 193-337px)."],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A", "frontend": "95% (all requested checks pass; one landscape overlap with the mode list outside the requested element set)"},
+  "seed_data_creation": "none",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Start via JS click on safety-stop-button. The overlap script uses getBoundingClientRect on the testids listed above. The 740x360 mode-list collision is measured by intersecting [data-testid^=mode-list-item-] with the footer elements."
+}

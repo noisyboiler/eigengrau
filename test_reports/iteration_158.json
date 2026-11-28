@@ -1,0 +1,28 @@
+{
+  "summary": "RETEST of Round 170 (frontend only). The code is now present and the dev bundle contains '__paraSpeed'. PRURITUS PASS: in 1 s, instrumented ellipse calls gave rx 2.26-6.16 (old range was 1.12-3.08, so exactly 2x). 460 dots per frame, which matches round(w*h/4500)=461, so the count is unchanged. 'NHS: itchy skin' links to the real NHS page. PARASOMNIA mostly PASS: with __paraSpeed=10 and prefers-reduced-motion: reduce emulated, __parasomniaEvents recorded both kinds ['trip','fall','fall','trip','trip','trip']. Fall: translateY reached -302px (28% of 1080) and scale up to 1.226. Trip: translateY ~+97-106px (9%) and rotate ±8.4-9.2deg. The shake carries on between events (scale 1.06 base, shake ~6-31px). The SLEEP button is disabled in parasomnia. Parasomnia is not in the silent list, so hum and ambient keep playing (HUM ON). Clicking wake up and pressing Esc both clear the transform to '' straight away, and it stays ''. No console errors. FAIL: background edges show during a fall. At the bottom of a fall, a clear navy strip (body bg rgb(18,15,42)) covers about the bottom 15% of the screen (screenshots para_fall1/para_fall2). During a trip, faint navy corners show as well.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "parasomnia.js fall event", "issue": "Background edge strip shows during a fall. At the peak, dy=-0.28h and scale is only 1.16*1.06=1.23, so the canvas bottom edge sits at h/2+1.23h/2-0.28h ≈ 0.835h. That leaves the bottom ~16% of the screen showing the navy body background rgb(18,15,42), seen in screenshots. The strip also appears and disappears with each fall, which is a sizeable change in brightness.", "selector": "[data-testid=canvas-experience]", "priority": "HIGH"},
+      {"component": "parasomnia.js trip event", "issue": "Rotating up to ±9deg at scale 1.12 with dy +0.09h exposes the viewport corners (faint navy wedges in the corners). Covering a 16:9 viewport rotated 9deg needs a scale of about cos9+(16/9)sin9 ≈ 1.27 plus the dy offset.", "selector": "[data-testid=canvas-experience]", "priority": "MEDIUM"}
+    ],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [],
+  "action_items": [
+    "Stop edges showing in parasomnia falls and trips. Option 1: work out the scale needed each frame, e.g. sc = max(sc, 1 + 2*|dy|/h + |sin(rot)|*(w/h)*1.1 + small margin). Option 2: make the canvas oversized (e.g. inset -40% with the texture drawn to that size). Option 3: when parasomnia is active, set the stage/body background to the texture's dark grey (#1a1a1d-ish) so an exposed edge blends in instead of showing navy.",
+    "Minor: the brief said the pruritus respawn margin was 10px, but the code still uses -5/+5. Dots with rx up to 6.2 plus a 1.6px wiggle can vanish while still partly on screen. Raise it to 10 if that was intended."
+  ],
+  "critical_code_review_comments": [
+    "parasomnia.js: the fixed 1.06 overscale only covers the base shake. The fall and trip moves (translate 28%/9% of h, rotate 9deg) need a scale that changes with them, or an oversized canvas.",
+    "pruritus.js line 21: the respawn bounds are still ±5px, not the 10px the brief describes.",
+    "useCanvasEffect.js: clearing the transform while stopped works. Wake up and Esc gave '' and it stayed that way."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A", "frontend": "90%"},
+  "seed_data_creation": "none",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Start via JS click on safety-stop-button, mouse move, then JS click on mode-list-item-parasomnia. Use add_init_script('window.__paraSpeed=10'), sample document.querySelector('canvas').style.transform every 120-150ms, read window.__parasomniaEvent for the current event and take screenshots when ty<-200 (fall) or |rot|>6 (trip). For pruritus, wrap CanvasRenderingContext2D.prototype.ellipse in an init script to record rx. The body background is rgb(18,15,42), so exposed edges look navy."
+}

@@ -1,0 +1,25 @@
+{
+  "summary": "Round 170 is NOT IMPLEMENTED. In both the source and the running preview, the code has not changed. pruritus.js still has dot r: rand(0.8, 2.2), not rand(1.6, 4.4). parasomnia.js has no fall or trip events. It has no window.__paraSpeed, no window.__parasomniaEvents and no base scale of 1.06. git status shows that only App.css, Rotate.js, Stage.js and the memory docs changed; parasomnia.js and pruritus.js are untouched. Runtime check: with window.__paraSpeed=10 set by init script, 40 samples of canvas style.transform over 10 s were all plain 'translate(x,y) rotate(small)' shake. None had translateY or scale. window.__parasomniaEvents is undefined. Parasomnia shake still works (__parasomniaShake ~31 during a surge). No console errors. The parasomnia screenshot shows background strips at the top and right edges during the shake, because the canvas has no overscale. That is exactly the problem the planned 1.06 base scale is meant to fix.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "parasomnia.js", "issue": "Falling and tripping effects missing: no events, no __paraSpeed hook, no __parasomniaEvents log, no translateY/scale motion", "selector": "[data-testid=mode-list-item-parasomnia]", "priority": "HIGH"},
+      {"component": "pruritus.js", "issue": "Dots not doubled: radius is still rand(0.8,2.2)", "selector": "[data-testid=mode-list-item-pruritus]", "priority": "HIGH"},
+      {"component": "parasomnia canvas", "issue": "Background strips show at the canvas edges during the shake (top and right in the screenshot) because there is no base scale", "selector": "canvas", "priority": "MEDIUM"}
+    ],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [],
+  "action_items": [
+    "pruritus.js line 3: change r: rand(0.8, 2.2) to rand(1.6, 4.4). Also consider widening the off-screen respawn margin from 5 to about 10px",
+    "parasomnia.js: add random fall and trip events. Fall: large negative translateY (up to ~-28% h) with scale up to ~1.23, then a damped catch back. Trip: fast +translateY (~9% h) and rotate ±9deg in 0.22s, then a damped wobble. Combine these with the existing shake. Use a base scale of 1.06 so no edges show. Use window.__paraSpeed as a time multiplier and log event names to window.__parasomniaEvents. Do not gate on prefers-reduced-motion and do not change the light. useCanvasEffect already clears the transform when stopped"
+  ],
+  "critical_code_review_comments": ["The requested code changes are absent from parasomnia.js and pruritus.js. They may not have been saved, or were written to another path."],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A", "frontend": "0% of Round 170 features (not implemented); existing shake OK, no console errors"},
+  "seed_data_creation": "none",
+  "retest_needed": true,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Start via JS click on safety-stop-button, mouse move, then JS click on mode-list-item-parasomnia. Sample document.querySelector('canvas').style.transform every 250ms with add_init_script('window.__paraSpeed=10'). Check window.__parasomniaEvents for 'fall'/'trip'."
+}

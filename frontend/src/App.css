@@ -542,7 +542,7 @@ html:has(.stage.is-black), html:has(.stage.is-black) body, html:has(.stage.is-bl
 
 
 
-.about-copy { position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center; padding: 2rem; pointer-events: none;
+.about-copy { position: fixed; inset: 0; z-index: 60; display: flex; align-items: flex-start; justify-content: center; padding: 20vh 2rem 2rem; pointer-events: none;
   opacity: 0; animation: about-surface 25s ease-in-out forwards; }
 .about-copy p { max-width: 34rem; margin: 0; text-align: center; font-weight: 300; font-size: clamp(1.15rem, 2.2vw, 1.6rem); line-height: 1.6;
   color: rgba(236,230,255,0.88); text-shadow: 0 0 28px rgba(0,0,0,0.9), 0 0 4px rgba(0,0,0,0.8); }
@@ -564,4 +564,20 @@ html:has(.stage.is-black), html:has(.stage.is-black) body, html:has(.stage.is-bl
   .safety-stop[data-tip]::after { white-space: normal; width: max-content; max-width: calc(100vw - 40px); }
   /* Round 163: list sits just under the wake button, same 8px gap as full screen -> wake */
   .hud.hud-modes { top: 92px; }
+}
+
+/* Round 168: on short screens (phones, landscape) keep the about text clear of the top-left buttons (they end ~106px down) */
+.about-copy { padding-top: max(20vh, 118px); }
+
+/* Round 169: cycle modes sits under Now Sleep at the bottom left; its slider panel opens above it, left-aligned */
+.title-stack .rotate-control { margin: 0 0 0.55rem; pointer-events: auto; align-self: flex-start; }
+/* panel opens to the right of the button so it never covers Now Sleep */
+.title-stack .rotate-panel { left: calc(100% + 12px); right: auto; bottom: -0.25rem; }
+@media (max-width: 640px) { .title-stack .rotate-panel { position: absolute; left: calc(100% + 8px); right: auto; bottom: -0.25rem; width: min(190px, calc(100vw - 216px)); padding: 0.55rem 0.7rem 0.5rem; } }
+/* short landscape screens: Now Sleep, cycle and the counter sit in one row, and the mode list scrolls above the footer */
+@media (max-height: 460px) {
+  .title-stack { flex-direction: row; align-items: center; gap: 0.9rem; flex-wrap: wrap; }
+  .title-stack .now-sleep-link, .title-stack .rotate-control { margin-bottom: 0; }
+  .hud.hud-modes { max-height: calc(100vh - var(--nav-top, 110px) - var(--foot-h, 170px) - 12px); overflow-y: auto; overscroll-behavior: contain; }
+  .cookie-note { bottom: auto; top: 0.75rem; right: 0.75rem; left: auto; }
 }

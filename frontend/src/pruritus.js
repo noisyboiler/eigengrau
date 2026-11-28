@@ -1,6 +1,6 @@
 const rand = (a, b) => a + Math.random() * (b - a);
 
-const dot = (w, h) => ({ x: rand(0, w), y: rand(0, h), a: rand(0, Math.PI * 2), r: rand(0.8, 2.2), sp: rand(0.2, 0.7), ph: rand(0, 10), life: rand(0, 1) });
+const dot = (w, h) => ({ x: rand(0, w), y: rand(0, h), a: rand(0, Math.PI * 2), r: rand(1.6, 4.4), sp: rand(0.2, 0.7), ph: rand(0, 10), life: rand(0, 1) });
 
 export const pruritus = {
   id: "pruritus",
@@ -18,7 +18,7 @@ export const pruritus = {
       d.x += Math.cos(d.a) * d.sp * k;
       d.y += Math.sin(d.a) * d.sp * k;
       d.life += 0.002 * k;
-      if (d.life > 1 || d.x < -5 || d.x > w + 5 || d.y < -5 || d.y > h + 5) { s.dots[i] = { ...dot(w, h), life: 0 }; return; }
+      if (d.life > 1 || d.x < -10 || d.x > w + 10 || d.y < -10 || d.y > h + 10) { s.dots[i] = { ...dot(w, h), life: 0 }; return; }
       const fade = Math.sin(d.life * Math.PI);
       const wig = Math.sin(t * 9 + d.ph) * 1.6;
       ctx.fillStyle = `rgba(${170 + d.ph * 5}, ${110 + d.ph * 3}, 105, ${0.35 * fade})`;

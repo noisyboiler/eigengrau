@@ -711,3 +711,15 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 - Exploding Head Syndrome now only TNT blasts (site-made: supersonic crack, sub punch 60->26Hz, roaring body, debris crackle, rolling rumble, outdoor reverb) every 60-90s (first one 8-15s in); silence + ambient music between, music ducks after each blast. All other EHS sounds removed. Each blast = white strong flash + shake (MIN_GAP keeps <=3/s); inside the compressor/limiter. window.__tntSpeed for tests. Hypnagogic unchanged.
 - User choice: true silence in EHS — no ambient music, no hum (useAmbientBeat(!silent)); music returns on leaving the mode.
 - Post-test fixes (iteration_154): TNT crack routed past the EHS compressor (still master limiter) and body/sub start 15ms after it, so it opens with a crack; rolling rumble lengthened (4 layers to ~5s, voice life 6.5s) for a ~3-4s tail; shake transform cleared while stopped (useCanvasEffect).
+
+## Round 168 (Nov 2026) - DONE
+- About text top edge now 20% down the screen (padding-top 20vh, centred horizontally); short screens use max(20vh, 118px) so it never covers the top-left buttons (incl. landscape phones). Text/timing/fades unchanged.
+
+## Round 169 (Nov 2026) - DONE
+- "cycle" control moved from the bottom-right row to the bottom-left title stack, directly under Now Sleep (above the visitor counter); label now exactly "cycle modes". Same ON/OFF + minutes slider; slider panel opens to the right of the button so it never covers Now Sleep, the counter or other buttons (desktop + phones 360/390). Hides with the HUD after 3s idle.
+- Short landscape fix (iteration_156): at max-height 460px the title stack lays out in a row, the mode list gets max-height from measured --nav-top/--foot-h (Stage ResizeObserver) and scrolls, so it never covers the footer; cookie note moves top-right there.
+
+## Round 170 (Nov 2026) - DONE
+- Nocturnal Pruritus bugs twice as big (r 0.8-2.2 -> 1.6-4.4), same count/motion/sounds.
+- Parasomnia: random fall (world rushes up 1.3s, hard catch) and trip (pitch forward ~9deg/9%h in 0.22s, damped stumble) every 8-20s (first 6-12s; window.__paraSpeed, __parasomniaEvent/__parasomniaEvents), layered on the constant shake; canvas scaled 1.06 so no edges show; no light changes; ignores reduce-motion; wake/Esc clear transform.
+- Post-test (iteration_158, 90%): Parasomnia scale now computed per frame from translate + rotation so the canvas always covers the screen (no navy edge in falls/trips; browser check 0 exposed corners). Pruritus respawn margin 10px.

@@ -69,6 +69,23 @@ export const Stage = () => {
   const toggleFull = () => (fullElement() ? exitFull() : enterFull());
   useEffect(() => onFullChange(setIsFull), []);
   const effect = EFFECTS[index];
+  // footer height as a CSS variable, so the mode list can stop above it on short screens
+  const footRef = useRef(null);
+  useEffect(() => {
+    const el = footRef.current;
+    if (!el) return;
+    const set = () => {
+      const root = document.documentElement.style;
+      root.setProperty("--foot-h", `${Math.ceil(window.innerHeight - el.getBoundingClientRect().top)}px`);
+      const nav = document.querySelector(".hud-modes");
+      if (nav) root.setProperty("--nav-top", `${Math.ceil(nav.getBoundingClientRect().top)}px`);
+    };
+    const ro = new ResizeObserver(set);
+    ro.observe(el);
+    window.addEventListener("resize", set);
+    set();
+    return () => { ro.disconnect(); window.removeEventListener("resize", set); };
+  }, []);
   // Analytics: every mode change after the first load (picked, cycled or Now Sleep); consent mode handles the cookie choice
   const prevMode = useRef(effect.id);
   useEffect(() => {
@@ -279,17 +296,17 @@ export const Stage = () => {
       </button>
       <ModeList activeId={effect.id} showAcid={acidUnlocked} onSelect={(i) => { setIndex(i); if (EFFECTS[i].id === "eigengrau" && safety.stopped) safety.toggle(); }} />
 
-      <footer className="hud hud-bottom">
+      <footer className="hud hud-bottom" ref={footRef}>
         <div className="title-stack">
           <NowSleepLink activeId={effect.id} scale={1 + 0.08 * nsClicks} onSelect={(i) => {
             setIndex(i);
             setNsClicks((c) => Math.min(NS_MAX, c + 1));
           }} />
+          <RotateControl rotate={rotate} />
           <VisitorCount />
         </div>
         <div className="bottom-right">
           <div className="bottom-chips">
-            <RotateControl rotate={rotate} />
             <AudioToggle on={sleep} disabled={never} onClick={() => setSleepOn((s) => !s)} testId="sleep-button"
               ariaLabel="Sleep: no acid or loud surprises, fade to black" icon={<Moon size={14} />} label="sleep" />
             <AudioToggle on={hum} onClick={() => setHum((h) => !h)} testId="hum-button" ariaLabel="Hum forever"

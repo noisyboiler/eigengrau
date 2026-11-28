@@ -999,3 +999,20 @@ User: "exploding head syndrome should have bangs every 60-90 seconds that are si
 (Exploding Head Syndrome: a big bang that sounds like TNT exploding, coming every 60 to 90 seconds at a random point in that range. Still made by the site or from a free-to-use CC0 recording, with no copyrighted audio, and inside the sound limiter so it is never painfully loud. Keep the white flash rules from Round 165 and no more than 3 flashes per second. User chose: "Only the TNT blasts, with silence in between".)
 (Remove all the other sudden sounds from Exploding Head Syndrome: bombs, thunder, gunshots, slams, fireworks, claps, waves, glass, fizz, roar, whispers and the waking jolt. Only the TNT blast remains, every 60 to 90 seconds. The ambient music the user added in Round 91 keeps playing, still dipping after each blast and swelling back, unless the user says otherwise. Each blast keeps the white flash and screen shake, within the flash limit.)
 User chose (Round 167): "True silence, only the blasts" (No ambient music and no hum in Exploding Head Syndrome. It is silent apart from the TNT blast every 60 to 90 seconds. The music comes back when the visitor leaves the mode.)
+
+## Round 168
+User: "raise the "about" copy to 20% of the top of the page"
+(The about text currently sits in the middle of the screen. Move it up so its top edge starts 20% of the way down from the top of the screen. It stays centred left to right, and keeps the same text, 20-second timing, slow surface and fade. It must not cover the top-left buttons on phones.)
+
+## Round 169
+User: "move the "cycle.." button under the "now sleep" button
+change the copy on "cycle" button to "cycle modes""
+(Move the "cycle through sleepless modes and end with sleep" button out of the bottom-right row and put it just under the "Now Sleep" link at the bottom left. Its label becomes exactly "cycle modes". It works the same as now, with its ON/OFF and minutes slider going with it. It must not overlap Now Sleep, the visitor counter or the other buttons on desktop or phone, and it hides with the other controls after 3 seconds of no input.)
+
+## Round 170
+User: "make the niggling pruritus bugs twice as big"
+(Nocturnal Pruritus only. The tiny wriggling skin-coloured dots become twice their current size. Their wriggling, crawling and fading, the scratching and rustling sounds and the NHS link stay the same, with no flashing.)
+User (also Round 170): "add a falling affect to parsomnia
+add a tripping over effect to parasomnia"
+(Parasomnia only. At random moments, the screen feels like you are falling, and at other moments like you have tripped over. Both are on top of the current constant shake and the blotchy grey background, which stay. Movements must be clearly visible on screen, whatever the Reduce motion setting, and no more than 3 flashes per second if any light changes. Music stays on, SLEEP stays switched off, and the wake up button and Esc snap the screen straight and stop everything.)
+(Default for Round 170 until the user says otherwise: keep the same number of Nocturnal Pruritus dots, just twice the size.)
