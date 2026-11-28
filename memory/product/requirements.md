@@ -886,3 +886,9 @@ User chose (Round 145): "An even mix" of gaunt saints and stern faces, angels an
 ## Round 146
 User: "change the eyelid hallucination every 10 seconds"
 (In Eyelid Hallucinations, a new painting now appears every 10 seconds, in place of about every 2.4 seconds. The short smooth blend between paintings stays, with no flashing. Everything else about the mode stays the same.)
+
+## Round 147
+User: "Slow Drift: Make each painting drift slowly closer over its 10 seconds, as if sinking into it
+Whispered Choir: Add a faint, distant choir hum that plays only in Eyelid Hallucinations
+Dreamy Blend: Make paintings melt slowly into each other over a few seconds"
+(All in Eyelid Hallucinations only. Paintings still change every 10 seconds, still full screen and dulled by half, with no flashing. The drift is smooth and slow. The choir is made by the site, with no copied recordings, and sits faintly under the ambient music, inside the volume limit. MUTE, M, wake up, Esc and SLEEP silence or freeze it as normal.)

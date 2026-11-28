@@ -31,13 +31,18 @@ const canvas = (w, h) => {
 };
 
 // cover the screen, zoomed slightly so painted frames and borders fall off the edges
-const cover = (ctx, img, w, h) => {
-  const k = Math.max(w / img.naturalWidth, h / img.naturalHeight) * 1.12;
+const cover = (ctx, img, w, h, zoom = 1.12) => {
+  const k = Math.max(w / img.naturalWidth, h / img.naturalHeight) * zoom;
   const dw = img.naturalWidth * k, dh = img.naturalHeight * k;
   ctx.drawImage(img, (w - dw) / 2, (h - dh) / 2, dw, dh);
 };
 
-const HOLD = 9400, FADE = 600;
+// 10s per painting, with a long melt into the next
+const HOLD = 6500, FADE = 3500;
+// each painting sinks slowly closer across its whole time on screen (fade in, hold, fade out)
+const LIFE = HOLD + FADE * 2;
+const ease = (x) => 0.5 - 0.5 * Math.cos(Math.PI * Math.min(1, Math.max(0, x)));
+const zoomAt = (age) => 1.12 + 0.14 * ease(age / LIFE);
 
 export const eyelid = {
   id: "eyelid",
@@ -64,7 +69,10 @@ export const eyelid = {
     const el = now - s.born, step = HOLD + FADE, idx = Math.floor(el / step), into = el % step;
     // each slot's painting is fixed when it begins, so a late download never cuts in mid-hold
     if (idx !== s.slot) {
-      s.cur = s.nxt || s.cur || s.items[0];
+      const next = s.nxt || s.cur || s.items[0];
+      // a painting held over (next not loaded) keeps sinking instead of jumping back
+      s.base = idx === 0 ? 0 : next === s.cur ? (s.base || 0) + HOLD + FADE : FADE;
+      s.cur = next;
       s.nxt = null;
       s.slot = idx;
     }
@@ -78,8 +86,9 @@ export const eyelid = {
     ctx.save();
     ctx.globalAlpha = Math.min(1, el / FADE);
     ctx.filter = "saturate(50%) brightness(45%) blur(0.6px)";
-    cover(ctx, s.cur.img, w, h);
-    if (f > 0 && s.nxt !== s.cur) { ctx.globalAlpha = f; cover(ctx, s.nxt.img, w, h); }
+    cover(ctx, s.cur.img, w, h, zoomAt(into + s.base));
+    window.__eyelidZoom = zoomAt(into + s.base);
+    if (f > 0 && s.nxt !== s.cur) { ctx.globalAlpha = ease(f); cover(ctx, s.nxt.img, w, h, zoomAt(into - HOLD)); }
     ctx.restore();
     const img = s.grain || (s.grain = s.sx.createImageData(s.sc.width, s.sc.height));
     for (let i = 0; i < img.data.length; i += 4) { const v = Math.random() * 60; img.data[i] = img.data[i + 1] = img.data[i + 2] = v; img.data[i + 3] = 30; }

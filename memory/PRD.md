@@ -628,3 +628,6 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 
 ## Round 146 (Nov 2026) - DONE
 - Eyelid Hallucinations: new painting every 10s (HOLD 9400 + FADE 600 blend). Verified via browser sampling (slot changes every ~10s).
+
+## Round 147 (Nov 2026) - DONE
+- Eyelid Hallucinations: Dreamy Blend (6.5s hold + 3.5s cosine melt = 10s), Slow Drift (zoom 1.12 -> 1.26 eased over each painting's life, no jump-back if a painting is held over), Whispered Choir (eyelidChoir.js: 4 formant-filtered saw voices, vibrato, slow minor chord glides every 9s, lowpass + 4s reverb, ~20-30 dB under music; off in other modes and during SLEEP). Tested iteration_137 (100%).

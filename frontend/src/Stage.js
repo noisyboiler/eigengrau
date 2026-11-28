@@ -18,6 +18,7 @@ import { hypno, useExplodingHead, useHypnagogia } from "@/hypnoSounds";
 import { usePruritus } from "@/pruritusSounds";
 import { useApnoea } from "@/apnoeaSounds";
 import { useRbdThud } from "@/rbdSounds";
+import { useEyelidChoir } from "@/eyelidChoir";
 import { useSleepModeCountdown } from "@/SleepModeCountdown";
 import { AudioToggle } from "@/AudioToggle";
 import { SecretLink, useSecret } from "@/SecretLink";
@@ -114,6 +115,7 @@ export const Stage = () => {
   usePruritus(effect.id === "pruritus" && !sleep);
   useApnoea(effect.id === "apnoea" && !sleep);
   useRbdThud(effect.id === "rbd" && !sleep);
+  useEyelidChoir(effect.id === "eyelid" && !sleep);
   useEffect(() => {
     // RBD snaps back level when stopped mid-jolt
     if (safety.stopped && effect.id === "rbd") {

@@ -1,0 +1,24 @@
+{
+  "summary": "Round 147 Eyelid Hallucinations (Slow Drift, Whispered Choir, Dreamy Blend): frontend only, tested with Playwright at 1920x1080 plus a Web Audio tap (AudioNode.prototype.connect patched so analysers sit on every node feeding the limiter and the destination). Everything requested passes. TIMING: __eyelidShown went up every 10.0s (slot changes at 15.9, 25.9, 35.9 and 45.8s), across 5 paintings with different names. DRIFT: __eyelidZoom rises smoothly from about 1.146 to 1.2599 over each slot (cosine ease, slowest at both ends). The incoming painting starts at 1.12 and reaches about 1.142 by the end of the fade, then carries on from zoomAt(3500), so the zoom never jumps. Zoom is always 1.12 or more, so the painting covers the screen with no edges showing. BLEND: frame-by-frame luminance during the 3.5s melts changed at most 1.85/255 per frame (frames were about 200ms apart in headless). Mean luminance stayed between 2 and 40 out of 255 (dulled). No flashing. CHOIR: __choirOn is true only in eyelid. __choirChord cycles 0, 1, 2, 3, 0 every 9s. Choir RMS was -45.8 to -48.8 dBFS. Ambient music (main out bus) was -17 to -26 dBFS RMS, so the choir is about 20-30 dB below it. Master (after mute) RMS was -15 to -24 dBFS, peaks -7.4 dBFS (under 0 dBFS). SPECTRUM: the choir sounds like a voice, not a buzzy synth. Its strongest peaks are at 711 and 748 Hz (the 'ah' F1 formant) and 1184 Hz (F2). There are weak harmonics at 151, 301, 447 and 603 Hz. Above 2 kHz it is more than 100 dB down (about 27 dB below the 500-1000 Hz band), so the lowpass and formants are doing their job. The music sits mostly below 500 Hz (peaks at 43, 86, 221 and 291 Hz; -86 dB in 500-1000 Hz). The choir is 12 dB louder than the music in the 500-1000 Hz band, so it is faint but should be audible. OTHER MODES: __choirOn was false and the choir tap was silent (-180 dB) in eigengrau, phosphenes and milkyway (Now Sleep). There is no 'insomnia' mode-list item; the ids are eigengrau, dream, paralysis, hypnagogic, eyelid, exploding, pruritus, parasomnia, phosphenes, apnoea, rbd and milkyway. MUTE: the mute-button took the master to -180 dB and unmuting restored it. The M key did the same (__muted toggled). SLEEP: choirOn became false at once, the choir tap fell to -53 dB at 0.5s and -180 dB by 4s (smooth fade). Paintings kept changing while asleep (slot 2 to 4). Turning sleep off brought the choir back as a new node after its 6s fade-in. ESC / WAKE UP (safety-stop-button): stage gets is-stopped, AudioContext suspended, __eyelidZoom frozen over 2s. Resuming starts in Eigengrau as designed, so the choir stays off. No console errors (only the known 401s, a PostHog bot notice and a Canvas2D willReadFrequently warning, which came from the test's own readback).",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [],
+  "action_items": [
+    "None required. Optional: the choir is about 20-30 dB below the music by RMS but is easy to hear in 500-1000 Hz. If the user finds it too buried, a __choirPeak default of 0.07-0.08 (about +3 to +4 dB) would still stay well under the music. The current 0.05 is acceptable."
+  ],
+  "critical_code_review_comments": [
+    "eyelid.js: if the next painting hasn't loaded when a fade starts, s.nxt = s.cur, so the same painting carries into the next slot and its zoom snaps from 1.26 back to about 1.142 (a visible jump-back). This only happens on slow networks. A fix would be to keep the zoom age when cur === previous cur.",
+    "eyelidChoir.js connects to `post` (the limiter), not `out`, so the choir is left out of the memory recorder (rec taps `out`). This is probably fine, but check it is intended.",
+    "eyelidChoir.js cleanup stops the nodes after 3s but never disconnects the per-voice bandpass, gain and convolver nodes. They should be garbage-collected once `out` is disconnected. Not a problem."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A", "frontend": "100%"},
+  "seed_data_creation": "none",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Iteration 137 (round 147): all Eyelid drift, blend and choir checks pass. To tap audio, add an init script that patches AudioNode.prototype.connect: whenever the destination is a DynamicsCompressorNode or an AudioDestinationNode, also connect the source to an AnalyserNode. Tap 0 is the main music bus, tap 1 is mute to destination (master), and the last comp tap is the choir 'out' gain. Headless canvas runs at about 5-10 fps because of the blur filter at 1080p, so sample luminance per rAF with timestamps. Resuming after Esc or wake up starts in Eigengrau. There is no insomnia mode id."
+}
