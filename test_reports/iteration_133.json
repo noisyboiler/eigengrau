@@ -1,0 +1,23 @@
+{
+  "summary": "Round 144: Eyelid Hallucinations as detailed religious art, tested on the public preview at 1920x1080 (frontend only). All 8 /eyelid/rel1-8.jpg load with status 200. I looked at each one: icon, altarpiece, fresco, manuscript, cathedral, stained glass, mosaic and procession are all detailed and religious. No corridor, face or doorway types are left; src has no horror references. Over 13s, window.__eyelidType cycled icon > altarpiece > fresco > manuscript > cathedral > glass > mosaic. __eyelidShown went up by 1 each time, about every 2.4s on average (the measured gaps of 1.96 to 2.77s come from polling latency). The canvas is 1920x1080 and cover-cropped. The image is dulled: average luminance 10-33 out of 255, low saturation. Flashing check: the biggest luminance change between 100ms samples was 7 out of 255, with no sudden jumps. Wake up (safety-stop-button) and Esc both freeze the counter, and START resumes it. SLEEP toggles OFF to ON (the 'ASLEEP IN 59:56' countdown shows and images keep cycling), then back to OFF. Switching to eigengrau, hypnagogic and phosphenes works, and the eyelid counter stops. Console errors: only the known 401s.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Eyelid Hallucinations - rel4.jpg (manuscript)", "issues": ["The central figure is hooded and faceless, with hollow shadowed eyes and dark streaks down the face, so it reads close to the horror style the user asked to remove. The margins also hold made-up pseudo-Latin text ('Cetio degiocli', 'enumpeman') and rune-like marks. Consider regenerating it as a clearly religious illuminated page, for example a saint or evangelist with an ornate initial."]}
+    ]
+  },
+  "test_report_links": [],
+  "action_items": ["Optional: regenerate rel4.jpg (manuscript) so the figure looks clearly holy rather than sinister, and avoid fake text."],
+  "critical_code_review_comments": [
+    "eyelid.js: the timing is based on s.born from init. If an image hasn't loaded yet, that slot shows black (draw skips it). This is fine once cached, but on a slow first load the first image or two may be black.",
+    "eyelid.js: a new ImageData is allocated every frame for the grain. Reusing one buffer would be cheaper (minor)."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A", "frontend": "100%"},
+  "seed_data_creation": "none",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Eyelid mode: START (safety-stop-button), then mode-list-item-eyelid. window.__eyelidType and window.__eyelidShown are the test hooks. To measure luminance, downsample the largest canvas to 64x36. sleep-button-state shows ON/OFF."
+}

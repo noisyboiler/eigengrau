@@ -873,3 +873,7 @@ User: "Train Speed: Let visitors pick a slower, sleepier train or a faster one f
 ## Round 143
 User: "remove train effect"
 (Remove the Now Sleep train completely: the rumble, clacks, wheel roll, close passes, ear-to-ear crossing, distant horn, the warm passing glow, the train volume slider and the speed buttons. Now Sleep keeps its breathing stars, the music, the sleep countdown and the "Now Sleep" click effect. When the countdown ends, all sound goes off, since there is no train to carry on. Saved train settings are no longer used.)
+
+## Round 144
+User: "change the eylid hallucinations  theme to be detailed religous art"
+(Eyelid Hallucinations moves from a mix of medieval religious art and horror films to detailed religious art only. The horror-film scenes go, and the images become much more detailed than the current simple site-drawn ones. Keep the earlier rules: full screen, centred, darkened and dulled by 50%, a new image about every 2.4 seconds with a short blend, no more than 3 flashes per second, and STOP/wake up and SLEEP work as normal. Original images only, no copies of real paintings.)

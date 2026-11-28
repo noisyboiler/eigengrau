@@ -617,3 +617,7 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 ## Round 143 (Nov 2026) - DONE
 - Train removed entirely from Now Sleep (trainTrack.js, TrainVolume.js, PassGlow.js deleted; rumble, clacks, passes, pan, horn, glow, volume/speed controls gone). Saved train settings unused.
 - Now Sleep keeps stars, music, countdown; countdown end silences all sound. Tested iteration_132 (100%).
+
+## Round 144 (Nov 2026) - DONE
+- Eyelid Hallucinations now detailed religious art only: 8 original generated paintings (/public/eyelid/rel1-8.jpg: icon, altarpiece, fresco, manuscript, cathedral, glass, mosaic, procession); horror scenes and site-drawn scenes removed.
+- Cover-cropped full screen, saturate 50% / brightness 45%, 1.8s hold + 0.6s blend, grain + vignette. Tested iteration_133 (100%); manuscript image regenerated afterwards to look clearly holy with no fake text.
