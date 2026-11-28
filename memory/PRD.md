@@ -568,3 +568,6 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 
 ## Round 132 (Nov 2026) - DONE
 - Ambient music pulse made steady: the swell now plays on every bar (one even pulse every 5-8s depending on the version, Apollo 5s to Abyss 8s) with a fixed, symmetric breathing envelope and fixed filter sweep (no randomness). Glides come on a fixed schedule (every 4 bars, mid-bar). Pads unchanged. No drums. The five versions and their blending are unchanged.
+
+## Round 133 (Nov 2026) - DONE
+- The rotate chip now reads exactly "cycle through sleepless modes and end with sleep" (lower case; ON/OFF state and slider kept; behaviour unchanged). On phones it takes its own row in the bottom chips so it never covers SLEEP/HUM/MUTE.

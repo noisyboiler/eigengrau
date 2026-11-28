@@ -46,7 +46,7 @@ export const useRotate = ({ index, setIndex, acid, stopped, sleep }) => {
 export const RotateControl = ({ rotate }) => (
   <div className="rotate-control" data-on={rotate.on} data-testid="rotate-control">
     <AudioToggle on={rotate.on} onClick={rotate.toggle} testId="rotate-button" ariaLabel="Rotate through all modes"
-      icon={<RefreshCw size={14} />} label="rotate" />
+      icon={<RefreshCw size={14} />} label="cycle through sleepless modes and end with sleep" />
     {rotate.on && (
       <div className="rotate-panel" data-testid="rotate-panel">
         <span className="rotate-value" data-testid="rotate-interval-value">{rotate.secs >= INDEFINITE ? "indefinite" : `every ${rotate.secs}s`}</span>

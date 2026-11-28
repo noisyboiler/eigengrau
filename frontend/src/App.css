@@ -545,3 +545,9 @@ html:has(.stage.is-black), html:has(.stage.is-black) body, html:has(.stage.is-bl
 .stage.is-idle { cursor: none; }
 .stage.is-idle .hud, .stage.is-idle .hud.hud-modes, .stage.is-idle .fs-corner, .stage.is-idle .safety-stop[data-stopped="false"],
 .stage.is-idle .cookie-note, .stage.is-idle .sleep-mode-countdown { opacity: 0 !important; pointer-events: none !important; transition: opacity 0.8s ease; }
+.rotate-control .audio-toggle .at-label { text-transform: none; letter-spacing: 0.03em; }
+@media (max-width: 640px) {
+  .bottom-chips .rotate-control { flex-basis: 100%; }
+  .bottom-chips .rotate-control .audio-toggle { max-width: 100%; }
+  .bottom-chips .rotate-control .at-label { white-space: normal; text-align: left; line-height: 1.25; }
+}
