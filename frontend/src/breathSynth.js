@@ -69,24 +69,3 @@ export const snoreParams = (inSec, outSec, flutter, depth = 1) => {
       formants: [[480, 170, 1], [1350, 250, 0.38], [2550, 330, 0.12]] };
   };
 };
-
-// one single huge desperate inhale: a strained creak in the throat, then air dragged in through an open mouth,
-// the voice catching on it and rising in pitch as the lungs fill, cut off sharply at the top of the breath
-export const gaspParams = (sec) => {
-  const catchEnd = 0.17 / sec;
-  return (x) => {
-    if (x < catchEnd) {
-      const u = x / catchEnd;
-      return { f0: 160 + 80 * u, jitter: 0.12, shimmer: 0.2, rough: 0.2, voice: 0.6, noise: 0.5, hp: 140, amp: 0.45 * Math.sin(Math.PI * Math.min(1, u * 0.8 + 0.1)),
-        formants: [[560, 110, 1], [1200, 150, 0.55], [2700, 240, 0.22]] };
-    }
-    const u = (x - catchEnd) / (1 - catchEnd);
-    // shaky as the chest heaves the air in
-    const env = smooth(u / 0.1) * lerp(0.65, 1, smooth(u / 0.85)) * (1 + 0.12 * Math.sin(u * sec * 2 * Math.PI * 7)) * (u > 0.95 ? smooth((1 - u) / 0.05) : 1);
-    return { f0: lerp(340, 480, smooth(u)) * (1 + 0.015 * Math.sin(u * 40)), jitter: 0.03, shimmer: 0.08, rough: 0.2,
-      voice: lerp(0.12, 0.42, smooth(u * 1.2)), noise: 1, amp: env, hp: 140,
-      // vowel formants plus wide air-turbulence bands that open up as the air rushes in harder
-      formants: [[lerp(650, 900, smooth(u)), 160, 0.7], [lerp(1250, 1450, u), 200, 0.55], [lerp(2800, 3000, u), 300, 0.32], [3900, 500, 0.12],
-        [lerp(1800, 2600, u), 1600, lerp(0.6, 0.9, smooth(u))], [4200, 2200, lerp(0.3, 0.4, smooth(u))]] };
-  };
-};

@@ -1,0 +1,33 @@
+{
+  "summary": "Frontend-only test of Round 162. LAYOUT: fullscreen-link is a top-left pill (radius 999px, border rgba(255,120,120,0.35), bg rgba(40,10,14,0.55), uppercase). The wake/START button sits directly below it with the same left edge (x=40 on desktop, x=20 on phone), and both are above .hud-modes with no overlap at all 5 viewports: 1920x1080/1366x768/1280x720 fs y32-64, wake y74-106, modes start y148; 390x844/360x740 fs y16-46, wake y54-84, modes y214. Also correct in phosphenes (is-bright). While stopped, START stays visible (opacity 1) after 3.6s idle while full screen hides. While running, both hide (opacity 0) after 3.8s idle and come back (0.7) on mouse move. The full screen click sets document.fullscreenElement and changes the text to 'exit full screen'; clicking again restores it. Wake click and Esc both stop (ctx suspended, START shown); the next START/Esc resumes in Eigengrau (tested from Apnoea and RBD). APNOEA MUSIC (limiter + ambient-bus taps, /app/tests/apnoea_init_r162.js, __apnoeaSpeed 1.2, 2 full cycles of about 55s): __ambientOn=true. The ambient bus gain stayed at exactly 0.34 (LEVEL) through snoring/silence/gasp (316/160/82 samples). The music-bed RMS was -18.7 dB in silence and -18.6 dB during snores (+0.1 dB, no dip), and -17.5 dB in the gasp phase. Snores (2.4-2.8 s buffers) and gasps (1.54 s) are present, with 1 of 2 gasps echoed. Master limiter-in peak -3.3 dBFS (under 0). MUTE button and M key: post-mute -180 dB, restores on toggle. SLEEP stops new snores (0 during 6 s) and they resume after SLEEP off. EIGENGRAU: mean canvas luminance (getImageData) is 6.48 in Eigengrau, 6.22 in Insomnia, 6.31 in Apnoea and 6.32 in RBD. That is about 44% below the old ~11.5. Pixels range 3-17 (grey-blue grain, not pure black), the frame-to-frame mean change is at most 0.04 and the sd is 0.10-0.13, so there is no flashing. ABOUT: the about-link copy lasted 25.2 s (opacity 1.0 from about 2.5 s to 22.5 s). The A key made it appear after 0.76 s and it lasted 24.9 s. No console errors.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "SafetyStop tooltip (data-tip ::after)", "issue": "At 360px width the tooltip runs off the right edge. It is nowrap, width 353.6px, starting at left 20px, so its right edge is at 373.6px, past the 360px viewport, and the word 'Eigengrau' is cut off. At 390 it just fits (373.6 < 390). Fix: in the max-width:640px media query, add something like white-space: normal; max-width: calc(100vw - 40px).", "selector": "[data-testid='safety-stop-button']::after", "priority": "LOW"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Top-left controls", "issues": [
+        "The running wake button uses text-transform none and letter-spacing 0.62px, while full screen is uppercase with 0.16em spacing. Border, background and radius match, but the type style does not ('FULL SCREEN' vs 'if you want to wake up, click here'). Confirm this is intended. START is uppercase.",
+        "In phosphenes (is-bright), the full screen background is rgba(40,10,14,0.75) and the wake button's is 0.55, a small mismatch.",
+        "Phone (390/360): there is a gap of about 130px between the wake button (bottom 84) and the modes panel (top 214). Nothing overlaps, but the modes list could move up.",
+        "At 1280x720 the hover tooltip ends about 8px above the 'SLEEPLESS MODES' heading. That is tight but does not overlap."
+      ]}
+    ]
+  },
+  "test_report_links": ["/app/tests/apnoea_init_r162.js", "/app/tests/analyse_r162_bed.py", "/app/tests/r162_amb_log.json", "/app/tests/apnoea_live_r162_full.wav"],
+  "action_items": [
+    "Fix the wake tooltip clipping at 360px wide (allow it to wrap or cap max-width to the viewport in the <=640px media query).",
+    "Optional: match the wake button's text styling (uppercase/letter-spacing) to full screen if 'same style' should include the type; align the is-bright backgrounds."
+  ],
+  "critical_code_review_comments": [
+    "The ambient fade-in is still 40 s from start. Apnoea music therefore ramps in naturally, and the test used __ambientScale=0.05 to reach steady state.",
+    "The SafetyStop tooltip has no width constraint for small screens."
+  ],
+  "updated_files": ["/app/tests/apnoea_init_r162.js (new)", "/app/tests/analyse_r162_bed.py (new)"],
+  "success_rate": {"backend": "N/A", "frontend": "97%"},
+  "seed_data_creation": "none",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "apnoea_init_r162.js = r161 hooks plus: window.__ambientScale=0.05 (ambient fade-in 2 s), a tap on the ambient bus (GainNode fed by a 2600 Hz lowpass) as window.__ambBus/__amb, and a 100 ms sampler in window.__ambS {t, ph, sn, gs, g (bus gain), r (amb RMS dB), pre}. Call add_init_script once per session. Analyse with python3 /app/tests/analyse_r162_bed.py r162_amb_log.json. Eigengrau luminance baseline for the new formula: mean 6.2-6.5/255, pixels 3-17. Layout baseline: desktop fs(40,32) wake(40,74) modes y148; phone fs(20,16) wake(20,54) modes y214."
+}

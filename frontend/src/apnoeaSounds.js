@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { getAudio, audioStop } from "@/audio";
-import { renderVoice, snoreParams, gaspParams } from "@/breathSynth";
+import { renderVoice, snoreParams } from "@/breathSynth";
+import { loadGasp, gasp } from "@/apnoeaGasp";
 
 const rand = (a, b) => a + Math.random() * (b - a);
 
@@ -15,12 +16,6 @@ const play = (ctx, dest, data, t, peak) => {
   s.start(t);
 };
 
-// waking with one single huge desperate inhale: a woman's voice catching in her throat as she drags the air in
-const gasp = (ctx, dest) => {
-  const sec = rand(1.2, 1.45);
-  play(ctx, dest, renderVoice(ctx.sampleRate, sec, gaspParams(sec)), ctx.currentTime + 0.03, window.__gaspPeak || 0.45);
-};
-
 // one soft woman's snore, a little different every breath
 const snore = (ctx, dest, t) => {
   const inS = rand(1.05, 1.4), outS = rand(1.2, 1.6);
@@ -31,6 +26,7 @@ export const useApnoea = (on) => {
   useEffect(() => {
     if (!on) return;
     const { ctx, out } = getAudio();
+    loadGasp(ctx);
     const bus = ctx.createGain();
     bus.gain.value = 0.7;
     bus.connect(out);

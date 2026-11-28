@@ -941,3 +941,35 @@ User (also Round 156): "the snoring and inhale do not sound human, more like san
 User: "append another sentance to the "about" copy: "This is a dark, dreamlike interactive space that turns the strange experiences of sleeplessness into something to explore.""
 (Add this sentence, exactly as written, to the end of the about text, after "Email noisyboiler@googlemail.com for more information." The rest of the about text and its timing stay the same: it surfaces slowly, shows for 10 seconds, then fades. It must still fit on phones.)
 User chose (Round 157): put the new sentence just BEFORE "Email noisyboiler@googlemail.com for more information.", not at the very end. The about text ends with the email line.
+
+## Round 158
+User: "the snoring is good but the gasp is not. can you retry just the gasp? a single, gasping inhale of air. it sounds like an exhale at the moment, and a trumpet sound."
+(Sleep Apnoea only. Keep the current snore exactly as it is. Rebuild only the gasp: one single, sudden gasping inhale of air, with air rushing in. It currently sounds like an exhale, and the rising voice tone sounds like a trumpet, so drop any tone that sounds like a note. Still no music and inside the volume limit. If it still doesn't sound like a real inhale, the user has agreed to use a real, free-to-use recording of a woman gasping, with no copyrighted audio.)
+
+## Round 159
+User: "in thge "about" text, change "and a realisation" to "and a comfort, such that you are not alone". Also. keep it showing for 20 seconds instead of 10/"
+(In the about text, replace "and a realisation" with exactly "and a comfort, such that you are not alone". Everything else stays word for word. The about text now stays on screen for 20 seconds instead of 10, still surfacing slowly and fading away the same way, for both the "about" link and the A key.)
+User (also Round 159): "can you move the "about" button to the same row and style as the other buttons on the bottom of the site please"
+(Move "about" out of its separate small spot into the bottom-right button row with cycle, SLEEP, HUM and MUTE, styled the same as those buttons. It works the same as now, and must still fit on phones without covering other buttons.)
+
+## Round 160
+User on the Round 158 gasp recording: "Still not right, try a different recording"
+(Sleep Apnoea only. Replace the "female-gasp" Woven SFX recording with a different real recording of a woman's single, sudden, desperate inhale, free to use (CC0/public domain, no copyrighted audio). Keep the source noted. The snore stays exactly as approved. Still no music, inside the volume limit, and MUTE, M, wake up and Esc silence it.)
+User detail (Round 160): "the gasp was too short. it should last about 1.5 seconds." (Pick or shape the new recording so the single inhale lasts about 1.5 seconds, without slowing it down so much that it sounds unnatural.)
+
+## Round 161
+User: "turbn "about" off automatically after 13 seconds"
+(The about text and the about button's "on" light now switch off automatically 13 seconds after about is turned on, in place of 20 seconds. It still surfaces slowly and fades away the same way, for both the about button and the A key.)
+User (also Round 160): "the snore sound is great. keep the snore sound seperated from the gasp sound so we can concentrate on just the gasp. please." (Lock the snore: do not change it at all. Keep the snore and gasp as fully separate sounds, so any future gasp changes never affect the snore.)
+User (also Round 161): "can you make some random gasps echo?" (In Sleep Apnoea, some gasps, picked at random, get an echo, like the echo and soft reverb used elsewhere on the site. The others stay dry. The snore stays exactly as it is, with no echo, and stays separate from the gasp. Inside the volume limit.)
+User chose (Round 161): gasps echo "Rarely, about 1 in 4".
+
+## Round 162
+User approved the Round 160 gasp: "Yes, that's the one" (lock the gasp recording as it is, like the snore).
+User: "let's keep the music playing on the sleep apnoea page"
+(Sleep Apnoea is no longer silent: the site's ambient music plays there, sinking through its darker versions as in other modes. The approved snore and gasp stay exactly as they are on top, with the rare gasp echo. MUTE, M, wake up, Esc and SLEEP work as normal.)
+User (also Round 162): "darken even further the eigengrau background effect" (Make the Eigengrau grey background noticeably darker again than after Round 87. Insomnia, Sleep Apnoea and RBD share this background, so they get darker too. No flashing.)
+User chose (Round 162): the music in Sleep Apnoea "stay steady" (no dip during the silence before each gasp).
+User (also Round 162): "move the "if you want to wake up" button to the top left, but below the "full screen" link, which should be in the same style as :if you wabnt to wake up...""
+(The top-middle START / "if you want to wake up, click here" button moves to the top-left corner, directly below the "full screen" link. Restyle "full screen" as a button in the same style as the wake up button. The two sit above the "sleepless modes" list without overlapping it, on desktop and phone. START still shows there while stopped, wake up and Esc work the same, and both hide with the other controls after 3 seconds of no input, except START while stopped.)
+User change (overrides Round 161 13-second rule): "the about text should now show for 20 seconds as it is longer now" (Keep the about text and its "on" light showing for 20 seconds, not 13, for both the about button and the A key.)

@@ -1,0 +1,2 @@
+gasp-inhale.wav: one inhale cut from "female sharp inhale sounds" by marythewitch (Freesound #535243), Creative Commons 0 (public domain). https://freesound.org/people/marythewitch/sounds/535243/
+Edited for the site: trimmed to a single inhale, gently time-stretched (granular, pitch unchanged) to about 1.5 s, quiet tail lifted so the inhale carries to ~1.5 s, faded and normalised.

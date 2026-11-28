@@ -1,0 +1,4 @@
+Playwright capture (iteration_149): add_init_script(path='/app/tests/apnoea_init_r161.js'), reload, click safety-stop-button,
+JS-click mode-list-item-apnoea, set __apnoeaSpeed and __gaspEchoChance, __recT0=__actx.currentTime, __rec=true, wait __apnoeaGasps>=N,
+then __dump() -> /app/tests/apnoea_live_<tag>_full.wav + _log.json ({t0, log}); analyse with python3 /app/tests/analyse_r161_echo.py <tag>.
+srcLog entries carry echoed (window.__gaspEchoed at start) and echoN (window.__echoed counter).

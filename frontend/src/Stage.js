@@ -98,7 +98,7 @@ export const Stage = () => {
   const nowSleep = effect.id === "milkyway";
   const never = effect.id === "parasomnia";
   useEffect(() => { if (never) setSleepOn(false); }, [never]);
-  const silent = effect.id === "paralysis" || effect.id === "apnoea" || effect.id === "hypnagogic" || effect.id === "exploding" || sleepMode.done;
+  const silent = effect.id === "paralysis" || effect.id === "hypnagogic" || effect.id === "exploding" || sleepMode.done;
   const secret = useSecret();
   const safety = useSafetyStop(() => setHum(true));
   // time in mode only counts while running, not on the stopped START screen
@@ -295,13 +295,13 @@ export const Stage = () => {
               icon={hum ? <Volume2 size={14} /> : <VolumeX size={14} />} label="hum" />
             <AudioToggle on={muted} onClick={() => setMutedState((m) => !m)} testId="mute-button" ariaLabel="Mute all site sound"
               icon={<BellOff size={14} />} label="mute" />
+            <About />
             {acidUnlocked && (
               <AudioToggle on={acidOn} testId="acid-sounds-button" ariaLabel="Random acid sounds" icon={<Zap size={14} />} label="303"
                 onClick={() => { if (!acidOn) window.open(ACID_RAID_URL, "_blank", "noopener,noreferrer"); setAcidOn(!acidOn); }} />
             )}
           </div>
           <div className="footer-links">
-            <About />
             {acidUnlocked && (
               <a className="help-link" href={ACID_RAID_URL} target="_blank" rel="noopener noreferrer" data-testid="acid-raid-link">
                 acid raid <ArrowUpRight size={12} />

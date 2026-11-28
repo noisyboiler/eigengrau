@@ -30,7 +30,8 @@ const eigengrau = {
     const d = img.data;
     const breathe = Math.sin(t * 0.4) * 1.5 + p * 8;
     for (let i = 0; i < d.length; i += 4) {
-      const v = 7 + breathe + Math.random() * 9;
+      // darker again (Round 162): lower floor and softer grain, same slow breathing, no flashing
+      const v = 3 + breathe * 0.6 + Math.random() * 6;
       d[i] = v;
       d[i + 1] = v;
       d[i + 2] = v + 3;
@@ -46,7 +47,7 @@ const eigengrau = {
     ctx.globalCompositeOperation = "lighter";
     s.sparks = s.sparks.filter((sp) => {
       sp.life -= 0.012 * k;
-      glow(ctx, sp.x, sp.y, sp.r, `${sp.hue},${50 + p * 40}%,60%`, sp.life * (0.1 + p * 0.06));
+      glow(ctx, sp.x, sp.y, sp.r, `${sp.hue},${50 + p * 40}%,60%`, sp.life * (0.07 + p * 0.05));
       return sp.life > 0;
     });
   },

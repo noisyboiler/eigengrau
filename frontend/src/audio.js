@@ -38,9 +38,9 @@ const softRoom = (ctx) => {
   return ir;
 };
 
-// half of calls: route through echo + soft reverb into dest
-export const maybeEcho = (ctx, dest) => {
-  if (Math.random() >= 0.5) return dest;
+// a share of calls (half by default): route through echo + soft reverb into dest
+export const maybeEcho = (ctx, dest, chance = 0.5) => {
+  if (Math.random() >= chance) return dest;
   const input = ctx.createGain();
   input.connect(dest);
   const delay = ctx.createDelay(1);

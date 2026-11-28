@@ -19,3 +19,4 @@
 - Round 150: user now asked for Google SEO optimisation (earlier said no SEO plans). Keep it light and in their voice.
 - Analytics (mode picks, time in mode) is just for curiosity: "it is my art". Not for growth or reshaping modes.
 - Open to recorded breathing in Sleep Apnoea if site-made sound is not human enough.
+- Approved: Sleep Apnoea snore (Round 156) and gasp (Round 160). Treat both as locked.

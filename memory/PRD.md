@@ -666,3 +666,27 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 
 ## Round 157 (Nov 2026) - DONE
 - About copy: added "This is a dark, dreamlike interactive space that turns the strange experiences of sleeplessness into something to explore." just before the email line (user's choice). Timing unchanged.
+
+## Round 158 (Nov 2026) - DONE
+- Gasp only: synthesis still read as sandpaper-ish, so (user-approved fallback) gasp now plays a real CC0 recording: public/sounds/gasp-cc0.wav (Woven SFX "female-gasp", CC0 1.0; LICENSES.txt). Processed: notches at ~1.5/1.55 kHz (track playbackRate) to remove its squeak, +5dB air shelf, abrupt stop at 0.2s; peak ~-8 dBFS. Synth noise-only inhale (no voice) as fallback. Snore unchanged. Tested iterations 146-147 (tonal share 68% -> ~18%; notch direction fixed + deeper cut after).
+
+## Round 159 (Nov 2026) - DONE
+- About copy: "and a realisation" -> "and a comfort, such that you are not alone". Shows 20s (2.5s in + 20s + 2.5s out) for link and A key.
+- "about" moved into bottom-right button row after MUTE, styled as AudioToggle (Info icon, on while showing); fits on phones (wraps beside mute).
+
+## Round 160 (Nov 2026) - DONE
+- Gasp recording replaced: public/sounds/gasp-inhale.wav = one inhale from Freesound #535243 "female sharp inhale sounds" by marythewitch (CC0), granular-stretched (pitch unchanged) and tail lifted so it's audible ~1.4-1.5s; played straight (no notch/cut). Old Woven file removed. LICENSES.txt updated.
+- Snore and gasp fully separated: gasp now lives only in src/apnoeaGasp.js (own loader, own air-noise fallback); breathSynth.js is snore-only (gaspParams removed); snore code untouched.
+- Tested iteration_148 (100% functional; audible-length note fixed after by lifting tail). External listening check: natural single female inhale ~1.5s, no vowel/note, 9/10.
+
+## Round 161 (Nov 2026) - DONE
+- Sleep Apnoea gasp echo: ~1 in 4 gasps (window.__gaspEchoChance ?? 0.25) routed through the site's maybeEcho (echo + soft reverb; maybeEcho now takes an optional chance, default 0.5 unchanged elsewhere). Snore stays dry and untouched. Tested iteration_149 (100%: 22% echo rate over 99 gasps, peak -8 dBFS).
+- About timing: course correction — stays 20s (2.5s in + 20s + 2.5s out) for button and A key; the 13s change was reverted.
+
+## Round 162 (Nov 2026) - DONE
+- Gasp recording locked (approved) like the snore.
+- Sleep Apnoea plays the ambient music again (removed from silent list), steady (no dip before gasp); snore/gasp/echo unchanged on top.
+- Eigengrau background darker (v = 3 + breathe*0.6 + rand*6, was 7 + breathe + rand*9; sparks dimmer) — shared by Insomnia, Sleep Apnoea, RBD.
+- START / wake up moved top-left under "full screen"; "full screen" restyled as the same pill button. Desktop fs 32px/40px, wake 74px; phone fs 16px, wake 54px; both above the sleepless modes list. Idle hiding unchanged (START stays while stopped).
+- About stays 20s (course correction of Round 161).
+- Post-test (iteration_150, 97%): full screen pill now uses the wake button's type style (lowercase, 0.05em), is-bright backgrounds matched, wake tooltip wraps within the viewport on phones (fixed 360px clipping).
