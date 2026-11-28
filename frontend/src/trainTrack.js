@@ -80,6 +80,16 @@ const clack = (ctx, dest, buf, t, peak) => {
 // visitor's train volume (0-1.5), separate from the music
 const KEY = "sleep-site-train-volume";
 export const trainLevel = { v: Math.min(1.5, Math.max(0, Number.isFinite(Number(localStorage.getItem(KEY) ?? 1)) ? Number(localStorage.getItem(KEY) ?? 1) : 1)), node: null };
+const SKEY = "sleep-site-train-speed";
+export const TRAIN_SPEEDS = { slower: 0.7, steady: 1, faster: 1.4 };
+trainLevel.speed = TRAIN_SPEEDS[localStorage.getItem(SKEY)] ? localStorage.getItem(SKEY) : "steady";
+export const setTrainSpeed = (k) => {
+  trainLevel.speed = k;
+  localStorage.setItem(SKEY, k);
+  window.__trainSpeed = k;
+};
+const rate = () => TRAIN_SPEEDS[trainLevel.speed];
+
 export const setTrainVolume = (v) => {
   v = Math.min(1.5, Math.max(0, v));
   trainLevel.v = v;
@@ -190,9 +200,9 @@ export const useTrainTrack = (on) => {
     hornTimer = setTimeout(hornLoop, (25000 + Math.random() * 20000) / (window.__hornSpeed || 1));
     // now and then the train passes closer: louder, brighter, drier, then fades back into the distance
     let passTimer;
-    const PASS = 40;
     const pass = () => {
       if (ctx.state === "running" && !audioStop.on) {
+        const PASS = 40 / rate();
         const t = ctx.currentTime;
         const ramp = (param, base, peak) => {
           param.cancelScheduledValues(t);
@@ -216,19 +226,21 @@ export const useTrainTrack = (on) => {
         window.__trainPassSide = side;
         window.dispatchEvent(new CustomEvent("train-pass", { detail: { secs: PASS } }));
       }
-      passTimer = setTimeout(pass, (120000 + Math.random() * 120000) / (window.__passSpeed || 1));
+      passTimer = setTimeout(pass, (120000 + Math.random() * 120000) / rate() / (window.__passSpeed || 1));
     };
-    passTimer = setTimeout(pass, (60000 + Math.random() * 30000) / (window.__passSpeed || 1));
+    passTimer = setTimeout(pass, (60000 + Math.random() * 30000) / rate() / (window.__passSpeed || 1));
     // clickety-clack: two bogies cross each joint (da-da ... da-da), then a car length of rolling, evenly timed
     const PERIOD = 2.1;
+    // speed scales the whole car pattern evenly, so the da-da ... da-da shape never changes
     let next = ctx.currentTime + 0.3;
     const id = setInterval(() => {
       while (next < ctx.currentTime + 0.6) {
+        const k = 1 / rate();
         clack(ctx, hits, hit, next, 1);
-        clack(ctx, hits, hit, next + 0.085, 0.9);
-        clack(ctx, hits, hit, next + 0.36, 1);
-        clack(ctx, hits, hit, next + 0.445, 0.9);
-        next += PERIOD;
+        clack(ctx, hits, hit, next + 0.085 * k, 0.9);
+        clack(ctx, hits, hit, next + 0.36 * k, 1);
+        clack(ctx, hits, hit, next + 0.445 * k, 0.9);
+        next += PERIOD * k;
         window.__trainClacks = (window.__trainClacks || 0) + 1;
       }
     }, 200);

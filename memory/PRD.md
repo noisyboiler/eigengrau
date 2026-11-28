@@ -609,3 +609,7 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 ## Round 141 (Nov 2026) - DONE
 - Train rebuilt to not sound like hooves: removed hollow 600-800Hz woody knock; clack = low thump + faint tick + metal ring pings (910/1370/1840Hz); even clickety-clack (0, .085, .36, .445s every 2.1s, no jitter); steady 700Hz wheel roll.
 - Quieter: base bus 0.6 -> 0.38 (~-25 dB RMS vs -20 before); pass peak BASE+0.3/max(1,vol), wet dip 7->5 so passes still feel closer. Tested iteration_130 (100%).
+
+## Round 142 (Nov 2026) - DONE
+- Train speed choice (slower 0.7 / steady 1 / faster 1.4) under the train volume slider in Now Sleep's panel; saved in localStorage sleep-site-train-speed.
+- Speed scales the whole clack car pattern evenly (shape unchanged), pass duration 40/rate and pass intervals. Tested iteration_131 (100%).

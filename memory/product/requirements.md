@@ -865,3 +865,7 @@ Passing Glow: Give Now Sleep's sky a faint warm glow that rises and fades with e
 ## Round 141
 User: "the train sound effect sounds like a horse. can you try and regenerate to sound like a train and make it quieter?"
 (The Now Sleep train currently sounds like a horse, most likely because the clacks in pairs sound like hooves. Rebuild the train sound so it clearly sounds like a train on the tracks, not a horse, and make it quieter overall. Keep what the user chose before: deep, "Far away, rumbling in the distance", passing close every few minutes, crossing between the ears, with the warm glow, the distant horn and the train volume slider. Still made by the site, only in Now Sleep, audible on laptop speakers, and silenced by MUTE, M, wake up and Esc.)
+
+## Round 142
+User: "Train Speed: Let visitors pick a slower, sleepier train or a faster one from the train panel"
+(A speed choice in Now Sleep's train panel, next to the train volume slider. Slower makes the clack rhythm and passes slower and sleepier, faster makes them quicker. It must keep the steady "da-da … da-da" train rhythm at every speed so it never sounds like a horse again. Remembered between visits like the volume. Only in Now Sleep, and MUTE, M, wake up and Esc still silence it.)
