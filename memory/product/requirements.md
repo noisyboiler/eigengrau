@@ -925,3 +925,19 @@ User confirmed a typo fix in the about copy: change "Eigengrau as a quiet" to "E
 ## Round 154
 User: "make the snore effect quieter and softer. the inhale after waking up should be faster and more dsperate. use a female snore."
 (Sleep Apnoea only. The snoring becomes quieter and softer, and sounds like a woman snoring. The gasp for air after waking becomes faster and more desperate. Still made by the site, with no copied recordings, inside the volume limit, and still no music in this mode. The pattern stays the same: snores, then 6 to 14 seconds of silence, then the gasp. MUTE, M, wake up and Esc still silence it.)
+
+## Round 155
+User: "About Key: Let visitors press A to surface the about text even when the controls are hidden"
+(Pressing A surfaces the about text exactly as the "about" link does, even with the controls hidden. The hidden word "acid" starts with A and "memory" doesn't contain one, so typing "acid" must still unlock the acid modes without the about text popping up by accident, the same way M was handled for "memory".)
+
+## Round 156
+User: "the desperate inhale should be just one single huge inhale"
+(Sleep Apnoea only. Replace the current gasp, which is a fast gulp, a second frantic gulp and three panting breaths, with one single huge, desperate inhale. No second gulp and no panting. Still made by the site, inside the volume limit. The softer woman's snore and the 6 to 14 seconds of silence stay as they are.)
+User (also Round 156): "the snoring and inhale do not sound human, more like sandpaper. try again to make it sound like a female human. thanks."
+(Both the snore and the single huge inhale must sound like a real woman's breath, not scratchy noise. The "noise only, no tones" rule was for the explosion modes; in Sleep Apnoea, voice-like tones and throat and mouth resonances are allowed if they make it sound human. Still no copied recordings, no music, and inside the volume limit.)
+(Fallback agreed with the user for Sleep Apnoea, only if the site-made breath still does not sound human after Round 156: use a real recorded woman's snore and gasp that is free to use, such as public-domain/CC0 audio, with no copyrighted recordings. Not part of Round 156 unless needed.)
+
+## Round 157
+User: "append another sentance to the "about" copy: "This is a dark, dreamlike interactive space that turns the strange experiences of sleeplessness into something to explore.""
+(Add this sentence, exactly as written, to the end of the about text, after "Email noisyboiler@googlemail.com for more information." The rest of the about text and its timing stay the same: it surfaces slowly, shows for 10 seconds, then fades. It must still fit on phones.)
+User chose (Round 157): put the new sentence just BEFORE "Email noisyboiler@googlemail.com for more information.", not at the very end. The about text ends with the email line.

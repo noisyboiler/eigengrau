@@ -655,3 +655,14 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 
 ## Round 154 (Nov 2026) - DONE
 - Sleep Apnoea: softer, quieter female-like snore (bandpass 480-620 + 1150-1400Hz, light fast flutter; ~5-6 dB quieter than before, centroid ~340 -> ~980Hz). Gasp faster/more desperate: quick throat catch, two fast gulps (~0.29s + 0.24s), three short panting breaths. Pattern unchanged. Tested iteration_142 (100%); snore nudged +4 dB after test so it stays audible on laptops.
+
+## Round 155 (Nov 2026) - DONE
+- A key surfaces the about text (same as the link, works with controls hidden) via "about:show" event; 600ms wait cancelled by any next key so typing "acid" (or "memory" for M) doesn't trigger it.
+
+## Round 156 (Nov 2026) - DONE (with course correction)
+- Gasp is one single huge inhale (no second gulp/panting).
+- Course correction ("sounds like sandpaper"): new breathSynth.js source-filter voice model (glottal flow derivative + pink breath noise with turbulence, unity-gain formant resonators, high-pass, normalised). Snore = breathy female soft-palate flutter (f0 48-66, nasal formants) + soft exhale; gasp = throat creak then voiced ingressive inhale (f0 340->480) with vowel formants + wide air bands, 7Hz shake. Varied each breath. ~8ms render. Peaks: snore 0.05, gasp 0.45.
+- External listening checks: female yes, breathy (not buzz), gasp = air rushing in, no sandpaper; humanness snore 6/10, gasp 5/10. Tested iterations 143-145; final tweaks (brighter/breathier snore, more air in gasp, gasp 0.45) not re-run by testing agent.
+
+## Round 157 (Nov 2026) - DONE
+- About copy: added "This is a dark, dreamlike interactive space that turns the strange experiences of sleeplessness into something to explore." just before the email line (user's choice). Timing unchanged.

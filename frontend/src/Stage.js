@@ -119,14 +119,15 @@ export const Stage = () => {
   const [muted, setMutedState] = useState(false);
   useEffect(() => { setMuted(muted); }, [muted]);
   useEffect(() => {
-    // M toggles mute; wait briefly so typing a word like "memory" doesn't mute
+    // M toggles mute, A surfaces the about text; wait briefly so typing a word like "memory" or "acid" doesn't trigger them
     let pending;
     const onKey = (e) => {
       if (e.ctrlKey || e.metaKey || e.altKey || e.repeat || e.key.length !== 1) return;
       clearTimeout(pending);
-      if ((e.key === "m" || e.key === "M") && !e.target?.closest?.("input, textarea, [contenteditable]") && !document.querySelector('[role="dialog"]')) {
-        pending = setTimeout(() => setMutedState((m) => !m), 600);
-      }
+      if (e.target?.closest?.("input, textarea, [contenteditable]") || document.querySelector('[role="dialog"]')) return;
+      const k = e.key.toLowerCase();
+      if (k === "m") pending = setTimeout(() => setMutedState((m) => !m), 600);
+      else if (k === "a") pending = setTimeout(() => window.dispatchEvent(new Event("about:show")), 600);
     };
     window.addEventListener("keydown", onKey);
     return () => { clearTimeout(pending); window.removeEventListener("keydown", onKey); };
