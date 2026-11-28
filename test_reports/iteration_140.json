@@ -1,0 +1,25 @@
+{
+  "summary": "Round 151 retest on the preview URL, frontend only. FIXED: the iteration_139 HIGH bug. A MutationObserver init script, started at DOMContentLoaded on fresh contexts, records the safety-stop-button appearing at the same moment as the black safety-stop-screen: gap 0ms at 1920x1080 (both at ~482ms) and 0ms at 390x844 (both at ~507ms). Screenshots taken 250ms after DOMContentLoaded show START at top middle on desktop and mobile. When sound is blocked (default headless), START stays visible: opacity 1 and on screen after idle (is-idle), after an Esc stop + 4s idle, and after a wake-up stop + 4s idle. Auto-start works as intended (Round 95). It was simulated by forcing AudioContext.state to 'running' in an init script, because evaluate did not trigger autoplay this time. START showed first, then switched to the wake-up state after 507ms on mobile and 744ms on desktop, with no errors. Esc after auto-start shows START again at opacity 1. mode_time checks all passed, seconds exact: no event during 3.5s stopped before START; Eigengrau 4 when switching to Insomnia after 4s; Insomnia 3 on Esc after 3s; no event when hidden while stopped; no mode_time when changing mode while stopped (select_mode only); START resets the timer; Eigengrau 2 when hidden after 2s running; Eigengrau 3 on Esc after 3s; no event after 5s more stopped; Eigengrau 5 on wake-up stop after 5s; no event when hidden after the wake stop. GA network collect hits carry gcs=G101 with ep.mode_name and epn.seconds matching. robots.txt is 200 text/plain with 'Sitemap: https://eigengrau.life/sitemap.xml'. sitemap.xml is 200 application/xml with a urlset. select_mode fires on mode clicks. The only console errors are 2x 401 from /api/auth/me for a guest (expected auth probe, not an app error).",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [],
+  "action_items": [
+    "Optional: on auto-start, START showed for 744ms on desktop (507ms on mobile) before switching, a little over the 500ms target. The cause is the 500ms setTimeout counted from mount, plus main-thread load. This is harmless.",
+    "Optional, behaviour note: a mode picked while stopped (e.g. Phosphenes) fires select_mode, but START then resets to Eigengrau (setIndex(0)) and fires a second select_mode for Eigengrau. This is existing behaviour; only change it if it is not wanted.",
+    "Optional: /api/auth/me returns 401 for guests and shows as a console 'Failed to load resource' error. This is expected, but could be avoided if a clean console matters."
+  ],
+  "critical_code_review_comments": [
+    "SafetyStop.js: the button is now always rendered; the `checked` value is returned but SafetyStop no longer uses it for rendering. The `{( ... )}` wrapper is leftover and can be removed.",
+    "Stage.js: the mode_time pause logic is correct. The flush checks !m.paused, and a mode change while stopped carries paused into the new modeSince. On visibilitychange to visible, m.at is reset even while paused, which is harmless because START resets at."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A", "frontend": "100%"},
+  "seed_data_creation": "none",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "In this run, page.evaluate did NOT trigger autoplay. To simulate 'browser allows sound', override BaseAudioContext.prototype.state to return 'running' in an init script. Capture GA events by polling window.dataLayer from an init script (entries are arguments objects, a[0]==='event'), and simulate hidden by redefining document.visibilityState and dispatching visibilitychange. Escape toggles both ways, so Esc on the stopped screen starts. mode-list-item-dream is Insomnia. The live eigengrau.life was not tested (needs redeploy)."
+}

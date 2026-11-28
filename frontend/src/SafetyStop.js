@@ -60,16 +60,14 @@ export const useSafetyStop = (onFirstStart) => {
   return { stopped, toggle, checked };
 };
 
-export const SafetyStop = ({ stopped, onToggle, checked }) => (
+export const SafetyStop = ({ stopped, onToggle }) => (
   <>
     {stopped && <div className="safety-screen" data-testid="safety-stop-screen" aria-hidden="true" />}
-    {checked && (
-      <button className="safety-stop" data-stopped={stopped} onClick={onToggle} data-testid="safety-stop-button"
+    <button className="safety-stop" data-stopped={stopped} onClick={onToggle} data-testid="safety-stop-button"
         aria-label={stopped ? "Start sound and visuals" : "Wake up: stop all music and effects instantly, then start again in Eigengrau (Esc)"}
         data-tip={stopped ? undefined : "stop all music and effects instantly, then wake up in Eigengrau"}>
         {stopped ? <Play size={14} /> : <Square size={12.5} />}
         <span>{stopped ? "start" : "if you want to wake up, click here"}</span>
       </button>
-    )}
   </>
 );

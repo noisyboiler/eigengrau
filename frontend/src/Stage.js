@@ -75,6 +75,24 @@ export const Stage = () => {
     prevMode.current = effect.id;
     window.gtag?.("event", "select_mode", { mode_id: effect.id, mode_name: effect.name });
   }, [effect.id, effect.name]);
+  // Analytics: seconds spent in each mode, sent when leaving it or when the page is hidden/closed
+  const modeSince = useRef({ id: effect.id, name: effect.name, at: Date.now() });
+  useEffect(() => {
+    const flush = () => {
+      const m = modeSince.current;
+      const secs = Math.round((Date.now() - m.at) / 1000);
+      if (secs >= 1 && !m.paused) window.gtag?.("event", "mode_time", { mode_id: m.id, mode_name: m.name, seconds: secs, value: secs, transport_type: "beacon" });
+      m.at = Date.now();
+    };
+    if (modeSince.current.id !== effect.id) {
+      flush();
+      modeSince.current = { id: effect.id, name: effect.name, at: Date.now(), paused: modeSince.current.paused };
+    }
+    const onHide = () => { if (document.visibilityState === "hidden") flush(); else modeSince.current.at = Date.now(); };
+    document.addEventListener("visibilitychange", onHide);
+    window.addEventListener("pagehide", flush);
+    return () => { document.removeEventListener("visibilitychange", onHide); window.removeEventListener("pagehide", flush); };
+  }, [effect.id, effect.name]);
   const sleepMode = useSleepModeCountdown(effect.id === "milkyway", sleepMins);
   const nowSleep = effect.id === "milkyway";
   const never = effect.id === "parasomnia";
@@ -82,6 +100,16 @@ export const Stage = () => {
   const silent = effect.id === "paralysis" || effect.id === "apnoea" || effect.id === "hypnagogic" || effect.id === "exploding" || sleepMode.done;
   const secret = useSecret();
   const safety = useSafetyStop(() => setHum(true));
+  // time in mode only counts while running, not on the stopped START screen
+  useEffect(() => {
+    const m = modeSince.current;
+    if (safety.stopped && !m.paused) {
+      const secs = Math.round((Date.now() - m.at) / 1000);
+      if (secs >= 1) window.gtag?.("event", "mode_time", { mode_id: m.id, mode_name: m.name, seconds: secs, value: secs, transport_type: "beacon" });
+    }
+    m.paused = safety.stopped;
+    m.at = Date.now();
+  }, [safety.stopped]);
   const wasStopped = useRef(true);
   useEffect(() => {
     if (wasStopped.current && !safety.stopped) setIndex(0);

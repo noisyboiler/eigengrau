@@ -1,0 +1,35 @@
+{
+  "summary": "Round 151 frontend test (preview URL). START visibility: once the button is rendered, START is always visible while stopped: top middle, opacity 1, on screen, not covered. Checked on fresh contexts at 1920x1080, 1366x768, 1280x720 and 390x844 mobile, with consent granted, with the cookie note shown, after more than 3s idle (is-idle), after an Esc stop, after a wake-up stop and after a hard reload. Two ways to get a screenshot without START were reproduced: (1) the button does not exist for the first ~1.0-1.2s after navigation, which is 500-700ms after the black safety screen appears, because it only renders once checked=true after a 500ms timer; a screenshot at 200ms after DOMContentLoaded shows the black screen, FULL SCREEN and the mode list but no START. (2) If the AudioContext is already running at the 500ms check (autoplay allowed by browser policy or Media Engagement, headless or screenshot services, or any user activation), the site starts by itself, so there is no START. The 'if you want to wake up' button shows at opacity 0.7 and fades to opacity 0 after 3s idle. A screenshot then shows no START at top middle. Reproduced when Playwright evaluate granted user activation (window.__autoStarted=true). Sitemap and robots on preview: OK. mode_time GA event: OK. Consent respected. select_mode works. No console errors. The live site eigengrau.life is still on an old build: /robots.txt and /sitemap.xml return the SPA HTML, so it needs a redeploy.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "SafetyStop", "issue": "START is missing for ~1s after load. The button is only rendered when checked=true, set by a 500ms setTimeout after mount. Measured: safety-screen at ~490ms, button at ~1180ms on desktop and ~1000ms on mobile. During this time the page is black with no START.", "selector": "[data-testid='safety-stop-button']", "priority": "HIGH"},
+      {"component": "SafetyStop auto-start", "issue": "When the AudioContext is running at the 500ms check, the site auto-starts. There is never a START, and the wake-up button fades to opacity 0 after 3s idle, so screenshots show nothing at top middle. This is probably what the Round 150 fresh-visit screenshot hit if the screenshot tool allows autoplay.", "selector": "[data-testid='safety-stop-button'][data-stopped='false']", "priority": "MEDIUM"}
+    ],
+    "integration_issues": [
+      {"flow": "mode_time analytics", "issue": "Time spent on the black stopped screen, before START and after Esc or wake-up, is counted as Eigengrau or the current mode. Example: the first Eigengrau mode_time was 9s, including ~1.8s stopped before START. This makes 'which nights hold them longest' less accurate.", "affected_selectors": []}
+    ],
+    "design_issues": [
+      {"screen": "Live eigengrau.life", "issues": ["The production build is stale (no Sleep Apnoea/RBD in the list). /robots.txt and /sitemap.xml return index.html, so the sitemap is not live until redeploy."]}
+    ]
+  },
+  "test_report_links": [],
+  "action_items": [
+    "Render the safety-stop-button as START right away on mount, without waiting for checked. Let the 500ms autoplay check only switch it to the wake-up state. That removes the ~1s blank window.",
+    "Decide whether auto-start is wanted (Round 130 says START must always show while stopped). If START must show on every fresh visit, drop the auto-start in useSafetyStop's 500ms effect, or show START until the first user gesture.",
+    "Optional: pause the mode_time timer while safety.stopped is true, and reset modeSince.at on START.",
+    "Redeploy so eigengrau.life serves the new robots.txt and sitemap.xml."
+  ],
+  "critical_code_review_comments": [
+    "SafetyStop.js: `checked && <button>` is what causes the delay; the button should always be rendered.",
+    "App.css line 533 `.stage.is-idle .hud.hud-modes` opacity 0 overrides line 511 always-visible modes. This is by design, but force-clicks on modes while idle go to the canvas, so the first click only wakes the controls.",
+    "Stage.js mode_time: a pagehide right after a hidden flush is skipped correctly (secs<1). Correct seconds: RBD hidden 2s was excluded and the timer restarted on visible."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A", "frontend": "85% (START is correct once rendered; ~1s missing window and auto-start case reproduced)"},
+  "seed_data_creation": "none",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Playwright page.evaluate gives user activation, so evaluate calls before 500ms make the AudioContext run and the site auto-starts (__autoStarted true). Use screenshots or init-script MutationObservers for early timing. Verified mode_time payloads: Eigengrau 9, RBD 3 on hidden, RBD 4 on pagehide after restart on visible. Network: en=mode_time ep.mode_name=RBD epn.seconds=4, gcs G101 after accept, G100 with decline. Mode testids: mode-list-item-{eigengrau,dream,paralysis,hypnagogic,eyelid,exploding,pruritus,parasomnia,phosphenes,apnoea,rbd,milkyway}.",
+  "rca of the issue": "Repro: open a fresh context and screenshot at <1s, or with autoplay allowed. Cause A: in SafetyStop.js the button only renders when `checked` is true, and checked is set by setTimeout(500) in useSafetyStop. With bundle load that is ~1-1.2s after navigation, while the black safety-screen is already showing. Cause B: the same effect auto-starts when ctx.state==='running'. The button then reads 'if you want to wake up, click here' and the .stage.is-idle .safety-stop[data-stopped=false] rule fades it to opacity 0 after 3s. Fix: always render START at mount, and reconsider auto-start."
+}

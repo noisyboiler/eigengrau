@@ -17,3 +17,4 @@
 - Loves the Apollo-style ambient background music; asked for 3-4 blending variations.
 - Purpose update: eigengrau.life is personal self-expression (art about their own sleepless nights). No SEO or growth plans yet. Do not pitch marketing/SEO/growth ideas.
 - Round 150: user now asked for Google SEO optimisation (earlier said no SEO plans). Keep it light and in their voice.
+- Analytics (mode picks, time in mode) is just for curiosity: "it is my art". Not for growth or reshaping modes.

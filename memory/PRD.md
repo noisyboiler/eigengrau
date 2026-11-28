@@ -641,3 +641,8 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 ## Round 150 (Nov 2026) - DONE
 - GA select_mode event {mode_id, mode_name} on every mode change after load (list picks, cycle, Now Sleep); prev-id ref (StrictMode-safe); Consent Mode respects cookie choice (G100 denied / G101 granted).
 - SEO: title "Eigengrau"; description (meta/og/twitter/JSON-LD/manifest/noscript) = user's new text "An interactive web experience exploring insomnia, sleep paralysis, hypnagogic hallucinations and exploding head syndrome. Can't sleep? You're not alone."; robots meta, runtime canonical + og:url, og/twitter image 1200x630, summary_large_image, favicon + PWA icons, WebSite JSON-LD, lang en-GB, robots.txt, sr-only h1. Tested iteration_138 (95%; StrictMode double-fire fixed after).
+
+## Round 151 (Nov 2026) - DONE
+- public/sitemap.xml for https://eigengrau.life/; robots.txt points to it.
+- GA mode_time event {mode_id, mode_name, seconds, value} on leaving a mode, on stop (Esc/wake) and on page hide; paused while stopped (START screen not counted).
+- START check: real ~1s gap after load (button gated by 500ms autoplay check) fixed — button renders immediately; auto-start when audio allowed kept (Round 95). Tested iterations 139-140 (100%). Live site needs redeploy for sitemap/robots.

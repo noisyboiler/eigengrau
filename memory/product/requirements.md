@@ -908,3 +908,9 @@ User: "carry out SEO optimisation for google"
 (Make the site as easy as possible for Google to find, read and show well. Keep the title exactly "Eigengrau" and the description exactly "Sleepless", as the user chose in Round 122, unless the user changes them. Add nothing visible on screen and change none of the visuals or sound.)
 User wrote a new site description (Round 150), replacing "Sleepless": "An interactive web experience exploring insomnia, sleep paralysis, hypnagogic hallucinations and exploding head syndrome. Can't sleep? You're not alone."
 (Use it exactly as written for search results and link previews. The title stays "Eigengrau".)
+
+## Round 151
+User: "Sitemap: Add a sitemap for eigengrau.life so Google can find and index the site faster
+Time In Mode: Record how long visitors stay in each mode, so you see which nights hold them longest"
+(The live address is https://eigengrau.life. Point the robots file to the sitemap. Time in mode goes to the existing Google Analytics, G-WBPD43XXSK, with the mode's name, respecting the cookie choice. Nothing visible changes on screen.)
+Check: in a fresh visit screenshot after Round 150, the START button didn't show at the top middle while the site was stopped. START must always be visible while stopped (Round 130). Confirm it shows on a fresh visit, and fix it if not.
