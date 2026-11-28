@@ -542,6 +542,6 @@ body, body *:not(svg):not(path) { font-family: Aptos, "Aptos Display", Figtree, 
 html:has(.stage.is-black), html:has(.stage.is-black) body, html:has(.stage.is-black) #root { background: #000; }
 .safety-stop[data-stopped="false"] { text-transform: none; letter-spacing: 0.05em; white-space: nowrap; }
 @media (max-width: 640px) { .safety-stop[data-stopped="false"] { font-size: 0.7rem; letter-spacing: 0.02em; padding: 0.35rem 0.75rem; } }
-.stage.is-full.is-idle { cursor: none; }
-.stage.is-full.is-idle .hud, .stage.is-full.is-idle .hud.hud-modes, .stage.is-full.is-idle .fs-corner, .stage.is-full.is-idle .safety-stop,
-.stage.is-full.is-idle .cookie-note, .stage.is-full.is-idle .sleep-mode-countdown { opacity: 0 !important; pointer-events: none !important; transition: opacity 0.8s ease; }
+.stage.is-idle { cursor: none; }
+.stage.is-idle .hud, .stage.is-idle .hud.hud-modes, .stage.is-idle .fs-corner, .stage.is-idle .safety-stop[data-stopped="false"],
+.stage.is-idle .cookie-note, .stage.is-idle .sleep-mode-countdown { opacity: 0 !important; pointer-events: none !important; transition: opacity 0.8s ease; }

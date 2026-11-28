@@ -801,3 +801,7 @@ User: "when in full screen mode, hide all nav controls unless mouse moves"
 User: "add mute button besides hum and sleep"
 (A new MUTE button in the bottom-right row next to HUM and SLEEP. It silences all site sound, music included, while the visuals keep running. Pressing it again brings the sound back. It's separate from the wake up button, which still stops everything.)
 User chose (Round 129): "No, start with sound each time" (mute is not remembered; every visit or reload starts unmuted).
+
+## Round 130
+User: "hide all nav items after 3 seconds of no input"
+(The Round 128 full screen behaviour now applies all the time, in and out of full screen. After 3 seconds with no mouse move, tap or key press, every control fades out: the "sleepless modes" list, "full screen", the wake up button, Now Sleep, the bottom row (rotate, SLEEP, HUM, MUTE), the NHS link and the cookie note. They all come back on the next mouse move, tap or key press. This replaces the Round 111 rule that the mode list is always visible. The START button stays visible while the site is stopped, so visitors can always begin. Esc keeps working while controls are hidden.)

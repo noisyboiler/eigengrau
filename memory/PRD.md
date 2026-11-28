@@ -559,3 +559,6 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 ## Round 129 (Nov 2026) - DONE
 - MUTE button (mute-button) in the bottom-right row after SLEEP and HUM. It sets a final gain node after the master limiter (audio.js setMuted) to 0, so all site sound (music, hum, booms, train) is silenced while the visuals keep running. Pressing it again restores sound. It is separate from wake up.
 - Round 129 input: mute is never remembered. Every visit or reload starts with sound on (in-memory state only, default false).
+
+## Round 130 (Nov 2026) - DONE
+- The Round 128 auto-hide now applies all the time: after 3s with no mouse move, tap or key, all controls fade out (mode list, NHS link, full screen, wake up button, Now Sleep, bottom row incl. rotate/SLEEP/HUM/MUTE, cookie note, Now Sleep countdown) and the cursor hides. The next input brings them back. The START button stays visible while stopped. This replaces the Round 111 "mode list always visible" rule. Esc works while hidden.
