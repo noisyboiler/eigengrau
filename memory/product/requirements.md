@@ -989,3 +989,11 @@ User: "make the flashing lights more white and less often in "exploding head syn
 (Exploding Head Syndrome only. The orange-and-white flash that comes with the booms becomes mostly white, with much less orange, and flashes come less often than now. Booms without a flash still play as usual. Keep the global limit of no more than 3 flashes per second, the full-screen flash and the screen shake. Hypnagogic Hallucinations' soft sunrise glow stays as it is.)
 User (also Round 165): "remove the square icon before "if you want to sleep" text within the button" (This is the small square stop icon before "if you want to wake up, click here" in the top-left button. Remove it so the button shows only the text. The START side keeps its look.)
 (Default for Round 165 until the user says otherwise: Exploding Head Syndrome flashes come about half as often as now.)
+
+## Round 166
+User: "Hypnagogic Horn Check: Remove the siren and buzz from Hypnagogic Hallucinations too, so no mode has a horn"
+(Remove the distant siren and the low buzzer tone from Hypnagogic Hallucinations, as was done for Exploding Head Syndrome in Round 164. Check every other mode for anything that sounds like a horn and remove it. All other sounds stay, including the electric fuzz, bangs, door slams, knocks and footsteps, the screen shake and the sunrise glow.)
+
+## Round 167
+User: "exploding head syndrome should have bangs every 60-90 seconds that are similar to TNT exploding"
+(Exploding Head Syndrome: a big bang that sounds like TNT exploding, coming every 60 to 90 seconds at a random point in that range. Still made by the site or from a free-to-use CC0 recording, with no copyrighted audio, and inside the sound limiter so it is never painfully loud. Keep the white flash rules from Round 165 and no more than 3 flashes per second. Whether the other sounds stay is to be confirmed with the user.)

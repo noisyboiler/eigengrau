@@ -157,19 +157,7 @@ const SOUNDS = {
     const shards = 10 + Math.floor(Math.random() * 8);
     for (let i = 0; i < shards; i++) burst(ctx, v, { secs: rand(0.05, 0.22), type: "bandpass", freq: rand(2500, 6500), q: 25, peak: 0.9, attack: 0.002, delay: rand(0.02, T - 0.25) });
   },
-  buzz: (ctx, d) => {
-    const f = rand(50, 60), v = voice(ctx, d, { wet: 0.1, lp: 1800 });
-    render(ctx, v, D(), (t, T) => fade(t, T) * (Math.random() < 0.003 ? 0 : 1) * (0.14 * Math.sign(Math.sin(2 * Math.PI * f * t)) + 0.08 * nz()));
-  },
   fizz: (ctx, d) => burst(ctx, voice(ctx, d, { wet: 0.1 }), { secs: D(), type: "bandpass", freq: rand(2800, 4000), q: 0.7, peak: 0.3, attack: 0.08, crackle: 0.08 }),
-  siren: (ctx, d) => {
-    const base = rand(550, 700), v = voice(ctx, d, { wet: 0.6, lp: 1600 });
-    let ph = 0;
-    render(ctx, v, D(), (t, T) => {
-      ph += (2 * Math.PI * base * (1 + 0.45 * Math.sin(Math.PI * t / T))) / ctx.sampleRate;
-      return fade(t, T, 0.12, 0.25) * 0.09 * (Math.sin(ph) + 0.3 * Math.sin(2 * ph));
-    });
-  },
   roar: (ctx, d) => {
     const T = D(), v = voice(ctx, d, { wet: 0.3 });
     burst(ctx, v, { secs: T, type: "lowpass", freq: 170, sweepTo: 90, q: 2, peak: 0.7, attack: T * 0.3 });
@@ -209,7 +197,6 @@ const play = (ctx, d, list) => {
   window.__ehsLog = [...(window.__ehsLog || []), name].slice(-50);
   return name;
 };
-// no siren or buzz: both can sound like a horn (Round 164)
 const EHS = ["bomb", "bomb", "thunder", "gunshot", "slam", "firework", "clap", "wave", "glass", "fizz", "roar"];
 export const useExplodingHead = (on) => {
   useEffect(() => {
@@ -238,7 +225,8 @@ export const useExplodingHead = (on) => {
 };
 
 const LOUD = ["bomb", "slam", "gunshot", "thunder", "firework", "glass"];
-const QUIET = ["buzz", "fizz", "siren", "roar", "wave", "clap", "knock", "footsteps"];
+// no siren or buzz in any mode: both can sound like a horn (Rounds 164, 166)
+const QUIET = ["fizz", "roar", "wave", "clap", "knock", "footsteps"];
 
 export const useHypnagogia = (on) => {
   useEffect(() => {

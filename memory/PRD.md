@@ -702,3 +702,7 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 ## Round 165 (Nov 2026) - DONE
 - Exploding Head Syndrome flash: now mostly white (faint warm tint, orange removed) and only ~half the booms flash (window.__headFlashChance ?? 0.5); booms without flash still play; 1.2s min gap (<=3/s), full-screen flash and shake kept. Hypnagogic glow unchanged.
 - Wake-up button: square stop icon removed (text only); START keeps its play icon.
+
+## Round 166 (Nov 2026) - DONE
+- Hypnagogic Hallucinations: siren and buzz removed from QUIET list; siren/buzz sound definitions deleted entirely, so no mode can play them. Fizz (electric fuzz), bangs, slams, knocks, footsteps, shake and sunrise glow kept.
+- Horn audit of other modes: no other horn-like effects; hidden acid modes' saw synths are rave music (acid bass / hoover) and left as is.

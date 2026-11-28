@@ -1,0 +1,24 @@
+{
+  "summary": "Frontend-only test of Round 166 (no horn in Hypnagogic). PASS. Code: hypnoSounds.js no longer defines siren or buzz anywhere in SOUNDS. QUIET = fizz, roar, wave, clap, knock, footsteps; LOUD = bomb, slam, gunshot, thunder, firework, glass; EHS list has no siren/buzz. HYPNAGOGIC, live run with ehs_r165_init.js at x20 for 70 s: 144 sounds, 0 siren, 0 buzz. Counts: footsteps 13, whisper 5, clap 16, slam 8, fizz 13, glass 13, bomb 7, gunshot 16, wave 14, firework 7, roar 10, knock 9, thunder 8, jolt 5. There were 44 __hypnoFlashes, 6 lurches and 12 bangs. Stage shake was seen (28 of 60 samples over 15 s had a transform), and a screenshot shows the warm sunrise glow. window.__errs was empty and there were no console errors, so no 'SOUNDS[name] is not a function'. EHS, fresh page at x20 for 50 s: 130 sounds, 0 siren/buzz. Counts: bomb 22, thunder 13, firework 13, slam 14, gunshot 7, jolt 5, clap 14, wave 10, glass 13, fizz 9, roar 6, whisper 4. There were 22 head flashes from 74 flash-type sounds (~0.30, also limited by MIN_GAP at x20, consistent with iter 152). No errors. HORN SPOT-CHECK (code review of every oscillator in src): Eyelid choir (eyelidChoir.js) is the only visible mode with a sustained brass-capable tone: 4 detuned SAWTOOTH voices at 98-294 Hz, held and gliding chords, 4.6 Hz vibrato, lowpass 1800, 'ah' formants 700/1150/2600, level 0.05 with a 4 s reverb. It is meant to sound like a choir, but sustained saw chords in that range can come across as organ/brass-like. It is a judgement call, flagged for the user. Others are not horn-like: Sleep Paralysis tinnitus is a faint high sine 3.8-8.2 kHz (whine). Ambient beat pads/drones are sine/triangle, lowpassed at 260 Hz. The optional hum button is sine/triangle at 55-110 Hz, lowpass 420. Dawn/birdsong and lullaby are short sine chirps/tones. Pruritus, Apnoea and RBD sounds use no oscillators (noise bursts only). Hypnagogic/EHS 'roar' is lowpass/bandpass (Q 2-3) noise at 90-320 Hz: a rumble, not tonal. Hidden acid modes: acid.js (saw/square) and mayday.js (sawtooth 'hoover' at 180 BPM) are rave synths; as asked, these are noted only.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": ["/app/tests/ehs_r165_init.js"],
+  "action_items": [
+    "None required for Round 166.",
+    "Optional, if the user wants zero horn risk: Eyelid choir uses sustained detuned sawtooth chords (eyelidChoir.js ~line 72) that could read as brass/organ. Consider a softer source (triangle/sine, or noise through formant filters), or a lower lowpass than 1800 Hz."
+  ],
+  "critical_code_review_comments": [
+    "hypnoSounds.js is clean: no dead siren/buzz references remain, and play() can only pick names present in SOUNDS (jolt/whisper/list entries)."
+  ],
+  "updated_files": ["/app/test_reports/iteration_153.json"],
+  "success_rate": {"backend": "N/A", "frontend": "100%"},
+  "seed_data_creation": "none",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Start flow: load the page. If window.__safetyStopped, click safety-stop-button (start). Then click mode-list-item-<id> with no force, after moving the mouse so the HUD is visible: a force-click once the HUD was idle-hidden did not switch modes from hypnagogic to exploding. Use add_init_script('/app/tests/ehs_r165_init.js') with localStorage __spd=20. window.__snd logs [name,t] for every hypno/EHS sound.",
+  "rca of the issue": "N/A"
+}
