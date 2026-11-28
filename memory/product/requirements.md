@@ -977,3 +977,15 @@ User change (overrides Round 161 13-second rule): "the about text should now sho
 ## Round 163
 User: "Mode List Lift: Move the sleepless modes list up on phones to close the gap under the wake button"
 (Phones only. Move the "sleepless modes" list up so it sits just below the START / wake up button, with a small, even gap like the one between "full screen" and the wake button. It must not overlap either button, including when the wake button's hint shows. Desktop stays as it is.)
+
+## Round 164
+User: "Gasp Variety: Add two more inhales from the same free recording, so each awakening sounds slightly different"
+(Sleep Apnoea only. Keep the approved gasp exactly as it is, and add two more inhales from the same CC0 recording, "female sharp inhale sounds" by marythewitch on Freesound, prepared the same way: about 1.5 seconds, no added effects, and about 1 in 4 echo. Each awakening picks one of the three. The snore stays locked and untouched.)
+User: "remove the "horn" sound effect from "exploding head syndrome""
+(Most likely the distant siren from Round 98, which can sound like a horn. Remove it from Exploding Head Syndrome. If there is another horn-like sound in that mode, remove that too. All other sounds stay.)
+
+## Round 165
+User: "make the flashing lights more white and less often in "exploding head syndrome""
+(Exploding Head Syndrome only. The orange-and-white flash that comes with the booms becomes mostly white, with much less orange, and flashes come less often than now. Booms without a flash still play as usual. Keep the global limit of no more than 3 flashes per second, the full-screen flash and the screen shake. Hypnagogic Hallucinations' soft sunrise glow stays as it is.)
+User (also Round 165): "remove the square icon before "if you want to sleep" text within the button" (This is the small square stop icon before "if you want to wake up, click here" in the top-left button. Remove it so the button shows only the text. The START side keeps its look.)
+(Default for Round 165 until the user says otherwise: Exploding Head Syndrome flashes come about half as often as now.)

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Square, Play } from "lucide-react";
+import { Play } from "lucide-react";
 import { audioStop, getAudio } from "@/audio";
 
 export const useSafetyStop = (onFirstStart) => {
@@ -66,7 +66,7 @@ export const SafetyStop = ({ stopped, onToggle }) => (
     <button className="safety-stop" data-stopped={stopped} onClick={onToggle} data-testid="safety-stop-button"
         aria-label={stopped ? "Start sound and visuals" : "Wake up: stop all music and effects instantly, then start again in Eigengrau (Esc)"}
         data-tip={stopped ? undefined : "stop all music and effects instantly, then wake up in Eigengrau"}>
-        {stopped ? <Play size={14} /> : <Square size={12.5} />}
+        {stopped && <Play size={14} />}
         <span>{stopped ? "start" : "if you want to wake up, click here"}</span>
       </button>
   </>

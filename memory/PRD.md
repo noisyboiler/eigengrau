@@ -693,3 +693,12 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 
 ## Round 163 (Nov 2026) - DONE
 - Phones (<=640px): sleepless modes list moved up to top 92px, 8px under the wake button (same gap as full screen -> wake); no overlap stopped or running at 360/390/640. Desktop unchanged.
+
+## Round 164 (Nov 2026) - DONE
+- Gasp Variety: two more inhales from the same CC0 recording (Freesound #535243, onsets 9.07s / 13.69s), prepared identically (granular stretch, tail lift, ~1.54s): public/sounds/gasp-inhale-2.wav, -3.wav. apnoeaGasp.js picks one of three at random per awakening (no back-to-back repeat); ~1 in 4 echo unchanged. Approved gasp-inhale.wav and snore untouched.
+- Exploding Head Syndrome: removed "siren" and "buzz" (horn-like) from EHS list; all other sounds stay. Hypnagogic unchanged.
+- Tested iteration_151 (100%).
+
+## Round 165 (Nov 2026) - DONE
+- Exploding Head Syndrome flash: now mostly white (faint warm tint, orange removed) and only ~half the booms flash (window.__headFlashChance ?? 0.5); booms without flash still play; 1.2s min gap (<=3/s), full-screen flash and shake kept. Hypnagogic glow unchanged.
+- Wake-up button: square stop icon removed (text only); START keeps its play icon.

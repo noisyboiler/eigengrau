@@ -1,0 +1,17 @@
+{
+  "summary": "Frontend-only test of Round 165. Everything passed. FLASH COLOUR: I sampled 5 canvas points over the first 3 frames of each flash, 96 samples on desktop at 1920x1080. Bright pixels are near-white and warm-grey, e.g. centre (249,244,235) and edge (197,187,175). Across all bright samples, R minus B was at most 28 and saturation at most 0.126, so the old orange (255,120,20) is gone. FLASH FREQUENCY: I hooked the __ehsSound setter to log every sound and flash, and sped the loop up x20. With window.__headFlashChance=1 (the old behaviour), flash sounds (bomb, jolt, firework, slam, gunshot, thunder) flashed 23 of 24 times when allowed by MIN_GAP. At the default 0.5, they flashed 19 of 43 times (0.44). In a x4 run over 100 s, default vs forced flashes per crack came to 0.185 vs 0.558, which is about 0.33 of before (n=10, noisy). Over 110 s at x20, there were 284 sounds and 44 flashes. Booms without a flash still played: the EHS log covered bomb, thunder, gunshot, slam, firework, clap, wave, glass, fizz, roar, jolt and whisper. There was no siren or buzz. SAFETY: the smallest gap between flashes was 1207-1218 ms in every run, and there was never more than 1 flash in any 1 s window. Strong booms still shook the canvas (2-3 shake events per run). HYPNAGOGIC: hypnagogic.js is not in the diff, and drawBlast is only imported by explodingHead. A 30 s x20 run gave 19 __hypnoFlashes and 0 __headFlashes. BUTTON: while running, safety-stop-button holds only <span>if you want to wake up, click here</span> with 0 svg. Stopped, it shows the lucide-play svg + 'START'. Desktop and mobile (390) both checked, and the mobile layout is tidy. There were no console or page errors.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {"ui_bugs": [], "integration_issues": [], "design_issues": []},
+  "test_report_links": ["/app/tests/ehs_r165_init.js"],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "The flash chance is applied per boom only once MIN_GAP has passed. With real 3-12 s spacing, the effective rate is about 50% of the old one, as requested.",
+    "Some echoed booms flash after a delay. That is pre-existing and harmless."
+  ],
+  "updated_files": ["/app/tests/ehs_r165_init.js (new: x N loop speed-up via localStorage __spd, flash pixel sampler, shake counter, __ehsSound setter log in window.__snd/__fl)"],
+  "success_rate": {"backend": "N/A", "frontend": "100%"},
+  "seed_data_creation": "none",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "ehs_r165_init.js: set localStorage __spd (default 20) to speed up the EHS and hypnagogic loops. window.__px holds the RGBA samples taken in the 3 frames after each flash. window.__snd is [name,t] for every sound, and window.__fl holds the flash timestamps. window.__headFlashChance=1 restores the old flash-every-boom behaviour for a baseline. Flashing sounds are bomb, jolt, firework, slam, gunshot and thunder."
+}

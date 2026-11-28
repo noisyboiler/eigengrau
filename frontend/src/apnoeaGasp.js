@@ -4,11 +4,16 @@ import { maybeEcho } from "@/audio";
 
 const rand = (a, b) => a + Math.random() * (b - a);
 
-let gaspBuf = null, gaspLoading = null;
+// three inhales from the same recording; each awakening picks one (approved one is gasp-inhale.wav)
+const FILES = ["gasp-inhale.wav", "gasp-inhale-2.wav", "gasp-inhale-3.wav"];
+const gaspBufs = [];
+let gaspLoading = null;
 export const loadGasp = (ctx) => {
-  gaspLoading = gaspLoading || fetch(`${process.env.PUBLIC_URL}/sounds/gasp-inhale.wav`)
-    .then((r) => r.arrayBuffer()).then((d) => ctx.decodeAudioData(d)).then((b) => { gaspBuf = b; }).catch(() => { gaspLoading = null; });
+  gaspLoading = gaspLoading || Promise.all(FILES.map((f, i) => fetch(`${process.env.PUBLIC_URL}/sounds/${f}`)
+    .then((r) => r.arrayBuffer()).then((d) => ctx.decodeAudioData(d)).then((b) => { gaspBufs[i] = b; }).catch(() => {})))
+    .then(() => { if (!gaspBufs.some(Boolean)) gaspLoading = null; });
 };
+let lastPick = -1;
 
 // fallback if the file hasn't loaded: plain rushing air that swells and stops
 const airGasp = (ctx, dest, t, peak) => {
@@ -38,9 +43,15 @@ export const gasp = (ctx, bus) => {
   const before = window.__echoed || 0;
   const dest = maybeEcho(ctx, bus, window.__gaspEchoChance ?? 0.25);
   window.__gaspEchoed = (window.__echoed || 0) > before;
-  if (!gaspBuf) { airGasp(ctx, dest, t, peak); window.__gaspSource = "synth"; return; }
+  const ready = gaspBufs.map((b, i) => (b ? i : -1)).filter((i) => i >= 0);
+  if (!ready.length) { airGasp(ctx, dest, t, peak); window.__gaspSource = "synth"; return; }
+  // random pick, never the same inhale twice in a row when another is available
+  const opts = ready.length > 1 ? ready.filter((i) => i !== lastPick) : ready;
+  const pick = opts[Math.floor(Math.random() * opts.length)];
+  lastPick = pick;
+  window.__gaspPick = FILES[pick];
   const s = ctx.createBufferSource();
-  s.buffer = gaspBuf;
+  s.buffer = gaspBufs[pick];
   s.playbackRate.value = rand(0.97, 1.03);
   const g = ctx.createGain();
   g.gain.value = peak;

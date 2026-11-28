@@ -1,0 +1,17 @@
+{
+  "summary": "Frontend-only test of Round 164. GASP FILES: /sounds/gasp-inhale.wav, -2.wav and -3.wav all return 200 audio/wav (135872 B each). Each is mono 44.1 kHz 16-bit, 1.540 s, with peaks of -0.27 dBFS. RMS is -15.7 (approved), -17.9 and -17.1 dB, so the new ones are 1.4-2.2 dB quieter but similar. The three files are distinct (cross-correlation under 0.05). The approved gasp-inhale.wav has the same md5 as HEAD~1, so it is unchanged. LICENSES.txt is updated. Only apnoeaGasp.js and hypnoSounds.js changed; apnoeaSounds.js and breathSynth.js (snore) are untouched. LIVE APNOEA (r164 hooks, __apnoeaSpeed 12, ~105 s): 34 gasps, all __gaspSource 'recording'. Picks were 11/9/14 (approved/-2/-3), with 0 back-to-back repeats. Echo was 11/34 (32%, consistent with 25% chance). Every gasp started a 1.54 s buffer. Snores stayed 2.4-2.9 s (159). __ambientOn true, and the ambient bus ramped to a steady 0.34. Limiter-in peak was -3.3 dBFS. FALLBACKS (route abort): with only the approved file loaded, all picks were gasp-inhale.wav ('recording'). With the approved file blocked, -2/-3 alternated. With all three blocked, the source was 'synth'. EHS (setTimeout x20 speed-up, 117 events): bomb 17, fizz 13, glass 13, slam 12, wave 11, firework 10, clap 9, roar 9, gunshot 7, thunder 3, jolt 6, whisper 7. There were 0 siren and 0 buzz in the full log and in __ehsLog. HYPNAGOGIC (85 events) still plays its QUIET list including buzz 7, siren 1, knock and footsteps. CONTROLS: the MUTE click took post level to -180 dB (state on), and the M key restored it (state off). Esc suspended the ctx and showed START, and no gasps ran while stopped. Esc again resumed into Eigengrau. Wake click suspended. No console errors apart from the intentional ERR_FAILED from the blocked routes.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {"ui_bugs": [], "integration_issues": [], "design_issues": []},
+  "test_report_links": ["/app/tests/apnoea_init_r164.js"],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "loadGasp memoises gaspLoading once at least one file decodes. If one of the three fails transiently, it is never retried for the session, and the variety drops to 2 or 1. This is acceptable but worth knowing.",
+    "lastPick is module-level, so the no-repeat rule carries across mode switches. That is fine."
+  ],
+  "updated_files": ["/app/tests/apnoea_init_r164.js (new: r162 hooks + capture of every __gaspPick/__gaspEchoed/__gaspSource/__ehsSound assignment)"],
+  "success_rate": {"backend": "N/A", "frontend": "100%"},
+  "seed_data_creation": "none",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "apnoea_init_r164.js adds window.__picks [{f,t}], __echoLog, __srcNames and __allEhs (every EHS or hypnagogic sound name) via property setters. For EHS speed-up, add an init script that divides setTimeout delays of 2500-12000 ms by 20 when window.__fast is true. Gasp RMS baseline: approved -15.7, #2 -17.9, #3 -17.1 dB."
+}

@@ -209,7 +209,8 @@ const play = (ctx, d, list) => {
   window.__ehsLog = [...(window.__ehsLog || []), name].slice(-50);
   return name;
 };
-const EHS = ["bomb", "bomb", "thunder", "gunshot", "slam", "firework", "clap", "wave", "glass", "buzz", "fizz", "siren", "roar"];
+// no siren or buzz: both can sound like a horn (Round 164)
+const EHS = ["bomb", "bomb", "thunder", "gunshot", "slam", "firework", "clap", "wave", "glass", "fizz", "roar"];
 export const useExplodingHead = (on) => {
   useEffect(() => {
     if (!on) return;
