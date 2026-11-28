@@ -142,7 +142,8 @@ export const Stage = () => {
   useHum(hum && !silent);
   useAcidSounds(acidOn && !silent);
   useMayday(effect.id === "mayday" && acidUnlocked);
-  useAmbientBeat(!silent || effect.id === "exploding", 0);
+  // Exploding Head Syndrome is true silence between blasts: no music, no hum (Round 167)
+  useAmbientBeat(!silent, 0);
   useTinnitus(effect.id === "paralysis");
   hypno.sleep = sleep;
   useHypnagogia(effect.id === "hypnagogic" && !sleep);

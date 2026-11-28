@@ -1,0 +1,34 @@
+{
+  "summary": "Frontend-only test of Round 167 (Exploding Head Syndrome now plays only TNT blasts every 60-90 s). The core behaviour passes. LIVE (window.__tntSpeed=30 via /app/tests/ehs_r167_init.js, 45 s): __ehsLog held 18 entries, all 'tnt'. __headCracks=18, __headFlashes=18, __ambientDucks=18 (each duck fires in the same tick as its crack), __hypnoBangs=18. The first blast came ~475 ms after selecting the mode, which is ~14 s real time (expected 8-15 s). The 17 gaps were 2174-2984 ms, which is 65.2-89.5 s real time, all inside 60-90 s. Every blast flashed (18/18): the pixel at (10%,10%) during a flash was about rgb(232-251,228-246,216-234), i.e. near-white. Every blast shook the stage: 18 shake windows of 910-980 ms each, translate up to ~36px plus scale(1.08). At most 1 flash in any 1 s window (limit is 3/s). OFFLINE RENDER (exact copy of tnt() -> EHS comp -8 dB/12:1 -> master limiter -3 dB, 3 runs): peak -1.15 to -1.23 dBFS, so it stays under 0. Energy over the first 2 s: 83-84% below 100 Hz, ~9% at 100-500 Hz, ~1% at 500-2k, ~0.6% above 2k. That is a heavy sub boom, not a kick drum or hi-hat. Tail: the level is within 40 dB of the top until ~1.9 s and above -60 dBFS until ~2.2 s. Peak level in 1-2 s is -19.9 dBFS, in 2-3 s -46.5, in 3-4 s -86. So the audible tail is ~2-2.5 s, shorter than the ~3-4 s asked for. Transient: the raw (uncompressed) blast has a sharp crack (+2 dBFS within 5 ms, >2 kHz peak -7.2 dB in the first 30 ms). After the compressor chain the first 30 ms peak only -17 dBFS (>2 kHz peak -25.9 dB), and the overall peak arrives at ~150-165 ms. The crack is mostly flattened, so the onset is a swelling 'whump' rather than a sharp crack. CONTROLS: the MUTE button and the M key toggle window.__muted (blasts and flashes keep running while muted, by design: visuals keep running). Esc/safety stop: no blasts while stopped. Resume returns to Eigengrau (existing setIndex(0) behaviour), so EHS stops. SLEEP button: __headOn false, no cracks for 7 s. Wake via sleep-countdown -> 'wake up': __headOn true and blasts resume. HYPNAGOGIC unchanged: 30 s gave roar, clap, thunder, footsteps x2, slam (LOUD/QUIET lists), no tnt, __hypnoOn true and __headOn false. No window errors and no console errors other than 401s.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "explodingHead.js draw / safety stop", "issue": "If a safety stop (Esc) lands during the 900 ms shake, the canvas keeps its last transform (e.g. translate(1px,-1.6px) scale(1.08): canvas rect -77,-43 2074x1166) for as long as it is stopped, because the draw loop pauses. It clears on resume. Cosmetic.", "selector": "canvas", "priority": "LOW"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "EHS TNT sound (hypnoSounds.js tnt + useExplodingHead comp)", "issues": [
+        "The sharp crack is swallowed by the compressor. tnt() sums to ~+2.4 dBFS raw going into a -8 dB / 12:1 / 1 ms compressor, then the -3 dB limiter. The crack burst (t=0) overlaps the 0.85 body burst and the 0.9 sub sine, so gain reduction clamps the onset. Output is -17 dBFS in the first 30 ms against a -1.2 dBFS peak at ~155 ms, and the >2 kHz crack drops ~19 dB. Possible fixes: put a ~0.35-0.5 input trim before comp; start the body/sub 10-20 ms after the crack; or send the crack straight to `out` so it keeps its edge.",
+        "The tail is ~2.2 s (above -60 dBFS) instead of ~3-4 s. The rumble bursts (delays 0.35/0.8/1.4, peaks 0.32/0.24/0.16) use exponentialRampToValueAtTime down to 0.0001, which makes them inaudible by ~2.5 s. Possible fixes: lengthen secs, raise the late rumble peaks, or use a slower setTargetAtTime release."
+      ]}
+    ]
+  },
+  "test_report_links": ["/app/tests/ehs_r167_init.js", "/app/tests/tnt_offline_r167.js"],
+  "action_items": [
+    "Optional (sound quality): keep the TNT crack's transient through the EHS compressor (input trim, delay the body/sub 10-20 ms, or route the crack past comp) so the blast opens with a crack, not a swell.",
+    "Optional: lengthen the rolling rumble so the tail lasts ~3-4 s as intended (it currently dies at ~2.2-2.5 s).",
+    "Optional cosmetic: clear canvas.style.transform when safety stop pauses the draw loop."
+  ],
+  "critical_code_review_comments": [
+    "useExplodingHead calls only tnt(). The loop timer is rand(60000,90000)/__tntSpeed and the first blast rand(8000,15000)/__tntSpeed. It checks audioStop/hypno.sleep/ctx.state, and cleanup clears the timer and disconnects comp after 2.5 s. Correct.",
+    "The SOUNDS map still defines bomb/jolt/whisper etc. These are used only by useHypnagogia via play(). The EHS no longer references them. Correct.",
+    "hypno.strong stays true after a tnt until the next flash() call. This is harmless, because Hypnagogic flashes reset it via boom(strong=false)/flash().",
+    "explodingHead.js: the hypno.strong bypass guarantees a flash for every blast, and MIN_GAP 1200 ms caps flashes at <1/s."
+  ],
+  "updated_files": ["/app/tests/ehs_r167_init.js (new)", "/app/tests/tnt_offline_r167.js (new)"],
+  "success_rate": {"backend": "N/A", "frontend": "92% (all functional checks pass; TNT transient and tail length below spec)"},
+  "seed_data_creation": "none",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Use add_init_script('/app/tests/ehs_r167_init.js'). It sets window.__tntSpeed from localStorage __tntSpd (default 30) and records __crackT/__flashT/__duckT/__shakeT/__px. Start flow: if window.__safetyStopped, click safety-stop-button. Move the mouse, then click mode-list-item-exploding (no force). Offline sound analysis: page.evaluate(open('/app/tests/tnt_offline_r167.js').read()) returns peak/bands/tail/early metrics. Replacing 'const d = comp, n = 0;' with 'const d = ctx.destination, n = 0;' gives the raw render. If tnt() changes, update the copy in that file. To wake from sleep, click sleep-countdown first: the panel is closed and its aside blocks sleep-panel-toggle. Resuming from safety stop resets to Eigengrau (index 0)."
+}

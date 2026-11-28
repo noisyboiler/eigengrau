@@ -21,7 +21,8 @@ export const useCanvasEffect = (canvasRef, effect, pressureRef, speedRef, fishRe
     const loop = (now) => {
       const dt = Math.min(0.1, (now - last) / 1000);
       last = now;
-      if (stoppedRef.current) { raf = requestAnimationFrame(loop); return; }
+      // while stopped, drop any shake transform so the screen sits straight
+      if (stoppedRef.current) { if (canvas.style.transform) canvas.style.transform = ""; if (canvas.parentElement?.style.transform) canvas.parentElement.style.transform = ""; raf = requestAnimationFrame(loop); return; }
       p += (pressureRef.current - p) * 0.04;
       const k = 0.4 * speedRef.current * (1 + p * 1.5);
       t += dt * k;

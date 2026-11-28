@@ -49,7 +49,7 @@ const roomVerb = (ctx, dest) => {
 };
 
 // per-sound input: slight random pan, optional room, auto-cleanup
-const voice = (ctx, dest, { wet = 0.35, pan = rand(-0.5, 0.5), lp = 0 } = {}) => {
+const voice = (ctx, dest, { wet = 0.35, pan = rand(-0.5, 0.5), lp = 0, life = 3000 } = {}) => {
   const n = ctx.currentTime;
   const p = ctx.createStereoPanner();
   p.pan.value = pan;
@@ -65,7 +65,7 @@ const voice = (ctx, dest, { wet = 0.35, pan = rand(-0.5, 0.5), lp = 0 } = {}) =>
   const w = ctx.createGain();
   w.gain.value = wet;
   if (wet) head.connect(w).connect(roomVerb(ctx, dest));
-  setTimeout(() => { head.disconnect(); w.disconnect(); p.disconnect(); }, 3000);
+  setTimeout(() => { head.disconnect(); w.disconnect(); p.disconnect(); }, life);
   return head;
 };
 
@@ -100,7 +100,32 @@ const boom = (ctx, d, strong = false) => {
   window.__hypnoBangs = (window.__hypnoBangs || 0) + 1;
 };
 
+// a TNT blast: sharp supersonic crack, huge low punch, roaring body, debris crackle and a long rolling rumble off the land
+const tnt = (ctx, d, raw = d) => {
+  const n = ctx.currentTime;
+  const v = voice(ctx, d, { wet: 0.6, pan: rand(-0.15, 0.15), life: 6500 });
+  // the crack goes past the compressor so it keeps its edge (still through the master limiter); the body lands just after it
+  burst(ctx, voice(ctx, raw, { wet: 0.3, pan: 0 }), { secs: 0.14, type: "highpass", freq: 1400, q: 0.5, peak: 0.4, attack: 0.001 });
+  const body = ctx.createBiquadFilter();
+  body.type = "lowpass";
+  body.frequency.setValueAtTime(2600, n);
+  body.frequency.exponentialRampToValueAtTime(260, n + 1.4);
+  body.connect(v);
+  burst(ctx, body, { secs: 1.5, type: "lowpass", freq: 1800, q: 0.3, peak: 0.85, attack: 0.004, delay: 0.015 });
+  burst(ctx, body, { secs: 1.1, type: "bandpass", freq: 420, q: 0.5, peak: 0.45, attack: 0.01, delay: 0.035 });
+  const sr = ctx.sampleRate;
+  let ph = 0;
+  render(ctx, v, 1.3, (t) => { ph += (2 * Math.PI * (26 + 34 * Math.exp(-t * 4))) / sr; return Math.sin(ph) * 0.9 * Math.exp(-t * 3.2) * Math.min(1, t / 0.004); }, 0.015);
+  burst(ctx, v, { secs: 2.2, type: "bandpass", freq: 2200, q: 0.8, peak: 0.18, attack: 0.05, delay: 0.35, crackle: 0.015 });
+  // rolling rumble off the land, long enough to carry the tail to ~3-4s
+  [0.35, 0.8, 1.4, 2.0].forEach((dl, i) => burst(ctx, v, { secs: 3.4 - i * 0.3, type: "lowpass", freq: 200 - i * 35, q: 0.4, peak: 0.34 - i * 0.06, attack: 0.3, delay: dl }));
+  setTimeout(() => body.disconnect(), 6500);
+  flash(true);
+  window.__hypnoBangs = (window.__hypnoBangs || 0) + 1;
+};
+
 const SOUNDS = {
+  tnt,
   bomb: (ctx, d) => boom(ctx, d),
   jolt: (ctx, d) => {
     const g = ctx.createGain();
@@ -197,7 +222,7 @@ const play = (ctx, d, list) => {
   window.__ehsLog = [...(window.__ehsLog || []), name].slice(-50);
   return name;
 };
-const EHS = ["bomb", "bomb", "thunder", "gunshot", "slam", "firework", "clap", "wave", "glass", "fizz", "roar"];
+// Exploding Head Syndrome: only TNT blasts, every 60-90s, silence (and the music) in between
 export const useExplodingHead = (on) => {
   useEffect(() => {
     if (!on) return;
@@ -212,13 +237,16 @@ export const useExplodingHead = (on) => {
     let timer;
     const loop = () => {
       if (!audioStop.on && !hypno.sleep && ctx.state === "running") {
-        play(ctx, comp, EHS);
+        tnt(ctx, comp, out);
+        window.__ehsSound = "tnt";
+        window.__ehsLog = [...(window.__ehsLog || []), "tnt"].slice(-50);
         ambientDuck.fn?.();
         window.__headCracks = (window.__headCracks || 0) + 1;
       }
-      timer = setTimeout(loop, rand(3000, 12000));
+      timer = setTimeout(loop, rand(60000, 90000) / (window.__tntSpeed || 1));
     };
-    timer = setTimeout(loop, 2500);
+    // first blast comes sooner so a new visitor isn't left waiting a minute or more
+    timer = setTimeout(loop, rand(8000, 15000) / (window.__tntSpeed || 1));
     window.__headOn = true;
     return () => { clearTimeout(timer); window.__headOn = false; setTimeout(() => comp.disconnect(), 2500); };
   }, [on]);

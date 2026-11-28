@@ -40,8 +40,8 @@ export const exploding = {
     ctx.fillRect(0, 0, w, h);
     if (hypno.flashAt > s.seen) {
       s.seen = hypno.flashAt;
-      // only about half the booms flash; the rest stay dark
-      if (!hypno.sleep && now - s.at >= MIN_GAP && Math.random() < (window.__headFlashChance ?? 0.5)) {
+      // every TNT blast flashes (strong); other booms would flash about half the time
+      if (!hypno.sleep && now - s.at >= MIN_GAP && (hypno.strong || Math.random() < (window.__headFlashChance ?? 0.5))) {
         s.at = now;
         s.blast = { x: rand(0.3, 0.7), y: rand(0.3, 0.7), strong: hypno.strong };
         window.__headFlashes = (window.__headFlashes || 0) + 1;

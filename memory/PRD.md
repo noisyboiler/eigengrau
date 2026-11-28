@@ -706,3 +706,8 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 ## Round 166 (Nov 2026) - DONE
 - Hypnagogic Hallucinations: siren and buzz removed from QUIET list; siren/buzz sound definitions deleted entirely, so no mode can play them. Fizz (electric fuzz), bangs, slams, knocks, footsteps, shake and sunrise glow kept.
 - Horn audit of other modes: no other horn-like effects; hidden acid modes' saw synths are rave music (acid bass / hoover) and left as is.
+
+## Round 167 (Nov 2026) - DONE
+- Exploding Head Syndrome now only TNT blasts (site-made: supersonic crack, sub punch 60->26Hz, roaring body, debris crackle, rolling rumble, outdoor reverb) every 60-90s (first one 8-15s in); silence + ambient music between, music ducks after each blast. All other EHS sounds removed. Each blast = white strong flash + shake (MIN_GAP keeps <=3/s); inside the compressor/limiter. window.__tntSpeed for tests. Hypnagogic unchanged.
+- User choice: true silence in EHS — no ambient music, no hum (useAmbientBeat(!silent)); music returns on leaving the mode.
+- Post-test fixes (iteration_154): TNT crack routed past the EHS compressor (still master limiter) and body/sub start 15ms after it, so it opens with a crack; rolling rumble lengthened (4 layers to ~5s, voice life 6.5s) for a ~3-4s tail; shake transform cleared while stopped (useCanvasEffect).

@@ -1,0 +1,26 @@
+{
+  "summary": "Frontend-only RETEST of Round 167 (EHS true silence + TNT crack/tail fixes). ALL PASS. (1) SILENCE: a new analyser tap on the master output (/app/tests/ehs_r167_meter_init.js) read -200 dBFS (digital silence) in EHS between blasts, and __ambientOn stayed false. Music fades out within ~2 s of entering EHS (-22 -> -68 -> -200). It comes back on leaving: Eigengrau and Insomnia(dream) give ambientOn true, -20 to -30 dBFS. It goes silent again on returning to EHS, tested over 3 round trips. No hum. Hypnagogic stays silent as before. (2) CRACK: the tnt() copy in /app/tests/tnt_offline_r167.js was updated (crack -> raw=out, body/sub +15 ms, 4 rumble layers). RCA of the old '-17 dBFS crack' figure: it was mostly a test-harness artefact. Chrome's DynamicsCompressor strongly attenuates the first ~30 ms of an OfflineAudioContext render (startup state). The crack alone through the limiter measured -23.5 dBFS at t=0, but -6.8 dBFS once the blast starts 0.5 s into the render. The live page is in that steady state, so the script now offsets 0.5 s by default. Steady-state results over 3 runs: first-30 ms peak -5.7 to -7.7 dBFS; >2 kHz peak in the first 30 ms -7.9 to -9.8 dB (was -25.9); overall peak -0.87 to -0.94 dBFS at ~31 ms, under 0. The crack now sits ~5-7 dB below the peak, against ~16 dB before, so the onset is a sharp crack. Bands: ~81% <100 Hz, ~10% 100-500 Hz, ~1% >2 kHz. (3) TAIL: above -60 dBFS for 3.0-3.15 s offline. Live analyser: -59 dBFS at ~3.4 s after the crack and silent by ~5.5 s. Peaks: 2-3 s -30 to -33 dBFS, 3-4 s ~-51. This is at the low end of the requested 3-4 s. SHAKE: Esc pressed mid-shake (transform translate(-28.7px,23.6px) scale(1.08)). While stopped the canvas and parent transform stayed '' for 3 s, the rect was 0,0 1920x1080, and there were no cracks while stopped. CADENCE (__tntSpeed=30, 30 s): 13 blasts, all 'tnt'. First blast 10.2 s real time; gaps 63.6-85.1 s real time. 13/13 flashed (near-white, rgb ~236-251,232-247,220-234), 13/13 shook (908-983 ms), max 1 flash per second. CONTROLS: MUTE button toggles (master -200 dBFS while muted; blasts continue silently by design). The M key toggles. SLEEP gives headOn false, no cracks for 7 s, no ambient. Wake via sleep-countdown -> sleep-panel-toggle gives headOn true and blasts resume. Esc then Resume returns to Eigengrau with ambient on. HYPNAGOGIC unchanged: clap, slam, gunshot, fizz, wave; no tnt; hypnoOn true, headOn false. No window errors and no console errors (excluding 401).",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "EHS TNT tail", "issues": ["Tail above -60 dBFS is ~3.0-3.4 s. That meets the low end of the ~3-4 s target. If a longer roll is wanted, raise the last rumble layer peaks (0.16/0.10) or lengthen its secs a little."]}
+    ]
+  },
+  "test_report_links": ["/app/tests/ehs_r167_init.js", "/app/tests/ehs_r167_meter_init.js", "/app/tests/tnt_offline_r167.js"],
+  "action_items": ["None required. Optional: lengthen the TNT tail slightly if ~3 s feels short."],
+  "critical_code_review_comments": [
+    "Stage.js: useAmbientBeat(!silent, 0) and useHum(hum && !silent), with silent covering paralysis/hypnagogic/exploding/sleepMode.done. This is correct, and the previous '|| exploding' exception is removed.",
+    "tnt(ctx, comp, out): the crack voice goes to raw=out, so it bypasses the EHS comp but still passes the master limiter. The crack voice's roomVerb is cached per dest (out), so there is a separate verb from comp's. That is fine.",
+    "useCanvasEffect: the stopped branch clears canvas and parent transform each frame. Correct.",
+    "Minor: window.__headOn stays true during a safety stop. No blasts fire, because the loop checks audioStop.on, so this is harmless."
+  ],
+  "updated_files": ["/app/tests/tnt_offline_r167.js (updated tnt copy, 0.5 s render offset, diagnostic flags)", "/app/tests/ehs_r167_meter_init.js (new)"],
+  "success_rate": {"backend": "N/A", "frontend": "100%"},
+  "seed_data_creation": "none",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Use add_init_script for ehs_r167_init.js (sets __tntSpeed from localStorage __tntSpd) and ehs_r167_meter_init.js (window.__meter() and window.__lv [t, dBFS, ambientOn, cracks] every 100 ms, tapped at the node feeding ctx.destination, i.e. after mute). Mode ids: eigengrau, dream (Insomnia), paralysis, hypnagogic, eyelid, exploding, ... Move the mouse before clicking mute-button/sleep-button, because the controls auto-hide. Offline: page.evaluate(the async fn in tnt_offline_r167.js). ALWAYS keep window.__off at 0.5 s, because Chrome's compressor attenuates the first ~30 ms of an offline render.",
+  "rca of the issue": "The previous report said the crack was flattened to -17 dBFS. Part of that was a measurement artefact of the offline render starting at t=0, where the DynamicsCompressor's startup state attenuates the first ~30 ms. The rest was real and has been fixed by routing the crack past the comp and delaying the body by 15 ms."
+}
