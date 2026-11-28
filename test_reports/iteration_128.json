@@ -1,0 +1,25 @@
+{
+  "summary": "Round 139 (Passing Train and Train Volume, Now Sleep only). Frontend audio only, 1920x1080, Playwright with a new probe /app/tests/r139_pass_init.js. The probe taps the train vol GainNode output, the other inputs to the limiter (music and ambient), the limiter output and post-mute, and reads bus.gain, air.frequency and wet.gain live. Everything requested passes. UI: train-volume, train-volume-slider and train-volume-value show only in Now Sleep, defaulting to 100%. They are absent in Eigengrau and RBD (no sleep-panel there) and in Eigengrau with the sleep fade on (sleep-panel present, train-volume count 0). Volume (passes off): 100% gives train RMS -20.3 dB. 0% gives -113.6. 150% gives -16.7 (+3.6 dB). 50% gives -26.8 (-6.5 dB). Music/other stays -19.2 to -20.2 the whole time. window.__trainVolume tracks the slider (0/1.5/0.5), aria-valuenow updates, and localStorage sleep-site-train-volume=0.5 survives a reload (label 50%, vol gain 0.5). Pass (passSpeed 15, then 1 after the first): bus ramps 0.6 -> 1.05 over 18s, holds about 4s, then returns to 0.6 at 40s. air goes 1800 -> 3600 -> 1800 and wet 7 -> 3.5 -> 7, all linear and smooth. At 100%: master peak max -1.3 dBFS, limiter reduction max 0.8 dB. At 150% (worst case): train RMS goes from -17.3 before the pass to -14.4 at its peak (+2.9 dB). Master and post peak max -0.7 dBFS (under 0), but the limiter reduction reaches 2.8 dB. With __passSpeed=20 held, passes went 1 -> 5 in 40s and the master peak stayed at -1.0 dBFS or lower. Silencing: MUTE button and M key take post-mute to -120 and unmute restores it. Esc suspends the ctx, and passes and clacks freeze (5/44 for 15s). The wake-up button (safety-stop) suspends the ctx and freezes clacks, passes and horns. START then goes to Eigengrau with __trainOn false. No passes happen in Eigengrau (5 -> 5 over 12s). Regressions: the Now Sleep countdown runs (59:58 / 'asleep in' 59:47). The horn still fires (3 horns at hornSpeed 8). In Now Sleep the sleep-panel start sleep / wake up toggle works. No page errors.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": ["/app/tests/r139_pass_init.js"],
+  "action_items": [
+    "None required.",
+    "Optional: at train volume 150% the pass peak (bus 1.05 x vol 1.5) drives the master limiter to about 2.8 dB of gain reduction, which also briefly ducks the music. The peak still stays under 0 dBFS (-0.7). If that ducking matters, cap the pass peak when trainLevel.v > 1 (for example peak = 0.6 + 0.45 / max(1, v)) or keep it as it is."
+  ],
+  "critical_code_review_comments": [
+    "trainTrack.js trainLevel: Number(localStorage value) || 0 turns a corrupt or non-numeric stored value into 0, so the train goes silent. Defaulting to 1 on NaN would be safer. setTrainVolume does not clamp its input; only the UI limits it to 0-1.5.",
+    "trainTrack.js pass(): cancelScheduledValues + setValueAtTime(base) jumps bus, air and wet back to base if a new pass starts while one is still running. This only happens with __passSpeed > ~3 (the natural interval of 120s or more is longer than the 40s ramp), so it is a test-only artifact.",
+    "Cleanup cancels bus and wet automation but not air.frequency. That is harmless because the nodes are disconnected after 2.5s."
+  ],
+  "updated_files": ["/app/tests/r139_pass_init.js"],
+  "success_rate": {"backend": "N/A", "frontend": "100%"},
+  "seed_data_creation": "none",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "To start: click safety-stop-button (START), then mode-list-item-milkyway. Probe: add_init_script(/app/tests/r139_pass_init.js), then window.__sampStart(ms). Samples hold bus, air, wet, vol, and train/other/master/post {rms, pk}, plus limiter red. vol connects to the limiter before air connects to vol, so the probe re-taps vol once it finds air -> vol. To watch one clean pass: set __passSpeed=15 in an init script and use a setter on __trainPasses that resets __passSpeed to 1 (the next timer is computed right after the increment). Radix slider: focus [data-testid=train-volume-slider] [role=slider] and use Home/End/ArrowRight (step 5). The safety-stop button reads 'if you want to wake up, click here' while running."
+}

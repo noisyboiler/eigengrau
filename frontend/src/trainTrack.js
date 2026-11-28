@@ -64,6 +64,18 @@ const clack = (ctx, dest, buf, t, peak) => {
   hitLayer(ctx, dest, buf, t, { type: "bandpass", freq: 1300, q: 2, peak: peak * 0.2, decay: 0.05 });
 };
 
+// visitor's train volume (0-1.5), separate from the music
+const KEY = "sleep-site-train-volume";
+export const trainLevel = { v: Math.min(1.5, Math.max(0, Number.isFinite(Number(localStorage.getItem(KEY) ?? 1)) ? Number(localStorage.getItem(KEY) ?? 1) : 1)), node: null };
+export const setTrainVolume = (v) => {
+  v = Math.min(1.5, Math.max(0, v));
+  trainLevel.v = v;
+  localStorage.setItem(KEY, String(v));
+  window.__trainVolume = v;
+  const n = trainLevel.node;
+  if (n) n.gain.setTargetAtTime(v, n.context.currentTime, 0.1);
+};
+
 export const useTrainTrack = (on) => {
   useEffect(() => {
     if (!on) return;
@@ -75,7 +87,11 @@ export const useTrainTrack = (on) => {
     const air = ctx.createBiquadFilter();
     air.type = "lowpass";
     air.frequency.value = 1800;
-    bus.connect(air).connect(post);
+    const vol = ctx.createGain();
+    vol.gain.value = trainLevel.v;
+    vol.connect(post);
+    trainLevel.node = vol;
+    bus.connect(air).connect(vol);
     const len = Math.ceil(ctx.sampleRate * 1.5);
     const ir = ctx.createBuffer(2, len, ctx.sampleRate);
     for (let c = 0; c < 2; c++) {
@@ -92,7 +108,7 @@ export const useTrainTrack = (on) => {
     // only the clacks echo into the night, so the tail reads as distance, not more rumble
     const hits = ctx.createGain();
     hits.connect(bus);
-    hits.connect(verb).connect(far).connect(wet).connect(post);
+    hits.connect(verb).connect(far).connect(wet).connect(vol);
     const meter = ctx.createAnalyser();
     meter.fftSize = 2048;
     bus.connect(meter);
@@ -148,6 +164,28 @@ export const useTrainTrack = (on) => {
       hornTimer = setTimeout(hornLoop, (60000 + Math.random() * 120000) / (window.__hornSpeed || 1));
     };
     hornTimer = setTimeout(hornLoop, (25000 + Math.random() * 20000) / (window.__hornSpeed || 1));
+    // now and then the train passes closer: louder, brighter, drier, then fades back into the distance
+    let passTimer;
+    const PASS = 40;
+    const pass = () => {
+      if (ctx.state === "running" && !audioStop.on) {
+        const t = ctx.currentTime;
+        const ramp = (param, base, peak) => {
+          param.cancelScheduledValues(t);
+          param.setValueAtTime(base, t);
+          param.linearRampToValueAtTime(peak, t + PASS * 0.45);
+          param.linearRampToValueAtTime(peak, t + PASS * 0.55);
+          param.linearRampToValueAtTime(base, t + PASS);
+        };
+        ramp(bus.gain, 0.6, 0.6 + 0.45 / Math.max(1, trainLevel.v));
+        ramp(air.frequency, 1800, 3600);
+        ramp(wet.gain, 7, 3.5);
+        window.__trainPasses = (window.__trainPasses || 0) + 1;
+        window.__trainPassAt = Date.now();
+      }
+      passTimer = setTimeout(pass, (120000 + Math.random() * 120000) / (window.__passSpeed || 1));
+    };
+    passTimer = setTimeout(pass, (60000 + Math.random() * 30000) / (window.__passSpeed || 1));
     const PERIOD = 1.7;
     let next = ctx.currentTime + 0.3;
     const id = setInterval(() => {
@@ -164,12 +202,15 @@ export const useTrainTrack = (on) => {
     return () => {
       clearInterval(id);
       clearTimeout(hornTimer);
+      clearTimeout(passTimer);
+      if (trainLevel.node === vol) trainLevel.node = null;
       clearInterval(mid);
       window.__trainOn = false;
       bus.gain.cancelScheduledValues(ctx.currentTime);
+      wet.gain.cancelScheduledValues(ctx.currentTime);
       bus.gain.setTargetAtTime(0, ctx.currentTime, 0.4);
       wet.gain.setTargetAtTime(0, ctx.currentTime, 0.4);
-      setTimeout(() => { rumble.stop(); swell.stop(); bus.disconnect(); air.disconnect(); hits.disconnect(); verb.disconnect(); far.disconnect(); wet.disconnect(); }, 2500);
+      setTimeout(() => { rumble.stop(); swell.stop(); bus.disconnect(); air.disconnect(); hits.disconnect(); verb.disconnect(); far.disconnect(); wet.disconnect(); vol.disconnect(); }, 2500);
     };
   }, [on]);
 };

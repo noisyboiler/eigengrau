@@ -68,7 +68,7 @@ export const SleepFade = ({ mins, endsAt, onTick, onWake }) => {
   );
 };
 
-export const SleepPanel = ({ sleep, live, mins, setMins, leftMs, onToggle }) => {
+export const SleepPanel = ({ sleep, live, mins, setMins, leftMs, onToggle, children }) => {
   const [open, setOpen] = useState(false);
   const ref = useRef(null);
   useEffect(() => {
@@ -87,6 +87,7 @@ export const SleepPanel = ({ sleep, live, mins, setMins, leftMs, onToggle }) => 
         aria-label="How slowly the site goes to sleep" data-testid="sleep-length-slider" />
       <div className="spn-scale"><span>5m</span><span>3h</span></div>
       <button className="spn-btn" onClick={onToggle} data-testid="sleep-panel-toggle">{sleep ? "wake up" : "start sleep"}</button>
+      {children}
     </div>
   </aside>
   );

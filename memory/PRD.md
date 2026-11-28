@@ -597,3 +597,7 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 - Straight stop: wake up/Esc in RBD resets the .stage transform at once.
 - Distant horn (trainTrack.js): every 1-3 min in Now Sleep, two long faint blasts of a 311/370/466 Hz minor chord made from noise through narrow resonances, sent through the train's night reverb, just under the clack level (peak 0.7).
 - All gated to their own mode and silenced by MUTE/M/Esc. Tested iterations 126-127 (100% after horn/thud level fixes).
+
+## Round 139 (Nov 2026) - DONE
+- Now Sleep passing train: every 2-4 min (first 60-90s) the train swells closer over 40s (louder, brighter, drier) then fades back to distance.
+- Train volume slider (0-150%, saved) inside Now Sleep sleep panel only; scales rumble, clacks, horn; music untouched. Pass peak capped above 100% to avoid limiter ducking. Tested iteration_128 (100%).

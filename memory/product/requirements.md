@@ -850,3 +850,9 @@ Jolt Thud: Add a deep body-thump sound to each RBD jolt, like a limb hitting the
 Straight Stop: Make RBD snap back level when wake up or Esc is pressed mid-jolt
 Distant Horn: Add a rare, faint train horn far off in Now Sleep's night"
 (All sounds are made by the site, with no copied recordings, and stay inside the volume limit. The thud must be audible on laptop speakers, not only deep bass, as learned with the train. Snoring, thud and horn stay in their own modes. MUTE, M, wake up and Esc silence them all. Sleep Apnoea still has no music.)
+
+## Round 139
+User: "Passing Train: Have Now Sleep's train sometimes pass closer and fuller, then fade back into the distance
+Train Volume: Let visitors set how loud the train is, separately from the music"
+(Now Sleep only. The passing train stays inside the volume limit and stays audible on laptop speakers. The train volume control only shows in Now Sleep and changes the train, its clacks and the distant horn without touching the music. Keep the far-away feel the user chose: "Far away, rumbling in the distance", with the closer passes as occasional moments. MUTE, M, wake up and Esc still silence everything.)
+User chose (Round 139): the train passes close "Often, every few minutes".
