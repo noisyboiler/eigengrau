@@ -750,3 +750,6 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 
 ## Round 176 (Nov 2026) - DONE
 - The music now morphs on a per-soundtrack timer (TURN): every Apollo version (apollo down to nadir) plays 300 s, lullaby and machinery 120 s each, and each blend is 40 s (BLEND, inside those times). This replaced the fixed 210 + 50 s interval with a setTimeout chain; if the audio is suspended it retries after 5 s. The rotation order, nadir clamp, swells, mute/stop and silent modes are unchanged.
+
+## Round 177 (Nov 2026) - DONE
+- About text: "and a comfort, such that you are not alone" now reads "and a comfort zone, such that you are not alone" (About.js); the rest is unchanged.
