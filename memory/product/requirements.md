@@ -856,3 +856,8 @@ User: "Passing Train: Have Now Sleep's train sometimes pass closer and fuller, t
 Train Volume: Let visitors set how loud the train is, separately from the music"
 (Now Sleep only. The passing train stays inside the volume limit and stays audible on laptop speakers. The train volume control only shows in Now Sleep and changes the train, its clacks and the distant horn without touching the music. Keep the far-away feel the user chose: "Far away, rumbling in the distance", with the closer passes as occasional moments. MUTE, M, wake up and Esc still silence everything.)
 User chose (Round 139): the train passes close "Often, every few minutes".
+
+## Round 140
+User: "Train Direction: Make each close pass drift from one ear to the other, as if crossing in front of you
+Passing Glow: Give Now Sleep's sky a faint warm glow that rises and fades with each pass"
+(Now Sleep only. The glow rises and fades smoothly, in time with each close pass, with no flashing. The breathing stars carry on underneath. The train volume slider, MUTE, M, wake up and Esc work as before.)

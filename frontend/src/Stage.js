@@ -20,6 +20,7 @@ import { useApnoea } from "@/apnoeaSounds";
 import { useRbdThud } from "@/rbdSounds";
 import { useTrainTrack } from "@/trainTrack";
 import { TrainVolume } from "@/TrainVolume";
+import { PassGlow } from "@/PassGlow";
 import { useSleepModeCountdown } from "@/SleepModeCountdown";
 import { AudioToggle } from "@/AudioToggle";
 import { SecretLink, useSecret } from "@/SecretLink";
@@ -227,6 +228,7 @@ export const Stage = () => {
       <ColourBloom />
       <canvas ref={fishRef} className="fish-canvas" data-testid="fish-canvas" />
       <DroneShade />
+      {effect.id === "milkyway" && <PassGlow />}
       {sleep && <SleepFade mins={sleepMins} endsAt={nowSleep ? sleepMode.endsAt : undefined} onTick={setSleepLeft} onWake={() => setSleepOn(false)} />}
       {dawn > 0 && !sleep && <DawnGlow key={`dawn-${dawn}`} onDone={endDawn} />}
       {(sleep || effect.id === "milkyway") && <SleepPanel sleep={sleep} live={nowSleep} mins={sleepMins} setMins={setSleepMins} leftMs={nowSleep ? sleepMode.left : sleepLeft} onToggle={() => setSleepOn((s) => !s)}>{effect.id === "milkyway" && <TrainVolume />}</SleepPanel>}

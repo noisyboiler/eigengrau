@@ -89,7 +89,8 @@ export const useTrainTrack = (on) => {
     air.frequency.value = 1800;
     const vol = ctx.createGain();
     vol.gain.value = trainLevel.v;
-    vol.connect(post);
+    const pan = ctx.createStereoPanner();
+    vol.connect(pan).connect(post);
     trainLevel.node = vol;
     bus.connect(air).connect(vol);
     const len = Math.ceil(ctx.sampleRate * 1.5);
@@ -182,6 +183,15 @@ export const useTrainTrack = (on) => {
         ramp(wet.gain, 7, 3.5);
         window.__trainPasses = (window.__trainPasses || 0) + 1;
         window.__trainPassAt = Date.now();
+        // crosses in front: drifts from one ear, through the middle at its closest, to the other
+        const side = Math.random() < 0.5 ? -1 : 1;
+        pan.pan.cancelScheduledValues(t);
+        pan.pan.setValueAtTime(pan.pan.value, t);
+        pan.pan.linearRampToValueAtTime(side * 0.75, t + PASS * 0.2);
+        pan.pan.linearRampToValueAtTime(-side * 0.75, t + PASS * 0.8);
+        pan.pan.linearRampToValueAtTime(0, t + PASS);
+        window.__trainPassSide = side;
+        window.dispatchEvent(new CustomEvent("train-pass", { detail: { secs: PASS } }));
       }
       passTimer = setTimeout(pass, (120000 + Math.random() * 120000) / (window.__passSpeed || 1));
     };
@@ -210,7 +220,7 @@ export const useTrainTrack = (on) => {
       wet.gain.cancelScheduledValues(ctx.currentTime);
       bus.gain.setTargetAtTime(0, ctx.currentTime, 0.4);
       wet.gain.setTargetAtTime(0, ctx.currentTime, 0.4);
-      setTimeout(() => { rumble.stop(); swell.stop(); bus.disconnect(); air.disconnect(); hits.disconnect(); verb.disconnect(); far.disconnect(); wet.disconnect(); vol.disconnect(); }, 2500);
+      setTimeout(() => { rumble.stop(); swell.stop(); bus.disconnect(); air.disconnect(); hits.disconnect(); verb.disconnect(); far.disconnect(); wet.disconnect(); vol.disconnect(); pan.disconnect(); }, 2500);
     };
   }, [on]);
 };

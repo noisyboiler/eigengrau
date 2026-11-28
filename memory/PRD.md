@@ -601,3 +601,7 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 ## Round 139 (Nov 2026) - DONE
 - Now Sleep passing train: every 2-4 min (first 60-90s) the train swells closer over 40s (louder, brighter, drier) then fades back to distance.
 - Train volume slider (0-150%, saved) inside Now Sleep sleep panel only; scales rumble, clacks, horn; music untouched. Pass peak capped above 100% to avoid limiter ducking. Tested iteration_128 (100%).
+
+## Round 140 (Nov 2026) - DONE
+- Close passes now pan across the stereo field (one ear -> centre at closest -> other ear, random side) via StereoPanner after train volume.
+- PassGlow (Now Sleep only): faint warm radial glow from the bottom, 40s ease-in-out in time with each pass, no flashing, pauses on wake/Esc. Tested iteration_129 (100%).
