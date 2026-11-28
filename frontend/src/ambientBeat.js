@@ -97,11 +97,13 @@ const swell = (ctx, dest, buf, t, dur) => {
   const f = ctx.createBiquadFilter();
   f.type = "bandpass";
   f.Q.value = 6;
-  f.frequency.setValueAtTime(260 + Math.random() * 200, t);
-  f.frequency.linearRampToValueAtTime(600 + Math.random() * 500, t + dur);
+  f.frequency.setValueAtTime(320, t);
+  f.frequency.linearRampToValueAtTime(620, t + dur * 0.4);
+  f.frequency.linearRampToValueAtTime(320, t + dur);
+  // even, breathing pulse: soft rise then a longer fall, the same every time
   const g = ctx.createGain();
   g.gain.setValueAtTime(0, t);
-  g.gain.linearRampToValueAtTime(0.5, t + dur * 0.85);
+  g.gain.linearRampToValueAtTime(0.32, t + dur * 0.4);
   g.gain.linearRampToValueAtTime(0, t + dur);
   s.connect(f).connect(g).connect(dest);
   s.start(t);
@@ -157,8 +159,9 @@ const voice = (ctx, send, wobble, v, now, blend) => {
   const loop = () => {
     while (next < ctx.currentTime + 0.5) {
       if (bar % 4 === 0) pad(ctx, padF, wobble, v.chords[(bar / 4) % v.chords.length], next, v.bar * 4.5);
-      if (bar % 3 === 1 && Math.random() < 0.7) glide(ctx, vg, next + Math.random() * v.bar, v.glide);
-      if (bar % 8 === 6) swell(ctx, vg, buf, next, v.bar * 2);
+      if (bar % 4 === 2) glide(ctx, vg, next + v.bar / 2, v.glide);
+      swell(ctx, vg, buf, next, v.bar);
+      window.__swellAt = next;
       next += v.bar;
       bar++;
     }

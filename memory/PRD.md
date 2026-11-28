@@ -565,3 +565,6 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 
 ## Round 131 (Nov 2026) - DONE
 - The M key toggles MUTE like the button, even with all controls hidden. The toggle waits 600ms and is cancelled if another letter follows, so typing "memory" (or any word) never mutes and still unlocks the memory secret.
+
+## Round 132 (Nov 2026) - DONE
+- Ambient music pulse made steady: the swell now plays on every bar (one even pulse every 5-8s depending on the version, Apollo 5s to Abyss 8s) with a fixed, symmetric breathing envelope and fixed filter sweep (no randomness). Glides come on a fixed schedule (every 4 bars, mid-bar). Pads unchanged. No drums. The five versions and their blending are unchanged.

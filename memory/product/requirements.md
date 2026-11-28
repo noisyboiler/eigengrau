@@ -809,3 +809,8 @@ User: "hide all nav items after 3 seconds of no input"
 ## Round 131
 User: "M Key Mute: Let the M key switch mute on and off, even with every control hidden"
 (Pressing M switches MUTE on and off, the same as the MUTE button, even when all controls are hidden. The hidden word "memory" starts with M and also contains one, so typing it must still unlock the memory secret, without leaving the site muted by accident.)
+
+## Round 132
+User: "change beat of background music more reguarly"
+User chose: "Make the existing slow swells come at a steadier, more even rhythm" and "Very slow, like a resting heartbeat"
+(The ambient music's existing slow swells should come at a steady, even rhythm, with the calm, regular feel of a resting heartbeat. Don't add drums, a kick or a hi-hat; it stays pads and drones made by the site. Applies to all five versions, Apollo to Abyss, and the slow sink through them and their blending stay the same.)
