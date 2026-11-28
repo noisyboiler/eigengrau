@@ -823,3 +823,11 @@ User: "change "rotate" copy to "cycle through sleepless modes and end with sleep
 User: "change cycle time units from seconds to minutes"
 User chose: "Longer times: 1 to 60 minutes, starting at 2 minutes", and keep "indefinite" as the last slider option.
 (The cycle slider for "cycle through sleepless modes and end with sleep" now runs from 1 to 60 minutes and shows its value in minutes, starting at 2 minutes. The last position is still "indefinite". Visitors who saved an old seconds setting should get a sensible minutes value.)
+
+## Round 135
+User: "remove duplicated "sound off" from top of site. my bad."
+(In Now Sleep, the orange "sound off in" countdown at the top middle repeats the SLEEP panel's "sound off in" countdown. Remove the top one. The SLEEP panel countdown stays and keeps working the same: sound goes off when it ends, and the train track keeps playing.)
+
+## Bug (reported with Round 135)
+User: "we cannot hear the train tracks"
+(On laptop speakers and headphones, on both the preview and eigengrau.life, the train track sound is never heard at any point in Now Sleep, while the ambient music plays fine. Expected: a soft but clearly audible train track rumble with a gentle clack-clack throughout Now Sleep, carrying on after the sound off countdown ends.)

@@ -1,0 +1,29 @@
+{
+  "summary": "Round 135 train follow-up, tested in the frontend only at 1440x900. I tapped the Web Audio graph by hooking createDynamicsCompressor, AudioNode.connect and AudioBufferSourceNode.start in an init script, so I could log the exact start time of each clack. 3 of 3 checks work, but 1 sound target is not met. WORKS: (a) In Now Sleep, __trainOn is true and __trainClacks rises (4 to 12 over 18s). __trainLevel rms is -25..-28 dB and peak is -13..-16 dBFS. Above 300 Hz the train is -29 dB RMS. (b) The train plays ONLY in Now Sleep. I visited eigengrau, dream, paralysis, hypnagogic, eyelid, exploding, pruritus, parasomnia, phosphenes, afx and mayday (after typing 'acid') for 5s each. __trainOn stayed false, clacks stayed at 0, and no new GainNode connected to the limiter. The only GainNode on the limiter before that was the master 'out'. Going from milkyway to afx turns the train off and clacks stop rising. After leaving Now Sleep, the train fades from -30 to -51 dB by 1.0s, -75 dB by 2.0s and silence (-120) by 2.7s. (c) With __sleepModeScale=0.0005: __sleepModeLeft is 0, ambient is off, the train keeps going and clacks keep rising. There is no top countdown (.sleep-mode-countdown/.smc count is 0). The sleep-panel countdown shows 0:00. MUTE takes the output to -120 dB and unmute brings it back to -25 dB. Esc suspends the AudioContext and returns to the START screen. No JS errors; the only console errors are unrelated 401 resource loads. The webpack build has no CSS errors (just an old eslint warning in Stage.js). NOT MET: the 'clack-clack' does not yet clearly stand out above 300 Hz. The clack timing is right: hits 0.16s apart, half-period 0.85s, period about 1.7s. But in 170 ms windows of the >300 Hz tap, the median peak is -17.2 dBFS in clack windows and -19.1 dBFS in non-clack windows. That is only about 2 dB apart, not the 6+ dB asked for. Across all windows the peak ranges from -20.4 to -14.9 (p10 -19.9, p90 -16.5). Only in a narrow 1.25 kHz band do the clacks stand out by about 8 dB (43 ms peak: -25.9 vs -33.8).",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Now Sleep train sound", "issues": [
+        "Clacks are only about 2 dB above the background above 300 Hz (target 6+ dB). The white-noise buffer change helped at 1.1-1.4 kHz (about 8 dB above the background in that band). But the rumble (lowpass 520 Hz, gain 0.35) and the 700 Hz hum (gain 0.18) still fill 300-1000 Hz, and a bandpass (Q 1.6) on white noise passes little energy, so the clack peak (0.5 x bus 0.8, about -17 dBFS) barely rises above the bed (about -19 dBFS)."
+      ]}
+    ]
+  },
+  "test_report_links": [],
+  "action_items": [
+    "trainTrack.js: make the clacks clearly louder than the bed above 300 Hz (target 6+ dB). Options: raise the clack peaks about 2-3x (for example 0.5 to 1.4; the limiter and the -6 dBFS peak budget still allow this, since the train peak is now -13 dBFS); and/or lower the 700 Hz hum gain (0.18 to about 0.08) or the rumble lowpass (520 to about 300 Hz); and/or add a short sharp transient (2-3 ms attack, 40-60 ms decay, or a short 1-2 kHz sine 'ting') so the hit stands out on laptop speakers. Then check the train peak stays at or below -6 dBFS.",
+    "Cleanup: App.css line 542 still names .sleep-mode-countdown in a combined selector ('.stage.is-idle .cookie-note, .stage.is-idle .sleep-mode-countdown'). It is harmless, but it is a leftover from the countdown removal."
+  ],
+  "critical_code_review_comments": [
+    "trainTrack.js: the train bus connects to post (the limiter), not to out, so the rec MediaStreamDestination does not capture the train. This was already noted in iteration 117.",
+    "trainTrack.js: peakDb in __trainLevel is a running max that never goes down. It is for diagnostics only.",
+    "trainTrack.js cleanup: if the mode toggles quickly, the 2.5s setTimeout calls rumble.stop() and bus.disconnect() even after the effect has run again. That is fine, because each run makes a new bus."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A", "frontend": "90% (all routing, gating and control checks pass; the clack contrast target of 6+ dB is not met)"},
+  "seed_data_creation": "none",
+  "retest_needed": true,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Method: in an init script, hook AudioContext.prototype.createDynamicsCompressor (keep the first one as the limiter) and AudioNode.prototype.connect. The first GainNode that connects to the limiter is master 'out'; the second is the train bus (only trainTrack connects to post). Tap the train bus with a 300 Hz highpass and an analyser (fftSize 8192, read every 170ms). Hook AudioBufferSourceNode.prototype.start for buffers 2.0s long (the white clack buffer) to log the clack start times, then compare the peak in windows with and without a clack. Typing 'acid' unlocks mode-list-item-afx and mode-list-item-mayday. Set __sleepModeScale in the init script before clicking milkyway."
+}

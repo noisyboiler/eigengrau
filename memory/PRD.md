@@ -574,3 +574,10 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 
 ## Round 134 (Nov 2026) - DONE
 - Cycle slider is now in minutes: 1-60 min (step 1), default 2 min, final position "indefinite" (61). Saved under sleep-site-rotate-mins. An old seconds setting (sleep-site-rotate-secs) is converted to the nearest minute (1-60; 1020 becomes indefinite) and the old key removed.
+
+## Round 135 (Nov 2026) - DONE
+- Removed the duplicate orange top-middle "sound off in" countdown in Now Sleep (the SleepModeCountdown component). The SLEEP panel countdown (useSleepModeCountdown) is unchanged: sound goes off at the end and the train keeps playing.
+
+## Round 135 (Nov 2026) - DONE
+- Removed the duplicated orange "sound off in" countdown from the top middle of Now Sleep (and its CSS). The SLEEP panel countdown is unchanged.
+- Bug "we cannot hear the train tracks": the train measured -47 dB RMS with nearly all energy below 300 Hz (inaudible on laptop speakers). Fix: rumble lowpass 520 Hz at gain 0.35, a 700 Hz rail hum, and clacks on their own white-noise buffer at 1.1-1.4 kHz with a sharp 2 ms attack and higher peaks. Now about -25 dB RMS, peak about -6.5 dBFS, with clacks about 7 dB above the bed. Plays only in Now Sleep, keeps going after the countdown, and is silenced by MUTE/wake up/Esc. Tested iterations 117-119 (100%); clack peaks trimmed 5% afterwards for headroom.

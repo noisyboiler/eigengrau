@@ -17,7 +17,7 @@ import { useTinnitus } from "@/tinnitus";
 import { hypno, useExplodingHead, useHypnagogia } from "@/hypnoSounds";
 import { usePruritus } from "@/pruritusSounds";
 import { useTrainTrack } from "@/trainTrack";
-import { SleepModeCountdown, useSleepModeCountdown } from "@/SleepModeCountdown";
+import { useSleepModeCountdown } from "@/SleepModeCountdown";
 import { AudioToggle } from "@/AudioToggle";
 import { SecretLink, useSecret } from "@/SecretLink";
 import { SleepStory } from "@/SleepStory";
@@ -264,7 +264,6 @@ export const Stage = () => {
         </div>
       </footer>
       {welcome && <div className="welcome-fade" data-testid="welcome-fade" aria-hidden="true" onAnimationEnd={() => setWelcome(false)} />}
-      {effect.id === "milkyway" && <SleepModeCountdown left={sleepMode.left} />}
       <SafetyStop stopped={safety.stopped} onToggle={safety.toggle} checked={safety.checked} />
       {acidUnlocked && <a className="acid-strip" href={ACID_RAID_URL} target="_blank" rel="noopener noreferrer" aria-label="acid raid" data-testid="acid-strip-link" />}
     </main>

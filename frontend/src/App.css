@@ -495,11 +495,6 @@ body, body *:not(svg):not(path) { font-family: Aptos, "Aptos Display", Figtree, 
 
 
 @media (max-width: 640px) { .refresh-music, .spotify-login { padding: 0.55rem 0.2rem; } }
-.sleep-mode-countdown { position: fixed; top: 48px; left: 50%; transform: translateX(-50%); z-index: 9001; display: flex; align-items: baseline; gap: 0.5rem; pointer-events: none;
-  color: rgba(255,178,120,0.78); text-shadow: 0 0 18px rgba(255,150,90,0.35); transition: opacity 1.5s ease; }
-.smc-label { font-size: 0.6rem; letter-spacing: 0.18em; text-transform: uppercase; }
-.smc-time { font-size: 1.15rem; font-weight: 300; font-variant-numeric: tabular-nums; }
-@media (max-width: 640px) { .sleep-mode-countdown { top: 160px; } }
 .stage.is-black { background: #000; }
 .stage.is-black .vignette { background: radial-gradient(circle at center, transparent 40%, rgba(0,0,0,0.9) 100%); }
 .stage.is-black .vignette::before, .stage.is-black .grain { display: none; }
@@ -544,7 +539,7 @@ html:has(.stage.is-black), html:has(.stage.is-black) body, html:has(.stage.is-bl
 @media (max-width: 640px) { .safety-stop[data-stopped="false"] { font-size: 0.7rem; letter-spacing: 0.02em; padding: 0.35rem 0.75rem; } }
 .stage.is-idle { cursor: none; }
 .stage.is-idle .hud, .stage.is-idle .hud.hud-modes, .stage.is-idle .fs-corner, .stage.is-idle .safety-stop[data-stopped="false"],
-.stage.is-idle .cookie-note, .stage.is-idle .sleep-mode-countdown { opacity: 0 !important; pointer-events: none !important; transition: opacity 0.8s ease; }
+.stage.is-idle .cookie-note { opacity: 0 !important; pointer-events: none !important; transition: opacity 0.8s ease; }
 .rotate-control .audio-toggle .at-label { text-transform: none; letter-spacing: 0.03em; }
 @media (max-width: 640px) {
   .bottom-chips .rotate-control { flex-basis: 100%; }

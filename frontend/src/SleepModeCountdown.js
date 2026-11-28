@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from "react";
-import { fmtLeft } from "@/SleepFade";
 
 // Now Sleep countdown, length set by the SLEEP slider (mins)
 export const useSleepModeCountdown = (active, mins) => {
@@ -18,10 +17,3 @@ export const useSleepModeCountdown = (active, mins) => {
   }, [active, endsAt]);
   return { left: active ? left : total, done: active && left === 0, endsAt };
 };
-
-export const SleepModeCountdown = ({ left }) => (
-  <div className="sleep-mode-countdown" data-testid="sleep-mode-countdown" aria-live="off">
-    <span className="smc-label">{left > 0 ? "sound off in" : "sound off"}</span>
-    {left > 0 && <span className="smc-time" data-testid="sleep-mode-countdown-time">{fmtLeft(left)}</span>}
-  </div>
-);

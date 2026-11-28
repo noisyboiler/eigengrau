@@ -1,0 +1,29 @@
+{
+  "summary": "Round 135 frontend-only test at 1440x900 (Web Audio graph measured with injected analysers on train bus, a 300 Hz highpass tap of the train bus, and the final node feeding ctx.destination). All 5 requested items PASS. Train: within 6s __trainOn true, __trainClacks rises, __trainLevel rmsDb -23..-27 / peakDb -14..-15. The part above 300 Hz (what laptop speakers can play) is a steady -29 dB RMS / -19 dB peak, so it should be audible. Master output with music is -16..-21 dB RMS, peaks -6..-12 dBFS. Limiter is still there (threshold -3, ratio 20). The 0.0005 scale end works: __sleepModeLeft 0, __ambientOn false, __trainOn stays true, clacks keep rising (5->7->9), level unchanged (-26/-15). sleep-mode-countdown count 0. The only visible 'sound off in' is inside sleep-panel (shows 59:52, then 0:00 at the end). MUTE button: __muted true and the output drops to -120 dB; unmute brings back -19 dB. M key works the same (wait over 600ms because of the debounce). Wake up button / Esc: AudioContext suspended, and after restart the site is in Eigengrau with __trainOn false. Leaving Now Sleep sets __trainOn false. No JS errors; the only console errors are 401 resource loads, which have nothing to do with audio.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Now Sleep train sound", "issues": [
+        "The spectrum is still mostly low frequency: on the train bus about 70-80% of the power is below 200 Hz, 300-700 Hz is 10-29%, and 700 Hz-2 kHz only 1-2%. The audible part above 300 Hz is still healthy (-29 dB RMS), so it should now be heard. But the 1.1-1.4 kHz clacks are weak: they bandpass the brown/leaky-integrated noise buffer, which has very little energy above about 150 Hz. The >300 Hz peak level only varies by about 2 dB between 170 ms windows (-18 to -20), so the 'clack-clack' probably doesn't stand out on laptop speakers. Suggested: give the clacks their own white-noise buffer (or a short click/sine burst) instead of reusing the brown buffer."
+      ]}
+    ]
+  },
+  "test_report_links": [],
+  "action_items": [
+    "Optional: make the clacks stand out more (use a white-noise or impulse source for clack(), not the brown rumble buffer)",
+    "Cleanup: remove the unused .sleep-mode-countdown CSS rules in App.css (lines ~498, 502, 547)"
+  ],
+  "critical_code_review_comments": [
+    "trainTrack.js: the train bus connects straight to `post` (the limiter), not to `out`, so the `rec` MediaStreamDestination (fed from out) does not capture the train. This only matters if rec is used for recording or metering.",
+    "trainTrack.js: peakDb in __trainLevel is a running max that never decays, so it can't show later drops in level. That is fine for diagnostics only.",
+    "After wake up, __trainOn stays true until the mode changes. Audio is suspended so nothing is heard, and it becomes false after restart (Eigengrau)."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A", "frontend": "100%"},
+  "seed_data_creation": "none",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Measure with add_init_script: hook AudioContext.prototype.createDynamicsCompressor to capture the limiter (window.__limiter), and hook AudioNode.prototype.connect to (a) record GainNodes that connect to the limiter (the train bus is the one added after clicking milkyway) and (b) tap the node that connects to AudioDestinationNode with an analyser. M key mute has a 600ms debounce, so wait about 1s before reading __muted. Wake up returns the site to stopped and restarts in Eigengrau."
+}

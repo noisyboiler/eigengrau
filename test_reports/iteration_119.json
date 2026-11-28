@@ -1,0 +1,23 @@
+{
+  "summary": "Round 135 train retest (frontend only, 1440x900), using the iteration 118 method: init-script hooks on createDynamicsCompressor, connect and start, a 300 Hz highpass plus analyser (fftSize 8192, read every 170 ms) on the train bus, and clack start times from the 2.0s white buffer. All checks PASS. Clack contrast above 300 Hz, median peak in clack windows vs non-clack windows: run 1 (22s) -12.2 vs -18.3 dBFS = +6.1 dB. Run 2 (36s, 185 windows) -12.1 vs -19.1 dBFS = +7.0 dB (first half +6.7, second half +7.6). Peak budget: the full-band train bus peak was -6.54 and -6.32 dBFS (target at or below -6, so only about 0.3 dB of margin). The highpass bus peak was -6.8 dBFS. Master output after the limiter peaked at -3.9 and -3.5 dBFS (below 0). __trainLevel was rms -25/-26 and peak -6/-7. Regression: in Now Sleep __trainOn is true and clacks rise. __sleepModeLeft reaches 0 and the train keeps going. There is no .sleep-mode-countdown/.smc element. Eigengrau, phosphenes and parasomnia each became active, __trainOn was false, clacks did not rise, and no new GainNode connected to the limiter. MUTE: __muted is true and the master output is -120 dB. Unmute brings it back to -7.7 dBFS peak. Esc suspends the AudioContext and the button shows START. No page errors. The only console errors are unrelated 401 resource loads. Webpack compiles with only the old Stage.js exhaustive-deps warning. The .sleep-mode-countdown selector is gone from src. Note: my first regression run wrongly showed the train playing in other modes. That was a test artifact: the HUD goes idle (pointer-events none) after 3s and force=True clicks fell through. Moving the mouse first to wake the HUD fixed it, so this is not an app bug.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Now Sleep train sound", "issues": ["Optional: the train bus peak is -6.3 to -6.5 dBFS, only about 0.3 dB inside the -6 dBFS limit. The clack bandpass frequency is random (1100-1400 Hz) and peaks stack, so the limit could sometimes be exceeded by a fraction of a dB. Lowering the clack peaks about 5% (e.g. 1.3/1.05/0.95/0.8) would keep the ~6.5 dB contrast and add margin."]}
+    ]
+  },
+  "test_report_links": [],
+  "action_items": ["None required. Optional: trim the clack peaks about 5% for headroom against the -6 dBFS train-peak limit."],
+  "critical_code_review_comments": [
+    "trainTrack.js: the train bus still connects to post (the limiter), not to out, so the rec MediaStreamDestination does not record the train. This is unchanged from iterations 117/118.",
+    "trainTrack.js: __trainLevel.peakDb is a running max (diagnostic only)."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A", "frontend": "100%"},
+  "seed_data_creation": "none",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Same method as iteration 118. Click safety-stop-button (START) first. The HUD goes idle after 3s (.is-idle .hud has pointer-events none), so call page.mouse.move before clicking mode-list-item-* or mute-button, and do NOT use force=True or the clicks silently miss. Set __sleepModeScale=0.003 in the init script. Leave the first 4.5s out of the contrast stats (bus gain ramp)."
+}
