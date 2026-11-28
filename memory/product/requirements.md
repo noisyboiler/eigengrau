@@ -973,3 +973,7 @@ User chose (Round 162): the music in Sleep Apnoea "stay steady" (no dip during t
 User (also Round 162): "move the "if you want to wake up" button to the top left, but below the "full screen" link, which should be in the same style as :if you wabnt to wake up...""
 (The top-middle START / "if you want to wake up, click here" button moves to the top-left corner, directly below the "full screen" link. Restyle "full screen" as a button in the same style as the wake up button. The two sit above the "sleepless modes" list without overlapping it, on desktop and phone. START still shows there while stopped, wake up and Esc work the same, and both hide with the other controls after 3 seconds of no input, except START while stopped.)
 User change (overrides Round 161 13-second rule): "the about text should now show for 20 seconds as it is longer now" (Keep the about text and its "on" light showing for 20 seconds, not 13, for both the about button and the A key.)
+
+## Round 163
+User: "Mode List Lift: Move the sleepless modes list up on phones to close the gap under the wake button"
+(Phones only. Move the "sleepless modes" list up so it sits just below the START / wake up button, with a small, even gap like the one between "full screen" and the wake button. It must not overlap either button, including when the wake button's hint shows. Desktop stays as it is.)

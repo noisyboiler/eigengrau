@@ -562,4 +562,6 @@ html:has(.stage.is-black), html:has(.stage.is-black) body, html:has(.stage.is-bl
   .fs-link.fs-corner { top: 16px; left: 20px; font-size: 0.7rem; letter-spacing: 0.02em; padding: 0.35rem 0.75rem; }
   .safety-stop { top: 54px; left: 20px; }
   .safety-stop[data-tip]::after { white-space: normal; width: max-content; max-width: calc(100vw - 40px); }
+  /* Round 163: list sits just under the wake button, same 8px gap as full screen -> wake */
+  .hud.hud-modes { top: 92px; }
 }

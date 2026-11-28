@@ -690,3 +690,6 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 - START / wake up moved top-left under "full screen"; "full screen" restyled as the same pill button. Desktop fs 32px/40px, wake 74px; phone fs 16px, wake 54px; both above the sleepless modes list. Idle hiding unchanged (START stays while stopped).
 - About stays 20s (course correction of Round 161).
 - Post-test (iteration_150, 97%): full screen pill now uses the wake button's type style (lowercase, 0.05em), is-bright backgrounds matched, wake tooltip wraps within the viewport on phones (fixed 360px clipping).
+
+## Round 163 (Nov 2026) - DONE
+- Phones (<=640px): sleepless modes list moved up to top 92px, 8px under the wake button (same gap as full screen -> wake); no overlap stopped or running at 360/390/640. Desktop unchanged.
