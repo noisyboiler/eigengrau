@@ -20,3 +20,4 @@
 - Analytics (mode picks, time in mode) is just for curiosity: "it is my art". Not for growth or reshaping modes.
 - Open to recorded breathing in Sleep Apnoea if site-made sound is not human enough.
 - Approved: Sleep Apnoea snore (Round 156) and gasp (Round 160). Treat both as locked.
+- Of the three soundtracks, Apollo feels most like the user's own nights.

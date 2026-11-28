@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowUpRight, BellOff, Moon, Volume2, VolumeX, Zap } from "lucide-react";
 import { ColourBloom } from "@/ColourBloom";
-import { About } from "@/About";
+import { About, AboutCorner, AboutText } from "@/About";
 import { SafetyStop, useSafetyStop } from "@/SafetyStop";
 import { ModeList, NowSleepLink } from "@/ModeList";
 import { enterFull, exitFull, fullElement, onFullChange } from "@/fullscreen";
@@ -78,10 +78,23 @@ export const Stage = () => {
       const root = document.documentElement.style;
       root.setProperty("--foot-h", `${Math.ceil(window.innerHeight - el.getBoundingClientRect().top)}px`);
       const nav = document.querySelector(".hud-modes");
-      if (nav) root.setProperty("--nav-top", `${Math.ceil(nav.getBoundingClientRect().top)}px`);
+      if (nav) {
+        root.setProperty("--nav-top", `${Math.ceil(nav.getBoundingClientRect().top)}px`);
+        // everything in the nav except the scrolling list (label, wake + full screen slot, NHS link, padding)
+        const ul = nav.querySelector("ul");
+        if (ul) root.setProperty("--modes-rest", `${Math.ceil(nav.offsetHeight - ul.offsetHeight)}px`);
+      }
+      const slot = document.querySelector(".wake-slot");
+      if (slot) {
+        const r = slot.getBoundingClientRect();
+        root.setProperty("--wake-top", `${Math.round(r.top)}px`);
+        root.setProperty("--wake-left", `${Math.round(r.left)}px`);
+      }
     };
     const ro = new ResizeObserver(set);
     ro.observe(el);
+    const navEl = document.querySelector(".hud-modes");
+    if (navEl) ro.observe(navEl);
     window.addEventListener("resize", set);
     set();
     return () => { ro.disconnect(); window.removeEventListener("resize", set); };
@@ -159,8 +172,8 @@ export const Stage = () => {
   useHum(hum && !silent);
   useAcidSounds(acidOn && !silent);
   useMayday(effect.id === "mayday" && acidUnlocked);
-  // Exploding Head Syndrome is true silence between blasts: no music, no hum (Round 167)
-  useAmbientBeat(!silent, 0);
+  // Exploding Head Syndrome keeps the music (Round 171), steady, but no hum
+  useAmbientBeat(!silent || effect.id === "exploding", 0);
   useTinnitus(effect.id === "paralysis");
   hypno.sleep = sleep;
   useHypnagogia(effect.id === "hypnagogic" && !sleep);
@@ -291,6 +304,8 @@ export const Stage = () => {
         </a>
       )}
 
+      <AboutCorner />
+      <AboutText />
       <button className="fs-link fs-corner" onClick={toggleFull} data-testid="fullscreen-link">
         {isFull ? "exit full screen" : "full screen"}
       </button>
@@ -309,8 +324,8 @@ export const Stage = () => {
           <div className="bottom-chips">
             <AudioToggle on={sleep} disabled={never} onClick={() => setSleepOn((s) => !s)} testId="sleep-button"
               ariaLabel="Sleep: no acid or loud surprises, fade to black" icon={<Moon size={14} />} label="sleep" />
-            <AudioToggle on={hum} onClick={() => setHum((h) => !h)} testId="hum-button" ariaLabel="Hum forever"
-              icon={hum ? <Volume2 size={14} /> : <VolumeX size={14} />} label="hum" />
+            <AudioToggle on={hum && !silent} disabled={silent} onClick={() => setHum((h) => !h)} testId="hum-button" ariaLabel="Hum forever"
+              icon={hum && !silent ? <Volume2 size={14} /> : <VolumeX size={14} />} label="hum" />
             <AudioToggle on={muted} onClick={() => setMutedState((m) => !m)} testId="mute-button" ariaLabel="Mute all site sound"
               icon={<BellOff size={14} />} label="mute" />
             <About />

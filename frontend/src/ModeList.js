@@ -30,6 +30,8 @@ export const ModeList = ({ activeId, showAcid, onSelect }) => (
         <li key={e.id}><Item e={e} i={i} activeId={activeId} onSelect={onSelect} /></li>
       )))}
     </ul>
+    {/* the START / wake up button is placed over this slot (it's fixed so it stays above the stopped screen) */}
+    <div className="wake-slot" aria-hidden="true" data-testid="wake-slot" />
     {NHS[activeId] && (
       <a className="help-link nhs-mode-link" href={NHS[activeId][1]} target="_blank" rel="noopener noreferrer" data-testid="nhs-mode-link">
         NHS: {NHS[activeId][0]} <ArrowUpRight size={12} />

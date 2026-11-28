@@ -1,0 +1,34 @@
+{
+  "summary": "Round 173 frontend-only test of the three-soundtrack ambient rotation (headless Chromium, 1920x1080). Init flags: __ambientDelay=0, __ambientVarScale=0.1, __ambientScale=0.05. I put analysers on the ambient bus (before the limiter), on the limiter output, and on the final output (after mute). ROTATION: PASS. In a 92 s run, __ambientTrack went apollo(1.8 s) -> lullaby(27.8) -> machinery(53.8) -> apollo(79.8). __ambientVariation went apollo -> lullaby -> machinery -> re-entry. The interval was exactly 26 s at scale 0.1, which matches 260 s with a 50 s blend at real speed. LOUDNESS (median bus RMS / max bus peak in the steady parts): apollo -18.5/-10.8 dBFS, lullaby -19.6/-11.6, machinery -25.0/-13.4, re-entry -19.7/-10.9. The final output peaked at -7.6 dBFS at most, under the -3 dB limiter threshold, so nothing clipped. Neither new track is louder than apollo, but machinery is about 6.5 dB quieter. CROSSFADES: there are no gaps. The lowest bus RMS anywhere after the fade-in was -31.8 dB, and the lowest in a blend window was -31.7. The 1 s smoothed level moves gradually (apollo->lullaby -16 to -21, lullaby->machinery -18 to -26 over the blend, machinery->re-entry -30 back up to -18). The largest 250 ms step in a blend window was 4.6 dB. The largest step overall was 5.9 dB, in the middle of machinery, which looks like a clank. HEARTBEAT: a swell was scheduled every 5 s in apollo, every 6.0 s in lullaby and every 6.5 s in machinery. These were read from the interleaved __swellAt values, because the old voice keeps scheduling for about 28 s after each switch, which is longer than the whole 26 s hold at this test scale. CONTROLS in every track (apollo, lullaby, machinery): PASS. With muted=true (MUTE button or M key) the final output was -200 dB (silent), and with muted=false it was -15 to -21 dB. Esc and the wake up button set safety-stopped and suspended the AudioContext. Starting again resumed with ctx running and the same track. SILENT MODES: PASS. I left in the middle of the apollo->lullaby blend into Sleep Paralysis: __ambientOn=false and the bus went silent within 3.5 s. It stayed off in Hypnagogic. Back in Eigengrau, the music resumed on lullaby at -17 dB with no errors. EXPLODING HEAD: the ambient stays on and keeps rotating (lullaby->machinery happened during the mode, and one blast fired). __ambientDucks stayed 0: nothing calls ambientDuck.fn, so the music does not dip on blasts. This matches the Round 171 user choice 'No, keep it steady', but the review request expected ducking. There were no console or page errors apart from the existing 401 on /api/auth/me for a logged-out visitor. Frontend compiles with one existing eslint warning (Stage.js line 64, missing useEffect dependency 'index').",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [
+      {"flow": "Exploding Head ducking", "issue": "The review request expected the music to dip on blasts, but nothing calls ambientDuck.fn and __ambientDucks stays 0. requirements.md Round 171 says the user chose 'No, keep it steady', so the code follows the spec. Only the request wording or the dead ambientDuck code is wrong.", "affected_selectors": ["mode-list-item-exploding"]}
+    ],
+    "design_issues": [
+      {"screen": "Ambient audio", "issues": [
+        "Machinery is about 6.5 dB quieter than apollo and lullaby (median bus RMS -25 vs -18.5/-19.6 dBFS). It is never louder, but listeners may hear the music fall away during each machinery stretch. Consider raising its drone or pad level by 3-5 dB.",
+        "During each 50 s blend, the old and new voices both play their swells at different bar lengths (for example 5 s and 6 s). For that minute the 'steady heartbeat' is two overlapping pulses rather than one even pulse."
+      ]}
+    ]
+  },
+  "test_report_links": ["/app/tests/amb_r173_init.js", "/app/tests/amb_r173_analyse.js", "/app/tests/r173_trans.py", "/app/tests/r173_log_run1.json"],
+  "action_items": [
+    "Optional: raise machinery's level by about 3-5 dB so it sits nearer apollo and lullaby (it is now about 6.5 dB quieter).",
+    "Optional: once the blend is done, stop the faded-out voice's scheduler (or stop it writing __swellAt). Now it keeps making pads, swells and clanks at zero gain for 23-30 s after its gain reaches 0, and its swells mix with the new voice's in __swellAt.",
+    "Make the Exploding Head ducking expectation agree with the Round 171 'keep it steady' choice, or remove the unused ambientDuck code."
+  ],
+  "critical_code_review_comments": [
+    "ambientBeat.js voice().fade: kill runs only after secs + bar*4.5 + 1 s. Until then the old loop keeps scheduling nodes into a gain that is already 0, and overwrites window.__swellAt. At test scale 0.1 this means two loops are always running, because the 28.5 s kill delay is longer than the 26 s hold.",
+    "ambientDuck.fn is defined, but nothing in src calls it.",
+    "The lullaby soundtrack defines a glide array that is never used, because lullabyExtra replaces the default glide. machinery uses its own.",
+    "The night { vi, ti } position is module-level state, so leaving and coming back resumes on the same track. That works, but it carries over until a full page reload, whatever else the visitor does."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A", "frontend": "95%"},
+  "seed_data_creation": "none",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Load /app/tests/amb_r173_init.js with add_init_script. It sets the fast flags and records window.__lg rows every 250 ms: br/bp = live ambient bus RMS/peak dB, lr/lp = limiter output, or/op = final output after mute, tr/v = track/variation, sw = __swellAt. Start by checking __safetyStopped and JS-clicking safety-stop-button, then move the mouse. Run page.evaluate(open('/app/tests/amb_r173_analyse.js').read()) to get the per-segment summary. While the HUD is idle-hidden, the first click on mute-button after the idle period does not register, so read window.__muted after each click instead of assuming it toggled. aria-current does not show the active mode. The 'insomnia' mode-list item testid was not found."
+}

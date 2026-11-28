@@ -1,0 +1,27 @@
+{
+  "summary": "Round 174 retest, frontend only. I ran /app/tests/r174_layout.js plus extra checks: Now Sleep elementFromPoint, nav/NHS vs title-stack, nav vs chips, about chip height, and per-chip hit tests. I clicked every mode (11 without acid, 13 with acid) at 1280x720, 1366x768, 360x740, 844x390, 740x360, 1920x1080 and 390x844. FIXED: (a) Now Sleep is clickable in every mode and viewport, including dream and every NHS mode at 1280x720, phosphenes and acid at 1366x768, and phosphenes and acid at 360x740. NHS and the nav no longer overlap .title-stack or Now Sleep. (b) At 844x390 and 740x360 the cookie note (left 208) is clear of about-top-button (40-192), the nav and the title-stack. (c) The about chip stays on one line (34px tall) at every viewport, and the bottom-chips row wraps and fits (no overflow-x). REMAINING FAIL: short landscape + acid + phosphenes (the is-bright nav, which has a background and padding). The nav panel bottom (234) runs into the first chips row. At 740x360 the NHS link (476-682, y 206-225) sits directly on top of the ABOUT EIGENGRAU chip (482-700, y 204-238). elementFromPoint on that chip returns nhs-mode-link or mode-list, so the chip cannot be clicked at its left and centre, and the right side of MUTE is covered by mode-list. At 844x390 the overlap is only the nav padding (about 1px), but the chip's top-right corner still hits mode-list. Other acid modes at 740x360 pass. Regressions all pass: fs is under wake (same left, gap 9px desktop / 8px phone) with NHS 16-17px below; fsHit true everywhere; full screen toggles on and off with the label changing to 'exit full screen' and back (1920, 390); both about buttons read 'about eigengrau'; about-copy count is 1 and the shared on state shows (data-on and aria-pressed true); the A key opens it once the page has focus; the top-left holds only about-top-button; START is visible while stopped (opacity 1); after the idle timeout fs, about and wake go to opacity 0 and a mouse move restores them.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "Short landscape modes nav (is-bright / phosphenes) vs bottom-chips with acid", "issue": "At 740x360 with phosphenes and acid revealed, the nav panel (y 14-234) and the NHS link 'NHS: floaters and flashes' (y 206-225) cover the ABOUT EIGENGRAU chip (y 204-238) and the right side of the MUTE chip. elementFromPoint on the chip returns nhs-mode-link or mode-list, so the chip is not clickable. At 844x390 the nav padding overlaps the chips row (nav bottom 234 vs chips top 233) and the about chip's top-right corner hits mode-list. RCA: in short landscape the ul is already at its 3.2rem floor (calc: 360-15-257-169-14 < 0). The nav panel on the right is 220px tall with the is-bright padding, while the footer chips row on the right starts at y about 204. Nothing keeps the chips row below the nav bottom, or the nav above the chips.", "selector": "[data-testid=mode-list], [data-testid=nhs-mode-link], [data-testid=about-link]", "priority": "MEDIUM"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Short landscape after typing 'acid'", "issues": ["The 'YOU FOUND IT / acid techno radio' secret-link card (z-index 20, centred) covers the HUM, MUTE and cycle-modes chips while it shows. This existed before this round; noting it only because it also blocks those chips from being clicked."]}
+    ]
+  },
+  "test_report_links": ["/app/tests/r174_layout.js"],
+  "action_items": [
+    "Short landscape (max-height 460px, min-width 600px) with acid in phosphenes / is-bright: keep the nav panel and NHS link clear of .bottom-chips. Options: in that media query give the bottom-chips row a max-width that ends left of the nav (calc(100vw - 18rem - 4rem)), or push the footer chips below the nav's bottom by measuring it, or drop the is-bright nav padding and background there. Then verify that about-link and mute are clickable at 740x360 and 844x390."
+  ],
+  "critical_code_review_comments": [
+    "Stage.js set(): --foot-h is measured from the footer top. In short landscape the footer spans the full width, including the left-side title-stack, so the ul max-height calc always hits the 3.2rem floor there. This is harmless for the list itself, but nothing stops the nav from overlapping the chips on the right.",
+    "The ResizeObserver watches the footer and .hud-modes only. Mode changes that switch is-bright padding are covered because the nav size changes. OK."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A", "frontend": "about 95% (2 of 168 mode/viewport combinations fail, both phosphenes + acid in short landscape)"},
+  "seed_data_creation": "none",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Probe: /app/tests/r174_layout.js. Start with a JS click on safety-stop-button and a mouse move, type 'acid' to reveal the acid modes and chips, and click mode-list-item-* via JS. The 'footer.hud-bottom' rect spans the full width, so check against .title-stack / .now-sleep-link instead. For the chips, use per-chip elementFromPoint and ignore secret-link hits (the acid reveal card). The A key needs page focus first (click the stage). The about buttons replay the text and are not toggles (by design). The only remaining fail is phosphenes + acid at 740x360 and 844x390 (nav/NHS over the about and mute chips)."
+}

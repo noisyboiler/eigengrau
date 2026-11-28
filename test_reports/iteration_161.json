@@ -1,0 +1,34 @@
+{
+  "summary": "Round 172 retest, frontend only. All three iteration_160 bugs are FIXED. (a) Short landscape 740x360 and 844x390: on fresh load START is on-screen (740: 490,126-589,158; 844: 594,156-693,188). The nav sits at the top right (740: x 490-708; 844: x 594-812). The ul scrolls (scrollHeight 306-362 against clientHeight 51-101). The wake button follows the slot exactly (delta 0,0) and does not move when the ul is scrolled. Nothing overlaps the cookie note, the about/full screen buttons, Now Sleep or the footer in the stopped, running, acid or RBD states. (b) 1366x768 and 1280x720 with acid, RBD and phosphenes: the wake button and NHS link never overlap Now Sleep. The ul scrolls instead, and there is an 11 px gap from the NHS link to the title stack (3 px with phosphenes). (c) 360x740 phosphenes with acid: the NHS link ends 30 px above the bright footer panel. Regression passes: 1920x1080 and 390x844 layout (wake 17 px / 12 px under the last mode, NHS below it, no overlaps). about-top-button, about-link and the A key (which opens after a 600 ms delay) share one about-copy and show the on state together (data-on=true, ON), and turn off after 25 s. about-copy clears the top-left buttons. While running and idle, the about, full screen and wake buttons go to opacity 0. When stopped, START stays at opacity 1 and on-screen. Clicking wake up and pressing Esc both stop, on desktop and at 390x844. rel21 (968x773) and rel22 (1152x703) return 200 image/jpeg. Both are clean (no glyphs or strips left), and cover() uses a max scale with a 1.12 zoom, so they fill the canvas. With time sped up 20x, the eyelid cycle went through all 30 unique paintings in order, twice. Minor issues remain, in the bright phosphenes state only.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "740x360 phosphenes (is-bright) short-landscape layout", "issue": "The top-right nav bright panel (461-708 x, 14-193 y) overlaps the wide row-layout title-stack panel (40-601 x, 143-207 y). The NHS link (476-682, 164-183) sits on top of the visitor count '2 sleepless souls here now' (423-587, 167-184), so the counter text is covered. At 844x390 only the two panels overlap (about 36x19 px), with no text collision.", "selector": "[data-testid=nhs-mode-link], .title-stack .visitor-count", "priority": "MEDIUM"},
+      {"component": "Phosphenes (is-bright) desktop 1366x768 / 1280x720 with acid", "issue": "The nav bright panel's bottom (600 / 552) overlaps the title-stack bright panel's top (594 / 546) by 6 px. Only the backgrounds touch; the text is clear.", "selector": ".stage.is-bright .hud-modes, .stage.is-bright .title-stack", "priority": "LOW"},
+      {"component": "Wake button while running in short landscape", "issue": "The 'if you want to wake up, click here' pill is 241 px wide and sticks out about 23 px past the nav's right edge (740: 731 vs 708). It stays inside the viewport.", "selector": "[data-testid=safety-stop-button]", "priority": "LOW"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "740x360 bottom chips", "issues": ["The bottom-right chip row is 755 px wide on a 740 px viewport, so the '303 OFF' chip is cut off at the right edge. This is probably from before this round."]},
+      {"screen": "Short-landscape phosphenes", "issues": ["The bright padding leaves the ul only about 51 px, so 2 modes show at a time. It scrolls, but it is cramped."]},
+      {"screen": "390x844 about", "issues": ["about-copy text overlays the modes list. This was already the case and is noted in iteration_160."]}
+    ]
+  },
+  "test_report_links": ["/app/tests/r172_layout.js"],
+  "action_items": [
+    "In short landscape (max-height 460px) with is-bright, stop the title-stack row from running under the top-right nav, or keep the nav above it. For example, cap the title-stack width at calc(100vw - nav width - gap), or cap the nav height at the title-stack top. Right now the NHS link covers the visitor count at 740x360.",
+    "Optional: add a few px to --modes-extra in is-bright so the nav panel clears the title-stack panel at 1366x768 and 1280x720",
+    "Optional: let the bottom chips wrap at about 740 px wide"
+  ],
+  "critical_code_review_comments": [
+    "Stage.js set() recalculates --wake-top only on resize and on ResizeObserver changes to the footer or nav. That is enough now, because the slot is outside the scrolling ul. If the ul max-height clamps and the nav padding changes (is-bright), the nav resize still fires, so this is fine.",
+    "The A key opens about after a 600 ms delay, so it can be told apart from typing 'acid'. Tests must wait more than 600 ms."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A", "frontend": "95%"},
+  "seed_data_creation": "none",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Use the probe /app/tests/r172_layout.js with page.evaluate. Start the app with a JS click on safety-stop-button plus a mouse move. Clicks on the top-left buttons while stopped are blocked by safety-stop-screen. To speed up eyelid time, override performance.now through add_init_script with a speed multiplier. The eyelid cycle order starts at a random offset.",
+  "rca of the issue": "iteration_160 bugs: the wake-slot has moved out of the scrolling ul, and short landscape now places the nav at the top right, so --wake-top always points to a visible slot. The ul max-height formula now applies at all heights, which fixed the desktop overlap with acid. The remaining overlap comes from the is-bright padding plus the title-stack's flex-row layout in short landscape: that row is wider than the space left of the right-side nav."
+}

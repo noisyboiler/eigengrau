@@ -1,0 +1,23 @@
+{
+  "summary": "Round 171 (frontend only): EHS keeps the music and has twice as many flashes. ALL PASS. Test setup: __tntSpeed=10 (real 60-90 s becomes 6-9 s), the master-output analyser tap (ehs_r167_meter_init.js) and a new recorder (ehs_r171_init.js). Over 45 s of EHS there were 7 blasts, all 'tnt'. The first came 1.44 s after entering (8-15 s at real speed). Blast gaps were 6.12-7.75 s, i.e. 61-77 s at real speed. There were 6 silent flashes, one per gap, at 0.424/0.471/0.484/0.507/0.516/0.537 of the gap (all within 0.42-0.58). At every silent flash, __hypnoBangs and __ehsLog did not change, so no sound played. The canvas did not shake either: 7 shakes, all at blasts. __headFlashes=13 = 7 blasts + 6 silent, so twice as many. Blast flash pixel was rgb(250,245,233). Silent flash was rgb(~197-213,187-202,175-188): the same white style, just without the strong overlay. Flashes were at least 2.9 s apart. MUSIC: __ambientOn stayed true all through EHS and the master never went silent between blasts (-10 to -27 dBFS). The level rose smoothly from -26 to -12 dBFS. That rise is the ambient's normal 40 s FADE_IN, not a duck. __ambientDucks stayed at 0 for all blasts, and ambientDuck.fn is no longer called anywhere. Hum stays off in EHS. HYPNAGOGIC is unchanged: ambient off, hypnoOn, plays 'wave', no tnt. Moving between modes: Eigengrau ambient on, EHS ambient on (it continues from Eigengrau), and ambient goes off in Hypnagogic. SILENT FLASH TIMER: leaving EHS for Hypnagogic 0.3 s after a blast gave 0 silent flashes and 0 blasts over the next 8 s. After Esc there were none in 8 s; the AudioContext is not running, which the callback checks. After SLEEP there were none in 8 s (headOn false). Waking brings blasts back. MUTE gives a master level of -200 dBFS; blasts and silent flashes carry on silently, as designed. Pressing M unmutes. No window errors or console errors.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "hum-button in EHS", "issue": "Still reads 'HUM ON' in EHS even though no hum plays there (carried over from Round 167, cosmetic)", "selector": "[data-testid=hum-button]", "priority": "LOW"}
+    ],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": ["/app/tests/ehs_r171_init.js", "/app/tests/ehs_r167_meter_init.js"],
+  "action_items": ["Optional: show HUM as off or disabled in EHS, Hypnagogic and Paralysis, where the hum is suppressed"],
+  "critical_code_review_comments": [
+    "explodingHead.js: MIN_GAP 1200 can swallow a silent flash only if it lands under 1.2 s after a blast. That happens only at test speeds of 30x or more (gap*0.42 < 1.2 s). At real speed the smallest offset is about 25 s, so this is not a real-world problem. Use __tntSpeed <= 10 when testing.",
+    "Esc does not clear the silent timer (headOn stays true while stopped), but the callback checks ctx.state === 'running', so it never fires while stopped. Leaving the mode or sleeping does clear it."
+  ],
+  "updated_files": ["/app/tests/ehs_r171_init.js"],
+  "success_rate": {"backend": "N/A", "frontend": "100%"},
+  "seed_data_creation": "none",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Use add_init_script with ehs_r167_meter_init.js and ehs_r171_init.js, and set localStorage __tntSpd plus window.__tntSpeed=10 (30x makes the MIN_GAP swallow some silent flashes). window.__r171 = {silent:[{t,bangs,log,db,amb}], cracks, flashes, ducks, shakes, px}. Start by JS-clicking safety-stop-button and moving the mouse, then JS-click mode-list-item-<id>."
+}

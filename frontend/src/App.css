@@ -578,6 +578,41 @@ html:has(.stage.is-black), html:has(.stage.is-black) body, html:has(.stage.is-bl
 @media (max-height: 460px) {
   .title-stack { flex-direction: row; align-items: center; gap: 0.9rem; flex-wrap: wrap; }
   .title-stack .now-sleep-link, .title-stack .rotate-control { margin-bottom: 0; }
-  .hud.hud-modes { max-height: calc(100vh - var(--nav-top, 110px) - var(--foot-h, 170px) - 12px); overflow-y: auto; overscroll-behavior: contain; }
   .cookie-note { bottom: auto; top: 0.75rem; right: 0.75rem; left: auto; }
+}
+
+/* Round 172: top-left = about above full screen; START / wake up sits just under the last mode, NHS link below it */
+.fs-link.fs-corner.about-corner { top: 32px; }
+.fs-link.fs-corner[data-testid="fullscreen-link"] { top: calc(var(--wake-top, 74px) + 2.55rem); left: var(--wake-left, 40px); }
+.fs-link.fs-corner.about-corner[data-on="true"] { opacity: 1; background: rgba(90,18,24,0.8); }
+.hud-modes .wake-slot { height: 4.6rem; margin: 0.45rem 0 0; flex: none; }
+.safety-stop { top: var(--wake-top, 74px); left: var(--wake-left, 40px); transform: none; }
+@media (max-width: 640px) {
+  .fs-link.fs-corner.about-corner { top: 16px; }
+  .fs-link.fs-corner[data-testid="fullscreen-link"] { top: calc(var(--wake-top, 54px) + 2.4rem); left: var(--wake-left, 20px); }
+  .safety-stop { top: var(--wake-top, 54px); left: var(--wake-left, 20px); }
+}
+
+/* the mode list itself scrolls when space runs short, so the wake button and NHS link under it always stay on screen and clear of the footer */
+.hud.hud-modes ul { max-height: max(3.2rem, calc(100vh - var(--nav-top, 148px) - var(--foot-h, 170px) - var(--modes-rest, 10rem) - 14px)); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+/* short landscape: no room under full screen, so the list (with wake up under it) moves to the top right */
+@media (max-height: 460px) and (min-width: 600px) {
+  .hud.hud-modes { left: auto; right: 2rem; top: 0.9rem; max-width: 18rem; }
+  .cookie-note { right: auto; left: 13rem; top: 0.75rem; transform: none; max-width: calc(100vw - 13rem - 21rem); }
+  .bottom-chips { flex-wrap: wrap; justify-content: flex-end; row-gap: 0.4rem; }
+  .bottom-chips .audio-toggle .at-label { white-space: nowrap; }
+}
+/* narrow short landscape: the sleepless-souls count would sit under the top-right nav */
+@media (max-height: 460px) and (min-width: 600px) and (max-width: 819px) {
+  .title-stack .visitor-count { display: none; }
+}
+/* Round 174: full screen sits under wake up inside the modes panel area, so it must sit above that panel */
+.stage:not(.is-sleeping) .fs-link.fs-corner[data-testid="fullscreen-link"] { z-index: 10000; }
+@media (max-height: 460px) and (min-width: 820px) {
+  .title-stack { max-width: calc(100vw - 2.5rem - 2rem - 18rem - 1.5rem); }
+}
+@media (max-height: 460px) and (min-width: 600px) {
+  .stage.is-bright .hud.hud-modes { top: 0.4rem; padding: 0.35rem 0.8rem; }
+  /* no room for the heading on short landscape screens; the list, wake up, full screen and NHS link stay */
+  .hud.hud-modes .ml-label { display: none; }
 }

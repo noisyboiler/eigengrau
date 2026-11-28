@@ -1016,3 +1016,23 @@ User (also Round 170): "add a falling affect to parsomnia
 add a tripping over effect to parasomnia"
 (Parasomnia only. At random moments, the screen feels like you are falling, and at other moments like you have tripped over. Both are on top of the current constant shake and the blotchy grey background, which stay. Movements must be clearly visible on screen, whatever the Reduce motion setting, and no more than 3 flashes per second if any light changes. Music stays on, SLEEP stays switched off, and the wake up button and Esc snap the screen straight and stop everything.)
 (Default for Round 170 until the user says otherwise: keep the same number of Nocturnal Pruritus dots, just twice the size.)
+
+## Round 171
+User: "keep the music when on "exploding head sydrome" mode and double the frequency of flashes"
+(Exploding Head Syndrome: the ambient music plays again, replacing the true silence from Round 167. The TNT blasts stay. User chose: "Blasts stay every 60 to 90 seconds, with an extra silent flash between them" (one extra white flash with no sound, roughly halfway between blasts). User chose for the music: "No, keep it steady" (no dip after blasts). Keep no more than 3 flashes per second and the white flash style.)
+
+## Round 172
+User: "add 10 more similar images to eyelid hallucinations"
+(Add 10 more detailed religious paintings to Eyelid Hallucinations, for 30 in total. Same style and rules as Rounds 144 and 145: made for the site, not copies of real works, an even mix of gaunt saints and stern faces, angels and many-eyed beings, and cathedrals, candles and stained glass. No horror scenes, no faceless figures or skulls, and no made-up writing or signatures. Keep them small and loading the same way, so the site stays quick. The 10-second timing, slow drift, dreamy blend and choir stay as they are.)
+
+## Round 173
+User: "create another background soundtrack and merge those together every few minutes"
+(Add a second background soundtrack, made by the site like the current Apollo-to-Abyss music, with no copied recordings. Every few minutes the music blends smoothly from one soundtrack into the other and back, with no gaps or sudden changes. The steady resting-heartbeat swells, the volume limit, and everything that silences or mutes the music stay the same. User: "let's have 2 new backgrounds as both ideas are excellent"
+(Make two new soundtracks: a warmer, softer lullaby drone, and a colder, stranger one like distant machinery humming at night. Together with the current music there are then three, and every few minutes the music blends smoothly from one into the next. Both are made by the site, with no copied recordings.)
+User (also Round 172): "duplicate the "about" button above the "full screen" button" (Add a second "about" button in the top-left corner, above "full screen", in the same style as "full screen" and the wake up button. The bottom-row about button stays too. Both work the same and share the same "on" state. The top-left stack must not overlap the modes list or the about text on desktop and phone, and it hides with the other controls after 3 seconds.)
+User (also Round 172): "move the "if you want to wake up" button to the bottom of the modes list" (The START / "if you want to wake up, click here" button moves out of the top-left stack and sits just below the last mode in the "sleepless modes" list, with the NHS link placed so neither overlaps. The top-left corner then has "about" above "full screen". START still shows there while stopped, even when other controls hide, and wake up and Esc work the same, on desktop and phone.)
+
+## Round 174
+User: "replace button copy "about" to "about eigengrau"
+move the "full screen" button underneath the "if you want to wake up" button"
+(Both about buttons, top left and bottom row, now read exactly "about eigengrau". The "full screen" button moves out of the top-left corner to sit just below the START / "if you want to wake up, click here" button under the modes list, with the NHS link placed so nothing overlaps. The top-left corner then has only "about eigengrau". Everything still works the same and fits on desktop and phone.)

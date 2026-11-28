@@ -21,8 +21,62 @@ const VARIATIONS = [
     chords: [[82.41, 123.47, 164.81, 196], [73.42, 110, 146.83, 174.61], [65.41, 98, 130.81, 164.81], [61.74, 92.5, 123.47, 146.83]],
     glide: [246.94, 220, 293.66, 196] },
 ];
+// Round 173: two more soundtracks; the music rotates apollo -> lullaby -> machinery -> apollo (one step darker) ...
+const music = (ctx, dest, t, f, len, peak) => {
+  const o = ctx.createOscillator();
+  const o2 = ctx.createOscillator();
+  const g = ctx.createGain();
+  o.type = "sine";
+  o2.type = "sine";
+  o.frequency.value = f;
+  o2.frequency.value = f * 2.005;
+  const g2 = ctx.createGain();
+  g2.gain.value = 0.18;
+  g.gain.setValueAtTime(0, t);
+  g.gain.linearRampToValueAtTime(peak, t + 0.35);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + len);
+  o.connect(g);
+  o2.connect(g2).connect(g);
+  g.connect(dest);
+  [o, o2].forEach((x) => { x.start(t); x.stop(t + len + 0.1); });
+};
+const LULLABY_NOTES = [349.23, 392, 440, 523.25, 587.33, 698.46];
+const lullabyExtra = (ctx, dest, t, bar, v) => {
+  // a slow, soft music-box line: one or two warm notes per bar, never a steady tune
+  if (Math.random() < 0.75) music(ctx, dest, t + Math.random() * 1.5, LULLABY_NOTES[Math.floor(Math.random() * LULLABY_NOTES.length)], 5, 0.03);
+  if (bar % 2 === 1 && Math.random() < 0.5) music(ctx, dest, t + v.bar * 0.55, LULLABY_NOTES[Math.floor(Math.random() * 3)], 6, 0.022);
+};
+const clank = (ctx, dest, buf, t) => {
+  const s = ctx.createBufferSource();
+  s.buffer = buf;
+  const f = ctx.createBiquadFilter();
+  f.type = "bandpass";
+  f.Q.value = 28;
+  f.frequency.value = 900 + Math.random() * 1500;
+  const g = ctx.createGain();
+  g.gain.setValueAtTime(0, t);
+  g.gain.linearRampToValueAtTime(0.09, t + 0.01);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + 2.2);
+  s.connect(f).connect(g).connect(dest);
+  s.start(t);
+  s.stop(t + 2.3);
+};
+const machineryExtra = (ctx, dest, t, bar, v, buf) => {
+  // far-off metal ticks and knocks, now and then, heard through the night air
+  if (Math.random() < 0.55) clank(ctx, dest, buf, t + Math.random() * v.bar);
+  if (bar % 3 === 0 && Math.random() < 0.4) glide(ctx, dest, t + 1, v.glide, 0.018);
+};
+const SOUNDTRACKS = {
+  lullaby: { name: "lullaby", bar: 6, drone: [43.65, 65.41, 87.31], droneCut: 300, padCut: 900, wind: 0.025, padLevel: 0.08,
+    chords: [[174.61, 220, 261.63, 349.23], [116.54, 174.61, 233.08, 293.66], [130.81, 196, 261.63, 329.63], [146.83, 220, 293.66, 349.23]],
+    glide: [], extra: lullabyExtra },
+  machinery: { name: "machinery", bar: 6.5, drone: [49, 98, 147], droneType: "sawtooth", droneCut: 170, padCut: 360, wind: 0.13, padLevel: 0.085,
+    chords: [[110, 116.54, 155.56, 233.08], [103.83, 146.83, 155.56, 207.65], [92.5, 130.81, 138.59, 196], [98, 138.59, 146.83, 207.65]],
+    glide: [1567.98, 1479.98, 1661.22], extra: machineryExtra },
+};
+const ROTATION = ["apollo", "lullaby", "machinery"];
 const HOLD = 210;
-const night = { vi: 0 };
+const night = { vi: 0, ti: 0 };
 const BLEND = 50;
 const CURVE = Float32Array.from({ length: 1024 }, (_, i) => Math.tanh(((i / 512) - 1) * 1.3));
 
@@ -55,10 +109,10 @@ const lfo = (ctx, hz, amt, target, at) => {
   return o;
 };
 
-const pad = (ctx, dest, wobble, freqs, t, dur) => {
+const pad = (ctx, dest, wobble, freqs, t, dur, level = 0.09) => {
   const g = ctx.createGain();
   g.gain.setValueAtTime(0, t);
-  g.gain.linearRampToValueAtTime(0.09, t + dur * 0.5);
+  g.gain.linearRampToValueAtTime(level, t + dur * 0.5);
   g.gain.linearRampToValueAtTime(0, t + dur);
   g.connect(dest);
   freqs.forEach((f) => [-13, 0, 11].forEach((det, i) => {
@@ -73,7 +127,7 @@ const pad = (ctx, dest, wobble, freqs, t, dur) => {
   }));
 };
 
-const glide = (ctx, dest, t, notes) => {
+const glide = (ctx, dest, t, notes, peak = 0.035) => {
   const o = ctx.createOscillator();
   const g = ctx.createGain();
   const from = notes[Math.floor(Math.random() * notes.length)];
@@ -83,7 +137,7 @@ const glide = (ctx, dest, t, notes) => {
   o.frequency.linearRampToValueAtTime(from, t + 4);
   o.frequency.exponentialRampToValueAtTime(to, t + 10);
   g.gain.setValueAtTime(0, t);
-  g.gain.linearRampToValueAtTime(0.035, t + 5);
+  g.gain.linearRampToValueAtTime(peak, t + 5);
   g.gain.linearRampToValueAtTime(0, t + 16);
   o.connect(g).connect(dest);
   o.start(t);
@@ -119,17 +173,17 @@ const voice = (ctx, send, wobble, v, now, blend) => {
   const nodes = [];
   const droneF = ctx.createBiquadFilter();
   droneF.type = "lowpass";
-  droneF.frequency.value = 260;
+  droneF.frequency.value = v.droneCut || 260;
   droneF.Q.value = 5;
-  nodes.push(lfo(ctx, 0.03, 160, droneF.frequency, now));
+  nodes.push(lfo(ctx, 0.03, v.droneType ? 50 : 160, droneF.frequency, now));
   const droneG = ctx.createGain();
-  droneG.gain.value = 0.22;
+  droneG.gain.value = v.droneType ? 0.27 : 0.22;
   droneF.connect(droneG).connect(vg);
   v.drone.forEach((f, i) => [-6, 6].forEach((det) => {
     const o = ctx.createOscillator();
-    o.type = i === 0 ? "triangle" : "sine";
+    o.type = v.droneType || (i === 0 ? "triangle" : "sine");
     o.frequency.value = f;
-    o.detune.value = det;
+    o.detune.value = v.droneType ? det * 0.6 : det;
     wobble.connect(o.detune);
     o.connect(droneF);
     o.start(now);
@@ -156,12 +210,14 @@ const voice = (ctx, send, wobble, v, now, blend) => {
   const buf = noise(ctx, 2);
   let bar = 0;
   let next = now + 0.5;
+  let fading = false;
   const loop = () => {
     while (next < ctx.currentTime + 0.5) {
-      if (bar % 4 === 0) pad(ctx, padF, wobble, v.chords[(bar / 4) % v.chords.length], next, v.bar * 4.5);
-      if (bar % 4 === 2) glide(ctx, vg, next + v.bar / 2, v.glide);
+      if (bar % 4 === 0) pad(ctx, padF, wobble, v.chords[(bar / 4) % v.chords.length], next, v.bar * 4.5, v.padLevel);
+      if (bar % 4 === 2 && !v.extra) glide(ctx, vg, next + v.bar / 2, v.glide);
+      v.extra?.(ctx, vg, next, bar, v, buf);
       swell(ctx, vg, buf, next, v.bar);
-      window.__swellAt = next;
+      if (!fading) window.__swellAt = next;
       next += v.bar;
       bar++;
     }
@@ -177,6 +233,9 @@ const voice = (ctx, send, wobble, v, now, blend) => {
     vg.gain.cancelScheduledValues(t);
     vg.gain.setValueAtTime(vg.gain.value, t);
     vg.gain.linearRampToValueAtTime(0, t + secs);
+    fading = true;
+    // stop scheduling once silent; ringing pads/tails die out before the full kill
+    setTimeout(() => clearInterval(id), secs * 1000);
     setTimeout(kill, (secs + v.bar * 4.5 + 1) * 1000);
   };
   return { fade, kill };
@@ -212,19 +271,28 @@ const start = () => {
   const nodes = [lfo(ctx, 0.11, 7, wobble, now)];
   const scale = window.__ambientVarScale || 1;
   let vi = night.vi;
-  let cur = voice(ctx, send, wobble, VARIATIONS[vi], now, 0);
+  let ti = night.ti;
+  const pick = () => (ROTATION[ti] === "apollo" ? VARIATIONS[vi] : SOUNDTRACKS[ROTATION[ti]]);
+  let cur = voice(ctx, send, wobble, pick(), now, 0);
+  const show = () => {
+    window.__ambientTrack = ROTATION[ti];
+    window.__ambientVariation = pick().name;
+  };
+  // every few minutes blend into the next soundtrack; each return to apollo is one step darker (until abyss)
   const advance = () => {
-    if (vi === VARIATIONS.length - 1 || ctx.state !== "running") return;
+    if (ctx.state !== "running") return;
     const old = cur;
-    vi += 1;
+    ti = (ti + 1) % ROTATION.length;
+    if (ROTATION[ti] === "apollo") vi = Math.min(vi + 1, VARIATIONS.length - 1);
     night.vi = vi;
+    night.ti = ti;
     const t = ctx.currentTime;
-    cur = voice(ctx, send, wobble, VARIATIONS[vi], t, BLEND * scale);
+    cur = voice(ctx, send, wobble, pick(), t, BLEND * scale);
     old.fade(t, BLEND * scale);
-    window.__ambientVariation = VARIATIONS[vi].name;
+    show();
     window.__ambientVariations = (window.__ambientVariations || 0) + 1;
   };
-  window.__ambientVariation = VARIATIONS[vi].name;
+  show();
   const turn = setInterval(advance, (HOLD + BLEND) * 1000 * scale);
   window.__ambientOn = true;
   window.__ambientLevel = LEVEL;

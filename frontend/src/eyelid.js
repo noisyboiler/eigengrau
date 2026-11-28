@@ -1,7 +1,8 @@
 // original generated detailed religious art: saints and stern faces, angels and many-eyed beings, cathedrals, candles and glass
 const NAMES = ["icon", "altarpiece", "fresco", "manuscript", "cathedral", "glass", "mosaic", "procession",
   "madonna", "bishops", "night-angel", "hermit", "angel-choir", "candle-nave", "seraphim", "cloister",
-  "archangel", "saints-glass", "ecstasy", "tomb"];
+  "archangel", "saints-glass", "ecstasy", "tomb",
+  "elder-saint", "veiled-saint", "pilgrims", "eyed-cherub", "lily-angel", "angel-ring", "rose-window", "lantern-glass", "votive-altar", "candle-procession"];
 const IMAGES = NAMES.map((name, i) => ({ name, src: `${process.env.PUBLIC_URL}/eyelid/rel${i + 1}.jpg`, img: null }));
 const ready = (it) => it.img?.complete && it.img.naturalWidth > 0;
 

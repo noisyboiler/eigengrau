@@ -1,6 +1,5 @@
 import { useEffect } from "react";
 import { getAudio, audioStop, maybeEcho } from "@/audio";
-import { ambientDuck } from "@/ambientBeat";
 
 const rand = (a, b) => a + Math.random() * (b - a);
 export const hypno = { flashAt: 0, flashes: 0, sleep: false };
@@ -30,7 +29,7 @@ const burst = (ctx, dest, { secs, type, freq, q = 0.7, peak, attack = 0.002, swe
   s.stop(n + secs + 0.05);
 };
 
-const flash = (strong = false) => { hypno.flashAt = performance.now(); hypno.flashes += 1; hypno.strong = strong; };
+const flash = (strong = false, forced = false) => { hypno.flashAt = performance.now(); hypno.flashes += 1; hypno.strong = strong; hypno.forced = forced; };
 
 const rooms = new WeakMap();
 const roomVerb = (ctx, dest) => {
@@ -234,21 +233,29 @@ export const useExplodingHead = (on) => {
     comp.attack.value = 0.001;
     comp.release.value = 0.1;
     comp.connect(out);
-    let timer;
+    let timer, silent;
     const loop = () => {
       if (!audioStop.on && !hypno.sleep && ctx.state === "running") {
         tnt(ctx, comp, out);
         window.__ehsSound = "tnt";
         window.__ehsLog = [...(window.__ehsLog || []), "tnt"].slice(-50);
-        ambientDuck.fn?.();
         window.__headCracks = (window.__headCracks || 0) + 1;
       }
-      timer = setTimeout(loop, rand(60000, 90000) / (window.__tntSpeed || 1));
+      // music stays steady (no dip); one extra silent white flash roughly halfway to the next blast
+      const gap = rand(60000, 90000) / (window.__tntSpeed || 1);
+      clearTimeout(silent);
+      silent = setTimeout(() => {
+        if (!audioStop.on && !hypno.sleep && ctx.state === "running") {
+          flash(false, true);
+          window.__headSilentFlashes = (window.__headSilentFlashes || 0) + 1;
+        }
+      }, gap * rand(0.42, 0.58));
+      timer = setTimeout(loop, gap);
     };
     // first blast comes sooner so a new visitor isn't left waiting a minute or more
     timer = setTimeout(loop, rand(8000, 15000) / (window.__tntSpeed || 1));
     window.__headOn = true;
-    return () => { clearTimeout(timer); window.__headOn = false; setTimeout(() => comp.disconnect(), 2500); };
+    return () => { clearTimeout(timer); clearTimeout(silent); window.__headOn = false; setTimeout(() => comp.disconnect(), 2500); };
   }, [on]);
 };
 
