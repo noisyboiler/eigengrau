@@ -1,0 +1,26 @@
+{
+  "summary": "Round 178 (Sleepwalking mode), frontend only. Everything requested passes. (1) List order is eigengrau, dream, paralysis, hypnagogic, eyelid, exploding, pruritus, parasomnia, phosphenes, apnoea, rbd, sleepwalking, milkyway (Now Sleep). With 'acid' typed it is ... rbd, sleepwalking, mayday, milkyway, with afx after dream. That matches the EFFECTS order and makes sense. Clicking mode-list-item-sleepwalking (JS click and real mouse click) sets effect-flash data-effect=sleepwalking and draws dark mist with pale motes. nhs-mode-link reads 'NHS: sleepwalking' with href https://www.nhs.uk/conditions/sleepwalking/. (2) Drift: cross-correlating canvas column brightness profiles shows a rightward shift of about +1.3 to 1.4 px/s, measured over 15 s at 1920 and over 20 s at 1280. Over 5-10 s the shift was below 1 sample column, so the motion is very slow and only goes right. Mean luminance sampled every 1 s for 16 s stayed between 11.33 and 11.34. Over 60 consecutive rAF frames it stayed between 11.30 and 11.34, with a largest frame-to-frame change of 0.006. So there are no flashes. (3) Cycle modes (with __rotateScale) went eigengrau -> dream -> paralysis -> hypnagogic -> eyelid -> exploding -> pruritus -> parasomnia -> phosphenes -> apnoea -> rbd -> sleepwalking -> milkyway and then stopped. (4) Audio, with __ambientDelay=0 and the AudioContext hooked: __ambientOn was true in sleepwalking. The MUTE button set __muted true and back. The M key, after its 600 ms debounce, set __muted true and then false. Esc and the wake button set stopped=true and suspended the AudioContext. START resumed it, reset to eigengrau as designed, and ran normally. The SLEEP chip shows the 'asleep in 59:54' panel, and the .sleep-night black overlay starts to ramp (opacity about 0.0015 after 6 s). This is the same shared code path as the other modes. (5) Layout with Sleepwalking active and using the r174 probe: wake, full screen and NHS do not overlap Now Sleep at 1920x1080, 1366x768, 1280x720, 390x844, 360x740 or 844x390. There is no horizontal overflow and fsHit is true at every size. At 1280x720 and 844x390, ov_fs_items is true only because list items scrolled out of view sit behind the clipped ul. The full screen hit test still passes. At 1366x768, 1280x720 and 844x390 the list scrolls, and a mouse wheel brings Sleepwalking fully into view where it can be clicked. (6) No console or page errors, only the existing 401s from the auth probe.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "1366x768, 1280x720, 844x390 (list scrolls)", "issues": ["When Sleepwalking (now the last item) becomes active through cycle modes or a programmatic select, it can sit below the visible part of the scrolled list. At 1366x768 with the NHS link shown, the highlighted Sleepwalking pill was hidden under RBD's fade and the user can't see which mode is active. ModeList has no scrollIntoView for the active item. Suggest calling activeEl.scrollIntoView({block:'nearest'}) when the index changes."]}
+    ]
+  },
+  "test_report_links": ["/app/tests/r174_layout.js"],
+  "action_items": [
+    "Optional: scroll the active mode-list item into view (block:'nearest') on index change, so Sleepwalking and RBD stay visible when cycling on short screens"
+  ],
+  "critical_code_review_comments": [
+    "sleepwalking.js: the drift speed depends on k (frame scale). The measured speed is about 1.3 px/s, which is well within 'very slow'. Wisps that leave on the right respawn at -rx, so there is no pop-in on screen.",
+    "Mote glow alpha changes at 0.4 rad/s (about 0.06 Hz) and mist bobs at 0.08 rad/s. Both are far below 3 Hz."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A", "frontend": "100%"},
+  "seed_data_creation": "none",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Start with a JS click on safety-stop-button plus a mouse move. The M key has a 600 ms debounce, so wait more than 600 ms between presses; a second press within 600 ms cancels the first. To check audio state, hook AudioContext in add_init_script (window.__ctxs) and read state. Restarting from stopped resets the mode to eigengrau. To measure drift, cross-correlate downsampled canvas column sums over 15-20 s.",
+  "rca of the issue": "N/A"
+}

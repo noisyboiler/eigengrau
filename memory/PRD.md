@@ -753,3 +753,7 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 
 ## Round 177 (Nov 2026) - DONE
 - About text: "and a comfort, such that you are not alone" now reads "and a comfort zone, such that you are not alone" (About.js); the rest is unchanged.
+
+## Round 178 (Nov 2026) - DONE
+- New "Sleepwalking" mode (sleepwalking.js): pale night-mist wisps and soft dim motes, all creeping left to right very slowly (about 2-10 px/s, with a slow vertical sway and no flashing). It comes after RBD in EFFECTS (so in the list above Now Sleep and in the cycle) with NHS link https://www.nhs.uk/conditions/sleepwalking/. Ambient plays as in other modes.
+- iteration_166 follow-up: ModeList scrolls the active item into view (block nearest, again after 250 ms once the list height settles), so Sleepwalking/RBD stay visible on short screens where the list scrolls.

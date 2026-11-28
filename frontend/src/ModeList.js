@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { ArrowUpRight } from "lucide-react";
 import { EFFECTS, ACID_MODES } from "@/effects";
 
@@ -11,6 +12,7 @@ const NHS = {
   phosphenes: ["floaters and flashes", "https://www.nhs.uk/symptoms/floaters-and-flashes-in-the-eyes/"],
   apnoea: ["sleep apnoea", "https://www.nhs.uk/conditions/sleep-apnoea/"],
   rbd: ["night terrors and nightmares", "https://www.nhs.uk/conditions/night-terrors/"],
+  sleepwalking: ["sleepwalking", "https://www.nhs.uk/conditions/sleepwalking/"],
   pruritus: ["itchy skin", "https://www.nhs.uk/symptoms/itchy-skin/"],
   exploding: ["sleep problems", "https://www.nhs.uk/every-mind-matters/mental-health-issues/sleep/"],
 };
@@ -22,7 +24,17 @@ const Item = ({ e, i, activeId, onSelect, className = "ml-item", label, style })
   </button>
 );
 
-export const ModeList = ({ activeId, showAcid, onSelect }) => (
+const useActiveInView = (activeId) => useEffect(() => {
+  // keep the active mode visible when the list scrolls on short screens
+  const go = () => document.querySelector('.hud-modes ul [data-active="true"]')?.scrollIntoView({ block: "nearest" });
+  // again after the list height settles (the NHS link changes the room it has)
+  const t = [setTimeout(go, 0), setTimeout(go, 250)];
+  return () => t.forEach(clearTimeout);
+}, [activeId]);
+
+export const ModeList = ({ activeId, showAcid, onSelect }) => {
+  useActiveInView(activeId);
+  return (
   <nav className="hud hud-modes" aria-label="Modes" data-testid="mode-list">
     <span className="ml-label">sleepless modes</span>
     <ul>
@@ -39,6 +51,7 @@ export const ModeList = ({ activeId, showAcid, onSelect }) => (
     )}
   </nav>
 );
+};
 
 export const NowSleepLink = ({ activeId, onSelect, scale = 1 }) => {
   const i = EFFECTS.findIndex((e) => e.id === "milkyway");

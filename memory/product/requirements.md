@@ -1051,3 +1051,7 @@ User (also Round 176): "but keep apollo for 300 seconds" (Each Apollo turn, incl
 ## Round 177
 User: "add "zone" after  "and a comfort""
 (In the about text, "and a comfort, such that you are not alone" becomes exactly "and a comfort zone, such that you are not alone". The rest stays word for word, and the timing and placement are unchanged.)
+
+## Round 178
+User: "add "Sleep.    walknig" mode with visuals going from left to right very slowly"
+(Read as a new "Sleepwalking" sleepless mode. It goes in the left list above Now Sleep and joins the cycle in list order. Its visuals drift very slowly from left to right across the screen. The ambient music plays as in other modes. It's a sleep condition, so it gets the real NHS sleepwalking page as its link. No flashing above 3 per second. Wake up, Esc, MUTE, M and SLEEP work as normal.)
