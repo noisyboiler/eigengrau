@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowUpRight, BellOff, Moon, Volume2, VolumeX, Zap } from "lucide-react";
 import { ColourBloom } from "@/ColourBloom";
+import { About } from "@/About";
 import { SafetyStop, useSafetyStop } from "@/SafetyStop";
 import { ModeList, NowSleepLink } from "@/ModeList";
 import { enterFull, exitFull, fullElement, onFullChange } from "@/fullscreen";
@@ -299,6 +300,7 @@ export const Stage = () => {
             )}
           </div>
           <div className="footer-links">
+            <About />
             {acidUnlocked && (
               <a className="help-link" href={ACID_RAID_URL} target="_blank" rel="noopener noreferrer" data-testid="acid-raid-link">
                 acid raid <ArrowUpRight size={12} />

@@ -1,0 +1,20 @@
+{
+  "summary": "Frontend-only test of Round 152 'about' footer link + surfacing copy. Everything requested passes. about-link sits in .footer-links in the bottom row after START, styled the same as other help-links (same colour/size/font). Hides with the footer on idle (main.is-idle, hud-bottom opacity ~0) and comes back on mouse move. Clicking it renders about-copy through a portal on BODY (position fixed, centred, pointer-events none; elementFromPoint at the centre returns the canvas). The text matches the requested copy exactly. Measured timings: opacity 0 with blur(6px) at t0, 0.27 with blur 4.4px at 1s, 1 with blur 0 at 2.8s, still 1 at 12.5s, 0.37 at 14s, gone from the DOM at 15.7s. The copy stays fully visible while controls are hidden on idle. about-email-link has href mailto:noisyboiler@googlemail.com and pointer-events auto. Clicking again remounts it (key=Date.now()): opacity 0.004 right after the re-click and still 1 at 12.2s, so it restarts properly. The copy is readable in eyelid, phosphenes (is-bright) and eigengrau. On mobile 390x844 it is centred (x 32-358), wraps, with no horizontal scroll. Bottom row with cycle/SLEEP/HUM/MUTE/cookie note still renders. Only console errors were the expected 401 /api/auth/me.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "About copy", "issues": ["The .about-copy p font-family 'Cormorant Garamond' never takes effect. The global rule at App.css:399 (body * { font-family: Aptos... !important }) overrides it, so the copy shows in Aptos. Either remove the dead declaration or use !important if a serif was intended. The text is readable either way.", "Mobile: the centred copy sits on top of the mode list. It stays readable thanks to the text-shadow, and the controls dim on idle."]}
+    ]
+  },
+  "test_report_links": [],
+  "action_items": ["Optional: decide on the about-copy font (dead Cormorant declaration overridden by the global Aptos !important rule)"],
+  "critical_code_review_comments": ["About.js is clean: the portal uses key=Date.now() to restart, and the timeout clears on re-click and unmount. Minor: the 15s SHOW_MS in JS and the 15s CSS animation are duplicated constants and could drift if someone changes only one."],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A", "frontend": "100%"},
+  "seed_data_creation": "none",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "about-link is in .footer-links; about-copy is a portal on body with a 15s CSS animation. Mode ids are mode-list-item-<id> (eigengrau, dream, paralysis, hypnagogic, eyelid, exploding, pruritus, parasomnia, phosphenes, apnoea, rbd, milkyway). Move the mouse before clicking because controls hide after 3s."
+}

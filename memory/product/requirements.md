@@ -914,3 +914,10 @@ User: "Sitemap: Add a sitemap for eigengrau.life so Google can find and index th
 Time In Mode: Record how long visitors stay in each mode, so you see which nights hold them longest"
 (The live address is https://eigengrau.life. Point the robots file to the sitemap. Time in mode goes to the existing Google Analytics, G-WBPD43XXSK, with the mode's name, respecting the cookie choice. Nothing visible changes on screen.)
 Check: in a fresh visit screenshot after Round 150, the START button didn't show at the top middle while the site was stopped. START must always be visible while stopped (Round 130). Confirm it shows on a fresh visit, and fix it if not.
+
+## Round 152
+User: "add an "about" link in the footer and when it is clicked, slowly surface the copy "Eigengrau as a quiet, atmospheric experience for those who can't sleep. It's somewhere between an interactive art piece, a companion for late nights, and a realisation. Email noisyboiler@googlemail.com for more information." centred in the screen and show it for 10 seconds, and then fade it away."
+(Use the copy exactly as written. The "about" link goes in the bottom row with the other footer controls and hides with them after 3 seconds of no input, like the rest.)
+
+## Round 153
+User confirmed a typo fix in the about copy: change "Eigengrau as a quiet" to "Eigengrau is a quiet". The rest of the copy stays exactly as written.

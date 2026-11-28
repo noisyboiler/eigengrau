@@ -646,3 +646,9 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 - public/sitemap.xml for https://eigengrau.life/; robots.txt points to it.
 - GA mode_time event {mode_id, mode_name, seconds, value} on leaving a mode, on stop (Esc/wake) and on page hide; paused while stopped (START screen not counted).
 - START check: real ~1s gap after load (button gated by 500ms autoplay check) fixed — button renders immediately; auto-start when audio allowed kept (Round 95). Tested iterations 139-140 (100%). Live site needs redeploy for sitemap/robots.
+
+## Round 152 (Nov 2026) - DONE
+- "about" link in footer bottom row (hides with controls on idle). Click surfaces the exact about copy centred (portal, fixed): 2.5s blur-fade in, 10s hold, 2.5s fade out; email is a mailto link. Tested iteration_141 (100%).
+
+## Round 153 (Nov 2026) - DONE
+- About copy typo fix: "Eigengrau as a quiet" -> "Eigengrau is a quiet".
