@@ -4,29 +4,39 @@ import { Slider } from "@/components/ui/slider";
 import { EFFECTS, ACID_MODES } from "@/effects";
 import { AudioToggle } from "@/AudioToggle";
 
-export const INDEFINITE = 1020;
-const KEY = "sleep-site-rotate-secs";
+export const INDEFINITE = 61;
+const KEY = "sleep-site-rotate-mins";
+const OLD_KEY = "sleep-site-rotate-secs";
+
+// minutes 1-60, or 61 = indefinite; old seconds settings become the nearest minute
+const loadMins = () => {
+  const m = Number(localStorage.getItem(KEY));
+  if (m >= 1 && m <= INDEFINITE) return m;
+  const old = Number(localStorage.getItem(OLD_KEY));
+  if (!old) return 2;
+  const v = old >= 1020 ? INDEFINITE : Math.min(60, Math.max(1, Math.round(old / 60)));
+  localStorage.setItem(KEY, String(v));
+  localStorage.removeItem(OLD_KEY);
+  return v;
+};
 
 export const useRotate = ({ index, setIndex, acid, stopped, sleep }) => {
   const [on, setOn] = useState(false);
-  const [secs, setSecsRaw] = useState(() => {
-    const v = Number(localStorage.getItem(KEY));
-    return v >= 60 && v <= INDEFINITE ? v : 120;
-  });
-  const setSecs = (v) => { setSecsRaw(v); localStorage.setItem(KEY, String(v)); };
+  const [mins, setMinsRaw] = useState(loadMins);
+  const setMins = (v) => { setMinsRaw(v); localStorage.setItem(KEY, String(v)); };
   const elapsed = useRef(0);
   const live = useRef({});
-  live.current = { index, acid, sleep, secs };
-  useEffect(() => { elapsed.current = 0; }, [index, on, secs]);
+  live.current = { index, acid, sleep, mins };
+  useEffect(() => { elapsed.current = 0; }, [index, on, mins]);
   useEffect(() => {
     if (!on || stopped) return;
     const id = setInterval(() => {
-      const { index: i, acid: a, sleep: s, secs: total } = live.current;
+      const { index: i, acid: a, sleep: s, mins: total } = live.current;
       if (EFFECTS[i].id === "milkyway") { setOn(false); return; }
       if (total >= INDEFINITE) { window.__rotateLeft = null; return; }
       elapsed.current += 1000 * (window.__rotateScale || 1);
-      window.__rotateLeft = Math.max(0, total * 1000 - elapsed.current);
-      if (elapsed.current < total * 1000) return;
+      window.__rotateLeft = Math.max(0, total * 60000 - elapsed.current);
+      if (elapsed.current < total * 60000) return;
       let n = i;
       do n = (n + 1) % EFFECTS.length;
       while ((!a && ACID_MODES.includes(EFFECTS[n].id)) || (s && EFFECTS[n].id === "parasomnia"));
@@ -40,7 +50,7 @@ export const useRotate = ({ index, setIndex, acid, stopped, sleep }) => {
     if (!on) setIndex(0);
     setOn(!on);
   };
-  return { on, toggle, secs, setSecs };
+  return { on, toggle, mins, setMins };
 };
 
 export const RotateControl = ({ rotate }) => (
@@ -49,10 +59,10 @@ export const RotateControl = ({ rotate }) => (
       icon={<RefreshCw size={14} />} label="cycle through sleepless modes and end with sleep" />
     {rotate.on && (
       <div className="rotate-panel" data-testid="rotate-panel">
-        <span className="rotate-value" data-testid="rotate-interval-value">{rotate.secs >= INDEFINITE ? "indefinite" : `every ${rotate.secs}s`}</span>
-        <Slider className="rotate-slider" min={60} max={INDEFINITE} step={20} value={[rotate.secs]} onValueChange={([v]) => rotate.setSecs(v)}
+        <span className="rotate-value" data-testid="rotate-interval-value">{rotate.mins >= INDEFINITE ? "indefinite" : `every ${rotate.mins} min`}</span>
+        <Slider className="rotate-slider" min={1} max={INDEFINITE} step={1} value={[rotate.mins]} onValueChange={([v]) => rotate.setMins(v)}
           aria-label="How often rotate moves to the next mode" data-testid="rotate-slider" />
-        <div className="rotate-scale"><span>60s</span><span>1000s</span><span>∞</span></div>
+        <div className="rotate-scale"><span>1 min</span><span>60 min</span><span>∞</span></div>
       </div>
     )}
   </div>

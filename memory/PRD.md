@@ -571,3 +571,6 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 
 ## Round 133 (Nov 2026) - DONE
 - The rotate chip now reads exactly "cycle through sleepless modes and end with sleep" (lower case; ON/OFF state and slider kept; behaviour unchanged). On phones it takes its own row in the bottom chips so it never covers SLEEP/HUM/MUTE.
+
+## Round 134 (Nov 2026) - DONE
+- Cycle slider is now in minutes: 1-60 min (step 1), default 2 min, final position "indefinite" (61). Saved under sleep-site-rotate-mins. An old seconds setting (sleep-site-rotate-secs) is converted to the nearest minute (1-60; 1020 becomes indefinite) and the old key removed.

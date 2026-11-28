@@ -9,3 +9,4 @@
 - (Idea, not pitched) Group listen mode for laptops: big-screen friendly, controls hidden, louder room-filling sound.
 - Removed Group Night (Round 115). Do not pitch Group Night ideas again (Group Rotate, Group Full Screen, Night Timer for Group Night).
 - Do not pitch SEO, marketing or growth ideas: user says "just expressing myself".
+- User asked for auto full screen after 30s idle; browsers block it. User chose to keep full screen as the link only. Do not pitch auto full screen again.

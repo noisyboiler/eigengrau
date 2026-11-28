@@ -818,3 +818,8 @@ User chose: "Make the existing slow swells come at a steadier, more even rhythm"
 ## Round 133
 User: "change "rotate" copy to "cycle through sleepless modes and end with sleep""
 (The "rotate" button in the bottom-right row now reads exactly "cycle through sleepless modes and end with sleep", in lower case as written. It works the same as now: starts from Eigengrau, moves through the list and ends on Now Sleep. Its ON/OFF state and the speed slider stay. The longer label must fit on phones without covering other buttons.)
+
+## Round 134
+User: "change cycle time units from seconds to minutes"
+User chose: "Longer times: 1 to 60 minutes, starting at 2 minutes", and keep "indefinite" as the last slider option.
+(The cycle slider for "cycle through sleepless modes and end with sleep" now runs from 1 to 60 minutes and shows its value in minutes, starting at 2 minutes. The last position is still "indefinite". Visitors who saved an old seconds setting should get a sensible minutes value.)
