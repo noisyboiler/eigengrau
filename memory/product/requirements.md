@@ -877,3 +877,8 @@ User: "remove train effect"
 ## Round 144
 User: "change the eylid hallucinations  theme to be detailed religous art"
 (Eyelid Hallucinations moves from a mix of medieval religious art and horror films to detailed religious art only. The horror-film scenes go, and the images become much more detailed than the current simple site-drawn ones. Keep the earlier rules: full screen, centred, darkened and dulled by 50%, a new image about every 2.4 seconds with a short blend, no more than 3 flashes per second, and STOP/wake up and SLEEP work as normal. Original images only, no copies of real paintings.)
+
+## Round 145
+User: "More Paintings: Add a dozen more religious paintings so the same one comes round less often"
+(Add 12 more detailed religious paintings to Eyelid Hallucinations, so there are 20 in total. Same style and rules as Round 144: made for the site, not copies of real works, no horror-film scenes, no made-up writing in the images, shown full screen, dulled by half, about every 2.4 seconds with a short blend, and no flashing. The images should load quickly enough that the first ones don't show black for long.)
+User chose (Round 145): "An even mix" of gaunt saints and stern faces, angels and many-eyed beings, and cathedrals, candles and stained glass.

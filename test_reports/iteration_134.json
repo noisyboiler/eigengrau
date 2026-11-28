@@ -1,0 +1,39 @@
+{
+  "summary": "Round 145 (20 religious paintings in Eyelid Hallucinations), frontend only. Working: all 20 /eyelid/relN.jpg return 200 image/jpeg (1264x848, 106-271KB, 3.6MB total). The mode goes through all 20 names in the order the code sets, starting from a random painting on each mount. A painting changes every ~2.1-3.1s (sampled at 1s; HOLD 1800 + FADE 600). Full-screen cover, dulled. Brightness changes smoothly with no flashing: mean luminance 10-32/255, biggest change between frames 7.2. Preloading works: all 20 resources are requested at site load. With an unthrottled cache, the first painting showed 141ms after entering the mode. Esc freezes the slideshow (__eyelidShown stayed the same). SLEEP ON gives a 59:59 countdown with WAKE UP. Switching between Insomnia and Eyelid works. Only console errors are the known 401s. FAILED content rules: the visual check found made-up readable writing in 4 new images and one horror-leaning image.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "rel10.jpg (bishops)", "issue": "A saint holds an open scroll with 5 lines of fake Greek-like lettering. There is also a fake label ('EIPIC') next to a halo. Clearly readable on screen in the dulled live view (seen in a screenshot).", "selector": "/eyelid/rel10.jpg", "priority": "HIGH"},
+      {"component": "rel12.jpg (hermit)", "issue": "The open book shows lines of fake blackletter text. There is also a skull on the rock (memento mori), which is borderline for the 'no horror' rule.", "selector": "/eyelid/rel12.jpg", "priority": "HIGH"},
+      {"component": "rel18.jpg (saints-glass)", "issue": "Every one of the 5 lancet windows has a banner of fake lettering under its saint, at y≈680/848. That area is not cropped on 16:9 screens, so the banners are visible.", "selector": "/eyelid/rel18.jpg", "priority": "HIGH"},
+      {"component": "rel20.jpg (tomb)", "issue": "Fake Greek-style name labels sit next to the side saints, top-left ('...BITIAΣ') and top-right ('AKAPINΣ'). Both are inside the visible area.", "selector": "/eyelid/rel20.jpg", "priority": "MEDIUM"},
+      {"component": "rel16.jpg (cloister)", "issue": "The hooded nuns carrying candles have blank, shadowed faces. Faceless hooded figures look uncanny or horror-like, which goes against the 'no horror scenes' rule. Regenerate with visible, peaceful faces.", "selector": "/eyelid/rel16.jpg", "priority": "MEDIUM"},
+      {"component": "rel14.jpg (donors)", "issue": "The panel was photographed on a white gallery wall: about 180px of white strip on the left edge (14% of width) and about 48px on the right. On a 1920x1080 cover with 1.12 zoom only ~68 image px are cut off each side. A grey strip about 190px wide therefore stays on the left of the screen, which breaks the full-screen painting. On mobile portrait it is cropped away.", "selector": "/eyelid/rel14.jpg", "priority": "MEDIUM"}
+    ],
+    "integration_issues": [
+      {"flow": "Time to first painting on a slow network", "issue": "Throttled to 500KB/s with 150ms latency and cache disabled: the mode stayed black for 3.2s after entering, and the first images finished ~6.7s after navigation. The cause is that all 20 images (3.6MB) download in parallel with equal priority, so they share the bandwidth and none finishes early. After the first image showed there were no more black frames (min mean luminance 20).", "affected_selectors": ["mode-list-item-eyelid"]},
+      {"flow": "Skip-not-ready fallback", "issue": "If the real image for the current slot finishes loading in the middle of its hold, at(idx) switches from the fallback to the new image with a hard cut, not a blend. There is also no blend when nxt resolves to the same image as cur. Minor, but it can cause a sudden change in brightness on slow networks.", "affected_selectors": []}
+    ],
+    "design_issues": []
+  },
+  "test_report_links": [],
+  "action_items": [
+    "Regenerate rel10, rel12, rel18, rel20 with no lettering at all: blank scrolls/books or none, no name labels, no inscription banners. Ask for 'no text, no letters, no inscriptions'.",
+    "Regenerate rel16 (cloister) with visible, serene faces, and rel12 without the skull.",
+    "Regenerate or crop rel14 so the gilded panel fills the frame with no white wall at the edges.",
+    "Speed up the first painting on slow links: load the starting painting first (or load images one after another, or prioritise 2-3), and/or shrink the files (WebP or quality ~70, ~80-120KB). Optionally fade in from black instead of a hard black screen.",
+    "Optionally cross-fade when a late-loading painting replaces the fallback, instead of a hard cut.",
+    "Consider whether downloading 3.6MB of images at site load for every visitor (including mobile users who never open this mode) is acceptable. Alternatively start the preload when the mode list renders or after idle."
+  ],
+  "critical_code_review_comments": [
+    "eyelid.js: the preload runs when the module is imported, so it costs 3.6MB of bandwidth on every page view. There is no fetchpriority and the order is not staggered.",
+    "draw(): window.__eyelidType reports the fallback painting when the real one isn't ready, so the reported sequence can repeat names (seen under throttling: 'ecstasy' twice). This is fine, but worth knowing for tests.",
+    "One-off slow responses (rel4 took 36s and rel6 took 21s on the first curl) appeared once on the preview CDN; on retry they took ~0.15s. They are probably transient, but they show why preloading in priority order helps."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A", "frontend": "75% (mechanics, preload, timing, freeze, sleep, other modes pass; content rules fail on 6 of 12 new images)"},
+  "seed_data_creation": "none",
+  "retest_needed": true,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Visual check method: PIL contact sheets plus full-res crops. Text problems: rel10 scroll at crop (300,150,1000,700); rel12 book at (150,450,750,848); rel18 banners at y 550-848; rel20 labels in the top 300px. rel16 faceless nuns at (50,300,800,600). rel14 white strip at x<180. Flow: safety-stop-button, then mode-list-item-eyelid; window.__eyelidType and __eyelidShown. Esc freezes; sleep-button gives SLEEP ON with sleep-countdown. Throttle test used CDP Network.emulateNetworkConditions at 500000 B/s down, 150ms latency, cache disabled."
+}

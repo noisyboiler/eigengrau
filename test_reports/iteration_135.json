@@ -1,0 +1,31 @@
+{
+  "summary": "Round 145 retest (20 religious paintings, Eyelid Hallucinations), frontend only. 5 of the 6 images that failed in iteration 134 now PASS at full res. rel10: 3 bishops with jewelled closed books, no scroll or labels. rel12: hermit with an oil lamp, no skull, no book. rel14: candle-nave, a full-bleed nave with no white wall edges. rel16: nuns with visible serene faces. rel18: no banners or lettering. rel20 (tomb) still FAILS: the saint's scroll and the halo labels still have fake writing. Loading: 0.57s to first painting on a slow link (was 3.2s), smooth 0.6s fade-in from black; after warm-up the first painting shows in 0.08s. Mechanics: 20 names, ~2.4s per slot, no flashing, Esc freeze, SLEEP, mode switching all pass, with no console errors apart from 401s.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "rel20.jpg (tomb fresco)", "issue": "Still has made-up writing inside the visible area. (1) The left standing saint holds an open scroll with 4 lines of pseudo-Cyrillic/Greek letters, at image px about (240-290, 320-370). (2) A 2-line pseudo-Greek label sits left of the central Virgin's halo, at about (520-550, 150-180). (3) A 4-line label sits right of the faded saint's halo in the right panel, at about (970-1005, 205-265). (4) A faint label sits right of the top-left saint's halo, at about (55-80, 150-200). On 1920x1080 the visible area is about x 62-1090, y 97-676, so all of these show. Also, the right-panel saint's face has flaked away to blank plaster, so the figure is faceless. Minor, but against the spirit of the iteration_134 'faceless' feedback.", "selector": "/eyelid/rel20.jpg", "priority": "HIGH"},
+      {"component": "rel14.jpg (candle-nave)", "issue": "There is a fake painter's signature bottom-left, at image px about (55-160, 745-762). With the 1.12x cover zoom the bottom ~41px or more are always cropped (visible y is at most 732), so it never shows on screen. It is still made-up writing in the asset. Low priority: crop or paint it out.", "selector": "/eyelid/rel14.jpg", "priority": "LOW"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Mix of the 12 new paintings", "issues": ["Saints/faces (madonna 9, bishops 10, hermit 12, ecstasy 19) fit. Cathedrals/candles/glass (candle-nave 14, cloister 16, saints-glass 18, tomb 20) fit. Angels/many-eyed (night-angel 11, angel-choir 13, mandorla 15, archangel 17) are all angels or the tetramorph beasts. None of the new four is a literally many-eyed being: no seraph with eyes on its wings, no ophanim. The only many-eyed image is the older rel7 mosaic. Optional: make mandorla or night-angel show many-eyed seraphim/cherubim so the group matches the user's wording."]}
+    ]
+  },
+  "test_report_links": [],
+  "action_items": [
+    "Regenerate rel20 (tomb fresco) with NO writing at all: a blank scroll or none, no name labels beside the halos (ask for 'no text, no letters, no inscriptions, no labels'), and no saint with a flaked-off blank face.",
+    "Optional: crop or inpaint the fake signature at the bottom-left of rel14 (it is never visible on screen, so low priority).",
+    "Optional: make one of the new angel paintings show many-eyed seraphim to match the user's 'many-eyed beings' category."
+  ],
+  "critical_code_review_comments": [
+    "eyelid.js: init picks a random already-loaded painting and plays forward from it. The paintings after it in order may not be loaded yet (e.g. rel10-19 warm, start at rel19, then rel20 and rel1 cold). On very slow links that causes skips, where the current painting is held for another slot. Starting from the first loaded painting in the warm-up order would keep the next ones ready. Minor; not seen at 500KB/s.",
+    "If a painting is already downloading when init calls loadFrom, the start painting waits behind it (single-slot queue). This adds at most one image's download time. Acceptable.",
+    "The window 'load' listener only fires if the module runs before load. It does today, because effects.js imports it eagerly. A lazy import would break the warm-up silently; consider checking document.readyState === 'complete'."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A", "frontend": "92% (images: 19/20 clean on screen; loading and mechanics 100%)"},
+  "seed_data_creation": "none",
+  "retest_needed": true,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Method: view each /app/frontend/public/eyelid/relN.jpg (1152x773) plus PIL crops enlarged 4x. The visible area on 1920x1080 is about x 62-1090, y 97-676 in image px; max visible y is always 732 or less. rel20 text crops: (180,300,320,420), (480,120,680,200), (0,130,140,260), (880,200,1020,320). Throttle test: CDP Network.emulateNetworkConditions at 500000 B/s, 150ms latency, setCacheDisabled true. Enter the mode right after load (time to first painting 0.57s, lum ramps 2.3 to 37 over 0.6s), or after 7s (0.08s). Warm-up requests start about 3s after load and run one at a time, ~0.45s each. Flow: safety-stop-button, then mode-list-item-eyelid. Poll window.__eyelidType and __eyelidShown. sleep-button text becomes 'sleepon' and sleep-countdown shows 59:59."
+}

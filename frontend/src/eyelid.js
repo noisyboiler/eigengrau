@@ -1,6 +1,29 @@
-// original generated detailed religious art (icons, altarpieces, frescoes, mosaics, glass)
-const NAMES = ["icon", "altarpiece", "fresco", "manuscript", "cathedral", "glass", "mosaic", "procession"];
-const SRCS = NAMES.map((_, i) => `${process.env.PUBLIC_URL}/eyelid/rel${i + 1}.jpg`);
+// original generated detailed religious art: saints and stern faces, angels and many-eyed beings, cathedrals, candles and glass
+const NAMES = ["icon", "altarpiece", "fresco", "manuscript", "cathedral", "glass", "mosaic", "procession",
+  "madonna", "bishops", "night-angel", "hermit", "angel-choir", "candle-nave", "seraphim", "cloister",
+  "archangel", "saints-glass", "ecstasy", "tomb"];
+const IMAGES = NAMES.map((name, i) => ({ name, src: `${process.env.PUBLIC_URL}/eyelid/rel${i + 1}.jpg`, img: null }));
+const ready = (it) => it.img?.complete && it.img.naturalWidth > 0;
+
+// one at a time so each painting finishes quickly instead of all sharing the bandwidth
+let queue = [], loading = false;
+const pump = () => {
+  if (loading) return;
+  const it = queue.shift();
+  if (!it) return;
+  if (it.img) { pump(); return; }
+  loading = true;
+  it.img = new Image();
+  it.img.decoding = "async";
+  const done = () => { loading = false; pump(); };
+  it.img.onload = done;
+  it.img.onerror = done;
+  it.img.src = it.src;
+};
+const loadFrom = (start) => {
+  queue = IMAGES.map((_, i) => IMAGES[(start + i) % IMAGES.length]).filter((it) => !it.img);
+  pump();
+};
 
 const canvas = (w, h) => {
   const c = Object.assign(document.createElement("canvas"), { width: w, height: h });
@@ -21,30 +44,44 @@ export const eyelid = {
   name: "Eyelid Hallucinations",
   subtitle: "Detailed religious art that won't leave when you close your eyes",
   init(w, h) {
-    const items = SRCS.map((src, i) => {
-      const img = new Image();
-      img.src = src;
-      return { name: NAMES[i], img };
-    });
+    // start on a painting that's already here if possible, otherwise fetch a random one first
+    const have = IMAGES.map((it, i) => (ready(it) ? i : -1)).filter((i) => i >= 0);
+    const off = have.length ? have[Math.floor(Math.random() * have.length)] : Math.floor(Math.random() * IMAGES.length);
+    loadFrom(off);
+    const items = IMAGES.map((_, i) => IMAGES[(i + off) % IMAGES.length]);
     const [sc, sx] = canvas(Math.ceil(w / 6), Math.ceil(h / 6));
-    return { items, sc, sx, born: performance.now() };
+    return { items, sc, sx, born: null, slot: -1, cur: null, nxt: null };
   },
   draw(ctx, w, h, t, s) {
     const now = performance.now();
-    const el = now - s.born, step = HOLD + FADE, idx = Math.floor(el / step), into = el % step;
-    const cur = s.items[idx % s.items.length], nxt = s.items[(idx + 1) % s.items.length];
-    window.__eyelidShown = idx + 1;
-    window.__eyelidType = cur.name;
     ctx.globalCompositeOperation = "source-over";
     ctx.fillStyle = "#000";
     ctx.fillRect(0, 0, w, h);
+    if (s.born === null) {
+      if (!ready(s.items[0])) return;
+      s.born = now;
+    }
+    const el = now - s.born, step = HOLD + FADE, idx = Math.floor(el / step), into = el % step;
+    // each slot's painting is fixed when it begins, so a late download never cuts in mid-hold
+    if (idx !== s.slot) {
+      s.cur = s.nxt || s.cur || s.items[0];
+      s.nxt = null;
+      s.slot = idx;
+    }
     const f = into > HOLD ? (into - HOLD) / FADE : 0;
+    if (f > 0 && !s.nxt) {
+      const want = s.items[(idx + 1) % s.items.length];
+      s.nxt = ready(want) ? want : s.cur;
+    }
+    window.__eyelidShown = idx + 1;
+    window.__eyelidType = s.cur.name;
     ctx.save();
+    ctx.globalAlpha = Math.min(1, el / FADE);
     ctx.filter = "saturate(50%) brightness(45%) blur(0.6px)";
-    if (cur.img.complete && cur.img.naturalWidth) cover(ctx, cur.img, w, h);
-    if (f > 0 && nxt.img.complete && nxt.img.naturalWidth) { ctx.globalAlpha = f; cover(ctx, nxt.img, w, h); }
+    cover(ctx, s.cur.img, w, h);
+    if (f > 0 && s.nxt !== s.cur) { ctx.globalAlpha = f; cover(ctx, s.nxt.img, w, h); }
     ctx.restore();
-    const img = s.sx.createImageData(s.sc.width, s.sc.height);
+    const img = s.grain || (s.grain = s.sx.createImageData(s.sc.width, s.sc.height));
     for (let i = 0; i < img.data.length; i += 4) { const v = Math.random() * 60; img.data[i] = img.data[i + 1] = img.data[i + 2] = v; img.data[i + 3] = 30; }
     s.sx.putImageData(img, 0, 0);
     ctx.drawImage(s.sc, 0, 0, w, h);
@@ -55,3 +92,11 @@ export const eyelid = {
     ctx.fillRect(0, 0, w, h);
   },
 };
+
+// warm the cache quietly once the site has settled, so the mode opens with paintings ready
+if (typeof window !== "undefined") {
+  const warm = () => { if (!queue.length && !loading) loadFrom(Math.floor(Math.random() * IMAGES.length)); };
+  const later = () => setTimeout(() => (window.requestIdleCallback || setTimeout)(warm), 3000);
+  if (document.readyState === "complete") later();
+  else window.addEventListener("load", later, { once: true });
+}

@@ -621,3 +621,7 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 ## Round 144 (Nov 2026) - DONE
 - Eyelid Hallucinations now detailed religious art only: 8 original generated paintings (/public/eyelid/rel1-8.jpg: icon, altarpiece, fresco, manuscript, cathedral, glass, mosaic, procession); horror scenes and site-drawn scenes removed.
 - Cover-cropped full screen, saturate 50% / brightness 45%, 1.8s hold + 0.6s blend, grain + vignette. Tested iteration_133 (100%); manuscript image regenerated afterwards to look clearly holy with no fake text.
+
+## Round 145 (Nov 2026) - DONE
+- Eyelid Hallucinations: 20 original religious paintings (rel1-20). New 12 evenly mixed: saints/stern faces (madonna, bishops, hermit, ecstasy), angels/many-eyed (night-angel, angel-choir, seraphim, archangel), cathedrals/candles/glass (candle-nave, cloister, saints-glass, tomb). All free of made-up writing/horror after regenerations.
+- Loading: images resized 1152w q60 (~2.9MB), fetched one at a time from the start painting; quiet warm-up 3s after load; fade-in from black; slot painting fixed per slot (no hard cuts). Tested iterations 134-136 (final 100%).

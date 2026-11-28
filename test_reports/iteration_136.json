@@ -1,0 +1,14 @@
+{
+  "summary": "Retest of the changed Eyelid images (rel14, rel15, rel20) plus a quick mode check. All pass. rel20 (candlelit crypt tomb with kneeling monks/mourners): every face is drawn, with no lettering, labels or scrolls. The painted wood frame and a faint fake signature (bottom-right, about y 715-735) both sit outside the visible window at 1920x1080 cover x1.12 (x 62-1090, y 97-676), so neither appears on screen. rel15 'seraphim' (six-winged fresco, eyes on the wings, eye-rimmed wheels): no lettering, not horror. rel14 (1152x735 after the crop): the signature is gone, the image still covers the whole screen (scale = width ratio), and the visible window is y 78-656. Runtime: first painting showed about 142ms after clicking the mode. All 20 types cycled in order over about 48s, including 'seraphim', and 'mandorla' never appeared. No console errors.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {"ui_bugs": [], "integration_issues": [], "design_issues": []},
+  "test_report_links": [],
+  "action_items": [],
+  "critical_code_review_comments": ["rel20 still has a faint fake signature near its bottom-right edge. It is hidden by the 1.12 zoom at 16:9, but it could show on taller aspect ratios such as portrait or mobile. Optionally crop the bottom ~6% the same way rel14 was cropped."],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A", "frontend": "100%"},
+  "seed_data_creation": "none",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Iteration 136: all 20 Eyelid images now pass. Image sizes: rel14 1152x735; rel15 and rel20 1152x773."
+}
