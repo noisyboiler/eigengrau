@@ -1042,3 +1042,8 @@ User: "Deeper Apollo: Add a fourth, even darker Apollo version for the deepest h
 (Add one more Apollo version, darker and deeper than Abyss, which the music reaches last and then stays in. The lullaby and machinery soundtracks and the blending every 4½ minutes stay as they are.)
 User: "remove all links and references to the acid site"
 (Remove every link to and mention of https://acidtechnoradio.dance, including the "acid techno radio" card, the invisible full-width yellow link at the bottom and any secret link. Assumed: the hidden AFX and Mayday modes, the 303 and typing "acid" stay, since they are part of this site, unless the user says otherwise.)
+
+## Round 176
+User: "morph music every 120 seconds"
+(The background music now blends from one soundtrack into the next every 120 seconds, in place of about every 4½ minutes, still going Apollo, lullaby, machinery, then back to Apollo one step darker until nadir. The blend stays smooth with no gaps, and can be shorter if needed to fit. Everything that silences or mutes the music stays the same.)
+User (also Round 176): "but keep apollo for 300 seconds" (Each Apollo turn, including its darker versions down to nadir, lasts 300 seconds. The lullaby and machinery each last 120 seconds. Blends stay smooth.)

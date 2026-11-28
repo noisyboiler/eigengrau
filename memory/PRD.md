@@ -747,3 +747,6 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 ## Round 175 (Nov 2026) - DONE
 - Deeper Apollo: a 6th Apollo version "nadir" after abyss (bar 9 s, drone 18.35/27.5/36.71 Hz, padCut 280, lower chords). The rotation's Apollo turns step apollo > re-entry > lunar > deep field > abyss > nadir and then stay on nadir; lullaby/machinery and the 260 s blend are unchanged.
 - Removed every acidtechnoradio.dance link and mention: the "acid techno radio" card (SecretLink), the AFX "acid raid" button, the footer "acid raid" link, the invisible yellow bottom strip, the 303 chip's new-tab open, and ACID_RAID_URL in config.js, plus their CSS. Kept AFX/Mayday, the 303 sounds, typing "acid" (which reveals the modes and plays the rave flash) and the logo taps. (Older PRD lines above that mention the acid site are historical.)
+
+## Round 176 (Nov 2026) - DONE
+- The music now morphs on a per-soundtrack timer (TURN): every Apollo version (apollo down to nadir) plays 300 s, lullaby and machinery 120 s each, and each blend is 40 s (BLEND, inside those times). This replaced the fixed 210 + 50 s interval with a setTimeout chain; if the audio is suspended it retries after 5 s. The rotation order, nadir clamp, swells, mute/stop and silent modes are unchanged.

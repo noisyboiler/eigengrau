@@ -79,9 +79,10 @@ const SOUNDTRACKS = {
     glide: [1567.98, 1479.98, 1661.22], extra: machineryExtra },
 };
 const ROTATION = ["apollo", "lullaby", "machinery"];
-const HOLD = 210;
+// seconds each soundtrack plays, including the blend into the next (Round 176)
+const TURN = { apollo: 300, lullaby: 120, machinery: 120 };
 const night = { vi: 0, ti: 0 };
-const BLEND = 50;
+const BLEND = 40;
 const CURVE = Float32Array.from({ length: 1024 }, (_, i) => Math.tanh(((i / 512) - 1) * 1.3));
 
 const noise = (ctx, secs) => {
@@ -283,8 +284,10 @@ const start = () => {
     window.__ambientVariation = pick().name;
   };
   // every few minutes blend into the next soundtrack; each return to apollo is one step darker (until nadir)
+  let turn;
+  const queue = () => { turn = setTimeout(advance, TURN[ROTATION[ti]] * 1000 * scale); };
   const advance = () => {
-    if (ctx.state !== "running") return;
+    if (ctx.state !== "running") { turn = setTimeout(advance, 5000 * scale); return; }
     const old = cur;
     ti = (ti + 1) % ROTATION.length;
     if (ROTATION[ti] === "apollo") vi = Math.min(vi + 1, VARIATIONS.length - 1);
@@ -295,9 +298,10 @@ const start = () => {
     old.fade(t, BLEND * scale);
     show();
     window.__ambientVariations = (window.__ambientVariations || 0) + 1;
+    queue();
   };
   show();
-  const turn = setInterval(advance, (HOLD + BLEND) * 1000 * scale);
+  queue();
   window.__ambientOn = true;
   window.__ambientLevel = LEVEL;
   window.__ambientStyle = "apollo";
@@ -319,7 +323,7 @@ const start = () => {
   return () => {
     ambientLevel.apply = null;
     ambientDuck.fn = null;
-    clearInterval(turn);
+    clearTimeout(turn);
     window.__ambientOn = false;
     bus.gain.cancelScheduledValues(ctx.currentTime);
     bus.gain.setTargetAtTime(0, ctx.currentTime, 0.3);
