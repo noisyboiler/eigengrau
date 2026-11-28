@@ -900,3 +900,11 @@ User: "remove "why did i build this""
 ## Round 149
 User: "add google analytics <script async src="https://www.googletagmanager.com/gtm.js?id=G-WBPD43XXSK"></script> <script> window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);} gtag('js', new Date()); </script>"
 (Google Analytics with this same ID, G-WBPD43XXSK, was already added in an earlier round with the cookie choice. The pasted snippet won't work as written: it loads gtm.js, which is for Tag Manager "GTM-" IDs, and it has no gtag('config', 'G-WBPD43XXSK') line. Check the existing Analytics setup is still on every page after all the recent rounds, uses the correct gtag.js?id=G-WBPD43XXSK loader with the config line, and sends page views. Keep the cookie choice.)
+
+## Round 150
+User: "Mode Tracking: Record which sleepless mode visitors pick, so you can see which nights people choose"
+(Send an event to the existing Google Analytics, G-WBPD43XXSK, each time a visitor picks a mode, including Now Sleep and modes reached by the cycle, with the mode's name. Respect the existing cookie choice.)
+User: "carry out SEO optimisation for google"
+(Make the site as easy as possible for Google to find, read and show well. Keep the title exactly "Eigengrau" and the description exactly "Sleepless", as the user chose in Round 122, unless the user changes them. Add nothing visible on screen and change none of the visuals or sound.)
+User wrote a new site description (Round 150), replacing "Sleepless": "An interactive web experience exploring insomnia, sleep paralysis, hypnagogic hallucinations and exploding head syndrome. Can't sleep? You're not alone."
+(Use it exactly as written for search results and link previews. The title stays "Eigengrau".)

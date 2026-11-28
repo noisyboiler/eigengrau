@@ -1,0 +1,35 @@
+{
+  "summary": "Round 150 frontend test (GA select_mode events + SEO head). All SEO items pass; select_mode works for mode list picks, Now Sleep (mode_name 'Now Sleep') and rotate-cycled modes, and it follows the cookie choice (G100 before consent and after decline, G101 after accept or on reload with consent granted; _ga cookies only after granting). One minor issue: in the dev preview a spurious select_mode 'Eigengrau' fires on page load because React.StrictMode runs the mount effect twice. Also, the dev server was serving the old index.html (old head, lang=en, no canonical/LD/robots) until a frontend restart.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [
+      {"flow": "GA select_mode on first load", "issue": "Stage.js uses a boolean firstMode ref. React.StrictMode (index.js) mounts, cleans up and re-runs effects in dev, and refs survive that. So the 2nd run fires select_mode {mode_id:'eigengrau'} on page load before any pick, and a hit was seen at /g/collect. A production build won't do this, but the code is fragile. Fix: keep the previous id instead, e.g. const prevMode = useRef(effect.id); useEffect(()=>{ if (prevMode.current === effect.id) return; prevMode.current = effect.id; gtag(...) }, [effect.id]).", "affected_selectors": ["window.dataLayer", "/g/collect en=select_mode"]}
+    ],
+    "design_issues": []
+  },
+  "test_report_links": [],
+  "action_items": [
+    "Stage.js ~line 72: replace the boolean firstMode ref with a previous-mode-id compare so no select_mode fires on load under StrictMode or a remount",
+    "Note: changes to public/index.html were not picked up by the running dev server. A frontend restart was needed (done by the tester)"
+  ],
+  "critical_code_review_comments": [
+    "select_mode effect depends on the effect.id/name change. Picking the mode that is already active sends nothing (fine). Rotate start calls setIndex(0) and sends 'Eigengrau' if the mode changes (acceptable: it is a real mode change)",
+    "Optional: robots.txt could add a Sitemap line. JSON-LD inLanguage is 'en' while html lang is en-GB (harmless)"
+  ],
+  "verified": [
+    "title 'Eigengrau', description 'Sleepless', robots 'index, follow, max-image-preview:large', canonical = origin + '/', og:url absolute, og:image/twitter:image absolute /og-image.jpg (200, 1200x630), twitter:card summary_large_image, html lang en-GB",
+    "JSON-LD WebSite parses as valid JSON (name Eigengrau, description Sleepless, url origin/)",
+    "favicon.ico, icon-192.png (192x192), apple-touch-icon.png (180x180), icon-512.png all 200. manifest.json 200 with description and icons. robots.txt 200 text/plain",
+    "h1.sr-only 'Eigengrau' inside main[data-testid=visualiser-stage], 1x1, clip rect(0,0,0,0), absolute. noscript has <h1>Eigengrau</h1><p>Sleepless</p>",
+    "Events: eyelid -> 'Eyelid Hallucinations', milkyway -> 'Now Sleep', rotate with __rotateScale=200 sent Eigengrau, Insomnia, Sleep Paralysis, Hypnagogic, Eyelid, Exploding Head, Pruritus, Parasomnia, Phosphenes, all with tid G-WBPD43XXSK",
+    "Consent: before choice gcs=G100. After decline gcs=G100, no _ga cookies. After accept gcs=G101. Reload with consent granted: G101, _ga cookies set, cookie note hidden",
+    "Layout after START unchanged (mode list, Now Sleep, chips, cookie note). No console errors"
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A", "frontend": "95%"},
+  "seed_data_creation": "none",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Use window.__rotateScale=200 to speed up rotate. Parse /g/collect POST bodies (batched events, one per line) for en and ep.mode_name. The dev server may serve a stale public/index.html: curl the page to check before testing the head."
+}

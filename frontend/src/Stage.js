@@ -68,6 +68,13 @@ export const Stage = () => {
   const toggleFull = () => (fullElement() ? exitFull() : enterFull());
   useEffect(() => onFullChange(setIsFull), []);
   const effect = EFFECTS[index];
+  // Analytics: every mode change after the first load (picked, cycled or Now Sleep); consent mode handles the cookie choice
+  const prevMode = useRef(effect.id);
+  useEffect(() => {
+    if (prevMode.current === effect.id) return;
+    prevMode.current = effect.id;
+    window.gtag?.("event", "select_mode", { mode_id: effect.id, mode_name: effect.name });
+  }, [effect.id, effect.name]);
   const sleepMode = useSleepModeCountdown(effect.id === "milkyway", sleepMins);
   const nowSleep = effect.id === "milkyway";
   const never = effect.id === "parasomnia";
@@ -211,6 +218,7 @@ export const Stage = () => {
 
   return (
     <main className={cls} data-testid="visualiser-stage">
+      <h1 className="sr-only">Eigengrau</h1>
       <canvas ref={canvasRef} className="stage-canvas" data-testid="canvas-experience" />
       <div className="vignette" />
       <div className="grain" />

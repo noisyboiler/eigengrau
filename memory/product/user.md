@@ -16,3 +16,4 @@
 - Parasomnia is also from the user's own nights.
 - Loves the Apollo-style ambient background music; asked for 3-4 blending variations.
 - Purpose update: eigengrau.life is personal self-expression (art about their own sleepless nights). No SEO or growth plans yet. Do not pitch marketing/SEO/growth ideas.
+- Round 150: user now asked for Google SEO optimisation (earlier said no SEO plans). Keep it light and in their voice.
