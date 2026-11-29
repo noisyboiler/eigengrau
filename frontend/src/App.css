@@ -731,3 +731,4 @@ html:has(.stage.is-black), html:has(.stage.is-black) body, html:has(.stage.is-bl
 .drip-row b { font-weight: 500; color: #fde68a; margin-left: 0.3rem; }
 .drip-row input[type="range"] { width: 100%; accent-color: #fde68a; }
 .drip-saved { font-size: 0.72rem; opacity: 0.6; align-self: center; }
+.guide-charities { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.6rem; }

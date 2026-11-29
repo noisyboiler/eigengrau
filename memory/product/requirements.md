@@ -1136,3 +1136,7 @@ Notes: birdsong should be site-made (generated) sound, like the rest of the site
 ## Round 192 (user request, verbatim)
 - "replace "try and sleep again" with "sleep""
   (the button under the morning modes list goes back to reading "sleep"; it still fades back to Eigengrau)
+
+## Round 193 (user request, verbatim)
+- "add all charitories to the guided night visual"
+  Assumption: the panel shown before a guided night starts (which currently offers only "donate to The Sleep Society") should offer all four charities from the charity footer, same order: The Sleep Charity, Mind, Sleep Action, The Sleep Society. Each opens its own site in a new tab; donating stays optional and visitors can still start straight away.

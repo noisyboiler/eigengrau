@@ -823,3 +823,6 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 
 ## Round 192 (Nov 2026) - DONE
 - The morning-list button reads "sleep" again (it was "try and sleep again"); it still fades back to Eigengrau.
+
+## Round 193 (Nov 2026) - DONE
+- The guided night intro now offers all four charities from CHARITIES (The Sleep Charity, Mind, Sleep Action, The Sleep Society) as optional new-tab links (guide-charity-*-link), replacing the single Sleep Society donate link; start guided night is unchanged.

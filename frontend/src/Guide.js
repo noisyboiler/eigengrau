@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import { EFFECTS } from "@/effects";
+import { CHARITIES } from "@/CharityFooter";
 
 // Round 188: a guided night, gently from the sleepless modes through to the morning modes
 export const GUIDE = [
@@ -12,7 +13,6 @@ export const GUIDE = [
   { id: "morning", mins: 3 },
   { id: "stillwater", mins: 3 },
 ];
-const SOCIETY = "https://www.sleepsociety.org.uk/";
 const nameOf = (id) => EFFECTS.find((e) => e.id === id)?.name || id;
 const total = GUIDE.reduce((a, s) => a + s.mins, 0);
 
@@ -52,9 +52,13 @@ const Intro = ({ onStart, onClose }) => (
       <ol className="guide-steps">
         {GUIDE.map((s) => <li key={s.id}>{nameOf(s.id)}</li>)}
       </ol>
-      <p className="guide-donate">If you'd like, you can support The Sleep Society, a UK charity helping people with sleep problems. This is completely optional.</p>
+      <p className="guide-donate">If you'd like, you can support one of these charities helping people with sleep and mental health. This is completely optional.</p>
+      <div className="guide-charities">
+        {CHARITIES.map(([name, href, id]) => (
+          <a key={id} className="guide-btn guide-btn-soft" href={href} target="_blank" rel="noopener noreferrer" data-testid={`guide-${id}`}>{name}</a>
+        ))}
+      </div>
       <div className="guide-actions">
-        <a className="guide-btn guide-btn-soft" href={SOCIETY} target="_blank" rel="noopener noreferrer" data-testid="guide-donate-link">donate to The Sleep Society</a>
         <button type="button" className="guide-btn" onClick={onStart} data-testid="guide-start-button">start guided night</button>
       </div>
     </section>
