@@ -1,0 +1,26 @@
+{
+  "summary": "Round 189 charity footer and the 'try and sleep again' button. Frontend only, tested with Playwright on the preview URL. Everything passed except one item: the wake up tooltip on short landscape. (1) charity-footer shows the label 'charities' (displayed uppercase via CSS) and then, in order: The Sleep Charity (https://thesleepcharity.org.uk/), Mind (https://www.mind.org.uk/), Sleep Action (https://sleepaction.org/), The Sleep Society (https://www.sleepsociety.org.uk/). Each link has the right data-testid, target=_blank and rel='noopener noreferrer'. Clicking each opened a popup at exactly that URL, and the main page stayed on the app. (2) Idle: opacity 1 while active, opacity 0 with pointer-events none after about 4 s idle (stage.is-idle), and back to 1 on mouse move. With SLEEP on (is-sleeping): opacity 0 and pointer-events none. With SLEEP off it shows again. (3) Layout probe (/app/tests/charity_footer_layout.py) checks the label and each link for overlap with the bottom chips, sun-sync children, title-stack children (Now Sleep, cycle, guide button/status, visitor count, legal link), mode-list, morning-list and its items, morning-sleep-button, sleep-panel, safety-stop, soft-link and the corner buttons. It also checks that each link is on screen, that elementFromPoint hits it, and that the page has no horizontal scroll. It ran at 1920x1080, 1366x768, 1280x720, 390x844, 360x740, 844x390 and 740x360, in these states: sleepless default, guided night running (guide-status visible), acid revealed (303 chip visible), Now Sleep (sleep-panel visible), sun sync on (zone select visible; in daytime this switches to the morning side), and morning side. Zero issues in every case. At 390 and 360 the footer wraps to two lines and still clears the chips. (4) morning-sleep-button text is exactly 'try and sleep again'. At every size it has no overflow and stays inside the morning-list box. Clicking it goes to eigengrau with one new morning-fade node; the morning list goes away, the mode list becomes visible again, and safety-stop reads 'wake up'. The SLEEP chip (sleep-button) is unchanged ('SLEEP OFF', same aria-label). (5) FAIL: at 844x390 and 740x360 the wake up tooltip runs off the right edge of the screen. (6) No console errors apart from the usual 401 from /api/auth/me.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "safety-stop tooltip (data-tip ::after) on short landscape", "issue": "On short landscape, wake up sits at the top right (button left=594 at 844x390, left=490 at 740x360). The ::after rule still uses left:0, white-space:nowrap and width 285px, so the tooltip runs from x=594 to 879 in an 844px viewport and from 490 to 775 in a 740px viewport. About 35px is cut off, and the screenshot shows the text clipped at 'fade gently into good mor'. The phone rule (max-width:640px) only sets max-width, and it doesn't cover these widths. Fix: add a rule in @media (max-height:460px) and (min-width:600px), e.g. .safety-stop[data-tip]::after { left:auto; right:0; } (anchor it to the button's right edge), or use white-space:normal with max-width: calc(100vw - var(--wake-left) - 20px).", "selector": "[data-testid=safety-stop-button]::after", "priority": "MEDIUM"}
+    ],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": ["/app/tests/charity_footer_layout.py"],
+  "action_items": [
+    "Keep the wake up tooltip (.safety-stop[data-tip]::after) inside the viewport on short landscape (844x390, 740x360): in the max-height:460px and min-width:600px media query, set right:0; left:auto, or let it wrap with a max-width."
+  ],
+  "critical_code_review_comments": [
+    "CharityFooter.js is clean and data-driven. The label is a plain span inside a nav with aria-label 'Charities', which is fine.",
+    "The charity footer is position:absolute at bottom 0.65rem, and hud-bottom is at bottom 2.5rem. There is no shared layout, so the gap depends on these fixed offsets. At 390 and 360 the two-line footer leaves about 4px under the chips. If more charities or chips are added it could collide, so consider putting the footer in the same flow as hud-bottom or setting a --charity-h offset.",
+    "Before START, the safety-screen covers the charity footer, so the links can't be clicked until START. That is probably intended (the whole UI is hidden)."
+  ],
+  "updated_files": ["/app/tests/charity_footer_layout.py"],
+  "success_rate": {"backend": "n/a", "frontend": "95%"},
+  "seed_data_creation": "none",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Clear localStorage before each viewport: sun sync stays on across reloads, and in daytime it switches to the morning side, which hides guide-button. Click START (safety-stop-button) before anything else, because the safety-screen blocks clicks. Type 'acid' to show the 303 chip. Now Sleep = mode-list-item-milkyway (shows sleep-panel). For the probe, read CF_MEASURE from /app/tests/charity_footer_layout.py and page.evaluate it. To check the tooltip, read getComputedStyle(btn,'::after') left/width and add the button's left."
+}

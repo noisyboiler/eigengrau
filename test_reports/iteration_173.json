@@ -1,0 +1,31 @@
+{
+  "summary": "Round 188 guided night, frontend only, tested with Playwright on the preview URL. Nearly everything passed; one layout bug at 740x360. (1) After START, guide-button sits under cycle modes on the sleepless side (1920: rotate y931-965, pill y974-1002) and is hidden on the morning side at all 6 sizes. The panel lists Eigengrau, Insomnia, Eyelid Hallucinations, Sleepwalking, good morning, still water. The donate link has href https://www.sleepsociety.org.uk/, target _blank, rel noopener noreferrer. The panel closes with the close button, a backdrop click, and Esc. Esc did not wake up: the mode stayed eigengrau, the button still said 'wake up', and __legalOpen went back to false. (2) The donate click opened a popup at https://www.sleepsociety.org.uk/, and the panel stayed open with the mode unchanged. (3) Start without donating, with __guideScale=0.02: the steps ran eigengrau(0) > dream(1) > eyelid(2) > sleepwalking(3) > morning(4) > stillwater(5) > -1, measured by the page clock at 3.3/7.0/10.6/14.2/17.9/21.5 s (about 3.6 s each). Each change added a new morning-fade node (6 in total). From good morning on, the morning list shows and the sleepless list hides. good morning set __wakeTune=true; still water set __birdsong=true and __wakeTune=false. After the end it stays on still water with __guide -1, no status pill, and the guide button hidden. (4) guide-status text was 'guided night · n of 6 · <mode>' with an 'end' button. End during step 1 left the mode on dream, set -1, brought the pill back, and caused no jumps in the next 12 s. (5) Each of these set -1 with no later automatic jumps: picking phosphenes by hand, the wake up button (goes to morning), Esc (goes to morning), and sleep on the morning list (goes to eigengrau). With cycle modes ON, starting the guide set rotate data-on=false. (6) Idle: after 3.8 s the footer and status were at opacity ~0.02. The open panel stayed visible after 4 s idle. (7) Layout: pill, status and panel fit with no overlaps at 1920x1080, 1366x768, 390x844, 360x740 and 844x390. At 844x390 and 740x360 the panel scrolls (418 > 310/286) and the start button can be reached after scrolling. At 740x360 there is an overlap (see ui_bugs). No console errors apart from the usual 401 from /api/auth/me.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "GuideControl status pill at 740x360", "issue": "At 740x360 the footer title-stack lays out in one row at y~170, directly under the right-hand mode list (mode-list 490-708 x 72-172, wake up 490-571 x 140-172). The idle pill only overlaps by 16x2 px. Once the guide starts, the wider guide-status (405-644 x 137-165) wraps the row up and sits under the mode list and the wake up button (153x28 px overlap). elementFromPoint at the centre of guide-end-button returns mode-list, so the 'end' button CANNOT be clicked at 740x360. 844x390 is fine (status at y182-211, no overlap). Fix: in the short-landscape media query, keep the title-stack items stacked, or keep them clear of the mode list (e.g. limit the width, use flex-wrap, or put the status on its own line under the right-hand list), and check that guide-end-button is clickable at 740x360.", "selector": "[data-testid=guide-status], [data-testid=guide-end-button]", "priority": "MEDIUM"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "guide-panel", "issues": ["The <ol class='guide-steps'> shows no numbers (a global list-style reset removes them). Only the indent is left, so the 6 steps don't read as an ordered sequence. Add list-style: decimal to .guide-steps if numbers are wanted."]}
+    ]
+  },
+  "test_report_links": ["/app/tests/guide_main.py"],
+  "action_items": [
+    "At 740x360 (short landscape) the guided-night status pill sits under the mode list and wake up button, so its 'end' button cannot be clicked. Rearrange the title-stack in the max-height:460px media query.",
+    "Optional: add list-style: decimal to .guide-steps so the steps show numbers."
+  ],
+  "critical_code_review_comments": [
+    "Guide.js: the guide only ends when effectId !== GUIDE[step].id. Picking the mode that is already playing (e.g. clicking Eigengrau during step 0) does not end it. That is probably fine, but note it.",
+    "Guide.js: window.__guide = step is set during render (a side effect). It works, but a useEffect would be cleaner.",
+    "Guide.js and Legal.js both write window.__legalOpen. Each clears it on close with setTimeout, and GuideControl sets it to false on mount. If both panels could ever be open together, closing one would clear the guard for the other. They can't be open together now, so the risk is low.",
+    "The guide timer does not pause when the tab is hidden. That matches the spec, but browsers throttle background timers, so on desktop the guide keeps running in a background tab."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "n/a", "frontend": "95%"},
+  "seed_data_creation": "none",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Use add_init_script window.__guideScale=0.02 (3 min becomes 3.6 s). START = safety-stop-button; innerText is uppercase 'START', so compare in lower case. To track the fade, count added .morning-fade nodes with a MutationObserver (the element is keyed, so its count stays 1). To check the 740x360 fix, use elementFromPoint on the centre of guide-end-button.",
+  "rca of the issue": "740x360: under the max-height:460px landscape rules the title-stack becomes a horizontal row bottom-anchored at the footer top. The mode list sits right above it and reaches y=172. The status pill is longer than the idle pill, so the row wraps and the top of the footer rises into the mode list area. The mode list has a higher stacking order, so it takes the clicks."
+}

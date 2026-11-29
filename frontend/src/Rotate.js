@@ -41,7 +41,7 @@ export const useRotate = ({ index, setIndex, acid, stopped, sleep }) => {
       if (elapsed.current < total * 60000) return;
       let n = i;
       do n = (n + 1) % EFFECTS.length;
-      while ((!a && ACID_MODES.includes(EFFECTS[n].id)) || EFFECTS[n].id === "morning" || (s && EFFECTS[n].id === "parasomnia"));
+      while ((!a && ACID_MODES.includes(EFFECTS[n].id)) || MORNING_MODES.includes(EFFECTS[n].id) || (s && EFFECTS[n].id === "parasomnia"));
       setIndex(n);
       if (EFFECTS[n].id === "milkyway") setOn(false);
       window.__rotations = (window.__rotations || 0) + 1;

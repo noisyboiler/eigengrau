@@ -1,0 +1,86 @@
+import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import { X } from "lucide-react";
+import { EFFECTS } from "@/effects";
+
+// Round 188: a guided night, gently from the sleepless modes through to the morning modes
+export const GUIDE = [
+  { id: "eigengrau", mins: 3 },
+  { id: "dream", mins: 3 },
+  { id: "eyelid", mins: 3 },
+  { id: "sleepwalking", mins: 3 },
+  { id: "morning", mins: 3 },
+  { id: "stillwater", mins: 3 },
+];
+const SOCIETY = "https://www.sleepsociety.org.uk/";
+const nameOf = (id) => EFFECTS.find((e) => e.id === id)?.name || id;
+const total = GUIDE.reduce((a, s) => a + s.mins, 0);
+
+export const useGuide = ({ goSide, effectId, rotate }) => {
+  const [step, setStep] = useState(-1);
+  const live = useRef({});
+  live.current = { goSide, rotate };
+  const go = (n) => {
+    if (n >= GUIDE.length) { setStep(-1); return; }
+    setStep(n);
+    live.current.goSide(GUIDE[n].id);
+  };
+  const start = () => {
+    if (live.current.rotate.on) live.current.rotate.toggle();
+    window.gtag?.("event", "guided_night_start");
+    go(0);
+  };
+  useEffect(() => {
+    if (step < 0) return;
+    const t = setTimeout(() => go(step + 1), GUIDE[step].mins * 60000 * (window.__guideScale || 1));
+    return () => clearTimeout(t);
+  }, [step]); // eslint-disable-line react-hooks/exhaustive-deps
+  // choosing another mode by hand (or wake up / sleep) ends the guide
+  useEffect(() => {
+    if (step >= 0 && effectId !== GUIDE[step].id) setStep(-1);
+  }, [effectId, step]);
+  window.__guide = step;
+  return { step, active: step >= 0, start, end: () => setStep(-1) };
+};
+
+const Intro = ({ onStart, onClose }) => (
+  <div className="legal-backdrop" onClick={onClose} data-testid="guide-backdrop">
+    <section className="legal-panel guide-panel" role="dialog" aria-modal="true" aria-label="Guided night" onClick={(e) => e.stopPropagation()} data-testid="guide-panel">
+      <button type="button" className="legal-close" onClick={onClose} aria-label="Close" data-testid="guide-close-button"><X size={16} /></button>
+      <h2>guided night</h2>
+      <p>A gentle journey of about {total} minutes: from the dark, through a few of the quieter sleepless modes, into good morning and a sunrise over still water. Each part fades into the next on its own. Pick any mode or press wake up to leave the guide at any time.</p>
+      <ol className="guide-steps">
+        {GUIDE.map((s) => <li key={s.id}>{nameOf(s.id)}</li>)}
+      </ol>
+      <p className="guide-donate">If you'd like, you can support The Sleep Society, a UK charity helping people with sleep problems. This is completely optional.</p>
+      <div className="guide-actions">
+        <a className="guide-btn guide-btn-soft" href={SOCIETY} target="_blank" rel="noopener noreferrer" data-testid="guide-donate-link">donate to The Sleep Society</a>
+        <button type="button" className="guide-btn" onClick={onStart} data-testid="guide-start-button">start guided night</button>
+      </div>
+    </section>
+  </div>
+);
+
+export const GuideControl = ({ guide }) => {
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    window.__legalOpen = open;
+    if (!open) return;
+    const onKey = (e) => { if (e.key === "Escape") { e.stopImmediatePropagation(); setOpen(false); } };
+    window.addEventListener("keydown", onKey, true);
+    return () => { window.removeEventListener("keydown", onKey, true); setTimeout(() => { window.__legalOpen = false; }, 0); };
+  }, [open]);
+  return (
+    <>
+      {guide.active ? (
+        <div className="guide-status" data-testid="guide-status">
+          <span>guided night · {guide.step + 1} of {GUIDE.length} · {nameOf(GUIDE[guide.step].id)}</span>
+          <button type="button" onClick={guide.end} data-testid="guide-end-button">end</button>
+        </div>
+      ) : (
+        <button type="button" className="guide-link" onClick={() => setOpen(true)} data-testid="guide-button">guided night</button>
+      )}
+      {open && createPortal(<Intro onClose={() => setOpen(false)} onStart={() => { setOpen(false); guide.start(); }} />, document.body)}
+    </>
+  );
+};

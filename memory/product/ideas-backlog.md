@@ -11,3 +11,6 @@
 - Do not pitch SEO, marketing or growth ideas: user says "just expressing myself".
 - User asked for auto full screen after 30s idle; browsers block it. User chose to keep full screen as the link only. Do not pitch auto full screen again.
 - Train removed (Round 143). Do not pitch train ideas again (Speed Drift, Bridge Crossing, Window Lights, Distant Horn, Train Volume).
+- (Nov 2026, pitched) Night journal: visitors leave an anonymous one-line note about their night, shown drifting in Eigengrau
+- (Nov 2026, pitched) Curated "a night" path: modes play in order as one ~20-min piece, like a night from lying down to morning — ACCEPTED, Round 188
+- (Nov 2026, pitched) Artist statement page in user's own words about their nights

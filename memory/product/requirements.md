@@ -1098,3 +1098,29 @@ User chose (Round 184): "Night and day: the sleepless side after sunset, morning
 ## Round 185
 User: "move "full screen" option to the top right"
 (Move the "full screen" button from under the wake up button to the top-right corner, in the same style. It shows on both the sleepless and morning sides, must not overlap the "morning modes" list on the right on desktop or phone, and hides with the other controls after 3 seconds.)
+
+## Round 186 (user request, verbatim)
+- "Your Own Location: Let visitors use their device location for exact local sunrise and sunset times"
+- "Second Morning Mode: Add a slow sunrise over still water with soft birdsong to the morning modes"
+- "Moon Phase Sync: Add an option that follows the real moon's phases, making nights deeper around new moon"
+- "Dawn Countdown: Show a gentle "sunrise in 2h 14m" note on the sleepless side when sun sync is on"
+Notes: birdsong should be site-made (generated) sound, like the rest of the site. Keep flashes at or below 3 per second.
+
+## Round 187 (user request, verbatim)
+- "remove the entire email sentance from the about copy"
+  (i.e. remove "Email noisyboiler@googlemail.com for more information." and its link from the about text)
+- "add legal obligations to a footer section where you can include my emai address"
+  Context: site is UK-based, uses Google Analytics (G-WBPD43XXSK) for all visitors, remembers settings in the browser, and has a Stripe test donation. Owner contact email: noisyboiler@googlemail.com (this is where the email moves to, after it comes out of the about text).
+
+## Round 188 (user request, verbatim)
+- "lets create a "guided night" option that can take people from sleepless modes to morning modes. we can allow donations to https://www.sleepsociety.org.uk/ before starting the option, but not manditory."
+  Notes: the donation is an optional link out to The Sleep Society's own site (https://www.sleepsociety.org.uk/); visitors can skip it and start straight away.
+  Decision (default, user did not specify): a guided night lasts about 20 minutes.
+
+## Round 189 (user request, verbatim)
+- "create a dedicated charity footer and add https://thesleepcharity.org.uk/ as the first charity."
+  Notes: charity link opens The Sleep Charity's own site; more charities may be added later.
+- "change the button copy of "sleep" to "try and sleep again""
+  Assumption: this is the "sleep" button under the morning modes list (the one that returns to the sleepless side), not the SLEEP timer button.
+- "add https://www.mind.org.uk/ https://sleepaction.org/ https://thesleepcharity.org.uk/ https://www.sleepsociety.org.uk/ all to charity footer"
+  Charity footer list, in this order: The Sleep Charity (https://thesleepcharity.org.uk/) first as already requested, then Mind (https://www.mind.org.uk/), Sleep Action (https://sleepaction.org/), The Sleep Society (https://www.sleepsociety.org.uk/). Each opens the charity's own site.

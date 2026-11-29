@@ -28,6 +28,17 @@ export const ZONES = [
 ];
 const KEY_ON = "eigengrau-sun-sync";
 const KEY_ZONE = "eigengrau-sun-zone";
+const KEY_HERE = "eigengrau-sun-here";
+const HERE_TZ = Intl.DateTimeFormat().resolvedOptions().timeZone;
+const readHere = () => { try { return JSON.parse(localStorage.getItem(KEY_HERE)); } catch { return null; } };
+// "here" uses the visitor's own saved device location (Round 186)
+const coordsFor = (zoneId) => {
+  const here = zoneId === "here" && readHere();
+  if (here) return [here.lat, here.lng];
+  const z = ZONES.find((x) => x[0] === zoneId) || ZONES[0];
+  return [z[2], z[3]];
+};
+export const displayZone = (zoneId) => (zoneId === "here" ? HERE_TZ : zoneId);
 const rad = Math.PI / 180;
 
 // sunrise/sunset (ms, UTC) for the UTC day containing `day`; standard sunrise equation
@@ -47,11 +58,12 @@ const sunTimes = (day, lat, lng) => {
 };
 
 export const sunState = (zoneId, now = Date.now()) => {
-  const [, , lat, lng] = ZONES.find((z) => z[0] === zoneId) || ZONES[0];
-  const days = [-1, 0, 1].map((d) => sunTimes(now + d * 86400000, lat, lng)).filter(Boolean);
+  const [lat, lng] = coordsFor(zoneId);
+  const days = [-1, 0, 1, 2].map((d) => sunTimes(now + d * 86400000, lat, lng)).filter(Boolean);
   const day = days.some(([r, s]) => now >= r && now < s);
   const today = sunTimes(now, lat, lng);
-  return { day, rise: today?.[0], set: today?.[1] };
+  const next = days.map(([r]) => r).filter((r) => r > now).sort((a, b) => a - b)[0];
+  return { day, rise: today?.[0], set: today?.[1], nextRise: next };
 };
 
 const read = (k, d) => { try { return localStorage.getItem(k) ?? d; } catch { return d; } };
@@ -80,10 +92,26 @@ export const useSunSync = ({ stopped, morningSide, goSide }) => {
     // a new zone (or turning sync on) re-applies its side once
     return () => { clearTimeout(t); clearInterval(id); last.current = null; };
   }, [on, zone, stopped]);
-  return { on, toggle: () => setOn((v) => !v), zone, setZone };
+  const [note, setNote] = useState("");
+  const pick = (z) => {
+    if (z !== "here") { setZone(z); return; }
+    if (!navigator.geolocation) { setNote("location unavailable"); return; }
+    setNote("finding you…");
+    navigator.geolocation.getCurrentPosition(
+      (p) => { save(KEY_HERE, JSON.stringify({ lat: p.coords.latitude, lng: p.coords.longitude })); setNote(""); setZone("here"); last.current = null; },
+      () => setNote("location unavailable"),
+      { maximumAge: 3600000, timeout: 15000 },
+    );
+  };
+  useEffect(() => {
+    if (!note || note === "finding you…") return;
+    const t = setTimeout(() => setNote(""), 4000);
+    return () => clearTimeout(t);
+  }, [note]);
+  return { on, toggle: () => setOn((v) => !v), zone, setZone: pick, note };
 };
 
-const hhmm = (ms, zone) => (ms ? new Date(ms).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: zone }) : "--:--");
+const hhmm = (ms, zone) => (ms ? new Date(ms).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: displayZone(zone) }) : "--:--");
 
 export const SunSyncControl = ({ sync }) => {
   const s = sunState(sync.zone);
@@ -97,9 +125,26 @@ export const SunSyncControl = ({ sync }) => {
       </button>
       {sync.on && (
         <select className="sun-zone" value={sync.zone} onChange={(e) => sync.setZone(e.target.value)} aria-label="Timezone for sunrise and sunset" data-testid="sun-zone-select">
+          <option value="here">my location</option>
           {ZONES.map(([id, name]) => <option key={id} value={id}>{name}</option>)}
         </select>
       )}
+      {sync.note && <span className="sun-note" role="status" data-testid="sun-location-note">{sync.note}</span>}
     </span>
   );
+};
+
+// Round 186: a gentle "sunrise in 2h 14m" note on the sleepless side while sun sync is on
+export const DawnNote = ({ sync, show }) => {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const id = setInterval(() => setNow(Date.now()), 5000);
+    return () => clearInterval(id);
+  }, []);
+  if (!sync.on || !show) return null;
+  const at = Math.max(now, Date.now()) + (window.__sunShift || 0);
+  const next = sunState(sync.zone, at).nextRise;
+  if (!next) return null;
+  const mins = Math.max(1, Math.round((next - at) / 60000));
+  return <p className="dawn-note" data-testid="dawn-countdown">sunrise in {Math.floor(mins / 60)}h {mins % 60}m</p>;
 };

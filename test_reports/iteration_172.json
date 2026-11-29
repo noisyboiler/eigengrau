@@ -1,0 +1,32 @@
+{
+  "summary": "Round 186, frontend only, tested with Playwright on the preview URL on 2026-11-29 around 10:20 UTC. Almost everything passed. (1) My location: Reykjavik and Sydney geolocation both work; eigengrau-sun-here is saved; __sun.zone='here'; with Sydney coords, rise/set match the Sydney city entry exactly; the chip title shows times; the choice stays after reload. With permission denied, 'location unavailable' shows for about 3-4 s and the zone stays Asia/Tokyo. (2) Still water: the morning list shows good morning, still water and sleep. Mean canvas brightness climbs smoothly from 31.8 to 135 over 60 s (1164 frames, largest jump between frames 0.44/255, never gets darker), so no flashes. __birdsong is true; bird calls come 1.15-3.26 s apart; peak level -25.3 dBFS (median -42.8); __ambientOn and __wakeTune are both false. M (mute) brings it to silence (-200 dB). Going back to good morning stops the birds and starts the wake tune; 'sleep' goes to Eigengrau with ambient music on. (3) Moon sync: OFF by default; title 'waning gibbous, 77% lit'; age 19.52 days; veil 0.1055 on the sleepless side and 0 on the morning side. Setting __moonShift to new moon and waiting 66 s gives veil 0.4499 and 'new moon, 0% lit'. The ON setting is remembered after reload. (4) Dawn countdown: Tokyo shows 'sunrise in 11h 7m' (next rise 21:32 UTC, correct). Sydney shows 8h 13m against 8h 12m expected (off by 1 min, see minor). It hides on the morning side and when sync is off. It overlaps nothing at the top centre at any of the 6 sizes. (5) Layout: bottom row has no overflow or overlap on either side at all 6 sizes; the footer hides after 3 s idle. No console errors (only the normal 401 from /api/auth/me).",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "SunSyncControl location note", "issue": "At 360x740, while 'location unavailable' (or 'finding you…') shows, the note runs off the right edge (right=361 > 360) and .bottom-chips scrolls (341>320). It only lasts the 4 s the note is shown. Wrap the note or let it break onto its own line on narrow screens.", "selector": "[data-testid=sun-location-note]", "priority": "LOW"},
+      {"component": "DawnNote", "issue": "The dawn countdown does not hide when idle: .stage.is-idle has the footer at opacity 0 but dawn-countdown stays at opacity 1. The brief said 'everything hides after 3 s idle'. If it should hide, add .stage.is-idle .dawn-note { opacity: 0 } with a transition.", "selector": "[data-testid=dawn-countdown]", "priority": "LOW"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Sleepless side top centre", "issues": ["The dawn countdown text is very faint: rgba(253,230,138,0.55) at 0.66-0.72rem on near-black. Probably on purpose ('gentle'), but it is hard to read in screenshots."]}
+    ]
+  },
+  "test_report_links": ["/app/tests/sun_sync_layout.py", "/app/tests/wake_r181_init.js"],
+  "action_items": [
+    "LOW: on narrow screens (360px), stop the sun-location-note from overflowing the bottom chip row",
+    "LOW (decide): hide dawn-countdown when idle, like the other controls, if that is wanted",
+    "LOW: DawnNote only updates 'now' every 20 s and on mount, so the countdown can be 1 min out (Sydney 8h 13m against 8h 12m). Consider updating every 5-10 s, or work it out from Date.now() at render time"
+  ],
+  "critical_code_review_comments": [
+    "moon.js: the first phase uses moonPhase() without __moonShift, so the shift only applies on the 60 s interval. This affects the test hook only.",
+    "sunSync.js: getCurrentPosition uses maximumAge 3600000, so picking 'my location' again within the hour reuses the cached position. Seen in testing: the Reykjavik position was reused after the browser's location was changed to Sydney in the same context. This is fine for real users.",
+    "sunSync.js: if zone is 'here' but eigengrau-sun-here is missing or corrupt, coordsFor quietly falls back to London.",
+    "sunSync.js: for 'here', the chip title and countdown use the browser's own timezone (HERE_TZ). This is right for real visitors, but headless/UTC browsers show UTC times."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A", "frontend": "95%"},
+  "seed_data_creation": "none (localStorage only)",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Wake the controls with a mouse move before each click. Use browser.new_context(permissions=['geolocation'], geolocation={...}) for location tests, because Chrome caches the position for maximumAge 1 h. In a new context without permission, geolocation is denied. To use MEASURE from /app/tests/sun_sync_layout.py: ns={}; exec(open(...).read(), ns). Still water brightness: draw the stage canvas into a 48x27 canvas on every rAF. Audio: add_init_script wake_r181_init.js, then window.__meas(ctx) for each ctx in __ctxs (birdsong uses the main context). Moon: set __moonShift = (29.53 - age + 0.1) days, then wait more than 60 s."
+}

@@ -7,11 +7,16 @@ import { ModeList, MorningList, NowSleepLink } from "@/ModeList";
 import { startWakeTune, stopWakeTune } from "@/wakeTune";
 import { enterFull, exitFull, fullElement, onFullChange } from "@/fullscreen";
 import { RotateControl, useRotate } from "@/Rotate";
-import { SunSyncControl, useSunSync } from "@/sunSync";
+import { DawnNote, SunSyncControl, useSunSync } from "@/sunSync";
+import { MoonSyncControl, MoonVeil, useMoonSync } from "@/moon";
+import { useBirdSounds } from "@/birdSounds";
 import { SleepFade, SleepPanel } from "@/SleepFade";
 import { DawnGlow } from "@/Dawn";
 import { DroneShade } from "@/DroneShade";
 import { VisitorCount } from "@/VisitorCount";
+import { LegalLink } from "@/Legal";
+import { GuideControl, useGuide } from "@/Guide";
+import { CharityFooter } from "@/CharityFooter";
 import { humFlags } from "@/humSurprise";
 import { useTinnitus } from "@/tinnitus";
 import { hypno, useExplodingHead, useHypnagogia } from "@/hypnoSounds";
@@ -133,7 +138,7 @@ export const Stage = () => {
   const nowSleep = effect.id === "milkyway";
   const never = effect.id === "parasomnia";
   useEffect(() => { if (never) setSleepOn(false); }, [never]);
-  const silent = effect.id === "morning" || effect.id === "paralysis" || effect.id === "hypnagogic" || effect.id === "exploding" || sleepMode.done;
+  const silent = MORNING_MODES.includes(effect.id) || effect.id === "paralysis" || effect.id === "hypnagogic" || effect.id === "exploding" || sleepMode.done;
   const secret = useSecret();
   const [wakeFade, setWakeFade] = useState(0);
   // Round 182: wake up / Esc stops this mode at once and fades gently into "good morning"
@@ -182,6 +187,8 @@ export const Stage = () => {
   useEffect(() => { setAmbientLevel(1 - 0.08 * nsClicks); }, [nsClicks]);
   const rotate = useRotate({ index, setIndex, acid: acidUnlocked, stopped: safety.stopped, sleep });
   const sync = useSunSync({ stopped: safety.stopped, morningSide, goSide });
+  const moon = useMoonSync();
+  const guide = useGuide({ goSide, effectId: effect.id, rotate });
   const [welcome, setWelcome] = useState(true);
   const stoppedRef = useRef(false);
   stoppedRef.current = safety.stopped;
@@ -197,6 +204,7 @@ export const Stage = () => {
   useExplodingHead(effect.id === "exploding" && !sleep);
   usePruritus(effect.id === "pruritus" && !sleep);
   useApnoea(effect.id === "apnoea" && !sleep);
+  useBirdSounds(effect.id === "stillwater" && !safety.stopped);
   useRbdThud(effect.id === "rbd" && !sleep);
   useEyelidChoir(effect.id === "eyelid" && !sleep);
   useEffect(() => {
@@ -292,7 +300,7 @@ export const Stage = () => {
     };
   }, []);
 
-  const cls = ["stage", "dark", effect.id === "dream" && "is-dream", effect.id === "hypnagogic" || effect.id === "exploding" ? "is-black" : null, (effect.id === "phosphenes" || effect.id === "morning") && "is-bright", idle && "is-idle", sleep && "is-sleeping", secret.raving && "is-raving", safety.stopped && "is-stopped", morningSide && "is-morning", isFull && "is-full"].filter(Boolean).join(" ");
+  const cls = ["stage", "dark", effect.id === "dream" && "is-dream", effect.id === "hypnagogic" || effect.id === "exploding" ? "is-black" : null, (effect.id === "phosphenes" || MORNING_MODES.includes(effect.id)) && "is-bright", idle && "is-idle", sleep && "is-sleeping", secret.raving && "is-raving", safety.stopped && "is-stopped", morningSide && "is-morning", isFull && "is-full"].filter(Boolean).join(" ");
 
   return (
     <main className={cls} data-testid="visualiser-stage">
@@ -312,6 +320,8 @@ export const Stage = () => {
       {sleep && <SleepFade mins={sleepMins} endsAt={nowSleep ? sleepMode.endsAt : undefined} onTick={setSleepLeft} onWake={() => setSleepOn(false)} />}
       {dawn > 0 && !sleep && <DawnGlow key={`dawn-${dawn}`} onDone={endDawn} />}
       {(sleep || effect.id === "milkyway") && <SleepPanel sleep={sleep} live={nowSleep} mins={sleepMins} setMins={setSleepMins} leftMs={nowSleep ? sleepMode.left : sleepLeft} onToggle={() => setSleepOn((s) => !s)} />}
+      <MoonVeil moon={moon} show={!morningSide} />
+      <DawnNote sync={sync} show={!morningSide && !safety.stopped} />
       {wakeFade > 0 && <div key={wakeFade} className="morning-fade" data-testid="morning-fade" aria-hidden="true" />}
 
       <AboutCorner />
@@ -322,6 +332,7 @@ export const Stage = () => {
       <ModeList activeId={effect.id} showAcid={acidUnlocked} onSelect={(i) => { setIndex(i); if (EFFECTS[i].id === "eigengrau" && safety.stopped) safety.toggle(); }} />
       {morningSide && <MorningList activeId={effect.id} onSelect={setIndex} onSleep={() => goSide("eigengrau")} />}
 
+      <CharityFooter />
       <footer className="hud hud-bottom" ref={footRef}>
         <div className="title-stack">
           <NowSleepLink activeId={effect.id} scale={1 + 0.08 * nsClicks} onSelect={(i) => {
@@ -329,7 +340,9 @@ export const Stage = () => {
             setNsClicks((c) => Math.min(NS_MAX, c + 1));
           }} />
           <RotateControl rotate={rotate} />
+          <GuideControl guide={guide} />
           <VisitorCount />
+          <LegalLink />
         </div>
         <div className="bottom-right">
           <div className="bottom-chips">
@@ -341,6 +354,7 @@ export const Stage = () => {
               icon={<BellOff size={14} />} label="mute" />
             <About />
             <SunSyncControl sync={sync} />
+            <MoonSyncControl moon={moon} />
             {acidUnlocked && (
               <AudioToggle on={acidOn} testId="acid-sounds-button" ariaLabel="Random acid sounds" icon={<Zap size={14} />} label="303"
                 onClick={() => setAcidOn(!acidOn)} />

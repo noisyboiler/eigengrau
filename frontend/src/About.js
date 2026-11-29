@@ -3,7 +3,6 @@ import { createPortal } from "react-dom";
 import { Info } from "lucide-react";
 import { AudioToggle } from "@/AudioToggle";
 
-const EMAIL = "noisyboiler@googlemail.com";
 const SHOW_MS = 2500 + 20000 + 2500;
 
 const show = () => window.dispatchEvent(new Event("about:show"));
@@ -36,8 +35,7 @@ export const AboutText = () => {
   return n > 0 && createPortal(
     <div key={n} className="about-copy" role="status" data-testid="about-copy">
       <p>
-        Eigengrau is a quiet, atmospheric experience for those who can't sleep. This is a dark, dreamlike interactive space that turns your strange experiences of sleeplessness into something to explore and not to be afraid of anymore. Email{" "}
-        <a href={`mailto:${EMAIL}`} data-testid="about-email-link">{EMAIL}</a> for more information.
+        Eigengrau is a quiet, atmospheric experience for those who can't sleep. This is a dark, dreamlike interactive space that turns your strange experiences of sleeplessness into something to explore and not to be afraid of anymore.
       </p>
     </div>,
     document.body,
