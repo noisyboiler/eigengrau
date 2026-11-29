@@ -1140,3 +1140,7 @@ Notes: birdsong should be site-made (generated) sound, like the rest of the site
 ## Round 193 (user request, verbatim)
 - "add all charitories to the guided night visual"
   Assumption: the panel shown before a guided night starts (which currently offers only "donate to The Sleep Society") should offer all four charities from the charity footer, same order: The Sleep Charity, Mind, Sleep Action, The Sleep Society. Each opens its own site in a new tab; donating stays optional and visitors can still start straight away.
+
+## Round 194 (user request, verbatim)
+- "Charity Spotlight: Show one charity at a time with a kind line about their work, changing each visit"
+  Assumption: this applies to the charity footer strip, which shows one of the four charities per visit (The Sleep Charity, Mind, Sleep Action, The Sleep Society) with one kind, accurate line about their work, still linking to their own site. The guided night panel keeps listing all four.

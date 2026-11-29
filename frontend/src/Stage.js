@@ -87,6 +87,8 @@ export const Stage = () => {
     const set = () => {
       const root = document.documentElement.style;
       root.setProperty("--foot-h", `${Math.ceil(window.innerHeight - (el.getBoundingClientRect().top - drift(el)[1]))}px`);
+      const cf = document.querySelector(".charity-footer");
+      if (cf) root.setProperty("--cf-h", `${Math.ceil(window.innerHeight - (cf.getBoundingClientRect().top - drift(cf)[1]))}px`);
       const nav = document.querySelector(".hud-modes");
       if (nav) {
         const nr = nav.getBoundingClientRect(), [, ny] = drift(nav);
@@ -109,6 +111,8 @@ export const Stage = () => {
     ro.observe(el);
     const navEl = document.querySelector(".hud-modes");
     if (navEl) ro.observe(navEl);
+    const cfEl = document.querySelector(".charity-footer");
+    if (cfEl) ro.observe(cfEl);
     const btnEl = document.querySelector(".safety-stop");
     if (btnEl) ro.observe(btnEl);
     window.addEventListener("resize", set);

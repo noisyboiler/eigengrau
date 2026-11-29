@@ -732,3 +732,9 @@ html:has(.stage.is-black), html:has(.stage.is-black) body, html:has(.stage.is-bl
 .drip-row input[type="range"] { width: 100%; accent-color: #fde68a; }
 .drip-saved { font-size: 0.72rem; opacity: 0.6; align-self: center; }
 .guide-charities { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.6rem; }
+.charity-footer { gap: 0.2rem 0.6rem; }
+.charity-footer .cf-line { color: rgba(229,231,235,0.5); font-style: italic; }
+/* the bottom row sits just above the charity spotlight, however many lines it wraps to */
+@media (max-width: 640px), (max-height: 460px) {
+  .hud.hud-bottom { bottom: calc(var(--cf-h, 24px) + 0.6rem); }
+}
