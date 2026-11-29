@@ -760,3 +760,6 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 
 ## Round 179 (Nov 2026) - DONE
 - About text replaced with exactly: "Eigengrau is a quiet, atmospheric experience for those who can't sleep. This is a dark, dreamlike interactive space that turns your strange experiences of sleeplessness into something to explore and not to be afraid of anymore." followed by "Email noisyboiler@googlemail.com for more information." with the email as a mailto link (about-email-link), per the user's follow-up. Timing, fade, placement, both buttons and the A key are unchanged.
+
+## Round 180 (Nov 2026) - DONE
+- Both about buttons now read "eigengrau" (top-left about-top-button, and the bottom-row about-link, which shows in capitals). Behaviour is unchanged.

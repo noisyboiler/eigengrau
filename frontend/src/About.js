@@ -46,7 +46,7 @@ export const AboutText = () => {
 
 export const About = () => {
   const on = useAboutOn();
-  return <AudioToggle on={on} onClick={show} testId="about-link" ariaLabel="About Eigengrau" icon={<Info size={14} />} label="about eigengrau" />;
+  return <AudioToggle on={on} onClick={show} testId="about-link" ariaLabel="About Eigengrau" icon={<Info size={14} />} label="eigengrau" />;
 };
 
 // top-left pill, same style as full screen / wake up
@@ -54,7 +54,7 @@ export const AboutCorner = () => {
   const on = useAboutOn();
   return (
     <button type="button" className="fs-link fs-corner about-corner" data-on={on} aria-pressed={on} onClick={show} data-testid="about-top-button">
-      <Info size={13} /> about eigengrau
+      <Info size={13} /> eigengrau
     </button>
   );
 };

@@ -1060,3 +1060,7 @@ User: "add "Sleep.    walknig" mode with visuals going from left to right very s
 User: "change "about" copy to "Eigengrau is a quiet, atmospheric experience for those who can't sleep. This is a dark, dreamlike interactive space that turns your strange experiences of sleeplessness into something to explore and not to be afraid of anymore.""
 (Replace the whole about text with exactly this wording. The new text has no email line, so the email link goes too. The 20-second timing, slow surfacing and fade, placement, both "about eigengrau" buttons and the A key stay the same.)
 User chose (Round 179): "Yes, add the email back at the end" (After the new text, add exactly "Email noisyboiler@googlemail.com for more information." as the last sentence, with the email as a link, as before.)
+
+## Round 180
+User: "replace "about eigengrau" button copy with simply "eigengrau""
+(Both about buttons, top left and bottom row, now read exactly "eigengrau". They work the same as now. The bottom-row one keeps the capitals style of that row. Everything still fits on desktop and phone.)
