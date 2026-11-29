@@ -1055,3 +1055,8 @@ User: "add "zone" after  "and a comfort""
 ## Round 178
 User: "add "Sleep.    walknig" mode with visuals going from left to right very slowly"
 (Read as a new "Sleepwalking" sleepless mode. It goes in the left list above Now Sleep and joins the cycle in list order. Its visuals drift very slowly from left to right across the screen. The ambient music plays as in other modes. It's a sleep condition, so it gets the real NHS sleepwalking page as its link. No flashing above 3 per second. Wake up, Esc, MUTE, M and SLEEP work as normal.)
+
+## Round 179
+User: "change "about" copy to "Eigengrau is a quiet, atmospheric experience for those who can't sleep. This is a dark, dreamlike interactive space that turns your strange experiences of sleeplessness into something to explore and not to be afraid of anymore.""
+(Replace the whole about text with exactly this wording. The new text has no email line, so the email link goes too. The 20-second timing, slow surfacing and fade, placement, both "about eigengrau" buttons and the A key stay the same.)
+User chose (Round 179): "Yes, add the email back at the end" (After the new text, add exactly "Email noisyboiler@googlemail.com for more information." as the last sentence, with the email as a link, as before.)

@@ -757,3 +757,6 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 ## Round 178 (Nov 2026) - DONE
 - New "Sleepwalking" mode (sleepwalking.js): pale night-mist wisps and soft dim motes, all creeping left to right very slowly (about 2-10 px/s, with a slow vertical sway and no flashing). It comes after RBD in EFFECTS (so in the list above Now Sleep and in the cycle) with NHS link https://www.nhs.uk/conditions/sleepwalking/. Ambient plays as in other modes.
 - iteration_166 follow-up: ModeList scrolls the active item into view (block nearest, again after 250 ms once the list height settles), so Sleepwalking/RBD stay visible on short screens where the list scrolls.
+
+## Round 179 (Nov 2026) - DONE
+- About text replaced with exactly: "Eigengrau is a quiet, atmospheric experience for those who can't sleep. This is a dark, dreamlike interactive space that turns your strange experiences of sleeplessness into something to explore and not to be afraid of anymore." followed by "Email noisyboiler@googlemail.com for more information." with the email as a mailto link (about-email-link), per the user's follow-up. Timing, fade, placement, both buttons and the A key are unchanged.
