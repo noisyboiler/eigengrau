@@ -1,0 +1,35 @@
+{
+  "summary": "Round 190 drift tested (frontend only) with Playwright at the public URL. What works: the DRIFT chip (OFF to ON), the 'stop drifting' button (fixed at top centre, always the top element at its centre point, clicking it stops the drift, styles clear and everything returns exactly to its pre-drift place within 2.2 s, the button goes away, the chip goes back to OFF), the chip turning drift off, idle hiding paused while drifting and working again after stop, buttons working while they drift (mode apnoea, wake up, morning list drifts, try and sleep again, about, full screen), SLEEP pausing and resuming the drift, and no console errors apart from the existing auth 401s. Two problems: (1) at real speed (scale 1) the drift is far too fast, not slow; (2) if the window is resized while drifting, wake up comes apart from the list and stays out of place after stopping.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "drift.js useDrift (speed)", "issue": "At __driftScale=1 (1920x1080), sampled every 500 ms: the mode list moved about 1600 px in 6 s (steps up to 196 px per 500 ms, about 390 px/s). Fullscreen-link moved up to 150 px per 500 ms, about-corner up to 110, charity footer up to 88. Only hud-bottom stays within a few tens of px/s. The requirement was a few px/s up to a few tens. RCA: the amplitude is half the free viewport range (about 830 px for the mode list) with periods of only 38-80 s, so the top speed is 2*pi*A/T, about 137 px/s. The 6 s ramp also multiplies (mid + amp*sin), and mid is about 800 px, so in the first 6 s the group sweeps from 0 to its full offset at about 300 px/s. Suggested fix: pick each period from its amplitude, e.g. T = 2*pi*amp / vmax with vmax about 15-20 px/s. Replace the multiplicative ramp with a phase that starts at offset 0 (ph = asin(-mid/amp)), or ease the velocity.", "selector": ".hud.hud-modes, .fs-link.about-corner, [data-testid=fullscreen-link], .charity-footer", "priority": "HIGH"},
+      {"component": "drift.js ramp end (smoothness)", "issue": "There is a sudden change in speed when the ramp ends at s=6. The mode list's step dropped from 159 px to 35 px per 500 ms between two samples, and the largest change between consecutive steps was 123 px. Movement visibly jerks rather than gliding.", "selector": ".hud.hud-modes", "priority": "MEDIUM"},
+      {"component": "Stage.js wake-slot measure (lines 94-101) + drift", "issue": "Resizing the window while drifting (1920x1080 to 1366x768) detaches wake up from the sleepless list: the offset from .wake-slot was (392, -14) px. After clicking 'stop drifting' it stays detached (312, -66) until the next resize. The mode list also showed only 4 items afterwards, so its height limits may have been measured mid-drift too. RCA: set() reads slot.getBoundingClientRect(), which already includes the drift translate, and writes it to --wake-top/--wake-left. The drift then applies the same translate to .safety-stop again, so the offset is counted twice. Fix: subtract the current drift offset (window.__drift[0], or parse style.translate) when measuring, or use offsetTop/offsetLeft-based layout positions, and run set() again when the drift stops.", "selector": "[data-testid=safety-stop-button], [data-testid=wake-slot]", "priority": "MEDIUM"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Mobile 390x844 / 360x740", "issues": ["Even before drift, some groups already break the 8 px margin, so drift leaves them fixed on that axis (hi<=lo gives offset 0). The charity footer bottom is at 838 of 844 at 390 wide and 737 of 740 at 360 wide. At 360 wide the mode list spans x 12 to 360, touching the right edge. The requirement 'every group fully inside with an 8 px margin' therefore fails at 360x740 (61 samples) and once at 390x844, though drift never pushes anything further out."]},
+      {"screen": "Small landscape 740x360 while drifting", "issues": ["Drifting groups overlap each other: the mode list sits over the bottom chips, which looks messy (expected to some degree with free drift)."]}
+    ]
+  },
+  "test_report_links": [],
+  "action_items": [
+    "Slow the drift down to a real top speed of about 10-25 px/s per group. Set each period from its amplitude, or cap the speed.",
+    "Remove the multiplicative ramp jump: start each group at offset 0 with a matching phase so speed is continuous and the first 6 s are not a fast sweep.",
+    "In Stage.js set(), measure .wake-slot without the drift translate, and run set() again when the drift stops, so wake up stays aligned after a resize mid-drift.",
+    "Optional: on mobile, the charity footer / mode list rest positions are within 8 px of the edge."
+  ],
+  "critical_code_review_comments": [
+    "drift.js line 39: (mid + amp*sin) * ramp scales the whole offset, so the speed is roughly mid/6 per second for the first 6 s, then jumps.",
+    "Stage.js layout measuring uses getBoundingClientRect, which includes the drift translate. Any ResizeObserver or resize callback during drift saves positions that include the drift.",
+    "drift-stop-button stays visible during SLEEP while drift is paused (chip still ON). Acceptable, but the label 'stop drifting' is shown while nothing moves.",
+    "Cleanup sets style.transition from getComputedStyle and clears it after 1.7 s. If drift is restarted within 1.7 s, the old timeout clears the transition mid-run. No visible issue was seen in testing (restart within the glide stayed in bounds)."
+  ],
+  "updated_files": ["/app/test_reports/iteration_175.json"],
+  "success_rate": {"backend": "N/A", "frontend": "75%"},
+  "seed_data_creation": "none",
+  "retest_needed": true,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Clear localStorage, reload, mouse.move, click safety-stop-button (START), then drift-button. To check speed, sample group union rects every 500 ms WITHOUT __driftScale. Earlier result: mode list about 390 px/s. To click drifting elements, compute the centre with evaluate and use page.mouse.click; Playwright's stability wait can hang. Mode test ids: mode-list-item-apnoea / -rbd (there is no 'insomnia' id). Morning ids: morning-list, morning-sleep-button. Resize bug: drift at scale 6, resize 1920 to 1366, then compare safety-stop rect with wake-slot rect."
+}

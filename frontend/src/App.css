@@ -713,3 +713,21 @@ html:has(.stage.is-black), html:has(.stage.is-black) body, html:has(.stage.is-bl
 @media (max-height: 460px) and (min-width: 600px) {
   .safety-stop[data-tip]::after { left: auto; right: 0; white-space: normal; width: max-content; max-width: 16rem; }
 }
+/* Round 190: drift; the stop button stays put, above everything that moves */
+.drift-stop { position: fixed; z-index: 10002; top: 64px; left: 50%; transform: translateX(-50%); padding: 0.45rem 1.1rem; border-radius: 999px; font: inherit; font-size: 0.78rem;
+  letter-spacing: 0.06em; color: #1a1430; background: #fde68a; border: 1px solid #fde68a; cursor: pointer; box-shadow: 0 6px 24px rgba(0,0,0,0.35); animation: soft-in 1s ease both; }
+.drift-stop:hover, .drift-stop:focus-visible { filter: brightness(1.08); }
+@media (max-width: 640px) { .drift-stop { top: 56px; } }
+/* only the charity links themselves take taps, so the strip never blocks a chip it drifts over */
+.charity-footer { pointer-events: none; }
+.charity-footer a { pointer-events: auto; }
+.stage.is-idle .charity-footer a, .stage.is-sleeping .charity-footer a { pointer-events: none; }
+/* Round 191: drip mode panel */
+.drip-sounds { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.8rem 0 1rem; }
+.drip-sounds button { font: inherit; font-size: 0.78rem; padding: 0.4rem 0.9rem; border-radius: 999px; cursor: pointer; color: rgba(229,231,235,0.8);
+  background: rgba(28,22,64,0.55); border: 1px solid rgba(201,184,255,0.25); }
+.drip-sounds button[data-active="true"] { background: #fde68a; color: #1a1430; border-color: #fde68a; }
+.drip-row { display: flex; flex-direction: column; gap: 0.3rem; margin-bottom: 0.9rem; font-size: 0.78rem; }
+.drip-row b { font-weight: 500; color: #fde68a; margin-left: 0.3rem; }
+.drip-row input[type="range"] { width: 100%; accent-color: #fde68a; }
+.drip-saved { font-size: 0.72rem; opacity: 0.6; align-self: center; }

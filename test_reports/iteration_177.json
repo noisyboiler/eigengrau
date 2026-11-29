@@ -1,0 +1,33 @@
+{
+  "summary": "Round 191 drip mode: tested backend and frontend. Backend: 15/15 pytest tests pass. GET/PUT /api/drip without a session returns 401, Bearer and cookie auth both work, values persist, invalid sound or out-of-range values return 422, and users are isolated (locked and unlocked users get the defaults tap/4/0.3/0.6). Frontend signed out: the DRIP chip shows OFF; the panel shows the sign-in text and button, and the button redirects to auth.emergentagent.com; there are no controls, __dripOn stays undefined and nothing plays; close button, backdrop click and Esc all close the panel, and Esc does not wake into morning (a second Esc with the panel closed does wake, as before). Frontend signed in: settings load from the API (cave/2.5s/gentle/80%); the 4 sound buttons and 3 sliders update their value labels; the saved state goes from 'saving…' to 'saved to your account' and one PUT is sent with the right body; a reload keeps the settings. Playback: __dripOn is true, the chip shows ON, interval 1s with variation 0 gives gaps of 1000-1009 ms, and output peaks stay under -3 dBFS (worst case gutter at volume 100% is -6.3 dBFS; volume 60% is about -9.6 dBFS). The cave envelope shows repeated peaks about every 0.3-0.4 s (the echo, delay 0.34 s) that tap does not have. The MUTE chip and the M key bring the output down to about -60 dBFS while the drip keeps going. Drip keeps playing across a mode change and on the morning side after waking. Stop sets __dripOn false, no more drops fall, and the chip shows OFF. Layout: at 1920x1080, 1366x768, 390x844, 360x740, 844x390 and 740x360 the chips do not overflow or overlap and the DRIP chip is in the viewport; the panel fits, and in landscape it scrolls (overflow-y auto) so the play button is reachable. Console errors when signed out: only 401 /api/auth/me; none when signed in.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "PUT /api/drip", "issue": "Missing fields are filled with model defaults, so PUT {} silently resets everything to tap/4/0.3/0.6. This replaces the whole record rather than patching it. Fine for the current frontend, which always sends all 4 fields."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [
+      {"flow": "Drip settings load", "issue": "useDripSettings sends one extra PUT right after the GET, with the same data, every time the page loads for a signed-in user (setS(d) triggers the save effect because loaded.current is already true when it runs). Harmless but wasteful, and it briefly shows 'saving…'.", "affected_selectors": ["[data-testid='drip-saved-state']"]}
+    ],
+    "design_issues": []
+  },
+  "test_report_links": ["/app/backend/tests/test_drip_mode.py", "/app/test_reports/pytest/drip_results.xml"],
+  "action_items": [
+    "Optional: skip the first save after load in useDripSettings (e.g. set a 'skipNext' ref when applying server data) to avoid the redundant PUT on every load",
+    "Optional: add test_drip_session_token (user_id test-drip-user) to /app/memory/test_credentials.md; it is seeded in user_sessions but not documented there"
+  ],
+  "critical_code_review_comments": [
+    "drip.js: the useDrip effect depends only on [on]; live settings are read through a ref on each tick, which is correct. Volume and wet changes only apply from the next drop, which is fine.",
+    "drip.js: every drop creates fresh oscillator, buffer and filter nodes, and the noise buffer is rebuilt per drop. A shared noise buffer would be slightly cheaper, but this is fine at these rates (minimum interval 0.25 s).",
+    "useDrip is gated by !safety.stopped, so drip stops while the safety stop is on. Waking does not set stopped, so drip keeps playing on the morning side, as specified."
+  ],
+  "updated_files": ["/app/backend/tests/test_drip_mode.py"],
+  "success_rate": {"backend": "100%", "frontend": "100%"},
+  "test_credentials": "Cookie session_token or Bearer: test_drip_session_token (user test-drip-user, seeded in DB but missing from test_credentials.md), test_session_locked, test_session_unlocked",
+  "seed_data_creation": "None. The drip user's settings were changed during tests and restored to the original cave/2.5/0.5/0.8. No PUTs were made for the locked or unlocked users (GET only).",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "START = mouse.move then click safety-stop-button. The HUD goes idle after 3 s and the canvas then intercepts clicks, so move the mouse before every chip click. Hum is ON by default after START; turn it off for audio measurements. To measure audio, patch AudioNode.prototype.connect in an init script so an AnalyserNode is attached wherever a node connects to AudioDestinationNode. Ambient mode sound gives a noise floor around -20 to -28 dBFS. The M key toggles mute after a 600 ms debounce. Esc with the panel open only closes the panel; Esc with it closed wakes into morning."
+}

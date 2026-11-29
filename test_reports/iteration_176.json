@@ -1,0 +1,26 @@
+{
+  "summary": "Retested the Round 190 drift (frontend only, public URL, real speed with no __driftScale). FIXED: (1) Speed. Every group's union rect was sampled every 500 ms for 30 s. At 1920x1080 the largest step was 8.4 px per 500 ms (about 14-17 px/s) and each group covered about 380 px in 30 s. At 390x844 the largest step was 7.5 px (mode list 4.9 px). The first 5 s ease up smoothly: steps went 0.3, 1.0, 1.7, 2.4, 3.1, 4.5 px and so on. The biggest change between consecutive steps was 1.7-5.3 px, which is consistent with sampling jitter, and there were no jumps. (2) Resize mid-drift. Going from 1920x1080 to 1366x768 to 390x844 while drifting, the safety-stop offset from wake-slot was (0,0) at every 1 s sample. It was still (0,0) after stopping, and again after resizing back to 1920. REGRESSION, all passed: the 'stop drifting' button is position:fixed and is the top element at its centre. Clicking it brings everything home exactly (rect difference 0 at both viewports) within 2.3 s, clears all inline translates, hides the button and sets the chip to OFF. Clicking the chip a second time also turns drift off. Idle hiding is paused while drifting (HUD opacity 1 after 12 s idle). Buttons work while drifting: picking a mode (apnoea became active), wake up (the morning list appears and drifts), and try and sleep again (the list closes). SLEEP pauses the drift (window.__drift is null and the offsets stop changing), and turning SLEEP off resumes it. Groups never move outside the 8 px margin beyond where they rest (0 violations at both viewports). The only console errors are the existing auth 401s.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "1920x1080 while drifting", "issues": ["Drifting groups can overlap each other. The charity footer drifts over the 'sleepless souls / legal & privacy' text and the bottom chips. In one sample, elementFromPoint at the DRIFT chip centre returned the charity-footer, so a footer link could catch a tap meant for a chip. Low impact, because the stop button is always reachable."]}
+    ]
+  },
+  "test_report_links": [],
+  "action_items": [
+    "Optional: keep the charity footer from drifting over the hud-bottom chips (shared limits, or pointer-events:none on the footer container), so taps on chips always land."
+  ],
+  "critical_code_review_comments": [
+    "drift.js: when SLEEP pauses the drift, the effect cleanup glides everything home, and when SLEEP is turned off the drift restarts from offset 0. This is acceptable, but it is a reset, not a true pause.",
+    "drift.js: a group that appears mid-drift (the morning list) starts at full speed straight away rather than easing up. That is only 14 px/s, so it is not noticeable.",
+    "drift.js: if the viewport shrinks and the current offset falls outside the new limits, the clamp moves the group back in a single frame. This was not seen as a visible jump in testing."
+  ],
+  "updated_files": ["/app/test_reports/iteration_176.json"],
+  "success_rate": {"backend": "N/A", "frontend": "100%"},
+  "seed_data_creation": "none",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Same approach as iteration_175: clear localStorage, reload, mouse.move, click safety-stop-button, then drift-button. Real speed is now about 14 px/s (SPEED=14) with a linear 5 s ease-up. Sample union rects with evaluate. To click drifting elements, use their centres with page.mouse.click. State test ids: sleep-button-state, drift-button-state."
+}

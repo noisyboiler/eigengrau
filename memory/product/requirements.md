@@ -1124,3 +1124,11 @@ Notes: birdsong should be site-made (generated) sound, like the rest of the site
   Assumption: this is the "sleep" button under the morning modes list (the one that returns to the sleepless side), not the SLEEP timer button.
 - "add https://www.mind.org.uk/ https://sleepaction.org/ https://thesleepcharity.org.uk/ https://www.sleepsociety.org.uk/ all to charity footer"
   Charity footer list, in this order: The Sleep Charity (https://thesleepcharity.org.uk/) first as already requested, then Mind (https://www.mind.org.uk/), Sleep Action (https://sleepaction.org/), The Sleep Society (https://www.sleepsociety.org.uk/). Each opens the charity's own site.
+
+## Round 190 (user request, verbatim)
+- "can you slowly move all the navigation buttons around the screen? with a stop button. some people just need a distraction to let their brains flip mode into sleep."
+
+## Round 191 (user request, verbatim)
+- "create a global "drip mode" that allows signed in users to control what sound and caedance they need to fall asleep"
+  Notes: uses the existing Google sign-in. "caedance" = cadence (how often / how fast the sound repeats). Settings saved to the signed-in user's account.
+  Decision (default, user has not specified yet): drip mode is built around site-made water drip sounds (single drops, like a tap or rain off a gutter); signed-in visitors set the sound and the cadence (time between drops). Keep flashes at or below 3 per second.

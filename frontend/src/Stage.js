@@ -17,6 +17,9 @@ import { VisitorCount } from "@/VisitorCount";
 import { LegalLink } from "@/Legal";
 import { GuideControl, useGuide } from "@/Guide";
 import { CharityFooter } from "@/CharityFooter";
+import { DriftControl, DriftStop, useDrift } from "@/drift";
+import { useDrip, useDripSettings } from "@/drip";
+import { DripChip, DripPanel } from "@/DripPanel";
 import { humFlags } from "@/humSurprise";
 import { useTinnitus } from "@/tinnitus";
 import { hypno, useExplodingHead, useHypnagogia } from "@/hypnoSounds";
@@ -79,22 +82,25 @@ export const Stage = () => {
   useEffect(() => {
     const el = footRef.current;
     if (!el) return;
+    // measure resting positions, leaving out any drift offset (Round 190)
+    const drift = (e) => { const [x, y = 0] = (e?.style.translate || "0px 0px").split(" ").map(parseFloat); return [x || 0, y || 0]; };
     const set = () => {
       const root = document.documentElement.style;
-      root.setProperty("--foot-h", `${Math.ceil(window.innerHeight - el.getBoundingClientRect().top)}px`);
+      root.setProperty("--foot-h", `${Math.ceil(window.innerHeight - (el.getBoundingClientRect().top - drift(el)[1]))}px`);
       const nav = document.querySelector(".hud-modes");
       if (nav) {
-        root.setProperty("--nav-top", `${Math.ceil(nav.getBoundingClientRect().top)}px`);
-        root.setProperty("--nav-bottom", `${Math.ceil(nav.getBoundingClientRect().bottom)}px`);
+        const nr = nav.getBoundingClientRect(), [, ny] = drift(nav);
+        root.setProperty("--nav-top", `${Math.ceil(nr.top - ny)}px`);
+        root.setProperty("--nav-bottom", `${Math.ceil(nr.bottom - ny)}px`);
         // everything in the nav except the scrolling list (label, wake + full screen slot, NHS link, padding)
         const ul = nav.querySelector("ul");
         if (ul) root.setProperty("--modes-rest", `${Math.ceil(nav.offsetHeight - ul.offsetHeight)}px`);
       }
       const slot = document.querySelector(".wake-slot");
       if (slot) {
-        const r = slot.getBoundingClientRect();
-        root.setProperty("--wake-top", `${Math.round(r.top)}px`);
-        root.setProperty("--wake-left", `${Math.round(r.left)}px`);
+        const r = slot.getBoundingClientRect(), [sx, sy] = drift(nav);
+        root.setProperty("--wake-top", `${Math.round(r.top - sy)}px`);
+        root.setProperty("--wake-left", `${Math.round(r.left - sx)}px`);
         const btn = document.querySelector(".safety-stop");
         if (btn) root.setProperty("--wake-w", `${Math.ceil(btn.offsetWidth)}px`);
       }
@@ -188,6 +194,8 @@ export const Stage = () => {
   const rotate = useRotate({ index, setIndex, acid: acidUnlocked, stopped: safety.stopped, sleep });
   const sync = useSunSync({ stopped: safety.stopped, morningSide, goSide });
   const moon = useMoonSync();
+  const [drift, setDrift] = useState(false);
+  useDrift(drift && !safety.stopped && !sleep);
   const guide = useGuide({ goSide, effectId: effect.id, rotate });
   const [welcome, setWelcome] = useState(true);
   const stoppedRef = useRef(false);
@@ -218,6 +226,11 @@ export const Stage = () => {
   const auth = useAuth();
   const [gate, setGate] = useState(null);
   const unlocked = !!auth.user?.unlocked;
+  // Round 191: global drip mode for signed-in visitors
+  const drip = useDripSettings(auth.user);
+  const [dripOn, setDripOn] = useState(false);
+  const [dripOpen, setDripOpen] = useState(false);
+  useDrip(dripOn && !!auth.user && !safety.stopped, drip.s);
   useHiddenTriggers({
     onAcid: () => {
       if (sleep) return;
@@ -300,7 +313,7 @@ export const Stage = () => {
     };
   }, []);
 
-  const cls = ["stage", "dark", effect.id === "dream" && "is-dream", effect.id === "hypnagogic" || effect.id === "exploding" ? "is-black" : null, (effect.id === "phosphenes" || MORNING_MODES.includes(effect.id)) && "is-bright", idle && "is-idle", sleep && "is-sleeping", secret.raving && "is-raving", safety.stopped && "is-stopped", morningSide && "is-morning", isFull && "is-full"].filter(Boolean).join(" ");
+  const cls = ["stage", "dark", effect.id === "dream" && "is-dream", effect.id === "hypnagogic" || effect.id === "exploding" ? "is-black" : null, (effect.id === "phosphenes" || MORNING_MODES.includes(effect.id)) && "is-bright", idle && !drift && "is-idle", drift && "is-drifting", sleep && "is-sleeping", secret.raving && "is-raving", safety.stopped && "is-stopped", morningSide && "is-morning", isFull && "is-full"].filter(Boolean).join(" ");
 
   return (
     <main className={cls} data-testid="visualiser-stage">
@@ -333,6 +346,8 @@ export const Stage = () => {
       {morningSide && <MorningList activeId={effect.id} onSelect={setIndex} onSleep={() => goSide("eigengrau")} />}
 
       <CharityFooter />
+      <DripPanel open={dripOpen} onClose={() => setDripOpen(false)} user={auth.user} drip={drip} on={dripOn} setOn={setDripOn} />
+      <DriftStop on={drift && !safety.stopped} onStop={() => setDrift(false)} />
       <footer className="hud hud-bottom" ref={footRef}>
         <div className="title-stack">
           <NowSleepLink activeId={effect.id} scale={1 + 0.08 * nsClicks} onSelect={(i) => {
@@ -355,6 +370,8 @@ export const Stage = () => {
             <About />
             <SunSyncControl sync={sync} />
             <MoonSyncControl moon={moon} />
+            <DriftControl on={drift} toggle={() => setDrift((d) => !d)} />
+            <DripChip on={dripOn && !!auth.user} onOpen={() => setDripOpen(true)} />
             {acidUnlocked && (
               <AudioToggle on={acidOn} testId="acid-sounds-button" ariaLabel="Random acid sounds" icon={<Zap size={14} />} label="303"
                 onClick={() => setAcidOn(!acidOn)} />

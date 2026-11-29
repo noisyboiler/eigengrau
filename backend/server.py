@@ -13,6 +13,7 @@ import boto3
 from auth import auth_router
 from payments import payments_router
 from presence import presence_router
+from drip import drip_router
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
@@ -85,6 +86,7 @@ app.include_router(api_router)
 app.include_router(auth_router)
 app.include_router(payments_router)
 app.include_router(presence_router)
+app.include_router(drip_router)
 
 
 @app.on_event("startup")
