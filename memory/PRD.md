@@ -820,3 +820,6 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 - Frontend: a "drip" chip (drip-button) in the bottom row opens a drip panel (drip-panel). Signed out, it shows a sign-in prompt and a "sign in with Google" button (drip-login-button). Signed in, it offers 4 site-made drop sounds (drip-sound-*), sliders for time between drops (drip-interval), rhythm steady/gentle/loose (drip-variation) and volume (drip-volume), and start/stop (drip-play-button). Changes autosave (600 ms debounce, drip-saved-state).
 - drip.js useDrip plays resonant sine "plinks" (a rising pitch and a tiny click) on the main chain over any mode and both sides, so MUTE/M apply; it pauses while stopped. The cave sound gets a long dark echo; rain plays 1-3 drops. Hooks: window.__drips, __dripOn, __dripScale. Test user: test_drip_session_token.
 - iteration_177: all backend/frontend tests passed; the redundant PUT right after loading is skipped (fromServer ref). Test session test_drip_session_token is in test_credentials.md.
+
+## Round 192 (Nov 2026) - DONE
+- The morning-list button reads "sleep" again (it was "try and sleep again"); it still fades back to Eigengrau.
