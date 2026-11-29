@@ -1,0 +1,32 @@
+{
+  "summary": "Round 181 'wake up' + site-made wake tune + Lemon Jelly link tested at the preview URL with Playwright and an AudioContext tap init script (/app/tests/wake_r181_init.js). Working: on a fresh visit the button reads START with no link and no tune. While running, the button text is exactly 'wake up'. Clicking it or pressing Esc suspends the main context (__safetyStopped true, safety screen shown) and starts a second running context (__wakeTune true). The link has the right text, href, target=_blank and rel=noopener, and opens YouTube in a new tab. M mutes and unmutes the tune, and a tune started while muted stays silent. START closes the tune context, hides the link and restarts in Eigengrau with the main audio running. 4 wake/start cycles (click and Esc) left all old tune contexts closed. No console errors (only the existing 401 resource loads). Two problems found: (1) CRITICAL, fixed by me: the link stayed invisible, stuck at opacity 0. (2) Open: the tune is quieter than the target range.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "soft-youtube-link (App.css)", "issue": "The link never appeared. It stayed at opacity 0 because the existing rule '.is-stopped * { animation-play-state: paused !important }' also paused its 2.5 s soft-in animation (seen as 'paused', opacity 0 the whole time). FIXED by me: added '.is-stopped .soft-link { animation-play-state: running !important; }'. It now fades in: 0.1 at 0 s, 0.8 at 1 s, 1.0 by 3 s.", "selector": "[data-testid=soft-youtube-link]", "priority": "CRITICAL (fixed)"}
+    ],
+    "integration_issues": [
+      {"flow": "Wake tune loudness", "issue": "The tune is too quiet against the target of RMS -30 to -18 dBFS. Measured at the output after the mute node, energy-averaged per window: 0-6 s about -54 dBFS, 6-8 s about -37, 8-26 s about -40 to -44, peaks -24 to -30 dBFS. Steady RMS is about 10-15 dB below target and about 15 dB quieter than the main Eigengrau audio (about -26 RMS). The fade-in is gentle with no sudden start, and peaks stay well under -3 dBFS. Likely causes: LEVEL=0.22 times small note peaks (0.025-0.16) times the lowpass, so the limiter never engages.", "affected_selectors": ["window.__wakeTune"]}
+    ],
+    "design_issues": [
+      {"screen": "Woken/frozen screen", "issues": ["The mute-button cannot be clicked while woken: elementFromPoint at its centre returns safety-stop-screen (z 9998). Only the M key mutes the tune. Consider a visible mute control, or a 'press M to mute' hint next to the link."]}
+    ]
+  },
+  "test_report_links": ["/app/tests/wake_r181_init.js"],
+  "action_items": [
+    "Raise the wake tune level by about 12 dB (e.g. raise LEVEL from 0.22 to about 0.8-0.9, or raise the note peaks) so the steady RMS lands in -30 to -18 dBFS. Keep the 8 s fade and the -3 dBFS limiter.",
+    "Keep my CSS fix '.is-stopped .soft-link { animation-play-state: running !important; }' in App.css; without it the link is invisible.",
+    "Optional: give users a way to mute by pointer while woken, since the mute chip is covered by the safety screen."
+  ],
+  "critical_code_review_comments": [
+    "SafetyStop.js: the link only renders when stopped && woke, so it is correctly hidden on a fresh visit (woke is false).",
+    "wakeTune.js: Math.random melody plus a 300 ms setInterval scheduler is fine. stopWakeTune clears the interval, removes the mute hook and closes the context, with no leaks across cycles.",
+    "The UI goes idle after about 3 s without pointer movement and stops taking pointer events (existing behaviour). Tests must move the mouse before clicking 'wake up'."
+  ],
+  "updated_files": ["/app/frontend/src/App.css", "/app/tests/wake_r181_init.js"],
+  "success_rate": {"backend": "N/A", "frontend": "85% (all functional checks pass after the CSS fix; loudness is below spec)"},
+  "seed_data_creation": "none",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Use /app/tests/wake_r181_init.js as an add_init_script. It records window.__ctxs (all AudioContexts), adds a __taps analyser on whatever connects to ctx.destination, window.__meas(ctx) returns [rmsDb, peakDb], and window.__wl logs the newest context every 250 ms, keyed on that context's currentTime. Move the mouse before clicking safety-stop-button, because the idle hide removes pointer events. Wait more than 600 ms between M presses."
+}

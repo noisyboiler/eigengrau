@@ -1,0 +1,37 @@
+{
+  "summary": "Retest of iteration_169 (Round 182/183 good morning side), frontend only, Playwright on the preview URL with /app/tests/wake_r181_init.js. (1) Rotation on the morning side: PASS. (3) Softer end and smooth brightening: PASS (ends at 216.5). (2) SLEEP panel on the morning side: PASS at 1920x1080, 1366x768 and 1280x720. FAIL on phone portrait (390x844, 360x740) and short landscape (844x390, 740x360). The quick regression passed.",
+  "passed": [
+    "Rotation with __rotateScale=1200: cycling ran eigengrau, dream, paralysis, eyelid. After wake up, the mode stayed 'morning' for 8 s and __rotations stayed at 4. rotate-control was not shown (display none). After 'sleep' the mode became eigengrau, cycling carried on (dream, paralysis, hypnagogic, eyelid, exploding; rotations went to 9), and rotate-control was visible again with data-on=true.",
+    "Brightness: 627 canvas frames over about 31 s. Luminance rose steadily from 10 to 216.5 (maximum 216.6, below 220) and leveled off at about 28 s. With the morning-fade overlay taken into account, the largest step between frames was 1.5 and there were no drops, so no flashes. The one raw canvas jump of 51 happens under the opaque fade.",
+    "Sleep panel at 1920x1080, 1366x768 and 1280x720: the panel sits on the left (x 40-250). It does not overlap the morning list, about, full screen, the chips or title-stack, with the controls open or closed. On 1366 and 1280 the controls open to the right (260-490) and stay on screen.",
+    "Esc from RBD: data-effect becomes 'morning'. The main context ramps from -28 to silence in about 1.35 s (150 ms samples: -32, -37, -42 ... -71, then -200). __wakeTune is true and the tune plays at about -33 dBFS. mode-list and safety-stop-button are hidden (visibility hidden, opacity 0). morning-list shows 'MORNING MODES / good morning / sleep'.",
+    "MUTE click mutes the tune (-103 dBFS) and unmutes it (-23). The M key (600 ms debounce) mutes to -200 and unmutes again.",
+    "Idle: morning-list opacity goes to 0.006 after 3.8 s and back to 0.89 on mouse move.",
+    "'sleep' button: data-effect becomes eigengrau, __wakeTune is false and the tune context closes. Eigengrau ambient ramps back to about -26 dBFS within 4 s. mode-list and wake up come back, and elementFromPoint finds safety-stop-button with the text 'wake up'.",
+    "No cookie note. dataLayer has js and config G-WBPD43XXSK, with no 'consent'. The only console errors are the existing 401 resource loads; there were no page errors."
+  ],
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "SleepPanel on the morning side, phone portrait", "issue": "At 360x740 and 390x844 (max-width 640) the panel is at left 12px, top 112px and 230px wide, so it spans x 12-242. The morning list is at top 92, right 12, so it spans x 200-348 at 360 wide and x 230-378 at 390 wide. Both sit at the same height. With the controls closed, the 'ASLEEP IN 59:52' countdown runs into the list. With the controls open (after tapping the countdown), the dark panel covers 'good morning' and most of the 'sleep' button at 360x740 (see screenshot). There is about 12px of overlap at 390x844. The panel no longer covers about or full screen (they end at y 84).", "selector": ".stage.is-morning .sleep-panel / [data-testid=morning-list]", "priority": "MEDIUM"},
+      {"component": "SleepPanel on the morning side, short landscape", "issue": "At 844x390 the panel is at y 339-390. That covers the bottom chips (y 316-350) and touches the bottom edge, so the countdown is half hidden behind the chips. The opened controls (y 339-441) and the WAKE UP / start sleep toggle (y 404-431) go off screen. At 740x360 the panel itself is off screen even when closed (y 330-381, viewport 360). When opened, the controls reach y 411 and the toggle reaches y 401, both off screen. The cause is that the (min-width 641px) and (max-height 920px) rule sets the panel top to about 1.5rem + corner*1.08 + 1.9rem + 12rem + 1.25rem (about 310-340px), and the morning side only changes left and right.", "selector": ".sleep-panel, [data-testid=sleep-panel-toggle], [data-testid=sleep-length-slider]", "priority": "MEDIUM"}
+    ],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": ["/app/tests/wake_r181_init.js", "/app/tests/r184_sleep_panel_layout.py"],
+  "action_items": [
+    "Phone portrait (max-width 640) on the morning side: move the sleep panel below the morning list (for example top about 220px, below the list's bottom at 205) or narrow it so it ends before the list's left edge. The open controls also need to clear the list at 360 wide.",
+    "Short landscape (max-height 460, min-width 600) on the morning side: put the sleep panel in the free middle-left area (for example top about 4.6rem, under full screen, which ends at y 106), above title-stack and the chips. Open the controls to the right and keep them inside the viewport. Check 844x390 and 740x360."
+  ],
+  "critical_code_review_comments": [
+    "App.css lines 644-646 only flip the panel's left and right for .is-morning. The inherited top values (phone 112px; >640 wide and ≤920 high about 310-340px) were never checked against the morning list or the short-landscape height.",
+    "Observation: on wake up the main sound fades out over about 1.35 s rather than cutting off at once. This seems intended ('fades'), but it is noted here because iteration_169 reported it within 500 ms."
+  ],
+  "updated_files": ["/app/tests/r184_sleep_panel_layout.py (placeholder note only)"],
+  "success_rate": {"backend": "N/A", "frontend": "about 85% (3 retest items: 1 and 3 pass, 2 passes on desktop and fails on 4 of 7 viewports; regression 100%)"},
+  "seed_data_creation": "none",
+  "retest_needed": true,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Use the init script /app/tests/wake_r181_init.js. Steps: START (safety-stop-button), click it again or press Esc to wake into morning, then sleep-button to turn SLEEP on. Measure .sleep-panel, .spn-controls, [data-testid=sleep-panel-toggle], [data-testid=morning-list] and .bottom-chips. The M key has a 600 ms debounce, so wait at least 1.2 s between presses. Luminance: sample canvas-experience at 48x27 for about 31 s after waking. It ended at 216.5 this run."
+}

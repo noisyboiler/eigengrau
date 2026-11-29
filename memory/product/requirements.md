@@ -1064,3 +1064,37 @@ User chose (Round 179): "Yes, add the email back at the end" (After the new text
 ## Round 180
 User: "replace "about eigengrau" button copy with simply "eigengrau""
 (Both about buttons, top left and bottom row, now read exactly "eigengrau". They work the same as now. The bottom-row one keeps the capitals style of that row. Everything still fits on desktop and phone.)
+
+## Round 181
+User: "replace "if you want to..." with "wake up", and once clicked, play lemon jelly's soft"
+(The button now reads exactly "wake up". Lemon Jelly's "Soft" is a copyrighted recording, so the site can't host or play it.)
+User chose both: "Stop everything as now, then show a small link to "Soft" on YouTube to play it there" and "Play a gentle, site-made wake-up tune in a similar soft mood". User chose: "Yes, freeze the screen, play only the wake-up music".
+(When "wake up" is clicked or Esc pressed: all current music, sounds and effects stop instantly and the screen freezes, as now. Then a gentle, site-made wake-up tune in a soft, warm mood, inspired by but not copying "Soft", fades in quietly. A small link reading "listen to Lemon Jelly - Soft" appears near the button and opens https://www.youtube.com/results?search_query=lemon+jelly+soft in a new tab. MUTE and M still silence the wake-up tune. Pressing START stops the tune, hides the link and starts again in Eigengrau. Inside the volume limit.)
+
+## Round 182
+User: "create a "morning" mode that has optimism and brightness. create a "morning" navigation on the right hand side."
+(A new "Morning" mode with a feeling of optimism and brightness, the opposite of the sleepless modes. It sits in a new navigation list headed "morning" on the right-hand side of the screen, styled like the "sleepless modes" list on the left. It is not part of the sleepless modes list. Brightness changes smoothly, with no more than 3 flashes per second. It hides with the other controls after 3 seconds of no input, and must not overlap the bottom-right buttons or the cookie note on desktop or phone. Wake up, Esc, MUTE, M and SLEEP work as normal.)
+User (also Round 182): "call it "morning modes"" (The right-hand list heading reads exactly "morning modes", matching "sleepless modes" on the left. The mode itself is still called "Morning".)
+User (also Round 182): "change first mode name to  "good morning"" (The first mode in the "morning modes" list is called exactly "good morning", in place of "Morning".)
+User (change to Round 181): "remove link to "lemon jelly"" (Don't add the "listen to Lemon Jelly - Soft" YouTube link; remove it if already built.)
+User (also Round 182): "when click "wake up" move to the first "morning mode" and fade it in slowly and gently"
+(This replaces the frozen screen from Round 181. Clicking "wake up" or pressing Esc instantly stops the current mode's sounds and effects, then slowly and gently fades into "good morning". Assumed: the soft site-made wake-up tune from Round 181 becomes the sound of "good morning", unless the user says otherwise. MUTE and M still silence everything instantly.)
+
+## Round 183
+User reported: "check google analytics because it is not receiving data G-WBPD43XXSK"
+(Checked on the live site: the tag loads gtag/js?id=G-WBPD43XXSK and sends /g/collect hits to that ID, so the site side works. With cookies accepted the user still sees nothing in Realtime, so the Google Analytics property setup is being checked with the user.)
+User chose: "Yes, count everyone in full"
+(Remove the cookie note and send full Google Analytics page views and events for every visitor from the start, with no consent step. The user was told the cookie choice is the UK privacy-law approach and chose to count everyone anyway.)
+User (also Round 182): "when user selects "wake up", show right hand navigation "morning modes" and remove the wake up button. underneath the list of "morning modes" create a "sleep" button, that put the user back onto the sleepless options. do not show both lists at the same time."
+(Only one list shows at a time. At night: the "sleepless modes" list on the left with the "wake up" button. Clicking "wake up" or pressing Esc fades into "good morning": the "sleepless modes" list and the "wake up" button disappear, and the "morning modes" list appears on the right. Under the morning modes list there is a "sleep" button. Clicking it fades back to the sleepless side, starting in Eigengrau: the morning list and "sleep" button disappear, and the "sleepless modes" list and "wake up" button come back. Now Sleep, cycle modes and the NHS links belong to the sleepless side. MUTE and M still silence everything instantly on both sides.)
+
+## Round 184
+User: "create a footer that only has an option to sync the sleepless and morning modes to the lunar cycle from the united kingdom. or allow them to select their timezone."
+(A footer with one option: sync the sleepless and morning sides to real time, using the United Kingdom by default, or a timezone the visitor picks. User chose: "Night and day: the sleepless side after sunset, morning modes after sunrise", "Keep them, and add the sync option to the footer", and "Yes, fade over on its own at sunrise or sunset".)
+(Add one sync option to the footer next to the existing bottom-row buttons, which all stay. When sync is on, the site works out today's sunrise and sunset, for the United Kingdom by default or for a timezone the visitor picks, and shows the matching side: sleepless modes between sunset and sunrise, morning modes between sunrise and sunset. At sunrise and sunset it fades over to the other side on its own, the same gentle fade as wake up and sleep. The visitor can still use wake up and sleep by hand. Sync starts off, and the visitor's choice and timezone are remembered. It must fit on desktop and phone and hide with the other controls after 3 seconds.)
+User chose (Round 184): "Night and day: the sleepless side after sunset, morning modes after sunrise", "Keep them, and add the sync option to the footer", and "Yes, fade over on its own at sunrise or sunset".
+(Add one sync option to the footer next to the existing bottom-row buttons, which all stay. When sync is on, the site works out today's sunrise and sunset, for the United Kingdom by default or for a timezone the visitor picks, and shows the matching side: sleepless modes between sunset and sunrise, morning modes between sunrise and sunset. At sunrise and sunset it fades over on its own, with the same gentle fade as wake up and sleep. Visitors can still use wake up and sleep by hand. Sync starts off, and the visitor's choice and timezone are remembered. It must fit on desktop and phone and hide with the other controls after 3 seconds.)
+
+## Round 185
+User: "move "full screen" option to the top right"
+(Move the "full screen" button from under the wake up button to the top-right corner, in the same style. It shows on both the sleepless and morning sides, must not overlap the "morning modes" list on the right on desktop or phone, and hides with the other controls after 3 seconds.)

@@ -2,12 +2,14 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Play } from "lucide-react";
 import { audioStop, getAudio } from "@/audio";
 
-export const useSafetyStop = (onFirstStart) => {
+export const useSafetyStop = (onFirstStart, onWake) => {
   const [stopped, setStopped] = useState(true);
   const [checked, setChecked] = useState(false);
   const started = useRef(false);
   const first = useRef(onFirstStart);
   first.current = onFirstStart;
+  const wake = useRef(onWake);
+  wake.current = onWake;
   const begin = () => {
     audioStop.on = false;
     const { ctx } = getAudio();
@@ -26,8 +28,10 @@ export const useSafetyStop = (onFirstStart) => {
   const stoppedRef = useRef(true);
   stoppedRef.current = stopped;
   const toggle = useCallback(() => {
-    if (stoppedRef.current) begin();
-    setStopped(!stoppedRef.current);
+    // Round 182: waking no longer freezes; it fades gently into "good morning"
+    if (!stoppedRef.current) { wake.current?.(); return; }
+    begin();
+    setStopped(false);
     setChecked(true);
   }, []);
   useEffect(() => {
@@ -64,10 +68,10 @@ export const SafetyStop = ({ stopped, onToggle }) => (
   <>
     {stopped && <div className="safety-screen" data-testid="safety-stop-screen" aria-hidden="true" />}
     <button className="safety-stop" data-stopped={stopped} onClick={onToggle} data-testid="safety-stop-button"
-        aria-label={stopped ? "Start sound and visuals" : "Wake up: stop all music and effects instantly, then start again in Eigengrau (Esc)"}
-        data-tip={stopped ? undefined : "stop all music and effects instantly, then wake up in Eigengrau"}>
+        aria-label={stopped ? "Start sound and visuals" : "Wake up: stop this mode and fade gently into good morning (Esc)"}
+        data-tip={stopped ? undefined : "stop this mode and fade gently into good morning"}>
         {stopped && <Play size={14} />}
-        <span>{stopped ? "start" : "if you want to wake up, click here"}</span>
+        <span>{stopped ? "start" : "wake up"}</span>
       </button>
   </>
 );

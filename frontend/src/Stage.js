@@ -3,12 +3,13 @@ import { BellOff, Moon, Volume2, VolumeX, Zap } from "lucide-react";
 import { ColourBloom } from "@/ColourBloom";
 import { About, AboutCorner, AboutText } from "@/About";
 import { SafetyStop, useSafetyStop } from "@/SafetyStop";
-import { ModeList, NowSleepLink } from "@/ModeList";
+import { ModeList, MorningList, NowSleepLink } from "@/ModeList";
+import { startWakeTune, stopWakeTune } from "@/wakeTune";
 import { enterFull, exitFull, fullElement, onFullChange } from "@/fullscreen";
 import { RotateControl, useRotate } from "@/Rotate";
+import { SunSyncControl, useSunSync } from "@/sunSync";
 import { SleepFade, SleepPanel } from "@/SleepFade";
 import { DawnGlow } from "@/Dawn";
-import { CookieNote } from "@/CookieNote";
 import { DroneShade } from "@/DroneShade";
 import { VisitorCount } from "@/VisitorCount";
 import { humFlags } from "@/humSurprise";
@@ -21,7 +22,7 @@ import { useEyelidChoir } from "@/eyelidChoir";
 import { useSleepModeCountdown } from "@/SleepModeCountdown";
 import { AudioToggle } from "@/AudioToggle";
 import { useSecret } from "@/SecretLink";
-import { EFFECTS, ACID_MODES } from "@/effects";
+import { EFFECTS, ACID_MODES, MORNING_MODES } from "@/effects";
 import { useCanvasEffect } from "@/useCanvasEffect";
 import { pointer, rave } from "@/vessels";
 import { useHum } from "@/useHum";
@@ -79,6 +80,7 @@ export const Stage = () => {
       const nav = document.querySelector(".hud-modes");
       if (nav) {
         root.setProperty("--nav-top", `${Math.ceil(nav.getBoundingClientRect().top)}px`);
+        root.setProperty("--nav-bottom", `${Math.ceil(nav.getBoundingClientRect().bottom)}px`);
         // everything in the nav except the scrolling list (label, wake + full screen slot, NHS link, padding)
         const ul = nav.querySelector("ul");
         if (ul) root.setProperty("--modes-rest", `${Math.ceil(nav.offsetHeight - ul.offsetHeight)}px`);
@@ -88,17 +90,21 @@ export const Stage = () => {
         const r = slot.getBoundingClientRect();
         root.setProperty("--wake-top", `${Math.round(r.top)}px`);
         root.setProperty("--wake-left", `${Math.round(r.left)}px`);
+        const btn = document.querySelector(".safety-stop");
+        if (btn) root.setProperty("--wake-w", `${Math.ceil(btn.offsetWidth)}px`);
       }
     };
     const ro = new ResizeObserver(set);
     ro.observe(el);
     const navEl = document.querySelector(".hud-modes");
     if (navEl) ro.observe(navEl);
+    const btnEl = document.querySelector(".safety-stop");
+    if (btnEl) ro.observe(btnEl);
     window.addEventListener("resize", set);
     set();
     return () => { ro.disconnect(); window.removeEventListener("resize", set); };
   }, []);
-  // Analytics: every mode change after the first load (picked, cycled or Now Sleep); consent mode handles the cookie choice
+  // Analytics: every mode change after the first load (picked, cycled or Now Sleep)
   const prevMode = useRef(effect.id);
   useEffect(() => {
     if (prevMode.current === effect.id) return;
@@ -127,9 +133,20 @@ export const Stage = () => {
   const nowSleep = effect.id === "milkyway";
   const never = effect.id === "parasomnia";
   useEffect(() => { if (never) setSleepOn(false); }, [never]);
-  const silent = effect.id === "paralysis" || effect.id === "hypnagogic" || effect.id === "exploding" || sleepMode.done;
+  const silent = effect.id === "morning" || effect.id === "paralysis" || effect.id === "hypnagogic" || effect.id === "exploding" || sleepMode.done;
   const secret = useSecret();
-  const safety = useSafetyStop(() => setHum(true));
+  const [wakeFade, setWakeFade] = useState(0);
+  // Round 182: wake up / Esc stops this mode at once and fades gently into "good morning"
+  // only one side shows at a time: the sleepless list + wake up, or the morning list + sleep
+  const morningSide = MORNING_MODES.includes(effect.id);
+  const goSide = (id) => { setIndex(EFFECTS.findIndex((e) => e.id === id)); setWakeFade(Date.now()); };
+  const safety = useSafetyStop(() => setHum(true), () => { if (!morningSide) goSide("morning"); });
+  // the Round 181 wake-up tune is the sound of good morning
+  useEffect(() => {
+    if (effect.id !== "morning" || safety.stopped) return;
+    startWakeTune();
+    return stopWakeTune;
+  }, [effect.id, safety.stopped]);
   // time in mode only counts while running, not on the stopped START screen
   useEffect(() => {
     const m = modeSince.current;
@@ -164,6 +181,7 @@ export const Stage = () => {
   const [nsClicks, setNsClicks] = useState(0);
   useEffect(() => { setAmbientLevel(1 - 0.08 * nsClicks); }, [nsClicks]);
   const rotate = useRotate({ index, setIndex, acid: acidUnlocked, stopped: safety.stopped, sleep });
+  const sync = useSunSync({ stopped: safety.stopped, morningSide, goSide });
   const [welcome, setWelcome] = useState(true);
   const stoppedRef = useRef(false);
   stoppedRef.current = safety.stopped;
@@ -274,7 +292,7 @@ export const Stage = () => {
     };
   }, []);
 
-  const cls = ["stage", "dark", effect.id === "dream" && "is-dream", effect.id === "hypnagogic" || effect.id === "exploding" ? "is-black" : null, effect.id === "phosphenes" && "is-bright", idle && "is-idle", sleep && "is-sleeping", secret.raving && "is-raving", safety.stopped && "is-stopped", isFull && "is-full"].filter(Boolean).join(" ");
+  const cls = ["stage", "dark", effect.id === "dream" && "is-dream", effect.id === "hypnagogic" || effect.id === "exploding" ? "is-black" : null, (effect.id === "phosphenes" || effect.id === "morning") && "is-bright", idle && "is-idle", sleep && "is-sleeping", secret.raving && "is-raving", safety.stopped && "is-stopped", morningSide && "is-morning", isFull && "is-full"].filter(Boolean).join(" ");
 
   return (
     <main className={cls} data-testid="visualiser-stage">
@@ -294,7 +312,7 @@ export const Stage = () => {
       {sleep && <SleepFade mins={sleepMins} endsAt={nowSleep ? sleepMode.endsAt : undefined} onTick={setSleepLeft} onWake={() => setSleepOn(false)} />}
       {dawn > 0 && !sleep && <DawnGlow key={`dawn-${dawn}`} onDone={endDawn} />}
       {(sleep || effect.id === "milkyway") && <SleepPanel sleep={sleep} live={nowSleep} mins={sleepMins} setMins={setSleepMins} leftMs={nowSleep ? sleepMode.left : sleepLeft} onToggle={() => setSleepOn((s) => !s)} />}
-      <CookieNote />
+      {wakeFade > 0 && <div key={wakeFade} className="morning-fade" data-testid="morning-fade" aria-hidden="true" />}
 
       <AboutCorner />
       <AboutText />
@@ -302,6 +320,7 @@ export const Stage = () => {
         {isFull ? "exit full screen" : "full screen"}
       </button>
       <ModeList activeId={effect.id} showAcid={acidUnlocked} onSelect={(i) => { setIndex(i); if (EFFECTS[i].id === "eigengrau" && safety.stopped) safety.toggle(); }} />
+      {morningSide && <MorningList activeId={effect.id} onSelect={setIndex} onSleep={() => goSide("eigengrau")} />}
 
       <footer className="hud hud-bottom" ref={footRef}>
         <div className="title-stack">
@@ -321,6 +340,7 @@ export const Stage = () => {
             <AudioToggle on={muted} onClick={() => setMutedState((m) => !m)} testId="mute-button" ariaLabel="Mute all site sound"
               icon={<BellOff size={14} />} label="mute" />
             <About />
+            <SunSyncControl sync={sync} />
             {acidUnlocked && (
               <AudioToggle on={acidOn} testId="acid-sounds-button" ariaLabel="Random acid sounds" icon={<Zap size={14} />} label="303"
                 onClick={() => setAcidOn(!acidOn)} />

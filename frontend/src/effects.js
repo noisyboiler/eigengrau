@@ -11,6 +11,7 @@ import { rbdEvents } from "@/rbdSounds";
 import { parasomnia } from "@/parasomnia";
 import { phosphenes } from "@/phosphenes";
 import { sleepwalking } from "@/sleepwalking";
+import { morning } from "@/morning";
 
 const rand = (a, b) => a + Math.random() * (b - a);
 
@@ -113,5 +114,6 @@ const rbd = {
   },
 };
 
-export const EFFECTS = [eigengrau, dream, afx, paralysis, hypnagogic, eyelid, exploding, pruritus, parasomnia, phosphenes, apnoea, rbd, sleepwalking, mayday, milkyway];
+export const EFFECTS = [eigengrau, dream, afx, paralysis, hypnagogic, eyelid, exploding, pruritus, parasomnia, phosphenes, apnoea, rbd, sleepwalking, mayday, milkyway, morning];
 export const ACID_MODES = ["afx", "mayday"];
+export const MORNING_MODES = ["morning"];

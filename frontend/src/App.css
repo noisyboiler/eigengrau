@@ -565,13 +565,13 @@ html:has(.stage.is-black), html:has(.stage.is-black) body, html:has(.stage.is-bl
 
 /* Round 172: top-left = about above full screen; START / wake up sits just under the last mode, NHS link below it */
 .fs-link.fs-corner.about-corner { top: 32px; }
-.fs-link.fs-corner[data-testid="fullscreen-link"] { top: calc(var(--wake-top, 74px) + 2.55rem); left: var(--wake-left, 40px); }
+.fs-link.fs-corner[data-testid="fullscreen-link"] { top: 32px; left: auto; right: 40px; }
 .fs-link.fs-corner.about-corner[data-on="true"] { opacity: 1; background: rgba(90,18,24,0.8); }
-.hud-modes .wake-slot { height: 4.6rem; margin: 0.45rem 0 0; flex: none; }
+.hud-modes .wake-slot { height: 2rem; margin: 0.45rem 0 0; flex: none; }
 .safety-stop { top: var(--wake-top, 74px); left: var(--wake-left, 40px); transform: none; }
 @media (max-width: 640px) {
   .fs-link.fs-corner.about-corner { top: 16px; }
-  .fs-link.fs-corner[data-testid="fullscreen-link"] { top: calc(var(--wake-top, 54px) + 2.4rem); left: var(--wake-left, 20px); }
+  .fs-link.fs-corner[data-testid="fullscreen-link"] { top: 16px; left: auto; right: 20px; }
   .safety-stop { top: var(--wake-top, 54px); left: var(--wake-left, 20px); }
 }
 
@@ -597,4 +597,62 @@ html:has(.stage.is-black), html:has(.stage.is-black) body, html:has(.stage.is-bl
   .stage.is-bright .hud.hud-modes { top: 0.4rem; padding: 0.35rem 0.8rem; }
   /* no room for the heading on short landscape screens; the list, wake up, full screen and NHS link stay */
   .hud.hud-modes .ml-label { display: none; }
+}
+
+/* Round 181: after waking, a small link to the real "Soft" sits beside START (under full screen on short landscape) */
+.soft-link { position: fixed; z-index: 9999; top: calc(var(--wake-top, 74px) + 0.5rem); left: calc(var(--wake-left, 40px) + var(--wake-w, 100px) + 0.9rem);
+  font-size: 0.75rem; letter-spacing: 0.04em; color: rgba(229,231,235,0.75); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(229,231,235,0.35);
+  animation: soft-in 2.5s ease both; pointer-events: auto; }
+.is-stopped .soft-link { animation-play-state: running !important; }
+.soft-link:hover, .soft-link:focus-visible { color: #fde68a; }
+@keyframes soft-in { from { opacity: 0; } to { opacity: 1; } }
+@media (max-height: 460px) and (min-width: 600px) {
+  .soft-link { top: calc(var(--wake-top, 74px) + 5.3rem); left: var(--wake-left, 40px); }
+}
+.soft-link { display: inline-flex; gap: 0.9rem; align-items: baseline; text-decoration: none; }
+.soft-link a, .soft-link button { color: inherit; font: inherit; letter-spacing: inherit; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(229,231,235,0.35); background: none; border: 0; padding: 0; cursor: pointer; }
+.soft-link a:hover, .soft-link button:hover, .soft-link a:focus-visible, .soft-link button:focus-visible { color: #fde68a; }
+
+/* Round 182: "morning modes" list on the right, styled like the sleepless list */
+.hud.hud-morning { left: auto; right: 2.5rem; top: 50%; transform: translateY(-50%); z-index: 11; display: flex; flex-direction: column; align-items: flex-start; gap: 0.6rem; justify-content: flex-start; }
+.hud-morning ul { display: flex; flex-direction: column; gap: 0.15rem; list-style: none; margin: 0; padding: 0; }
+.stage.is-bright .hud-morning { background: rgba(22,15,10,0.62); backdrop-filter: blur(14px); border-radius: 1rem; padding: 0.6rem 0.9rem; }
+@media (max-width: 640px) {
+  .hud.hud-morning { top: calc(var(--nav-bottom, 360px) + 10px); right: 12px; transform: none; }
+}
+@media (max-height: 460px) and (min-width: 600px) {
+  .hud.hud-morning { left: 2.5rem; right: auto; top: 4.6rem; transform: none; gap: 0.3rem; }
+}
+/* waking: a gentle fade up from dark into good morning */
+.morning-fade { position: absolute; inset: 0; z-index: 2; background: #050508; pointer-events: none; animation: morning-in 7s ease-out both; }
+@keyframes morning-in { from { opacity: 1; } to { opacity: 0; } }
+/* one side at a time: morning hides the sleepless list and wake up; full screen goes back under the top-left button */
+.stage.is-morning .hud.hud-modes, .stage.is-morning .safety-stop { visibility: hidden; opacity: 0; pointer-events: none; }
+.hud-morning .morning-sleep { align-self: flex-start; margin-top: 0.35rem; display: inline-flex; align-items: center; padding: 0.35rem 0.875rem; border-radius: 999px;
+  border: 1px solid rgba(255,214,214,0.25); background: rgba(40,10,14,0.55); color: rgba(255,214,214,0.85); text-transform: none; letter-spacing: 0.05em; font-size: 0.75rem; pointer-events: auto; }
+.hud-morning .morning-sleep:hover, .hud-morning .morning-sleep:focus-visible { background: rgba(90,18,24,0.8); color: #fff; }
+@media (max-width: 640px) {
+  .hud.hud-morning { top: 92px; }
+}
+@media (max-height: 460px) and (min-width: 600px) {
+  .hud.hud-morning { left: auto; right: 2rem; top: 0.9rem; }
+}
+/* morning side: no cycling control (it would jump to Eigengrau without a fade); the sleep countdown moves to the free left side */
+.stage.is-morning .rotate-control { display: none; }
+.stage.is-morning .sleep-panel { right: auto; left: 2.5rem; }
+@media (max-width: 640px) { .stage.is-morning .sleep-panel { left: 12px; right: auto; top: 220px; } }
+.stage.is-morning .sleep-panel[data-open="true"] .spn-controls { right: auto; left: calc(100% + 0.6rem); }
+@media (max-height: 460px) and (min-width: 600px) {
+  .stage.is-morning .sleep-panel { top: 6.9rem; left: 2.5rem; right: auto; transform: none; }
+  .stage.is-morning .sleep-panel[data-open="true"] .spn-controls { position: absolute; top: -3.2rem; right: auto; left: calc(100% + 0.6rem); width: 230px; margin-top: 0; }
+}
+/* Round 184: sun sync chip + timezone picker in the bottom row */
+.sun-sync { display: inline-flex; align-items: center; gap: 0.4rem; }
+.sun-zone { font: inherit; font-size: 0.72rem; color: var(--sh-mist, #d1d5db); background: rgba(28,22,64,0.55); border: 1px solid rgba(201,184,255,0.28);
+  border-radius: 999px; padding: 0.35rem 0.6rem; cursor: pointer; max-width: 9.5rem; }
+.sun-zone option { color: #111; }
+/* Round 185: full screen in the top-right corner; on short landscape the right-hand lists start below it */
+@media (max-height: 460px) and (min-width: 600px) {
+  .hud.hud-modes, .hud.hud-morning { top: 4.5rem; }
+  .stage.is-bright .hud.hud-modes { top: 4.3rem; }
 }

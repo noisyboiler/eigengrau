@@ -1,0 +1,30 @@
+{
+  "summary": "Round 184 sun sync, frontend only. Tested with Playwright on the preview URL on 2026-11-29 around 10:00 UTC. Passed: fresh-visit OFF state; turning sync on (UK by default); zone switching; the automatic fade at sunset and at sunrise (__sunTick=500 and __sunShift); wake up and sleep by hand after a flip; remembered settings after reload; turning sync off; layout at all 7 viewports; hiding after 3 s idle. No console errors (the 401s from /api/auth/me are the normal signed-out check). Found 2 minor issues: (1) the timezone select can still be clicked while it is hidden after 3 s idle; (2) changing the zone does not re-apply the side when the new zone's day/night state matches the last state sync applied.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "SunSyncControl .sun-zone", "issue": "App.css sets 'pointer-events: auto' on .sun-zone. That overrides the inherited 'none' from the idle footer. After 3 s idle the select is invisible (opacity 0) but still catches clicks: elementFromPoint at its centre returns sun-zone-select, while mute-button and sun-sync-button are 'none'. A tap there on a phone opens the native picker while the controls are hidden.", "selector": "[data-testid=sun-zone-select]", "priority": "MEDIUM"}
+    ],
+    "integration_issues": [
+      {"flow": "Zone change after manual wake up or sleep", "issue": "useSunSync only resets last.current when sync is off or stopped, not when the zone changes. So a new zone only switches the side if its day/night state differs from the last state sync applied. Repro: London (day) → sync puts the site on morning → user clicks sleep by hand (eigengrau) → user picks Dubai (also day) → stays on eigengrau. Likewise: Tokyo (night) → wake up by hand → pick New York (night) → stays on morning. Picking a zone in the opposite state switches correctly.", "affected_selectors": ["[data-testid=sun-zone-select]"]}
+    ],
+    "design_issues": []
+  },
+  "test_report_links": ["/app/tests/sun_sync_layout.py"],
+  "action_items": [
+    "In App.css, remove 'pointer-events: auto' from .sun-zone, or add '.stage.is-idle .sun-zone { pointer-events: none; }', so the hidden select cannot be clicked",
+    "Optional, product choice: re-apply the side when the zone changes, e.g. reset last.current = null in the effect when the zone changes. If you do, keep the current rule that sync does not override manual wake up or sleep until the next sunrise or sunset for the same zone"
+  ],
+  "critical_code_review_comments": [
+    "sunSync.js: the sunTimes formula matches real times. London 07:41/15:58, Tokyo 06:31/16:29, LA 06:39/16:45, NY 06:59/16:31, Sydney 05:39/19:50.",
+    "SunSyncControl works out the chip title without __sunShift, so the title ignores the test shift. That is fine for real use.",
+    "rise and set in the chip title are for the UTC day. In far-east or far-west zones the shown times could belong to the neighbouring local day. Minor."
+  ],
+  "updated_files": ["/app/tests/sun_sync_layout.py"],
+  "success_rate": {"backend": "N/A", "frontend": "~93% (7 features pass; 2 minor issues)"},
+  "seed_data_creation": "none (only localStorage)",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Before every click, move the mouse to wake the controls. A force click on a hidden control falls through, because pointer-events is none when idle. Wake up = safety-stop-button while running. Sleep by hand on the morning side = morning-sleep-button. To reveal acid, blur the select first, then type 'acid'. Typing while the select has focus changes the zone. For the sunrise test: set __sunShift to (__sun.rise + 86400000 - 5h - now) so __sun.rise becomes tomorrow's exact sunrise, then set __sunShift = __sun.rise - now - 4000. The MutationObserver counting .morning-fade must be attached on DOMContentLoaded; each flip added exactly one fade. /app/tests/sun_sync_layout.py holds the MEASURE JS used for the layout checks (exec it inside the browser_automation script).",
+  "rca of the issue": "Idle click-through: the explicit pointer-events: auto on .sun-zone (App.css, about line 654) beats the inherited none from the idle footer. Zone re-apply: the useEffect in useSunSync keeps last.current across zone changes, and tick() returns early when s.day === last.current."
+}

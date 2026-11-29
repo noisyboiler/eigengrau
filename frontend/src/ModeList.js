@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { ArrowUpRight } from "lucide-react";
-import { EFFECTS, ACID_MODES } from "@/effects";
+import { EFFECTS, ACID_MODES, MORNING_MODES } from "@/effects";
 
 const HALLUCINATIONS = ["hallucinations", "https://www.nhs.uk/mental-health/feelings-symptoms-behaviours/feelings-and-symptoms/hallucinations-hearing-voices/"];
 const NHS = {
@@ -38,7 +38,7 @@ export const ModeList = ({ activeId, showAcid, onSelect }) => {
   <nav className="hud hud-modes" aria-label="Modes" data-testid="mode-list">
     <span className="ml-label">sleepless modes</span>
     <ul>
-      {EFFECTS.map((e, i) => ((ACID_MODES.includes(e.id) && !showAcid) || e.id === "milkyway" ? null : (
+      {EFFECTS.map((e, i) => ((ACID_MODES.includes(e.id) && !showAcid) || e.id === "milkyway" || MORNING_MODES.includes(e.id) ? null : (
         <li key={e.id}><Item e={e} i={i} activeId={activeId} onSelect={onSelect} /></li>
       )))}
     </ul>
@@ -52,6 +52,19 @@ export const ModeList = ({ activeId, showAcid, onSelect }) => {
   </nav>
 );
 };
+
+// Round 182: the right-hand "morning modes" list
+export const MorningList = ({ activeId, onSelect, onSleep }) => (
+  <nav className="hud hud-morning" aria-label="Morning modes" data-testid="morning-list">
+    <span className="ml-label">morning modes</span>
+    <ul>
+      {EFFECTS.map((e, i) => (MORNING_MODES.includes(e.id) ? (
+        <li key={e.id}><Item e={e} i={i} activeId={activeId} onSelect={onSelect} /></li>
+      ) : null))}
+    </ul>
+    <button type="button" className="fs-link morning-sleep" onClick={onSleep} data-testid="morning-sleep-button">sleep</button>
+  </nav>
+);
 
 export const NowSleepLink = ({ activeId, onSelect, scale = 1 }) => {
   const i = EFFECTS.findIndex((e) => e.id === "milkyway");

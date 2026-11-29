@@ -763,3 +763,27 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 
 ## Round 180 (Nov 2026) - DONE
 - Both about buttons now read "eigengrau" (top-left about-top-button, and the bottom-row about-link, which shows in capitals). Behaviour is unchanged.
+
+## Round 181 (Nov 2026) - DONE
+- The wake button now reads exactly "wake up" (START unchanged).
+- Waking (button or Esc) still freezes everything (main AudioContext suspended), then wakeTune.js plays a gentle site-made tune on its own AudioContext. It has warm electric-piano chords with tremolo, a soft bass and a sparse melody at 72 bpm in a D-major-ish loop, fading in over 8 s to 0.22, through its own limiter and a mute gain. Mute follows setMuted through audio.js muteHooks (MUTE and M work).
+- A small "listen to Lemon Jelly - Soft" link (soft-youtube-link) opens https://www.youtube.com/results?search_query=lemon+jelly+soft in a new tab. It sits beside START (--wake-w measured); in short landscape it sits under full screen. It only shows after a wake, not on a fresh visit. START stops the tune (ctx.close), hides the link and starts again in Eigengrau.
+- iteration_167 fixes: soft-link fade-in runs while stopped (the tester's `.is-stopped .soft-link { animation-play-state: running !important }`); tune LEVEL 0.22 -> 0.85 plus a soft held sine pad under each chord, so it never drops away; a small "mute"/"unmute" button (wake-mute-button) sits beside the link, because the bottom MUTE chip is under the frozen screen (it toggles the same global mute, and M still works).
+- User change: the "listen to Lemon Jelly - Soft" link is removed (no YouTube link anywhere). The "wake up" label, the site-made wake tune and the small "mute"/"unmute" button beside START while woken (same .soft-link position) stay.
+
+## Round 182 (Nov 2026) - DONE
+- New "good morning" mode (morning.js, id "morning", MORNING_MODES): a warm sky that brightens smoothly over its first seconds, a rising sun glow, softly swaying light beams and floating gold motes, with no flashing. It uses is-bright panels. The Round 181 wake tune (wakeTune.js) is its sound, so it has no ambient or hum.
+- One side at a time: "wake up" / Esc (when on the sleepless side) switches to good morning with a 7 s fade up from dark (.morning-fade). It hides the sleepless list and wake up (.is-morning) and shows the right-hand "morning modes" list (MorningList, morning-list) with "good morning" and a "sleep" button (morning-sleep-button). "sleep" fades back to Eigengrau and brings back the sleepless list and wake up. Full screen moves under the top-left button on the morning side. The wake button no longer freezes; START only shows on a fresh visit. Rotation skips morning.
+- Positions: desktop right-middle; phone top-right (92px); short landscape top-right.
+
+## Round 183 (Nov 2026) - DONE
+- Cookie note removed (CookieNote.js deleted). index.html no longer sets Consent Mode, so gtag config G-WBPD43XXSK (REACT_APP_GA_ID) sends full page views/events for every visitor from the start; select_mode / mode-time events are unchanged.
+- iteration_169 fixes: rotation pauses while on the morning side (and the cycle-modes control is hidden there, since it would jump to Eigengrau with no fade); the sleep countdown panel moves to the free left side on the morning side (phone: top 220px) so it never overlaps the morning list; good morning tops out a little softer (sky lightness -10, sun core 0.8).
+- iteration_170 fix: on the morning side the sleep panel sits at top 220px on phones (below the morning list) and at top 6.9rem under full screen in short landscape, with its controls opening to the right. Checked at 360x740, 390x844, 844x390 and 740x360 with the controls open and closed.
+
+## Round 184 (Nov 2026) - DONE
+- sunSync.js: a "sun sync" chip (sun-sync-button) in the bottom row (all other chips stay). When on, a timezone picker (sun-zone-select) shows 23 zones, each mapped to a representative city's lat/lng, with United Kingdom/London as the default. Sunrise and sunset come from the standard sunrise equation (checked for London, Tokyo and LA). The sync applies the matching side once when turned on or at START (day = good morning, night = Eigengrau), then fades over on its own only when sunrise or sunset passes (checked every 30 s), so wake up and sleep still work by hand. Uses the same goSide fade. Off by default; on/off and zone are remembered in localStorage (eigengrau-sun-sync, eigengrau-sun-zone). Test hooks: window.__sun, __sunShift (ms offset), __sunTick (interval ms). The chip title shows today's sunrise and sunset.
+- iteration_171 fixes: .sun-zone no longer forces pointer-events: auto, so the hidden select can't be tapped while idle; picking a new zone re-applies that zone's side once (last state resets on zone change), and after that only sunrise/sunset switch sides.
+
+## Round 185 (Nov 2026) - DONE
+- Full screen moved to the top-right corner (desktop top 32px / right 40px, phone 16px / 20px), in the same pill style, on both sides; it hides with idle. The wake-slot is back to 2rem (only wake up under the list). On short landscape the right-hand lists (sleepless and morning) start at 4.5rem, below full screen.

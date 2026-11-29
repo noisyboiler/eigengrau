@@ -1,0 +1,23 @@
+{
+  "summary": "Round 181 retest done at the preview URL with Playwright and the /app/tests/wake_r181_init.js AudioContext tap. Everything passes. (1) Loudness: in 2 s energy-averaged windows after the 8 s fade, RMS sits at -23 to -31 dBFS, about -28 typical. Peaks stay at -11.7 to -19 dBFS, under -3. The ramp is gentle: -42, -37, -33, -25 dBFS over the first 8 s, with no sudden start. Short dips at chord changes reach about -40 dBFS (2 of 65 samples of 250 ms each, at t=13.7 and 20.2 s), with no near-silence. (2) The link fades in: opacity 0, 0.18, 0.60, 0.85, 0.96, 1.0 over 2.5 s. (3) wake-mute-button: it sits on top (elementFromPoint finds it) and can be clicked while woken. Clicking 'mute' sets window.__muted=true, the text becomes 'unmute', aria-pressed=true and the tune goes silent (RMS -200). Clicking again restores __muted=false and the tune (-34 dBFS). The M key also mutes and unmutes the tune, and the wake button text follows. After muting with the wake button and pressing START, the bottom mute-button shows aria-pressed=true (in sync). Clicking it unmutes. Regression: a fresh visit shows START with no link, no tune and only 1 context. The running text is exactly 'wake up'. Esc wakes (stopped, tune on, link shown). START closes the tune context and hides the link and mute button. After 6 wake/start cycles mixing click and Esc, every tune context is closed and only the main one runs. The link has the right href, target=_blank and rel='noopener noreferrer', and opens the YouTube search in a new tab. The only console errors are the existing 401 resource loads.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Woken screen (minor, optional)", "issues": ["Short loudness dips to about -40 dBFS at chord changes (pad crossfade gap plus key decay), about 12 dB below the steady level. Not silence, so it is within spec. To smooth it, the pad could overlap more (start the next pad's ramp earlier, or raise pad gain 0.03 to about 0.05)."]}
+    ]
+  },
+  "test_report_links": ["/app/tests/wake_r181_init.js"],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "wakeTune.js: the pad connects to 'warm', skipping the tremolo, which is fine. The limiter sits before the mute gain, and the mute hook is removed on stop, with no leaks.",
+    "SafetyStop.js: wake-mute-button uses aria-pressed and the same setMutedState as the bottom chip, so the state stays in one place."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A", "frontend": "100%"},
+  "seed_data_creation": "none",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Use /app/tests/wake_r181_init.js as an init script. window.__wl holds 250 ms [rms, peak] samples of the newest context. Move the mouse before every click on safety-stop-button. Wait more than 600 ms after M. Layout checked at all 6 viewports: link and wake-mute sit to the right of the button, or under the full-screen chip in landscape views with height up to 460 px. They do not overlap and both stay on top."
+}

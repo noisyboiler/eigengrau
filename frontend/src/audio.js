@@ -66,8 +66,10 @@ export const maybeEcho = (ctx, dest, chance = 0.5) => {
 
 
 // silence all site sound at the very end of the chain; visuals keep running
+export const muteHooks = new Set();
 export const setMuted = (on) => {
   const { ctx, mute } = getAudio();
   mute.gain.setTargetAtTime(on ? 0 : 1, ctx.currentTime, 0.05);
   window.__muted = on;
+  muteHooks.forEach((f) => f(on));
 };

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { RefreshCw } from "lucide-react";
 import { Slider } from "@/components/ui/slider";
-import { EFFECTS, ACID_MODES } from "@/effects";
+import { EFFECTS, ACID_MODES, MORNING_MODES } from "@/effects";
 import { AudioToggle } from "@/AudioToggle";
 
 export const INDEFINITE = 61;
@@ -33,13 +33,15 @@ export const useRotate = ({ index, setIndex, acid, stopped, sleep }) => {
     const id = setInterval(() => {
       const { index: i, acid: a, sleep: s, mins: total } = live.current;
       if (EFFECTS[i].id === "milkyway") { setOn(false); return; }
+      // cycling pauses on the morning side; it carries on after "sleep"
+      if (MORNING_MODES.includes(EFFECTS[i].id)) return;
       if (total >= INDEFINITE) { window.__rotateLeft = null; return; }
       elapsed.current += 1000 * (window.__rotateScale || 1);
       window.__rotateLeft = Math.max(0, total * 60000 - elapsed.current);
       if (elapsed.current < total * 60000) return;
       let n = i;
       do n = (n + 1) % EFFECTS.length;
-      while ((!a && ACID_MODES.includes(EFFECTS[n].id)) || (s && EFFECTS[n].id === "parasomnia"));
+      while ((!a && ACID_MODES.includes(EFFECTS[n].id)) || EFFECTS[n].id === "morning" || (s && EFFECTS[n].id === "parasomnia"));
       setIndex(n);
       if (EFFECTS[n].id === "milkyway") setOn(false);
       window.__rotations = (window.__rotations || 0) + 1;
