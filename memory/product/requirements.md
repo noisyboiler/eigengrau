@@ -1148,3 +1148,7 @@ Notes: birdsong should be site-made (generated) sound, like the rest of the site
 ## Round 195 (user request, verbatim)
 - "change "wake up" button copy to just "wake""
   (wake still does exactly what wake up did: fades to good morning; Esc unchanged)
+
+## Round 196 (user request, verbatim)
+- "change "cycle modes" to "dream""
+  (button text only; it still cycles through the modes exactly as before)

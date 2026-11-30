@@ -833,3 +833,6 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 
 ## Round 195 (Nov 2026) - DONE
 - The wake button now reads "wake" (it was "wake up"); behaviour and Esc are unchanged.
+
+## Round 196 (Nov 2026) - DONE
+- The "cycle modes" chip now reads "dream" (Rotate.js label only; cycling is unchanged).
