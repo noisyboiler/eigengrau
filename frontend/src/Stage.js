@@ -8,14 +8,15 @@ import { startWakeTune, stopWakeTune } from "@/wakeTune";
 import { enterFull, exitFull, fullElement, onFullChange } from "@/fullscreen";
 import { RotateControl, useRotate } from "@/Rotate";
 import { DawnNote, SunSyncControl, useSunSync } from "@/sunSync";
-import { MoonSyncControl, MoonVeil, useMoonSync } from "@/moon";
+import { MoonInSky, MoonSyncControl, MoonVeil, useMoonSync } from "@/moon";
 import { useBirdSounds } from "@/birdSounds";
 import { SleepFade, SleepPanel } from "@/SleepFade";
 import { DawnGlow } from "@/Dawn";
 import { DroneShade } from "@/DroneShade";
 import { VisitorCount } from "@/VisitorCount";
 import { LegalLink } from "@/Legal";
-import { GuideControl, useGuide } from "@/Guide";
+import { GuideControl, GuideStatus, useGuide } from "@/Guide";
+import { MoreMenu } from "@/More";
 import { CharityFooter } from "@/CharityFooter";
 import { DriftControl, DriftStop, useDrift } from "@/drift";
 import { useDrip, useDripSettings } from "@/drip";
@@ -87,8 +88,6 @@ export const Stage = () => {
     const set = () => {
       const root = document.documentElement.style;
       root.setProperty("--foot-h", `${Math.ceil(window.innerHeight - (el.getBoundingClientRect().top - drift(el)[1]))}px`);
-      const cf = document.querySelector(".charity-footer");
-      if (cf) root.setProperty("--cf-h", `${Math.ceil(window.innerHeight - (cf.getBoundingClientRect().top - drift(cf)[1]))}px`);
       const nav = document.querySelector(".hud-modes");
       if (nav) {
         const nr = nav.getBoundingClientRect(), [, ny] = drift(nav);
@@ -111,8 +110,7 @@ export const Stage = () => {
     ro.observe(el);
     const navEl = document.querySelector(".hud-modes");
     if (navEl) ro.observe(navEl);
-    const cfEl = document.querySelector(".charity-footer");
-    if (cfEl) ro.observe(cfEl);
+
     const btnEl = document.querySelector(".safety-stop");
     if (btnEl) ro.observe(btnEl);
     window.addEventListener("resize", set);
@@ -199,6 +197,7 @@ export const Stage = () => {
   const sync = useSunSync({ stopped: safety.stopped, morningSide, goSide });
   const moon = useMoonSync();
   const [drift, setDrift] = useState(false);
+  const [more, setMore] = useState(false);
   useDrift(drift && !safety.stopped && !sleep);
   const guide = useGuide({ goSide, effectId: effect.id, rotate });
   const [welcome, setWelcome] = useState(true);
@@ -234,7 +233,7 @@ export const Stage = () => {
   const drip = useDripSettings(auth.user);
   const [dripOn, setDripOn] = useState(false);
   const [dripOpen, setDripOpen] = useState(false);
-  useDrip(dripOn && !!auth.user && !safety.stopped, drip.s);
+  useDrip(dripOn && !!auth.user && !safety.stopped, drip.s, () => setDripOn(false));
   useHiddenTriggers({
     onAcid: () => {
       if (sleep) return;
@@ -317,7 +316,7 @@ export const Stage = () => {
     };
   }, []);
 
-  const cls = ["stage", "dark", effect.id === "dream" && "is-dream", effect.id === "hypnagogic" || effect.id === "exploding" ? "is-black" : null, (effect.id === "phosphenes" || MORNING_MODES.includes(effect.id)) && "is-bright", idle && !drift && "is-idle", drift && "is-drifting", sleep && "is-sleeping", secret.raving && "is-raving", safety.stopped && "is-stopped", morningSide && "is-morning", isFull && "is-full"].filter(Boolean).join(" ");
+  const cls = ["stage", "dark", effect.id === "dream" && "is-dream", effect.id === "hypnagogic" || effect.id === "exploding" ? "is-black" : null, (effect.id === "phosphenes" || MORNING_MODES.includes(effect.id)) && "is-bright", idle && !drift && !more && "is-idle", more && "is-more", drift && "is-drifting", sleep && "is-sleeping", secret.raving && "is-raving", safety.stopped && "is-stopped", morningSide && "is-morning", isFull && "is-full"].filter(Boolean).join(" ");
 
   return (
     <main className={cls} data-testid="visualiser-stage">
@@ -338,6 +337,7 @@ export const Stage = () => {
       {dawn > 0 && !sleep && <DawnGlow key={`dawn-${dawn}`} onDone={endDawn} />}
       {(sleep || effect.id === "milkyway") && <SleepPanel sleep={sleep} live={nowSleep} mins={sleepMins} setMins={setSleepMins} leftMs={nowSleep ? sleepMode.left : sleepLeft} onToggle={() => setSleepOn((s) => !s)} />}
       <MoonVeil moon={moon} show={!morningSide} />
+      <MoonInSky moon={moon} show={effect.id === "eigengrau" && !safety.stopped} />
       <DawnNote sync={sync} show={!morningSide && !safety.stopped} />
       {wakeFade > 0 && <div key={wakeFade} className="morning-fade" data-testid="morning-fade" aria-hidden="true" />}
 
@@ -349,7 +349,6 @@ export const Stage = () => {
       <ModeList activeId={effect.id} showAcid={acidUnlocked} onSelect={(i) => { setIndex(i); if (EFFECTS[i].id === "eigengrau" && safety.stopped) safety.toggle(); }} />
       {morningSide && <MorningList activeId={effect.id} onSelect={setIndex} onSleep={() => goSide("eigengrau")} />}
 
-      <CharityFooter />
       <DripPanel open={dripOpen} onClose={() => setDripOpen(false)} user={auth.user} drip={drip} on={dripOn} setOn={setDripOn} />
       <DriftStop on={drift && !safety.stopped} onStop={() => setDrift(false)} />
       <footer className="hud hud-bottom" ref={footRef}>
@@ -359,18 +358,13 @@ export const Stage = () => {
             setNsClicks((c) => Math.min(NS_MAX, c + 1));
           }} />
           <RotateControl rotate={rotate} />
-          <GuideControl guide={guide} />
-          <VisitorCount />
-          <LegalLink />
-        </div>
-        <div className="bottom-right">
-          <div className="bottom-chips">
+          <GuideStatus guide={guide} />
+          <MoreMenu open={more} setOpen={setMore}>
+            <div className="more-chips">
             <AudioToggle on={sleep} disabled={never} onClick={() => setSleepOn((s) => !s)} testId="sleep-button"
               ariaLabel="Sleep: no acid or loud surprises, fade to black" icon={<Moon size={14} />} label="sleep" />
             <AudioToggle on={hum && !silent} disabled={silent} onClick={() => setHum((h) => !h)} testId="hum-button" ariaLabel="Hum forever"
               icon={hum && !silent ? <Volume2 size={14} /> : <VolumeX size={14} />} label="hum" />
-            <AudioToggle on={muted} onClick={() => setMutedState((m) => !m)} testId="mute-button" ariaLabel="Mute all site sound"
-              icon={<BellOff size={14} />} label="mute" />
             <About />
             <SunSyncControl sync={sync} />
             <MoonSyncControl moon={moon} />
@@ -380,6 +374,18 @@ export const Stage = () => {
               <AudioToggle on={acidOn} testId="acid-sounds-button" ariaLabel="Random acid sounds" icon={<Zap size={14} />} label="303"
                 onClick={() => setAcidOn(!acidOn)} />
             )}
+            </div>
+            <GuideControl guide={guide} />
+            <CharityFooter inline />
+            <VisitorCount />
+            <LegalLink />
+          </MoreMenu>
+        </div>
+        <div className="bottom-right">
+          <div className="bottom-chips">
+            {/* MUTE stays on screen: it must always silence the site at once */}
+            <AudioToggle on={muted} onClick={() => setMutedState((m) => !m)} testId="mute-button" ariaLabel="Mute all site sound"
+              icon={<BellOff size={14} />} label="mute" />
           </div>
         </div>
       </footer>

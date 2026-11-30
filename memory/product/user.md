@@ -22,3 +22,4 @@
 - Approved: Sleep Apnoea snore (Round 156) and gasp (Round 160). Treat both as locked.
 - Of the three soundtracks, Apollo feels most like the user's own nights.
 - Nov 2026: asked assistant for its thoughts/plans for Eigengrau (engaged, reflective)
+- Nov 2026: defers to assistant's design advice when asked (chose 'one quiet menu' to reduce clutter)

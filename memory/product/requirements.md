@@ -1152,3 +1152,14 @@ Notes: birdsong should be site-made (generated) sound, like the rest of the site
 ## Round 196 (user request, verbatim)
 - "change "cycle modes" to "dream""
   (button text only; it still cycles through the modes exactly as before)
+
+## Round 197 (user request, verbatim)
+- "Remove the Now: Remove "now" from Now Sleep so the bottom row reads sleep, dream, wake"
+- "Moon in the Sky: Show a faint moon in Eigengrau matching tonight's real phase when moon sync is on"
+- "Drip Fade-Out: Let drip mode slowly fade to silence after 30 or 60 minutes"
+  Note: the SLEEP timer button and the morning-side "sleep" button already exist; keep them working as they are, and make sure visitors can still tell the renamed destination apart from the SLEEP timer.
+
+## Round 198 (user request, verbatim)
+- "reduce clutter on screen"
+  Decision (user agreed): keep sleep, dream and wake on screen; fold everything else in the bottom row/footer (drift, drip, sun sync, moon sync, guided night, legal & privacy, and similar extras) into one small, quiet "more" menu. Everything must keep working as before.
+- Fix (from builder's Round 197 note): the moon sync tooltip's phase name doesn't always match how full the moon is; it should always match.

@@ -9,7 +9,6 @@ const GROUPS = [
   [".fs-link.about-corner"],
   ['.fs-link.fs-corner[data-testid="fullscreen-link"]'],
   [".hud.hud-bottom"],
-  [".charity-footer"],
 ];
 const PAD = 8;
 const SPEED = 14;

@@ -33,12 +33,13 @@ const Sections = () => (
 export const LegalLink = () => {
   const [open, setOpen] = useState(false);
   useEffect(() => {
-    window.__legalOpen = open;
     if (!open) return;
+    // a count of open panels, so Esc closes only the top one (Round 198)
+    window.__modals = (window.__modals || 0) + 1;
     // Esc closes this panel instead of waking up
     const onKey = (e) => { if (e.key === "Escape") { e.stopImmediatePropagation(); setOpen(false); } };
     window.addEventListener("keydown", onKey, true);
-    return () => { window.removeEventListener("keydown", onKey, true); setTimeout(() => { window.__legalOpen = false; }, 0); };
+    return () => { window.removeEventListener("keydown", onKey, true); setTimeout(() => { window.__modals -= 1; }, 0); };
   }, [open]);
   return (
     <>

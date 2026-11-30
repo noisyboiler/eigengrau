@@ -1,0 +1,30 @@
+{
+  "summary": "Round 197 tested end to end: (1) the Now Sleep link was renamed to 'sleep', (2) a moon now shows in the Eigengrau sky, (3) drip mode can fade out. All three pass. Backend: 24/24 tests pass in test_drip_mode.py, which I updated for fade_after and gave new tests. Frontend: every requested check passes. The only console errors were the expected 401 from /auth/me when signed out.",
+  "verified": {
+    "now_sleep_link": "mode-list-item-milkyway reads exactly 'sleep' in orange (#c2510f, 26.5px at 1920). Its title tooltip says 'sleep: drift off into the night sky (not the SLEEP timer)'. Clicking it goes to Milky Way and the text grows 26.5 -> 28.6 -> 30.7px. The bottom stack reads sleep, dream (rotate-control), guided night and so on, with wake in the list. The sleep-button chip still toggles OFF/ON/OFF. morning-sleep-button returns from morning to eigengrau.",
+    "moon_in_sky": "With sync on in Eigengrau, sky-moon appears; data-lit matches __moon.lit and data-waxing is correct. Checked the shape with __moonShift and isPointInFill: age 4 is lit on the right only; age 14.77 is a full disc; age 25.5 is lit on the left only; age 9 is a waxing gibbous; age 0.3 is new (nothing lit). The moon does not overlap fullscreen-link, the mode list or any HUD button at 1920x1080, 1366x768, 390x844, 360x740, 844x390 or 740x360. It is hidden in dream and milkyway, on the morning side, before START and with sync off.",
+    "drip_fade": "The panel shows 'fade to silence' with never / after 30 min / after 60 min. Each choice saves and shows in GET /api/drip. PUT rejects 15/45/90/-30/'abc'/'30' with 422. With __dripScale=0.002 and the 30 min option: __dripFading turns true at about 3.0 s. The bus gain then falls in a straight line, 1 -> 0.93 -> 0.83 ... 0.018 -> 0, over a 0.6 s ramp. Output level drops from about -18 to about -31 dBFS (the ambient floor), with no sudden cut. At about 3.6 s __dripOn goes false, drops stop at 375, the button reads 'start drip' and the chip reads DRIP OFF. With 'never', drip keeps playing past 5 s, never fades, and stops normally when the stop button is pressed."
+  },
+  "backend_issues": {"critical": [], "minor": [{"endpoint": "PUT /api/drip", "issue": "fade_after accepts 30.0 (float) as 30. This is harmless and only noted."}]},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Eigengrau with moon sync on", "issues": ["Once the 6 s fade-in finishes, the moon shows clearly as near-white (fill 0.85 x opacity 0.4) on the near-black sky. Opacity of about 0.25 may suit the 'faint' brief better. This is subjective."]},
+      {"screen": "Now Sleep link", "issues": ["Only a native title tooltip tells this link apart from the SLEEP timer, and touch devices never show it. The chip uses uppercase 'SLEEP' with OFF/ON while the link is a large orange 'sleep', so the two still look different. Consider an aria-label that says 'Milky Way sleep mode'."]}
+    ]
+  },
+  "critical_code_review_comments": [
+    "drip.js useDrip: the effect re-runs on [on, s.fade_after]. Changing the fade option during playback rebuilds the whole audio graph and restarts the countdown. A safety stop and resume (on goes false then true) also restarts the full fade countdown. This is probably acceptable, but a remaining-time indicator might help.",
+    "moon.js: the phase name boundary says 'last quarter' at age 20.47 while the moon is 67% lit, because of the round(age/S*8) bucketing. This was already the case before this round and is cosmetic only (the title tooltip).",
+    "moon.js MoonInSky: the radialGradient id 'moonGlow' is hard-coded. This is fine while there is only one instance."
+  ],
+  "test_report_links": ["/app/backend/tests/test_drip_mode.py", "/app/test_reports/pytest/pytest_r197.xml"],
+  "action_items": ["Optional: make the sky moon fainter (about 0.25 opacity).", "Optional: give the sleep link an aria-label so screen readers can tell it apart from the SLEEP timer."],
+  "updated_files": ["/app/backend/tests/test_drip_mode.py (added fade_after to the expected shape and defaults; new fade_after persistence and 422 tests)"],
+  "success_rate": {"backend": "100%", "frontend": "100%"},
+  "seed_data_creation": "None. The drip settings of test-drip-user were changed during testing and ended at defaults with fade_after 0. Its exact settings from before testing were not recorded.",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Run pytest with REACT_APP_BACKEND_URL exported. To find the drip bus GainNode, patch AudioParam.setTargetAtTime (v=1, tc=0.3) in an init script; stack-based detection does not work in the bundle. For a dB level, add an analyser on the first connect to AudioDestinationNode. Use __moonShift from sessionStorage in an init script to set the moon age. Effect ids include eigengrau, dream, milkyway, apnoea, rbd, morning and stillwater; there is no 'insomnia' id (Insomnia is 'dream')."
+}

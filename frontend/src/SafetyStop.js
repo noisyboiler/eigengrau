@@ -58,7 +58,7 @@ export const useSafetyStop = (onFirstStart, onWake) => {
   }, [stopped, checked]);
   useEffect(() => {
     // an open legal panel takes Esc for itself
-    const onKey = (e) => { if (e.key === "Escape" && !e.repeat && !window.__legalOpen) toggle(); };
+    const onKey = (e) => { if (e.key === "Escape" && !e.repeat && !(window.__modals > 0) && !window.__moreOpen) toggle(); };
     window.addEventListener("keydown", onKey, true);
     return () => window.removeEventListener("keydown", onKey, true);
   }, [toggle]);

@@ -42,7 +42,7 @@ const sky = (size) => {
 
 export const milkyway = {
   id: "milkyway",
-  name: "Now Sleep",
+  name: "Sleep",
   subtitle: "A soft river of stars that swells and fades to guide slow, calm breathing",
   init(w, h) {
     const size = Math.ceil(Math.hypot(w, h)) + 40;

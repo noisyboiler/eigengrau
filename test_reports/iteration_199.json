@@ -1,0 +1,46 @@
+{
+  "summary": "Round 198 'more' menu + moon tooltip, frontend only. Tested at 1920x1080 for closed/open visibility, every control in the menu, the closing rules, idle pausing, and regressions (M, wake/Esc to morning, sleep back, dream chip, sleep link growing). Checked layout at all 7 viewports on both sides, and the moon name across 3 full cycles in node plus 15 __moonShift samples in the browser. Most things pass. Found 2 real bugs: (1) Esc in the drip panel closes the menu, not the panel, once Stage re-renders; (2) on the morning side in short landscape (844x390, 740x360) the more panel opens off-screen below the button and covers it, so drip, the Mind link and legal & privacy can't be reached.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "DripPanel Esc / __legalOpen", "issue": "About 3 s after the drip panel opens (or after any setting/play click), window.__legalOpen goes false while the panel is still open. Pressing Esc then closes the more menu (aria-expanded false) and leaves the drip panel open. RCA: DripPanel's useEffect depends on onClose, which Stage passes inline as () => setDripOpen(false), so it gets a new identity on every Stage render (the idle timer's setIdle, setDripOn, etc.). Each re-run's cleanup schedules setTimeout(() => window.__legalOpen = false, 0), which wipes the true set by the new run. The drip keydown listener is also re-added after More's, so More's handler runs first, sees __legalOpen false and calls stopImmediatePropagation. With the menu closed, the same stale flag would let SafetyStop wake to morning on Esc. Fix: in Stage, const closeDrip = useCallback(() => setDripOpen(false), []), or keep onClose in a ref and use deps [open]. Guide and legal panels are fine (stable deps).", "selector": "[data-testid=drip-panel]", "priority": "HIGH"},
+      {"component": "More panel, short landscape, morning side (also any is-bright mode such as phosphenes)", "issue": "At 844x390 the panel's rect is 80,299 to 496,585 (viewport height 390); at 740x360 it is 269 to 525. It covers the more button, and drip-button, charity-mind-link and legal-link are below the screen. Scrolling the panel doesn't help because the panel box itself is off-screen. RCA: App.css:482 '.stage.is-bright .title-stack { backdrop-filter: blur(14px) }' makes .title-stack the containing block for position:fixed descendants. The '@media (max-height:460px) .more-panel { position: fixed; top: 0.75rem }' rule then resolves against the title-stack, not the viewport. Sleepless side is fine (12 to 298). Fix: drop backdrop-filter from .title-stack when the menu is open or in landscape (e.g. put the blur on a ::before pseudo-element), or portal the panel to body.", "selector": "[data-testid=more-panel]", "priority": "HIGH"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Open more menu, desktop and 360x740 sleepless", "issues": ["The open panel sits over the sleep link, the dream chip and the wake (safety-stop) button (elementFromPoint hits the panel). Esc only closes the menu while it is open, so waking takes 2 actions while the menu is open. Consider opening the panel to the right of or above the list, or keeping wake reachable."]},
+      {"screen": "Morning side footer (all sizes)", "issues": ["The .title-stack bright background box is bigger than its contents (the sleep link is hidden on the morning side), so an empty dark rounded box shows around 'more'."]},
+      {"screen": "Moon tooltip rounding", "issues": ["The rounding can make the name look wrong at the boundaries: 'full moon, 97% lit' (lit 0.9705 shows as 97) and 'new moon, 3% lit'. The name always matches the unrounded lit value. Consider Math.floor/Math.ceil, or compare against the rounded value."]}
+    ]
+  },
+  "passed": [
+    "Closed state: milkyway sleep link, dream chip, more, mute, wake and full screen are visible and hit-testable. sleep, hum, about, sun sync, moon sync, drift, drip, guide, legal, visitor count and the Mind link are all visibility:hidden; more-panel is hidden.",
+    "Open: aria-expanded true and every control is clickable via elementFromPoint (no blocked controls at any viewport except the morning landscape bug).",
+    "SLEEP toggles, and the sleep panel shows the 59:59 countdown. HUM toggles. The about chip and the A key show the about copy. Sun sync turns on with the zone select and dawn note (and switched to the morning side). Moon sync on the sleepless side gives veil opacity 0.147 and the sky moon. Drift turns on, the drift-stop button stays on screen and works.",
+    "Drip with test_drip_session_token: settings save ('saved to your account'), start/stop drip works and the chip shows on.",
+    "Guide intro: clicking inside it keeps the menu open, Esc closes only the intro, start shows guide-status '1 of 6 · Eigengrau' and end works.",
+    "Legal: clicking inside keeps the menu open, Esc closes only the panel, a second Esc closes the menu with no wake.",
+    "The Mind link opens https://www.mind.org.uk/ in a new tab. After typing 'acid', the 303 chip appears in the menu and toggles.",
+    "Esc with the menu open closes it and the effect stays eigengrau. Clicking outside closes it. The more button toggles. No is-idle after 5.5 s while open.",
+    "No overlaps in the sleep/dream/more/mute/wake row at any viewport, closed or open. The panel fits at every size on the sleepless side and scrolls in short landscape.",
+    "Moon names: 8860 samples over 3 cycles with 0 mismatches (new <3%, full >97%, quarters 40-60%, crescent <40%, gibbous otherwise, waxing/waning correct). Browser samples are all consistent.",
+    "Regression: M key mute and mute click, Esc to morning, the morning 'sleep' button back to eigengrau, the dream chip, the sleep link growing 100.8 to 106.8 px. Console errors: only the 401s."
+  ],
+  "test_report_links": [],
+  "action_items": [
+    "Stage.js: pass DripPanel a stable onClose (useCallback), so __legalOpen isn't reset to false while the drip panel is open, then retest Esc in the drip panel after waiting 4 s.",
+    "App.css: fix the more panel in short landscape when .title-stack has backdrop-filter (morning side and is-bright modes). The panel must open within the viewport and not cover the more button.",
+    "Optional: keep wake reachable while the menu is open; tidy the empty morning title-stack box; fix the moon % rounding at the boundaries."
+  ],
+  "critical_code_review_comments": [
+    "The pattern of setting the window.__legalOpen global from several components (Guide, Legal, Drip) is fragile: any re-run's deferred cleanup can clobber another panel's true. A counter or a single context would be safer.",
+    "GuideControl's effect also writes __legalOpen = false on mount and on every open change, even if another panel is open."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "n/a", "frontend": "~90%"},
+  "seed_data_creation": "None. The drip setting was changed to cave and back to tap on test-drip-user.",
+  "retest_needed": true,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "START = safety-stop-button after mouse.move; Esc goes to the morning side. To reproduce the drip bug: open more, open drip, wait 4 s, check window.__legalOpen (false), press Esc. To reproduce the landscape bug: at 844x390, start, Esc to morning, open more, then check the more-panel rect. For moon tests: add_init_script with window.__moonShift = Number(sessionStorage.getItem('ms')).",
+  "rca of the issue": "See the 2 ui_bugs entries: an inline onClose dependency resets __legalOpen, and backdrop-filter on .title-stack gives position:fixed the wrong containing block."
+}

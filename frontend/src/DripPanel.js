@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { Droplet, X } from "lucide-react";
 import { AudioToggle } from "@/AudioToggle";
@@ -24,6 +24,15 @@ const Controls = ({ drip, on, setOn }) => (
     <Slider id="drip-variation" label="rhythm" value={drip.s.variation} min={0} max={1} step={0.05} onChange={(v) => drip.set("variation", v)}
       show={(v) => (v < 0.15 ? "steady" : v < 0.6 ? "gentle" : "loose")} />
     <Slider id="drip-volume" label="volume" value={drip.s.volume} min={0.1} max={1} step={0.05} onChange={(v) => drip.set("volume", v)} show={(v) => `${Math.round(v * 100)}%`} />
+    <div className="drip-row">
+      <span>fade to silence</span>
+      <div className="drip-sounds drip-fade" role="radiogroup" aria-label="Fade out after">
+        {[[0, "never"], [30, "after 30 min"], [60, "after 60 min"]].map(([m, name]) => (
+          <button key={m} type="button" role="radio" aria-checked={drip.s.fade_after === m} data-active={drip.s.fade_after === m}
+            onClick={() => drip.set("fade_after", m)} data-testid={`drip-fade-${m}`}>{name}</button>
+        ))}
+      </div>
+    </div>
     <div className="guide-actions">
       <button type="button" className="guide-btn" onClick={() => setOn(!on)} data-testid="drip-play-button">{on ? "stop drip" : "start drip"}</button>
       <span className="drip-saved" data-testid="drip-saved-state">{drip.saved ? "saved to your account" : "saving…"}</span>
@@ -32,13 +41,15 @@ const Controls = ({ drip, on, setOn }) => (
 );
 
 export const DripPanel = ({ open, onClose, user, drip, on, setOn }) => {
+  const close = useRef(onClose);
+  close.current = onClose;
   useEffect(() => {
-    window.__legalOpen = open;
     if (!open) return;
-    const onKey = (e) => { if (e.key === "Escape") { e.stopImmediatePropagation(); onClose(); } };
+    window.__modals = (window.__modals || 0) + 1;
+    const onKey = (e) => { if (e.key === "Escape") { e.stopImmediatePropagation(); close.current(); } };
     window.addEventListener("keydown", onKey, true);
-    return () => { window.removeEventListener("keydown", onKey, true); setTimeout(() => { window.__legalOpen = false; }, 0); };
-  }, [open, onClose]);
+    return () => { window.removeEventListener("keydown", onKey, true); setTimeout(() => { window.__modals -= 1; }, 0); };
+  }, [open]);
   if (!open) return null;
   return createPortal(
     <div className="legal-backdrop" onClick={onClose} data-testid="drip-backdrop">

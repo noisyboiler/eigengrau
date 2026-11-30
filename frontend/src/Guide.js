@@ -65,25 +65,27 @@ const Intro = ({ onStart, onClose }) => (
   </div>
 );
 
+// the running status stays on screen; the start button lives in the "more" menu (Round 198)
+export const GuideStatus = ({ guide }) => (guide.active ? (
+  <div className="guide-status" data-testid="guide-status">
+    <span>guided night · {guide.step + 1} of {GUIDE.length} · {nameOf(GUIDE[guide.step].id)}</span>
+    <button type="button" onClick={guide.end} data-testid="guide-end-button">end</button>
+  </div>
+) : null);
+
 export const GuideControl = ({ guide }) => {
   const [open, setOpen] = useState(false);
   useEffect(() => {
-    window.__legalOpen = open;
     if (!open) return;
+    // a count of open panels, so Esc closes only the top one (Round 198)
+    window.__modals = (window.__modals || 0) + 1;
     const onKey = (e) => { if (e.key === "Escape") { e.stopImmediatePropagation(); setOpen(false); } };
     window.addEventListener("keydown", onKey, true);
-    return () => { window.removeEventListener("keydown", onKey, true); setTimeout(() => { window.__legalOpen = false; }, 0); };
+    return () => { window.removeEventListener("keydown", onKey, true); setTimeout(() => { window.__modals -= 1; }, 0); };
   }, [open]);
   return (
     <>
-      {guide.active ? (
-        <div className="guide-status" data-testid="guide-status">
-          <span>guided night · {guide.step + 1} of {GUIDE.length} · {nameOf(GUIDE[guide.step].id)}</span>
-          <button type="button" onClick={guide.end} data-testid="guide-end-button">end</button>
-        </div>
-      ) : (
-        <button type="button" className="guide-link" onClick={() => setOpen(true)} data-testid="guide-button">guided night</button>
-      )}
+      {!guide.active && <button type="button" className="guide-link" onClick={() => setOpen(true)} data-testid="guide-button">guided night</button>}
       {open && createPortal(<Intro onClose={() => setOpen(false)} onStart={() => { setOpen(false); guide.start(); }} />, document.body)}
     </>
   );

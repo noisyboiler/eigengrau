@@ -9,7 +9,8 @@ export const SOUNDS = [
   ["cave", "cave drip"],
   ["rain", "light rain drops"],
 ];
-export const DEFAULTS = { sound: "tap", interval: 4, variation: 0.3, volume: 0.6 };
+export const DEFAULTS = { sound: "tap", interval: 4, variation: 0.3, volume: 0.6, fade_after: 0 };
+const FADE_MIN = 5;
 const rand = (a, b) => a + Math.random() * (b - a);
 
 // one drop: a short resonant "plink" whose pitch rises as the bubble closes, with a tiny click
@@ -45,7 +46,9 @@ const PLAY = {
   rain: (ctx, d, t) => { const n = 1 + Math.floor(rand(0, 3)); for (let i = 0; i < n; i++) drop(ctx, d, t + rand(0, 0.25), rand(900, 1900), 0.09, 0.14); },
 };
 
-export const useDrip = (on, s) => {
+export const useDrip = (on, s, onDone) => {
+  const done = useRef(onDone);
+  done.current = onDone;
   const live = useRef(s);
   live.current = s;
   useEffect(() => {
@@ -85,13 +88,29 @@ export const useDrip = (on, s) => {
     };
     timer = setTimeout(next, 400);
     window.__dripOn = true;
+    // optional fade-out: the last 5 minutes slowly fade to silence, then drip turns itself off
+    const scale = window.__dripScale || 1;
+    const after = live.current.fade_after;
+    const fades = [];
+    if (after) {
+      const fadeMs = FADE_MIN * 60000 * scale, endMs = after * 60000 * scale;
+      fades.push(setTimeout(() => {
+        bus.gain.cancelScheduledValues(ctx.currentTime);
+        bus.gain.setValueAtTime(bus.gain.value, ctx.currentTime);
+        bus.gain.linearRampToValueAtTime(0, ctx.currentTime + fadeMs / 1000);
+        window.__dripFading = true;
+      }, endMs - fadeMs));
+      fades.push(setTimeout(() => { window.__dripFading = false; done.current?.(); }, endMs));
+    }
     return () => {
       clearTimeout(timer);
+      fades.forEach(clearTimeout);
       window.__dripOn = false;
+      window.__dripFading = false;
       bus.gain.setTargetAtTime(0, ctx.currentTime, 0.1);
       setTimeout(() => bus.disconnect(), 3000);
     };
-  }, [on]);
+  }, [on, s.fade_after]);
 };
 
 // settings live on the signed-in visitor's account; saves are debounced

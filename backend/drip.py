@@ -16,6 +16,7 @@ class DripSettings(BaseModel):
     interval: float = Field(4.0, ge=0.5, le=20)
     variation: float = Field(0.3, ge=0, le=1)
     volume: float = Field(0.6, ge=0.1, le=1)
+    fade_after: Literal[0, 30, 60] = 0
 
 
 @drip_router.get("", response_model=DripSettings)

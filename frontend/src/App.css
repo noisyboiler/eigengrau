@@ -735,6 +735,36 @@ html:has(.stage.is-black), html:has(.stage.is-black) body, html:has(.stage.is-bl
 .charity-footer { gap: 0.2rem 0.6rem; }
 .charity-footer .cf-line { color: rgba(229,231,235,0.5); font-style: italic; }
 /* the bottom row sits just above the charity spotlight, however many lines it wraps to */
-@media (max-width: 640px), (max-height: 460px) {
-  .hud.hud-bottom { bottom: calc(var(--cf-h, 24px) + 0.6rem); }
+
+.drip-sounds.drip-fade { margin: 0.2rem 0 0; }
+/* Round 197: faint moon in Eigengrau (moon sync on) */
+.sky-moon { position: absolute; z-index: 2; right: 14vw; top: 16vh; width: 72px; height: 72px; opacity: 0.3; pointer-events: none; animation: soft-in 6s ease both; }
+.sky-moon svg { width: 100%; height: 100%; display: block; }
+@media (max-width: 640px) { .sky-moon { width: 48px; height: 48px; right: 28px; top: calc(var(--nav-bottom, 340px) + 36px); } }
+@media (max-height: 460px) and (min-width: 600px) { .sky-moon { width: 44px; height: 44px; right: auto; left: 42%; top: 18vh; } }
+/* Round 198: the "more" menu */
+.more { position: relative; align-self: flex-start; pointer-events: auto; }
+.more-button { display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.3rem 0.8rem; border-radius: 999px; font: inherit; font-size: 0.7rem; letter-spacing: 0.08em;
+  color: rgba(229,231,235,0.6); background: rgba(28,22,64,0.35); border: 1px solid rgba(201,184,255,0.18); cursor: pointer; }
+.more-button:hover, .more-button:focus-visible, .more-button[aria-expanded="true"] { color: #fde68a; border-color: rgba(253,230,138,0.35); }
+.more-panel { position: absolute; left: 0; bottom: calc(100% + 0.6rem); z-index: 30; width: min(26rem, calc(100vw - 5rem)); max-height: min(70vh, calc(100vh - 7rem));
+  overflow-y: auto; display: flex; flex-direction: column; gap: 0.9rem; padding: 1rem 1.1rem; border-radius: 1rem; background: rgba(14,12,30,0.95);
+  border: 1px solid rgba(201,184,255,0.18); backdrop-filter: blur(14px); box-shadow: 0 12px 40px rgba(0,0,0,0.45);
+  opacity: 0; visibility: hidden; transform: translateY(6px); transition: opacity 0.25s ease, transform 0.25s ease, visibility 0.25s; }
+.more-panel[data-open="true"] { opacity: 1; visibility: visible; transform: none; }
+.more-chips { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+.more-panel .visitor-count { display: block !important; margin: 0; }
+.charity-footer.cf-inline { position: static; left: auto; right: auto; bottom: auto; padding: 0; opacity: 1 !important; pointer-events: auto; }
+.charity-footer.cf-inline a { pointer-events: auto !important; }
+@media (max-width: 640px) { .more-panel { width: calc(100vw - 40px); max-height: calc(100vh - 9rem); } }
+@media (max-height: 460px) { .more-panel { max-height: calc(100vh - 2.5rem); } }
+/* the open menu sits above the lists and everything else (but below the open legal/guide/drip panels) */
+.stage.is-more .hud.hud-bottom { z-index: 10000; }
+@media (max-height: 460px) {
+  .more-panel { position: fixed; top: 0.75rem; bottom: auto; left: 2.5rem; max-height: calc(100vh - 6.5rem); }
 }
+/* the title-stack blur would trap the fixed landscape panel, so it is dropped while the menu is open; on the morning side the empty box goes */
+.stage.is-more .title-stack { backdrop-filter: none; -webkit-backdrop-filter: none; }
+.stage.is-morning .title-stack { background: none; backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: none; }
+/* desktop: open beside the list so wake stays reachable */
+@media (min-width: 641px) and (min-height: 461px) { .more-panel { left: calc(var(--more-shift, 18rem)); } }
