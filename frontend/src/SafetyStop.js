@@ -3,8 +3,9 @@ import { Play } from "lucide-react";
 import { audioStop, getAudio } from "@/audio";
 
 export const useSafetyStop = (onFirstStart, onWake) => {
-  const [stopped, setStopped] = useState(true);
-  const [checked, setChecked] = useState(false);
+  // Round 199: Eigengrau starts instantly; sound unlocks on the first tap, click or key
+  const [stopped, setStopped] = useState(false);
+  const [checked, setChecked] = useState(true);
   const started = useRef(false);
   const first = useRef(onFirstStart);
   first.current = onFirstStart;
@@ -17,7 +18,7 @@ export const useSafetyStop = (onFirstStart, onWake) => {
     if (!started.current) { started.current = true; first.current?.(); }
     if (ctx.state === "running") return;
     const unlock = (e) => {
-      if (e.key === "Escape" || audioStop.on || e.target?.closest?.('[data-testid="safety-stop-button"]')) return;
+      if (audioStop.on) return;
       ctx.resume().catch(() => {});
       ["pointerdown", "touchstart", "keydown"].forEach((n) => window.removeEventListener(n, unlock, true));
     };
@@ -25,7 +26,7 @@ export const useSafetyStop = (onFirstStart, onWake) => {
     window.__unlockAudio = unlock;
     ["pointerdown", "touchstart", "keydown"].forEach((n) => window.addEventListener(n, unlock, true));
   };
-  const stoppedRef = useRef(true);
+  const stoppedRef = useRef(false);
   stoppedRef.current = stopped;
   const toggle = useCallback(() => {
     // Round 182: waking no longer freezes; it fades gently into "good morning"
@@ -35,14 +36,8 @@ export const useSafetyStop = (onFirstStart, onWake) => {
     setChecked(true);
   }, []);
   useEffect(() => {
-    const { ctx } = getAudio();
-    ctx.resume().catch(() => {});
-    const t = setTimeout(() => {
-      if (ctx.state === "running" && stoppedRef.current) { begin(); setStopped(false); }
-      window.__autoStarted = ctx.state === "running";
-      setChecked(true);
-    }, 500);
-    return () => clearTimeout(t);
+    begin();
+    window.__autoStarted = true;
   }, []);
   useEffect(() => {
     audioStop.on = stopped;

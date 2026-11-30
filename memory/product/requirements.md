@@ -1163,3 +1163,7 @@ Notes: birdsong should be site-made (generated) sound, like the rest of the site
 - "reduce clutter on screen"
   Decision (user agreed): keep sleep, dream and wake on screen; fold everything else in the bottom row/footer (drift, drip, sun sync, moon sync, guided night, legal & privacy, and similar extras) into one small, quiet "more" menu. Everything must keep working as before.
 - Fix (from builder's Round 197 note): the moon sync tooltip's phase name doesn't always match how full the moon is; it should always match.
+
+## Round 199 (user request, verbatim)
+- "start eigeingru instabtly"
+  Meaning: Eigengrau starts straight away when the site opens, without needing to press START. Browsers block sound until a visitor taps, clicks or presses a key, so visuals start instantly and sound begins on the visitor's first interaction.

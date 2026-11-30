@@ -848,3 +848,6 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 - MUTE stays on screen at the bottom right, as a safety control that must silence everything at once (the M key still works). Wake stays under the list; eigengrau (about) and full screen stay in the top corners.
 - Moon tooltip fix: the phase name now comes from how lit and waxing the moon is (new <3%, full >97%, quarter 40-60%, crescent <40%, gibbous otherwise), so it always matches the % lit.
 - iteration_199 fixes: a counter of open panels (window.__modals, inc/dec in the Legal/Guide/Drip effects) replaces the fragile __legalOpen flag, and DripPanel's onClose goes through a ref, so Esc in the drip panel closes only that panel even after re-renders. Short landscape morning/bright: the title-stack blur is dropped while the menu is open, so the fixed panel opens on screen (12-298 at 844x390). Desktop: the panel opens beside the list (left 18rem) so wake stays clickable. The morning side has no empty title-stack box. The moon % is clamped so it never contradicts new/full.
+
+## Round 199 (Nov 2026) - DONE
+- Eigengrau starts instantly on open: no START screen. Visuals run straight away; sound unlocks on the first tap, click or key (including Esc or a control). Tested in iteration_200: all checks passed.
