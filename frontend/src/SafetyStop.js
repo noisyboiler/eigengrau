@@ -72,7 +72,7 @@ export const SafetyStop = ({ stopped, onToggle }) => (
         aria-label={stopped ? "Start sound and visuals" : "Wake up: stop this mode and fade gently into good morning (Esc)"}
         data-tip={stopped ? undefined : "stop this mode and fade gently into good morning"}>
         {stopped && <Play size={14} />}
-        <span>{stopped ? "start" : "wake up"}</span>
+        <span>{stopped ? "start" : "wake"}</span>
       </button>
   </>
 );

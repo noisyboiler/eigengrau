@@ -1144,3 +1144,7 @@ Notes: birdsong should be site-made (generated) sound, like the rest of the site
 ## Round 194 (user request, verbatim)
 - "Charity Spotlight: Show one charity at a time with a kind line about their work, changing each visit"
   Assumption: this applies to the charity footer strip, which shows one of the four charities per visit (The Sleep Charity, Mind, Sleep Action, The Sleep Society) with one kind, accurate line about their work, still linking to their own site. The guided night panel keeps listing all four.
+
+## Round 195 (user request, verbatim)
+- "change "wake up" button copy to just "wake""
+  (wake still does exactly what wake up did: fades to good morning; Esc unchanged)

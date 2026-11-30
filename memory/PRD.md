@@ -830,3 +830,6 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 ## Round 194 (Nov 2026) - DONE
 - Charity spotlight: the charity footer shows one charity per visit (it rotates in order through a localStorage counter, eigengrau-charity-visit) with a kind line about their work (charity-spotlight-line), still linking to their own site. The lines were checked against each charity's own description; The Sleep Society (British Sleep Society) is described as promoting research and education. The guided night panel still lists all four.
 - The spotlight wraps up to 3 lines on phones, so Stage measures its height (--cf-h) and, on phones and short landscape, the bottom row sits just above it (no overlap at 360x740, 390x844, 740x360, 844x390; desktop unchanged).
+
+## Round 195 (Nov 2026) - DONE
+- The wake button now reads "wake" (it was "wake up"); behaviour and Esc are unchanged.
