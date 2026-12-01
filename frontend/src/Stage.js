@@ -6,6 +6,7 @@ import { SafetyStop, useSafetyStop } from "@/SafetyStop";
 import { ModeList, MorningList, NowSleepLink } from "@/ModeList";
 import { useMorningSounds } from "@/morningSounds";
 import { KindLine } from "@/KindLine";
+import { AwakeCorner, useAwake } from "@/Awake";
 import { startWakeTune, stopWakeTune } from "@/wakeTune";
 import { enterFull, exitFull, fullElement, onFullChange } from "@/fullscreen";
 import { RotateControl, useRotate } from "@/Rotate";
@@ -147,6 +148,7 @@ export const Stage = () => {
   const sleepMode = useSleepModeCountdown(effect.id === "milkyway", sleepMins);
   const nowSleep = effect.id === "milkyway";
   const never = effect.id === "parasomnia";
+  const awake = useAwake(sleep);
   useEffect(() => { if (never) setSleepOn(false); }, [never]);
   const silent = MORNING_MODES.includes(effect.id) || effect.id === "paralysis" || effect.id === "hypnagogic" || effect.id === "exploding" || sleepMode.done;
   const secret = useSecret();
@@ -389,6 +391,7 @@ export const Stage = () => {
           </MoreMenu>
         </div>
         <div className="bottom-right">
+          <AwakeCorner awake={awake} disabled={sleep} />
           <div className="bottom-chips">
             {/* MUTE stays on screen: it must always silence the site at once */}
             <AudioToggle on={muted} onClick={() => setMutedState((m) => !m)} testId="mute-button" ariaLabel="Mute all site sound"

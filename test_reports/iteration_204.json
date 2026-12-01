@@ -1,0 +1,36 @@
+{
+  "summary": "Round 207 'awake' button tested via Playwright (frontend only). The button, its timer, the panel with the slider and localStorage, the rising master gain (measured on the first createGain node 'out'), completion, stopping, the SLEEP interaction, MUTE/M, Esc to morning, and 4 layouts all work. One minor bug: moving the slider while awake is rising restarts the rise from 0.03, so the music suddenly drops.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "Awake.js useAwake", "issue": "The effect depends on [on, mins]. Moving the slider while awake is on runs the cleanup (ramp to 1 over 2s) and then restarts the rise with rampOut(1,total,FLOOR), which sets the gain to 0.03 at once. Measured: gain 0.70 -> 0.078 right after one ArrowRight, and the countdown restarted. Dragging the slider would restart the rise again and again. Fix: keep the current end time (or let a mins change apply only to the next run, or start the new ramp from out.gain.value).", "selector": "[data-testid=awake-slider]", "priority": "LOW"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Morning side (orange background)", "issues": ["The orange 'awake' word (rgb(194,81,15)) has low contrast on the warm orange morning background, the same as the existing 'sleep' word bottom-left."]}
+    ]
+  },
+  "verified": [
+    "awake-button reads 'awake' with the same color, size and font as now-sleep-word (rgb(194,81,15), 26.5px Aptos); it sits above the timer, which reads 'rise over 10 min', which sits above mute-button (1920x800)",
+    "awake-timer click opens awake-panel; ArrowRight x5 -> awake-mins-value 15 and localStorage sleep-site-awake-mins=15; a click outside closes the panel",
+    "Clicking awake: aria-pressed=true, 'rising · 9:59' counting down, __awakeEndsAt set, out gain 0.032 -> 0.037 over 3s",
+    "__awakeScale=0.01: gain 0.11, 0.28, 0.44, 0.60, 0.76, 0.93, 1, 1 (one sample per second); afterwards aria-pressed=false, countdown gone, timer back to 'rise over 10 min'",
+    "Clicking awake again: off, out gain 1 within 2.5s, __awakeEndsAt null",
+    "MUTE during the rise: __muted=true, mute node gain ~0, while the out ramp keeps going; the M key toggles mute back off",
+    "SLEEP (more > sleep-button) while awake is on: awake turns off and is disabled, the SLEEP fade carries on downward from the current level; stopping sleep re-enables awake and the gain goes back to 1",
+    "Esc -> morning side: awake is visible, enabled and toggles",
+    "1920x800, 390x844, 360x740, 844x390: elementFromPoint at the centres of awake-button, awake-timer, mute-button, more-button, now-sleep-word and wake all hit their own element; the open panel stays in view, its thumb can be clicked, and it does not cover MUTE"
+  ],
+  "test_report_links": [],
+  "action_items": ["Optional: in useAwake, keep the rise going (no reset to 0.03) when the slider moves during a rise"],
+  "critical_code_review_comments": [
+    "Awake.js: the [on, mins] dependency causes the mid-rise restart described above.",
+    "App.css: .awake-panel is declared twice; the second rule (right: calc(100% + 12px); bottom: 0) overrides the first rule's bottom: calc(100% + 10px). Remove the dead declaration."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A", "frontend": "95%"},
+  "seed_data_creation": "none",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "To test the gain, wrap AudioContext.prototype.createGain via add_init_script: __gains[0] is out and __gains[1] is mute. Controls idle-hide (pointer-events none) after a few seconds, so move the mouse before clicks during long waits."
+}

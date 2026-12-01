@@ -870,3 +870,6 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 
 ## Round 205 (Dec 2026) - DONE
 - Top-right "full screen" button label is now "experience" (both states; aria-pressed/data-on show full screen state; still toggles full screen). Round 206 not started.
+
+## Round 207 (Dec 2026) - DONE
+- "awake" (Awake.js) bottom-right mirrors "sleep": visitor sets 1-60 min (default 10, localStorage sleep-site-awake-mins); master out gain rises 0.03 -> 1 over that time. Disabled/stopped while SLEEP fade runs; MUTE stays on screen. A slider change mid-rise applies to the next rise. iteration_204 passed.

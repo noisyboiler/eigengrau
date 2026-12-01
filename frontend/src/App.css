@@ -814,3 +814,22 @@ html:has(.stage.is-black), html:has(.stage.is-black) body, html:has(.stage.is-bl
 }
 @media (max-width: 380px) { .top-left-row .audio-toggle .at-state { display: none; } .top-left-row .audio-toggle { padding-right: 0.6rem; } }
 .fs-link.fs-corner[data-testid="fullscreen-link"][data-on="true"] { opacity: 1; background: rgba(90,18,24,0.8); }
+/* Round 207: "awake" mirrors "sleep" in the bottom-right; music rises over a set time */
+.awake-corner { position: relative; display: flex; flex-direction: column; align-items: flex-end; gap: 0.2rem; pointer-events: auto; }
+.awake-link { flex-direction: row-reverse; margin-bottom: 0; }
+.awake-link .ml-dot { margin-left: 0.55rem; margin-right: 0; }
+.awake-link:disabled { opacity: 0.35; cursor: not-allowed; }
+.awake-timer { font: inherit; font-size: 0.68rem; letter-spacing: 0.06em; color: rgba(232,170,120,0.75); background: none; border: 0; padding: 0.15rem 0.2rem; cursor: pointer; transition: color 0.3s ease; }
+.awake-timer:hover, .awake-timer:focus-visible { color: #f0b27a; }
+.awake-timer b { font-weight: 500; color: #e8894a; }
+.awake-panel { position: absolute; right: calc(100% + 12px); bottom: 0; width: 220px; padding: 0.7rem 0.9rem 0.6rem; border-radius: 0.9rem; z-index: 50;
+  background: rgba(14,10,16,0.92); border: 1px solid rgba(232,137,74,0.3); backdrop-filter: blur(14px); display: flex; flex-direction: column; gap: 0.55rem; animation: made-it-fade 0.25s ease-out; }
+@keyframes made-it-fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.awake-sub { font-size: 0.68rem; letter-spacing: 0.08em; text-transform: uppercase; color: rgba(255,220,190,0.8); }
+.awake-slider > span:first-child { background: rgba(232,137,74,0.2); }
+.awake-slider > span:first-child > span { background: #e8894a; }
+.awake-scale { display: flex; justify-content: space-between; font-size: 0.6rem; color: rgba(255,220,190,0.55); }
+.stage.is-idle .awake-corner { opacity: 0; pointer-events: none; transition: opacity 0.8s ease; }
+.stage.is-idle .awake-corner[data-on="true"] { opacity: 0.55; }
+@media (max-width: 640px) { .awake-corner { align-self: flex-end; } }
+@media (max-width: 640px) { .awake-panel { width: min(220px, calc(100vw - 150px)); } }

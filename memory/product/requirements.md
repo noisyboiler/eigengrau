@@ -1203,3 +1203,7 @@ Add these seven morning modes to the morning modes list, after good morning and 
 ## Round 206 (user request, verbatim)
 - "when tap on screen switch between day and night"
   Meaning: tapping the screen switches between the night (sleepless) side and the day (morning) side, using the same gentle fade as wake and sleep. Exact gesture: to be confirmed with owner (a single tap also brings back hidden controls and starts sound).
+
+## Round 207 (user request, verbatim)
+- "mirror the sleep button with an "awakw" button on bottom right. give a timer so music slowly rises."
+  Meaning: a new "awake" button in the bottom-right corner, mirroring the large orange "sleep" link in the bottom-left (same style, mirrored position). It has a timer the visitor sets; over that time the music slowly rises from quiet to its normal level (the opposite of the SLEEP timer, which fades sound down). MUTE stays on screen as the safety control; sleep, the SLEEP timer and wake keep working as before. Keep the day/night tap (Round 206) out of this round; it's still waiting for the owner's choice of gesture.
