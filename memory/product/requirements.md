@@ -1211,3 +1211,8 @@ Add these seven morning modes to the morning modes list, after good morning and 
 ## Round 208 (user request, verbatim)
 - "only ave sleep and awake buttons on display. and the "more" button."
   Meaning: the only things on screen are "sleep" (bottom-left), "awake" (bottom-right) and the "more" button. Everything else that is currently on screen (eigengrau/about, dream/morning dream, experience/full screen, wake, the sleepless modes and morning modes lists, MUTE, guided night status, dawn countdown and similar) moves inside the "more" menu and keeps working exactly as before. The M key still mutes and Esc still wakes, even though MUTE and wake are inside "more". The mode visuals themselves (e.g. the You Made It line and its button, the moon) are content, not controls, and stay.
+
+## Round 209 (user request, verbatim)
+- "one button in each corbner every visit"
+  Owner chose the fourth button: "wake". Layout default (owner didn't pick shuffle): the same corners every visit — "more" top-left, "wake" top-right, "sleep" bottom-left, "awake" bottom-right. On the morning side, the top-right corner holds the button that goes back to the night side (the morning list's existing "sleep" button), since wake isn't used there. Everything else stays inside "more" and keeps working; M still mutes, Esc still wakes.
+- Fix (builder's Round 208 note): on You Made It, the about text sits on top of the kind line; it shouldn't cover it.

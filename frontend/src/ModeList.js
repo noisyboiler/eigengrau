@@ -64,7 +64,7 @@ export const MorningList = ({ activeId, onSelect, onSleep }) => {
         <li key={e.id}><Item e={e} i={i} activeId={activeId} onSelect={onSelect} /></li>
       ) : null))}
     </ul>
-    <button type="button" className="fs-link morning-sleep" onClick={onSleep} data-testid="morning-sleep-button">sleep</button>
+    {onSleep && <button type="button" className="fs-link morning-sleep" onClick={onSleep} data-testid="morning-sleep-button">sleep</button>}
   </nav>
   );
 };

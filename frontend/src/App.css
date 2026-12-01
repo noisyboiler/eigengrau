@@ -627,7 +627,7 @@ html:has(.stage.is-black), html:has(.stage.is-black) body, html:has(.stage.is-bl
 .morning-fade { position: absolute; inset: 0; z-index: 2; background: #050508; pointer-events: none; animation: morning-in 7s ease-out both; }
 @keyframes morning-in { from { opacity: 1; } to { opacity: 0; } }
 /* one side at a time: morning hides the sleepless list and wake up; full screen goes back under the top-left button */
-.stage.is-morning .hud.hud-modes, .stage.is-morning .safety-stop { visibility: hidden; opacity: 0; pointer-events: none; }
+.stage.is-morning .hud.hud-modes, .stage.is-morning .safety-stop:not(.corner-sleep) { visibility: hidden; opacity: 0; pointer-events: none; }
 .hud-morning .morning-sleep { align-self: flex-start; margin-top: 0.35rem; display: inline-flex; align-items: center; padding: 0.35rem 0.875rem; border-radius: 999px;
   border: 1px solid rgba(255,214,214,0.25); background: rgba(40,10,14,0.55); color: rgba(255,214,214,0.85); text-transform: none; letter-spacing: 0.05em; font-size: 0.75rem; pointer-events: auto; }
 .hud-morning .morning-sleep:hover, .hud-morning .morning-sleep:focus-visible { background: rgba(90,18,24,0.8); color: #fff; }
@@ -858,3 +858,30 @@ html:has(.stage.is-black), html:has(.stage.is-black) body, html:has(.stage.is-bl
 @media (max-width: 640px) { .stage .more-panel { position: fixed; top: 12px; bottom: auto; left: 20px; max-height: calc(100vh - 230px); } }
 .more-top, .more-top .top-left-row { align-items: flex-start; }
 .stage .more-panel .top-left-row .audio-toggle .at-state { display: inline-block; }
+/* Round 209: one button in each corner */
+.corner { position: fixed; z-index: 10001; pointer-events: none; }
+.corner > * { pointer-events: auto; }
+.corner-tl { top: 32px; left: 40px; }
+.corner-tr { top: 32px; right: 40px; }
+@media (max-width: 640px) { .corner-tl { top: 16px; left: 20px; } .corner-tr { top: 16px; right: 20px; } }
+.stage.is-idle .corner { opacity: 0; pointer-events: none; transition: opacity 0.8s ease; }
+.stage.is-idle .corner > * { pointer-events: none; }
+.corner { transition: opacity 0.6s ease; }
+.stage.is-sleeping .corner { z-index: 8; }
+.stage .corner-tl .more { align-self: auto; }
+.stage .corner-tl .more-panel { position: absolute !important; top: calc(100% + 0.6rem) !important; bottom: auto !important; left: 0 !important; right: auto !important;
+  max-height: calc(100vh - 32px - 2.4rem - 7.5rem) !important; transform-origin: top left; }
+.stage .corner-tl .more-panel:not([data-open="true"]) { transform: translateY(-6px); }
+@media (max-width: 640px) { .stage .corner-tl .more-panel { width: calc(100vw - 40px) !important; } }
+@media (max-height: 460px) { .stage .corner-tl .more-panel { max-height: calc(100vh - 32px - 2.4rem - 6.5rem) !important; } }
+.stage .corner-tr .safety-stop { position: relative !important; top: auto !important; left: auto !important; transform: none !important; z-index: auto; }
+.corner-tr .safety-stop[data-tip]::after { left: auto; right: 0; transform: none; }
+.corner-sleep { position: relative; display: inline-flex; align-items: center; padding: 0.35rem 0.875rem; border-radius: 999px; font-size: 0.775rem; letter-spacing: 0.05em; cursor: pointer; }
+/* the about text fades the kind line out while it shows, so the two never sit on top of each other */
+.kind-line { transition: opacity 0.6s ease; }
+body:has(.about-copy) .kind-line { opacity: 0; pointer-events: none; }
+body:has(.about-copy) .kind-line * { pointer-events: none !important; }
+@media (max-width: 640px) { .stage .corner-tl .more-panel { max-height: calc(100vh - 16px - 2.4rem - 13rem) !important; } }
+/* corner pills and the awake timer stay readable on bright morning skies */
+.stage.is-bright .corner .more-button, .stage.is-bright .corner-tr .safety-stop { background: rgba(22,15,10,0.66); color: #fde7c8; border-color: rgba(253,231,200,0.3); backdrop-filter: blur(10px); }
+.stage.is-bright .awake-timer { background: rgba(22,15,10,0.55); border-radius: 999px; padding: 0.2rem 0.6rem; color: #fde7c8; }

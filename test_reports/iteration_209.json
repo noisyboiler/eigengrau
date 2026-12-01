@@ -1,0 +1,29 @@
+{
+  "summary": "Round 209 frontend test (Playwright). Corner layout is correct at all 5 sizes (1920x800, 1366x768, 390x844, 360x740, 844x390): more top-left, wake top-right, sleep word bottom-left, awake bottom-right. With more closed, the only visible controls are more-button, safety-stop-button, mode-list-item-milkyway (sleep word), awake-button and awake-timer. The more panel opens downward from top-left with overflow auto and scrolls. It does not cover wake or awake at any size. It does not cover the sleep word at 1920x800, 1366x768, 390x844 or 360x740, so the iteration_208 portrait bug is fixed. One bug: at 844x390 the panel covers the sleep word. The modes list has no wake button. Mode picks keep the panel open. These all toggle correctly: dream, experience, MUTE, SLEEP chip (stage gets is-sleeping), hum, sun sync, moon sync, drip (opens a dialog; Esc closes only the dialog). M toggles mute (false→true→false). Esc with more open only closes more. Esc with more closed wakes to the morning side, where the top-right shows morning-sleep-button 'sleep' and is the only one on the page. The morning list has 9 items and no sleep button of its own. The corner sleep returns to Eigengrau and wake comes back top-right. Drift moves all 4 corner groups, the panel follows the more button, and drift-stop-button resets the offsets. You Made It: the eigengrau button or the A key shows about-copy, and made-it-line and kind-line-edit go to effective opacity 0 with pointer-events none (elementFromPoint at the edit button returns the canvas). After about 25s (2.5s fade in, 20s text, 2.5s fade out) they return at opacity 1 and the edit button is clickable again. Idle hide works: after about 3s with no input both corners go to opacity 0, and they return on mouse move.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "More panel at 844x390 (landscape phone)", "issue": "The open more-panel spans y 70-374 and covers the sleep word, which sits at y 308-348, x 65-127. The brief says the panel must not cover the sleep word. Cause: the rule @media (max-height:460px) sets max-height calc(100vh - 32px - 2.4rem - 1rem), which leaves no room for the bottom-left sleep word. Fix: reserve about 5.5rem at the bottom, e.g. calc(100vh - 32px - 2.4rem - 5.5rem). Another option is to put the panel to the right of the sleep word, but it starts at x=40, so it would still overlap.", "selector": "[data-testid=more-panel], [data-testid=now-sleep-word]", "priority": "MEDIUM"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Morning side (bright sun background)", "issues": ["The more and sleep corner pills look greyed and washed out against the bright sky. The awake-timer 'rise over 10 min' text has very low contrast on the yellow background."]},
+      {"screen": "Drift", "issues": ["drift-stop-button sits inside the more panel, which moves with the more button, so it is a moving target (Playwright needed force=True to click it). It moves slowly (about 14px/s), so people can still use it. Consider pausing the panel's follow-drift while it is open."]}
+    ]
+  },
+  "test_report_links": [],
+  "action_items": [
+    "Fix the more-panel max-height under @media (max-height:460px) so the panel does not cover the sleep word at 844x390",
+    "Optional: improve contrast of the corner pills and the awake-timer on the bright morning side"
+  ],
+  "critical_code_review_comments": [
+    "App.css has two overlapping rules for the panel under @media (max-width:640px), at lines 875 and 884. The later one (13rem) silently overrides the earlier one (8.5rem). Merge them into one rule.",
+    "Sun sync ON during UK daytime switches the site straight to the morning side. This is probably intended, but it surprised the test flow."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A", "frontend": "95%"},
+  "seed_data_creation": "none",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "SHOW_MS for the about text is 25s in total, so wait about 26s before checking that the kind line comes back. Turning sun sync on in daytime switches to the morning side. Clear localStorage between runs. Use force=True to click drift-stop while drifting. The guide-button is not on the morning side. A [data-testid*=wake] match inside more-modes is the aria-hidden wake-slot div, not a button."
+}

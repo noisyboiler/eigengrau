@@ -876,3 +876,6 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 
 ## Round 208 (Dec 2026) - DONE
 - Only sleep (bottom-left), awake (bottom-right) and more are on screen. The more panel holds eigengrau/dream/experience/MUTE (more-top), the sleepless/morning modes list + wake (more-modes), guided status, dawn note, SLEEP panel, drift stop and the earlier chips; the old About chip is removed (duplicate of eigengrau). M mutes, Esc wakes (closes more first if open). Drift moves only sleep/awake/more (the panel follows its button). Phones: the panel opens from the top and ends above the sleep word. iteration_208 passed; the phone overlap is fixed and checked with screenshots.
+
+## Round 209 (Dec 2026) - DONE
+- One button per corner, every visit: more (top-left, panel opens downward), wake (top-right; on the morning side the "sleep" back button sits there), sleep (bottom-left), awake (bottom-right). The about text fades the You Made It kind line out while it shows. Drift moves the four corners. iteration_209 passed; the 844x390 panel overlap with the sleep word is fixed. Corner pills and the awake timer have darker backing on bright skies.

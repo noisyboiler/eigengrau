@@ -355,52 +355,59 @@ export const Stage = () => {
             setIndex(i);
             setNsClicks((c) => Math.min(NS_MAX, c + 1));
           }} />
-          <MoreMenu open={more} setOpen={setMore}>
-            {/* Round 208: every control except sleep, awake and more lives in here */}
-            <div className="more-top" data-testid="more-top">
-              <div className="top-left-row" data-testid="top-left-row">
-                <AboutCorner />
-                {morningSide ? <RotateControl rotate={morningRotate} prefix="morning-rotate" label="morning dream" className="morning-rotate" /> : <RotateControl rotate={rotate} />}
-              </div>
-              <button className="fs-link fs-corner" onClick={toggleFull} data-on={isFull} aria-pressed={isFull} aria-label={isFull ? "Leave full screen" : "Full screen"} data-testid="fullscreen-link">
-                experience
-              </button>
-              <AudioToggle on={muted} onClick={() => setMutedState((m) => !m)} testId="mute-button" ariaLabel="Mute all site sound (M)"
-                icon={<BellOff size={14} />} label="mute" />
-            </div>
-            <div className="more-modes" data-testid="more-modes">
-              <ModeList activeId={effect.id} showAcid={acidUnlocked} onSelect={(i) => { setIndex(i); if (EFFECTS[i].id === "eigengrau" && safety.stopped) safety.toggle(); }} />
-              {morningSide && <MorningList activeId={effect.id} onSelect={setIndex} onSleep={() => goSide("eigengrau")} />}
-              <SafetyStop stopped={safety.stopped} onToggle={safety.toggle} checked={safety.checked} />
-            </div>
-            <GuideStatus guide={guide} />
-            <DawnNote sync={sync} show={!morningSide && !safety.stopped} />
-            {(sleep || effect.id === "milkyway") && <SleepPanel sleep={sleep} live={nowSleep} mins={sleepMins} setMins={setSleepMins} leftMs={nowSleep ? sleepMode.left : sleepLeft} onToggle={() => setSleepOn((s) => !s)} />}
-            <DriftStop on={drift && !safety.stopped} onStop={() => setDrift(false)} />
-            <div className="more-chips">
-            <AudioToggle on={sleep} disabled={never} onClick={() => setSleepOn((s) => !s)} testId="sleep-button"
-              ariaLabel="Sleep: no acid or loud surprises, fade to black" icon={<Moon size={14} />} label="sleep" />
-            <AudioToggle on={hum && !silent} disabled={silent} onClick={() => setHum((h) => !h)} testId="hum-button" ariaLabel="Hum forever"
-              icon={hum && !silent ? <Volume2 size={14} /> : <VolumeX size={14} />} label="hum" />
-            <SunSyncControl sync={sync} />
-            <MoonSyncControl moon={moon} />
-            <DriftControl on={drift} toggle={() => setDrift((d) => !d)} />
-            <DripChip on={dripOn && !!auth.user} onOpen={() => setDripOpen(true)} />
-            {acidUnlocked && (
-              <AudioToggle on={acidOn} testId="acid-sounds-button" ariaLabel="Random acid sounds" icon={<Zap size={14} />} label="303"
-                onClick={() => setAcidOn(!acidOn)} />
-            )}
-            </div>
-            <GuideControl guide={guide} />
-            <CharityFooter inline />
-            <VisitorCount />
-            <LegalLink />
-          </MoreMenu>
         </div>
         <div className="bottom-right">
           <AwakeCorner awake={awake} disabled={sleep} />
         </div>
       </footer>
+      {/* Round 209: one button in each corner: more, wake (or sleep on the morning side), sleep, awake */}
+      <div className="corner corner-tl" data-testid="corner-more">
+      <MoreMenu open={more} setOpen={setMore}>
+        {/* Round 208: every control except sleep, awake and more lives in here */}
+        <div className="more-top" data-testid="more-top">
+          <div className="top-left-row" data-testid="top-left-row">
+            <AboutCorner />
+            {morningSide ? <RotateControl rotate={morningRotate} prefix="morning-rotate" label="morning dream" className="morning-rotate" /> : <RotateControl rotate={rotate} />}
+          </div>
+          <button className="fs-link fs-corner" onClick={toggleFull} data-on={isFull} aria-pressed={isFull} aria-label={isFull ? "Leave full screen" : "Full screen"} data-testid="fullscreen-link">
+            experience
+          </button>
+          <AudioToggle on={muted} onClick={() => setMutedState((m) => !m)} testId="mute-button" ariaLabel="Mute all site sound (M)"
+            icon={<BellOff size={14} />} label="mute" />
+        </div>
+        <div className="more-modes" data-testid="more-modes">
+          <ModeList activeId={effect.id} showAcid={acidUnlocked} onSelect={(i) => { setIndex(i); if (EFFECTS[i].id === "eigengrau" && safety.stopped) safety.toggle(); }} />
+          {morningSide && <MorningList activeId={effect.id} onSelect={setIndex} />}
+        </div>
+        <GuideStatus guide={guide} />
+        <DawnNote sync={sync} show={!morningSide && !safety.stopped} />
+        {(sleep || effect.id === "milkyway") && <SleepPanel sleep={sleep} live={nowSleep} mins={sleepMins} setMins={setSleepMins} leftMs={nowSleep ? sleepMode.left : sleepLeft} onToggle={() => setSleepOn((s) => !s)} />}
+        <DriftStop on={drift && !safety.stopped} onStop={() => setDrift(false)} />
+        <div className="more-chips">
+        <AudioToggle on={sleep} disabled={never} onClick={() => setSleepOn((s) => !s)} testId="sleep-button"
+          ariaLabel="Sleep: no acid or loud surprises, fade to black" icon={<Moon size={14} />} label="sleep" />
+        <AudioToggle on={hum && !silent} disabled={silent} onClick={() => setHum((h) => !h)} testId="hum-button" ariaLabel="Hum forever"
+          icon={hum && !silent ? <Volume2 size={14} /> : <VolumeX size={14} />} label="hum" />
+        <SunSyncControl sync={sync} />
+        <MoonSyncControl moon={moon} />
+        <DriftControl on={drift} toggle={() => setDrift((d) => !d)} />
+        <DripChip on={dripOn && !!auth.user} onOpen={() => setDripOpen(true)} />
+        {acidUnlocked && (
+          <AudioToggle on={acidOn} testId="acid-sounds-button" ariaLabel="Random acid sounds" icon={<Zap size={14} />} label="303"
+            onClick={() => setAcidOn(!acidOn)} />
+        )}
+        </div>
+        <GuideControl guide={guide} />
+        <CharityFooter inline />
+        <VisitorCount />
+        <LegalLink />
+      </MoreMenu>
+      </div>
+      <div className="corner corner-tr" data-testid="corner-wake">
+        {morningSide
+          ? <button type="button" className="safety-stop corner-sleep" data-stopped="false" onClick={() => goSide("eigengrau")} aria-label="sleep: fade back to the sleepless side" data-testid="morning-sleep-button">sleep</button>
+          : <SafetyStop stopped={safety.stopped} onToggle={safety.toggle} checked={safety.checked} />}
+      </div>
       {welcome && <div className="welcome-fade" data-testid="welcome-fade" aria-hidden="true" onAnimationEnd={() => setWelcome(false)} />}
     </main>
   );
