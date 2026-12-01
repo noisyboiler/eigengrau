@@ -1191,3 +1191,15 @@ Add these seven morning modes to the morning modes list, after good morning and 
 - "Your Own Kind Line: Let visitors write their own line for You Made It to keep for next morning"
   Notes: the visitor's own line is remembered for that visitor and shown in You Made It next time; if they haven't written one, the current line stays ("The night is over. You made it. Be gentle with yourself today.").
 - "Your Night's Order: Reorder the guided night to follow the real path your own sleepless nights take" — WAITING for the owner's real order of modes; not part of this round yet.
+
+## Round 204 (user request, verbatim)
+- "move the dream mode button next to the eigengrau button"
+  Meaning: the "dream" button (and "morning dream" on the morning side, which sits in the same place) moves up to sit beside the "eigengrau" button in the top-left corner. It keeps working exactly as before.
+
+## Round 205 (user request, verbatim)
+- "replace "full screen" with "experience""
+  Meaning: the top-right "full screen" button's label becomes "experience"; it still switches full screen on and off exactly as before.
+
+## Round 206 (user request, verbatim)
+- "when tap on screen switch between day and night"
+  Meaning: tapping the screen switches between the night (sleepless) side and the day (morning) side, using the same gentle fade as wake and sleep. Exact gesture: to be confirmed with owner (a single tap also brings back hidden controls and starts sound).

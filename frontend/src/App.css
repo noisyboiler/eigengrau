@@ -797,3 +797,20 @@ html:has(.stage.is-black), html:has(.stage.is-black) body, html:has(.stage.is-bl
 .kind-line[data-editing="true"] { z-index: 40; }
 /* while writing your line, the bottom-left controls step aside so nothing sits under the form */
 .stage:has(.kind-line[data-editing="true"]) .title-stack { opacity: 0; pointer-events: none; transition: opacity 0.4s ease; }
+/* Round 204: dream / morning dream sits beside the eigengrau button, top left */
+.top-left-row { position: fixed; top: 32px; left: 40px; z-index: 10001; display: flex; align-items: center; gap: 0.6rem; pointer-events: none; }
+.top-left-row > * { pointer-events: auto; }
+.top-left-row .fs-link.fs-corner.about-corner { position: static; top: auto; left: auto; }
+.top-left-row .rotate-control { margin: 0; }
+.top-left-row .rotate-panel { top: calc(100% + 10px); bottom: auto; left: 0; right: auto; }
+.stage.is-sleeping .top-left-row { z-index: 8; }
+.stage.is-idle .top-left-row .rotate-control { opacity: 0; pointer-events: none; transition: opacity 0.8s ease; }
+@media (max-width: 640px) {
+  .top-left-row { top: 16px; left: 20px; gap: 0.4rem; }
+  .top-left-row .rotate-panel { position: absolute; top: calc(100% + 8px); bottom: auto; left: 0; width: 200px; }
+  .top-left-row .audio-toggle { gap: 0.35rem; padding-left: 0.6rem; padding-right: 0.4rem; }
+  .top-left-row .audio-toggle .at-led, .top-left-row .audio-toggle svg { display: none; }
+  .top-left-row .audio-toggle .at-label { font-size: 0.68rem; letter-spacing: 0.01em; }
+}
+@media (max-width: 380px) { .top-left-row .audio-toggle .at-state { display: none; } .top-left-row .audio-toggle { padding-right: 0.6rem; } }
+.fs-link.fs-corner[data-testid="fullscreen-link"][data-on="true"] { opacity: 1; background: rgba(90,18,24,0.8); }

@@ -346,10 +346,13 @@ export const Stage = () => {
       {effect.id === "madeit" && <KindLine />}
       {wakeFade > 0 && <div key={wakeFade} className="morning-fade" data-testid="morning-fade" aria-hidden="true" />}
 
-      <AboutCorner />
+      <div className="top-left-row" data-testid="top-left-row">
+        <AboutCorner />
+        {morningSide ? <RotateControl rotate={morningRotate} prefix="morning-rotate" label="morning dream" className="morning-rotate" /> : <RotateControl rotate={rotate} />}
+      </div>
       <AboutText />
-      <button className="fs-link fs-corner" onClick={toggleFull} data-testid="fullscreen-link">
-        {isFull ? "exit full screen" : "full screen"}
+      <button className="fs-link fs-corner" onClick={toggleFull} data-on={isFull} aria-pressed={isFull} aria-label={isFull ? "Leave full screen" : "Full screen"} data-testid="fullscreen-link">
+        experience
       </button>
       <ModeList activeId={effect.id} showAcid={acidUnlocked} onSelect={(i) => { setIndex(i); if (EFFECTS[i].id === "eigengrau" && safety.stopped) safety.toggle(); }} />
       {morningSide && <MorningList activeId={effect.id} onSelect={setIndex} onSleep={() => goSide("eigengrau")} />}
@@ -362,7 +365,6 @@ export const Stage = () => {
             setIndex(i);
             setNsClicks((c) => Math.min(NS_MAX, c + 1));
           }} />
-          {morningSide ? <RotateControl rotate={morningRotate} prefix="morning-rotate" label="morning dream" className="morning-rotate" /> : <RotateControl rotate={rotate} />}
           <GuideStatus guide={guide} />
           <MoreMenu open={more} setOpen={setMore}>
             <div className="more-chips">

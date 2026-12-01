@@ -864,3 +864,9 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 ## Round 203 (Dec 2026) - DONE (guided-night reorder WAITING on owner)
 - Morning dream: useRotate({morning:true}) cycles only morning modes, own interval key sleep-site-morning-rotate-mins, pauses on the night side and while a panel/form is open; shown as "morning dream" on the morning side.
 - Your own kind line (KindLine.js): visitors write a line (max 140) kept in localStorage sleep-site-kind-line and shown in You Made It next time; "use the original" restores the default. Bottom-left controls step aside while writing. iteration_203 passed apart from layout overlaps, fixed and checked with elementFromPoint/screenshots.
+
+## Round 204 (Dec 2026) - DONE
+- dream / morning dream moved into .top-left-row beside the eigengrau button (top left); its panel opens below. Phones hide the chip icon/LED (and on/off badge at <=380px) so it clears full screen.
+
+## Round 205 (Dec 2026) - DONE
+- Top-right "full screen" button label is now "experience" (both states; aria-pressed/data-on show full screen state; still toggles full screen). Round 206 not started.
