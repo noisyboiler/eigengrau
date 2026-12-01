@@ -885,3 +885,27 @@ body:has(.about-copy) .kind-line * { pointer-events: none !important; }
 /* corner pills and the awake timer stay readable on bright morning skies */
 .stage.is-bright .corner .more-button, .stage.is-bright .corner-tr .safety-stop { background: rgba(22,15,10,0.66); color: #fde7c8; border-color: rgba(253,231,200,0.3); backdrop-filter: blur(10px); }
 .stage.is-bright .awake-timer { background: rgba(22,15,10,0.55); border-radius: 999px; padding: 0.2rem 0.6rem; color: #fde7c8; }
+/* Round 211: night notes */
+.notes-drift { position: fixed; inset: 0; z-index: 2; pointer-events: none; overflow: hidden; }
+.night-note { position: absolute; left: 0; white-space: nowrap; font-family: "Cormorant Garamond", Georgia, serif; font-style: italic;
+  font-size: clamp(0.95rem, 1.6vw, 1.25rem); color: rgba(210,200,230,1); opacity: 0; filter: blur(0.3px);
+  animation-name: note-drift; animation-timing-function: linear; animation-fill-mode: forwards; will-change: transform, opacity; }
+@keyframes note-drift {
+  0% { opacity: 0; transform: translateX(calc(50vw - 50% + var(--dir) * 30vw)); }
+  15% { opacity: 0.3; }
+  85% { opacity: 0.3; }
+  100% { opacity: 0; transform: translateX(calc(50vw - 50% - var(--dir) * 30vw)); }
+}
+@media (max-width: 640px) { .night-note { white-space: normal; width: 80vw; text-align: center; } }
+.notes-form { display: flex; flex-direction: column; gap: 0.6rem; margin: 0.8rem 0; }
+.notes-row { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; }
+.notes-count { font-size: 0.7rem; opacity: 0.6; }
+.notes-msg { margin: 0; font-size: 0.8rem; color: #c9e7c2; }
+.notes-err { color: #f3b48a; }
+.notes-small { font-size: 0.72rem; opacity: 0.65; }
+.notes-support { margin: 0.8rem 0; padding: 0.9rem 1rem; border-radius: 0.8rem; background: rgba(80,50,90,0.35); border: 1px solid rgba(210,190,255,0.25); }
+.notes-support a { color: #f0c8a0; text-decoration: underline; }
+.notes-owner-link { background: none; border: 0; padding: 0; font: inherit; font-size: 0.68rem; opacity: 0.45; color: inherit; cursor: pointer; text-decoration: underline; margin-top: 0.6rem; }
+.notes-manage h3 { font-size: 0.8rem; letter-spacing: 0.08em; text-transform: uppercase; margin: 1rem 0 0.5rem; }
+.notes-manage ul { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 0.4rem; max-height: 16rem; overflow-y: auto; }
+.notes-manage li { display: flex; justify-content: space-between; align-items: center; gap: 0.6rem; font-size: 0.8rem; }

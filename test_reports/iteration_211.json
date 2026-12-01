@@ -1,0 +1,35 @@
+{
+  "summary": "Round 211 Night Notes tested: backend pytest (24 cases) and Playwright on the frontend. Every spec item passed. These were blocked as required: links, emails including '(at)/(dot)', UK phone numbers and abuse including leetspeak. Self-harm phrases return support and are not stored. Notes over 140 chars and under 2 chars get 422. The rate limit kicks in on the 6th post. GET returns {id,text} with no _id. Manage/delete give 401 without a session, 403 for a non-owner and work for the owner. UI: the panel opens from more, maxLength is 140, the count works, and the ok, error and support states work (tel:116123, tel:111, tel:999). Esc, the close button and the backdrop close only the panel, with no wake. Typing 'm' does not mute. Drift: notes are faint (opacity 0.3 or less), linear, about 44s by default, never more than 3 at once, and a new note joins in about 2s. There is no drift in dream mode or on the morning side. The owner sees the manage list and remove deletes the note. Non-owners see the sign-in link. Main problem: the self-harm regex flags normal sentences, so those notes are silently lost.",
+  "backend_issues": {
+    "critical": [
+      {"endpoint": "POST /api/notes (HARM regex)", "issue": "False positives: 'end(ing)?\\s*(my|it)' has no word boundary and allows zero spaces, so normal notes return status 'support' and are dropped. Confirmed: 'I spend my nights reading', 'the weekend it was quiet', 'I recommend it, chamomile tea', 'pretending it was fine', 'I lend my ear'. Fix: '\\bend(ing)?\\s+(my\\s+life|it\\s+all)\\b' or similar, plus \\b on the other alternatives.", "priority": "HIGH"}
+    ],
+    "minor": [
+      {"endpoint": "POST /api/notes (PHONE regex)", "issue": "'class of 2023-2024 reunion' is blocked as a phone number. Any run of 8+ digits and separators matches."},
+      {"endpoint": "POST /api/notes (ABUSE)", "issue": "'f*ck', 'fck' and 'f u c k' get through. The spec allowed partial coverage."},
+      {"endpoint": "POST /api/notes (rate limit)", "issue": "client_ip uses the first X-Forwarded-For value, which the client controls, so a spoofed header bypasses the 5/hour limit. The RATE dict also grows without bound and resets on restart."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [{"screen": "Notes panel support state", "issues": ["After the support message there is no way to write a different note without closing and reopening the panel. This may be intended."]}]
+  },
+  "test_report_links": ["/app/backend/tests/test_round211_night_notes.py", "/app/test_reports/pytest/round211.xml"],
+  "action_items": [
+    "Tighten the HARM regex in backend/notes.py so normal notes ('spend my', 'weekend it', 'recommend it', 'pretending it') are not treated as self-harm and silently dropped",
+    "Optional: relax the PHONE regex (e.g. require 10+ digits) so year ranges are allowed",
+    "Optional: build the rate-limit key from the last trusted XFF hop or the real client IP"
+  ],
+  "critical_code_review_comments": [
+    "notes.py HARM: 'end(ing)?\\s*(my|it)\\s*(life|all)?\\b' makes life/all optional and has no leading \\b, so it is the source of the false positives",
+    "NightNotes.js: a new note is prepended at index 0 while i.current keeps counting. It showed up quickly in testing because the list is short, but with 60 notes it would only appear when the cycle wraps back to it",
+    "NotesPanel on ok dispatches text.trim(), while the server collapses internal whitespace. Minor mismatch"
+  ],
+  "updated_files": ["/app/backend/tests/test_round211_night_notes.py"],
+  "success_rate": {"backend": "100% of spec cases (21/21); 3 extra false-positive probes failed", "frontend": "100%"},
+  "seed_data_creation": "Temporary owner user/session test-owner/test_owner_token were created and then deleted. All TEST_ notes were deleted by id. The original note 'Awake at 3am again, listening to the fridge.' was kept.",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Run: pytest tests/test_round211_night_notes.py -n 0. The fixture seeds and removes the owner session. The test_benign_not_support cases fail until the HARM regex is fixed. Frontend: window.__notesScale=0.1 via add_init_script speeds up the drift. The more button is [data-testid=more-button]."
+}

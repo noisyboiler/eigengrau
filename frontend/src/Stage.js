@@ -7,6 +7,7 @@ import { ModeList, MorningList, NowSleepLink } from "@/ModeList";
 import { useMorningSounds } from "@/morningSounds";
 import { KindLine } from "@/KindLine";
 import { AwakeCorner, useAwake } from "@/Awake";
+import { NotesChip, NotesDrift, NotesPanel } from "@/NightNotes";
 import { startWakeTune, stopWakeTune } from "@/wakeTune";
 import { enterFull, exitFull, fullElement, onFullChange } from "@/fullscreen";
 import { RotateControl, useRotate } from "@/Rotate";
@@ -203,6 +204,7 @@ export const Stage = () => {
   const moon = useMoonSync();
   const [drift, setDrift] = useState(false);
   const [more, setMore] = useState(false);
+  const [notesOpen, setNotesOpen] = useState(false);
   useDrift(drift && !safety.stopped && !sleep);
   const guide = useGuide({ goSide, effectId: effect.id, rotate });
   const [welcome, setWelcome] = useState(true);
@@ -348,6 +350,8 @@ export const Stage = () => {
 
       <AboutText />
 
+      <NotesPanel open={notesOpen} onClose={() => setNotesOpen(false)} user={auth.user} />
+      <NotesDrift show={effect.id === "eigengrau" && !morningSide && !sleep} />
       <DripPanel open={dripOpen} onClose={() => setDripOpen(false)} user={auth.user} drip={drip} on={dripOn} setOn={setDripOn} />
       <footer className="hud hud-bottom" ref={footRef}>
         <div className="title-stack">
@@ -392,6 +396,7 @@ export const Stage = () => {
         <MoonSyncControl moon={moon} />
         <DriftControl on={drift} toggle={() => setDrift((d) => !d)} />
         <DripChip on={dripOn && !!auth.user} onOpen={() => setDripOpen(true)} />
+        <NotesChip onOpen={() => setNotesOpen(true)} />
         {acidUnlocked && (
           <AudioToggle on={acidOn} testId="acid-sounds-button" ariaLabel="Random acid sounds" icon={<Zap size={14} />} label="303"
             onClick={() => setAcidOn(!acidOn)} />

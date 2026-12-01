@@ -1220,3 +1220,12 @@ Add these seven morning modes to the morning modes list, after good morning and 
 ## Round 210 (user request, verbatim)
 - "replace "awake" with "wake""
   Meaning: the bottom-right "awake" button (music slowly rises over the timer) is now labelled "wake"; it works exactly as before. Note: the top-right corner also has a "wake" button (fades to the morning side); leave that as it is unless the owner says otherwise.
+
+## Round 211 (user request, verbatim)
+- "Night Notes: Let visitors leave one anonymous line about their night that drifts quietly through Eigengrau"
+  Defaults (owner can change later):
+  - Anyone can leave a note, no sign-in; notes are anonymous (no names shown).
+  - One short line per note (about 140 characters). The way to write one lives inside the "more" menu, so the four-corner screen stays clean.
+  - Notes from all visitors drift slowly and faintly through the Eigengrau mode only; no flashing.
+  - Notes are shared publicly, so they need protecting: links, email addresses, phone numbers and abusive words are blocked, and the owner (noisyboiler@googlemail.com) has a simple private way to remove any note.
+  - If a note mentions wanting to die or self-harm, the writer is gently shown support: Samaritans (call 116 123, free, 24/7) and the NHS 111 / 999 options already on the site. Such notes are not shown publicly.

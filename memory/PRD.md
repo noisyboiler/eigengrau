@@ -882,3 +882,6 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 
 ## Round 210 (Dec 2026) - DONE
 - Bottom-right "awake" button relabelled "wake" (same behaviour, testids unchanged). Top-right wake unchanged.
+
+## Round 211 (Dec 2026) - DONE
+- Night Notes: anonymous 140-char lines (backend/notes.py, collection night_notes). POST blocks links/emails/10+ digit phone numbers/abuse (incl. leetspeak); self-harm phrases return "support" (Samaritans 116 123, NHS 111, 999) and are not stored; 5 notes/hour per IP (last XFF hop). Owner (NOTES_OWNER_EMAIL, Google sign-in) gets /api/notes/manage + DELETE in the notes panel. Writing lives in more -> night notes; NotesDrift shows faint, slow drifting notes on Eigengrau (night side, not sleeping) only. iteration_211 passed; the HARM false positives are fixed afterwards.
