@@ -1181,3 +1181,7 @@ Add these seven morning modes to the morning modes list, after good morning and 
 - **Kettle**: steam curling up in warm light, the quiet rumble and click of the first cup.
 - **Morning Walk**: the answer to Sleepwalking; frost, breath clouds and slow footsteps moving left to right, awake this time.
 - **You Made It**: for mornings after no sleep at all; a soft warm glow and one kind line saying the night is over.
+
+## Round 202 (user request, verbatim)
+- "replacee "can't" with "cannot""
+  Meaning: everywhere "can't" appears in text visitors can see (including the about text "for those who can't sleep" and the SEO/share description "Can't sleep? You're not alone."), replace it with "cannot" / "Cannot".

@@ -1,7 +1,7 @@
 {
   "name": "Eigengrau",
   "short_name": "Eigengrau",
-  "description": "An interactive web experience exploring insomnia, sleep paralysis, hypnagogic hallucinations and exploding head syndrome. Can't sleep? You're not alone.",
+  "description": "An interactive web experience exploring insomnia, sleep paralysis, hypnagogic hallucinations and exploding head syndrome. Cannot sleep? You're not alone.",
   "start_url": "/",
   "display": "fullscreen",
   "background_color": "#000000",

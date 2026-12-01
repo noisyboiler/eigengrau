@@ -35,7 +35,7 @@ export const AboutText = () => {
   return n > 0 && createPortal(
     <div key={n} className="about-copy" role="status" data-testid="about-copy">
       <p>
-        Eigengrau is a quiet, atmospheric experience for those who can't sleep. This is a dreamlike interactive space that turns your strange experiences of sleeplessness into something to explore and not to be afraid of anymore.
+        Eigengrau is a quiet, atmospheric experience for those who cannot sleep. This is a dreamlike interactive space that turns your strange experiences of sleeplessness into something to explore and not to be afraid of anymore.
       </p>
     </div>,
     document.body,
