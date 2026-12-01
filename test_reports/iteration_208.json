@@ -1,0 +1,32 @@
+{
+  "summary": "I tested Round 208 ('only sleep, awake and more on screen') in the frontend only, using Playwright at 1920x800, 390x844, 844x390 and 360x740. Nearly everything passes. With more closed, the only controls on screen at all 4 sizes are now-sleep-word (inside the mode-list-item-milkyway link), awake-button with awake-timer, and more-button. The more panel lists its contents in the requested order: more-top (eigengrau, dream, experience, MUTE), then more-modes (sleepless modes list, wake), then the chips (SLEEP, hum, sun sync, moon sync, drift, drip, guided night, charity, visitor count, legal). There is one eigengrau chip; the other 'Eigengrau' is the mode list item. The panel scrolls (overflow auto) and stays inside the viewport. The following all work inside more: picking modes keeps the panel open (Insomnia 'dream', Phosphenes); dream toggles and its slider panel shows; experience turns fullscreen on and off; MUTE toggles window.__muted; wake fades to morning and more then shows the 9 morning items (morning … madeit) with wake hidden; morning dream toggles; morning-sleep-button returns to Eigengrau. With more closed, M toggles mute and Esc wakes to morning. With more open, Esc only closes the menu. The sleep word selects milkyway and sleep-panel then sits inside more. Awake rise starts and stops. Drift moves only the 3 controls and stops from drift-stop-button or drift-button. On You Made It, made-it-line and kind-line-edit stay on screen. The About text shows from the A key and from the eigengrau button. One real bug: on portrait phones the open more panel covers the sleep word.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "MoreMenu panel on portrait mobile (390x844, 360x740)", "issue": "The open more-panel covers the sleep word. At 390x844 the panel spans y 39-675 and the sleep word sits at y 643-672. At 360x740 the panel spans y 39-571 and the sleep word sits at y 539-568. The brief says the panel must not cover the sleep word. 1920x800 and 844x390 are fine. Likely cause: the max-height calc(100vh - 13rem) under @media (max-width:640px) does not leave room for the sleep word above the more button.", "selector": "[data-testid=more-panel], [data-testid=now-sleep-word]", "priority": "MEDIUM"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "more panel, dream ON (desktop)", "issues": ["When dream is on, the rotate slider panel opens inline. The eigengrau chip then drops to the vertical middle and 'experience' and MUTE move to a new row, so the top row looks lopsided."]},
+      {"screen": "more panel 360x740", "issues": ["The dream chip's OFF/ON state badge does not show at this width (it is wrapped or clipped)."]},
+      {"screen": "more panel 844x390 (landscape phone)", "issues": ["The 'SLEEPLESS MODES' heading is not shown, though it shows at the other sizes. Possibly on purpose for short screens; please confirm."]},
+      {"screen": "drift with more open", "issues": ["The more-button drifts but the more-panel stays at its resting spot, so after drifting, opening more puts the panel far from the button."]},
+      {"screen": "You Made It", "issues": ["If the About text was triggered just before, it overlaps the made-it-line text in the centre. This is a cosmetic overlap of two content layers."]}
+    ]
+  },
+  "test_report_links": [],
+  "action_items": [
+    "Stop the more panel covering the sleep word on portrait phones (390x844, 360x740). For example, cap its height so it ends above the now-sleep-word, or anchor it from the top with a bottom limit of the sleep word's top."
+  ],
+  "critical_code_review_comments": [
+    "Stage.js: the --nav-top, --nav-bottom, --wake-top and --wake-left measurements now read .hud-modes and .wake-slot inside the hidden more panel. These variables are leftovers and probably no longer needed; .wake-slot is display:none.",
+    "Stage.js line 105 uses drift(nav) for the slot offset, a leftover from earlier rounds. It is harmless now that nav no longer drifts.",
+    "App.css has two @media (min-width:641px) and (min-height:461px) .more-panel rules (lines 856 and 859). The second overrides the first, so consolidate them."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "n/a", "frontend": "95% (one layout bug on portrait mobile)"},
+  "seed_data_creation": "none",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Use effect-flash[data-effect] to read the current mode and more-panel[data-open] for the menu state. Controls idle-hide after 3s, so move the mouse before clicks. window.__driftScale=20 set via add_init_script speeds up drift. window.__muted reflects mute. The Esc-closes-more logic uses window.__moreOpen, which SafetyStop checks."
+}

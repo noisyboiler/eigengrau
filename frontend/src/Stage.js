@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { BellOff, Moon, Volume2, VolumeX, Zap } from "lucide-react";
 import { ColourBloom } from "@/ColourBloom";
-import { About, AboutCorner, AboutText } from "@/About";
+import { AboutCorner, AboutText } from "@/About";
 import { SafetyStop, useSafetyStop } from "@/SafetyStop";
 import { ModeList, MorningList, NowSleepLink } from "@/ModeList";
 import { useMorningSounds } from "@/morningSounds";
@@ -341,40 +341,47 @@ export const Stage = () => {
       <DroneShade />
       {sleep && <SleepFade mins={sleepMins} endsAt={nowSleep ? sleepMode.endsAt : undefined} onTick={setSleepLeft} onWake={() => setSleepOn(false)} />}
       {dawn > 0 && !sleep && <DawnGlow key={`dawn-${dawn}`} onDone={endDawn} />}
-      {(sleep || effect.id === "milkyway") && <SleepPanel sleep={sleep} live={nowSleep} mins={sleepMins} setMins={setSleepMins} leftMs={nowSleep ? sleepMode.left : sleepLeft} onToggle={() => setSleepOn((s) => !s)} />}
       <MoonVeil moon={moon} show={!morningSide} />
       <MoonInSky moon={moon} show={effect.id === "eigengrau" && !safety.stopped} />
-      <DawnNote sync={sync} show={!morningSide && !safety.stopped} />
       {effect.id === "madeit" && <KindLine />}
       {wakeFade > 0 && <div key={wakeFade} className="morning-fade" data-testid="morning-fade" aria-hidden="true" />}
 
-      <div className="top-left-row" data-testid="top-left-row">
-        <AboutCorner />
-        {morningSide ? <RotateControl rotate={morningRotate} prefix="morning-rotate" label="morning dream" className="morning-rotate" /> : <RotateControl rotate={rotate} />}
-      </div>
       <AboutText />
-      <button className="fs-link fs-corner" onClick={toggleFull} data-on={isFull} aria-pressed={isFull} aria-label={isFull ? "Leave full screen" : "Full screen"} data-testid="fullscreen-link">
-        experience
-      </button>
-      <ModeList activeId={effect.id} showAcid={acidUnlocked} onSelect={(i) => { setIndex(i); if (EFFECTS[i].id === "eigengrau" && safety.stopped) safety.toggle(); }} />
-      {morningSide && <MorningList activeId={effect.id} onSelect={setIndex} onSleep={() => goSide("eigengrau")} />}
 
       <DripPanel open={dripOpen} onClose={() => setDripOpen(false)} user={auth.user} drip={drip} on={dripOn} setOn={setDripOn} />
-      <DriftStop on={drift && !safety.stopped} onStop={() => setDrift(false)} />
       <footer className="hud hud-bottom" ref={footRef}>
         <div className="title-stack">
           <NowSleepLink activeId={effect.id} scale={1 + 0.08 * nsClicks} onSelect={(i) => {
             setIndex(i);
             setNsClicks((c) => Math.min(NS_MAX, c + 1));
           }} />
-          <GuideStatus guide={guide} />
           <MoreMenu open={more} setOpen={setMore}>
+            {/* Round 208: every control except sleep, awake and more lives in here */}
+            <div className="more-top" data-testid="more-top">
+              <div className="top-left-row" data-testid="top-left-row">
+                <AboutCorner />
+                {morningSide ? <RotateControl rotate={morningRotate} prefix="morning-rotate" label="morning dream" className="morning-rotate" /> : <RotateControl rotate={rotate} />}
+              </div>
+              <button className="fs-link fs-corner" onClick={toggleFull} data-on={isFull} aria-pressed={isFull} aria-label={isFull ? "Leave full screen" : "Full screen"} data-testid="fullscreen-link">
+                experience
+              </button>
+              <AudioToggle on={muted} onClick={() => setMutedState((m) => !m)} testId="mute-button" ariaLabel="Mute all site sound (M)"
+                icon={<BellOff size={14} />} label="mute" />
+            </div>
+            <div className="more-modes" data-testid="more-modes">
+              <ModeList activeId={effect.id} showAcid={acidUnlocked} onSelect={(i) => { setIndex(i); if (EFFECTS[i].id === "eigengrau" && safety.stopped) safety.toggle(); }} />
+              {morningSide && <MorningList activeId={effect.id} onSelect={setIndex} onSleep={() => goSide("eigengrau")} />}
+              <SafetyStop stopped={safety.stopped} onToggle={safety.toggle} checked={safety.checked} />
+            </div>
+            <GuideStatus guide={guide} />
+            <DawnNote sync={sync} show={!morningSide && !safety.stopped} />
+            {(sleep || effect.id === "milkyway") && <SleepPanel sleep={sleep} live={nowSleep} mins={sleepMins} setMins={setSleepMins} leftMs={nowSleep ? sleepMode.left : sleepLeft} onToggle={() => setSleepOn((s) => !s)} />}
+            <DriftStop on={drift && !safety.stopped} onStop={() => setDrift(false)} />
             <div className="more-chips">
             <AudioToggle on={sleep} disabled={never} onClick={() => setSleepOn((s) => !s)} testId="sleep-button"
               ariaLabel="Sleep: no acid or loud surprises, fade to black" icon={<Moon size={14} />} label="sleep" />
             <AudioToggle on={hum && !silent} disabled={silent} onClick={() => setHum((h) => !h)} testId="hum-button" ariaLabel="Hum forever"
               icon={hum && !silent ? <Volume2 size={14} /> : <VolumeX size={14} />} label="hum" />
-            <About />
             <SunSyncControl sync={sync} />
             <MoonSyncControl moon={moon} />
             <DriftControl on={drift} toggle={() => setDrift((d) => !d)} />
@@ -392,15 +399,9 @@ export const Stage = () => {
         </div>
         <div className="bottom-right">
           <AwakeCorner awake={awake} disabled={sleep} />
-          <div className="bottom-chips">
-            {/* MUTE stays on screen: it must always silence the site at once */}
-            <AudioToggle on={muted} onClick={() => setMutedState((m) => !m)} testId="mute-button" ariaLabel="Mute all site sound"
-              icon={<BellOff size={14} />} label="mute" />
-          </div>
         </div>
       </footer>
       {welcome && <div className="welcome-fade" data-testid="welcome-fade" aria-hidden="true" onAnimationEnd={() => setWelcome(false)} />}
-      <SafetyStop stopped={safety.stopped} onToggle={safety.toggle} checked={safety.checked} />
     </main>
   );
 };

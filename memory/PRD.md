@@ -873,3 +873,6 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 
 ## Round 207 (Dec 2026) - DONE
 - "awake" (Awake.js) bottom-right mirrors "sleep": visitor sets 1-60 min (default 10, localStorage sleep-site-awake-mins); master out gain rises 0.03 -> 1 over that time. Disabled/stopped while SLEEP fade runs; MUTE stays on screen. A slider change mid-rise applies to the next rise. iteration_204 passed.
+
+## Round 208 (Dec 2026) - DONE
+- Only sleep (bottom-left), awake (bottom-right) and more are on screen. The more panel holds eigengrau/dream/experience/MUTE (more-top), the sleepless/morning modes list + wake (more-modes), guided status, dawn note, SLEEP panel, drift stop and the earlier chips; the old About chip is removed (duplicate of eigengrau). M mutes, Esc wakes (closes more first if open). Drift moves only sleep/awake/more (the panel follows its button). Phones: the panel opens from the top and ends above the sleep word. iteration_208 passed; the phone overlap is fixed and checked with screenshots.

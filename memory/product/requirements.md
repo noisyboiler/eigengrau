@@ -1207,3 +1207,7 @@ Add these seven morning modes to the morning modes list, after good morning and 
 ## Round 207 (user request, verbatim)
 - "mirror the sleep button with an "awakw" button on bottom right. give a timer so music slowly rises."
   Meaning: a new "awake" button in the bottom-right corner, mirroring the large orange "sleep" link in the bottom-left (same style, mirrored position). It has a timer the visitor sets; over that time the music slowly rises from quiet to its normal level (the opposite of the SLEEP timer, which fades sound down). MUTE stays on screen as the safety control; sleep, the SLEEP timer and wake keep working as before. Keep the day/night tap (Round 206) out of this round; it's still waiting for the owner's choice of gesture.
+
+## Round 208 (user request, verbatim)
+- "only ave sleep and awake buttons on display. and the "more" button."
+  Meaning: the only things on screen are "sleep" (bottom-left), "awake" (bottom-right) and the "more" button. Everything else that is currently on screen (eigengrau/about, dream/morning dream, experience/full screen, wake, the sleepless modes and morning modes lists, MUTE, guided night status, dawn countdown and similar) moves inside the "more" menu and keeps working exactly as before. The M key still mutes and Esc still wakes, even though MUTE and wake are inside "more". The mode visuals themselves (e.g. the You Made It line and its button, the moon) are content, not controls, and stay.

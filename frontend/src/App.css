@@ -833,3 +833,28 @@ html:has(.stage.is-black), html:has(.stage.is-black) body, html:has(.stage.is-bl
 .stage.is-idle .awake-corner[data-on="true"] { opacity: 0.55; }
 @media (max-width: 640px) { .awake-corner { align-self: flex-end; } }
 @media (max-width: 640px) { .awake-panel { width: min(220px, calc(100vw - 150px)); } }
+/* Round 208: only sleep, awake and more on screen; everything else sits in flow inside the more panel */
+.stage .more-panel .top-left-row, .stage .more-panel .fs-corner, .stage .more-panel .fs-link.fs-corner, .stage .more-panel .hud,
+.stage .more-panel .hud.hud-modes, .stage .more-panel .hud.hud-morning, .stage .more-panel .safety-stop, .stage .more-panel .sleep-panel,
+.stage .more-panel .dawn-note, .stage .more-panel .drift-stop, .stage .more-panel .guide-status {
+  position: relative !important; inset: auto !important; top: auto !important; left: auto !important; right: auto !important; bottom: auto !important;
+  transform: none !important; translate: none !important; z-index: auto !important; opacity: 1 !important; pointer-events: auto !important;
+  margin: 0; max-width: 100%; width: auto; }
+.stage .more-panel .hud.hud-modes, .stage .more-panel .hud.hud-morning { padding: 0; background: none !important; backdrop-filter: none !important; border: 0; box-shadow: none; }
+.stage .more-panel .hud-modes ul, .stage .more-panel .hud-morning ul { max-height: none !important; overflow: visible !important; display: flex !important; flex-direction: column; }
+.more-top { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; padding-bottom: 0.75rem; border-bottom: 1px solid rgba(255,255,255,0.07); }
+.more-top .top-left-row { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.more-panel .rotate-control { display: flex; flex-direction: column; align-items: flex-start; gap: 0.5rem; }
+.more-panel .rotate-panel { position: static !important; width: 100% !important; min-width: 200px; }
+.more-panel .audio-toggle .at-led, .more-panel .audio-toggle svg { display: inline-block; }
+.more-modes { display: flex; flex-direction: column; align-items: flex-start; gap: 0.6rem; padding: 0.75rem 0; border-bottom: 1px solid rgba(255,255,255,0.07); }
+.stage.is-morning .more-panel .hud.hud-modes, .stage.is-morning .more-panel .safety-stop { display: none !important; }
+.more-panel .sleep-panel .spn-controls { opacity: 1; pointer-events: auto; }
+.stage.is-sleeping .more-panel { z-index: 30; }
+.stage .more-panel .ml-item { text-align: left; }
+.stage .more-panel .hud-modes .ml-heading, .stage .more-panel .hud-morning .ml-heading { margin-left: 0.5rem; }
+.stage .more-panel .wake-slot { display: none; }
+@media (min-width: 641px) and (min-height: 461px) { .more-panel { left: 9rem; bottom: 0; } }
+@media (max-width: 640px) { .stage .more-panel { position: fixed; top: 12px; bottom: auto; left: 20px; max-height: calc(100vh - 230px); } }
+.more-top, .more-top .top-left-row { align-items: flex-start; }
+.stage .more-panel .top-left-row .audio-toggle .at-state { display: inline-block; }

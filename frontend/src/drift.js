@@ -3,13 +3,14 @@ import { AudioToggle } from "@/AudioToggle";
 import { Move } from "lucide-react";
 
 // Round 190: slowly drift the navigation around the screen, as a gentle distraction
+// Round 208: only sleep, awake and more are on screen, so only they drift
 const GROUPS = [
-  [".hud.hud-modes", ".safety-stop"],
-  [".hud.hud-morning"],
-  [".fs-link.about-corner"],
-  ['.fs-link.fs-corner[data-testid="fullscreen-link"]'],
-  [".hud.hud-bottom"],
+  [".title-stack > .now-sleep-link"],
+  [".awake-corner"],
+  [".more > .more-button"],
 ];
+// moved with a group but not measured (the more panel follows its button)
+const FOLLOW = { 2: [".more > .more-panel"] };
 const PAD = 8;
 const SPEED = 14;
 
@@ -48,7 +49,8 @@ export const useDrift = (on) => {
           }
           return n;
         });
-        els.forEach((e) => { e.style.translate = `${g.off[0].toFixed(1)}px ${g.off[1].toFixed(1)}px`; });
+        const tag = `${g.off[0].toFixed(1)}px ${g.off[1].toFixed(1)}px`;
+        [...els, ...(FOLLOW[live.indexOf(g)] || []).flatMap((q) => [...document.querySelectorAll(q)])].forEach((e) => { e.style.translate = tag; });
       });
       window.__drift = live.map((g) => g.off.map(Math.round));
       raf = requestAnimationFrame(frame);
@@ -58,7 +60,7 @@ export const useDrift = (on) => {
       cancelAnimationFrame(raf);
       window.__drift = null;
       // glide everything gently home
-      GROUPS.flat().forEach((q) => document.querySelectorAll(q).forEach((e) => {
+      [...GROUPS.flat(), ...Object.values(FOLLOW).flat()].forEach((q) => document.querySelectorAll(q).forEach((e) => {
         e.style.transition = `${getComputedStyle(e).transition}, translate 1.6s ease`;
         e.style.translate = "";
         setTimeout(() => { e.style.transition = ""; }, 1700);
