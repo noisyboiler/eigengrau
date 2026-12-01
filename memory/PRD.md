@@ -879,3 +879,6 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 
 ## Round 209 (Dec 2026) - DONE
 - One button per corner, every visit: more (top-left, panel opens downward), wake (top-right; on the morning side the "sleep" back button sits there), sleep (bottom-left), awake (bottom-right). The about text fades the You Made It kind line out while it shows. Drift moves the four corners. iteration_209 passed; the 844x390 panel overlap with the sleep word is fixed. Corner pills and the awake timer have darker backing on bright skies.
+
+## Round 210 (Dec 2026) - DONE
+- Bottom-right "awake" button relabelled "wake" (same behaviour, testids unchanged). Top-right wake unchanged.

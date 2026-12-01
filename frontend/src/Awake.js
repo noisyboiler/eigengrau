@@ -63,8 +63,8 @@ export const AwakeCorner = ({ awake, disabled }) => {
   return (
     <div ref={ref} className="awake-corner" data-on={awake.on} data-testid="awake-corner">
       <button type="button" className="ml-item now-sleep-link awake-link" onClick={awake.toggle} disabled={disabled} aria-pressed={awake.on} data-active={awake.on}
-        title="awake: the music slowly rises from quiet to its normal level" data-testid="awake-button">
-        <span className="ml-dot" /><span className="ns-sleep awake-word">awake</span>
+        title="wake: the music slowly rises from quiet to its normal level" data-testid="awake-button">
+        <span className="ml-dot" /><span className="ns-sleep awake-word">wake</span>
       </button>
       <button type="button" className="awake-timer" onClick={() => setOpen((o) => !o)} aria-expanded={open} data-testid="awake-timer">
         {awake.on ? <>rising · <b data-testid="awake-countdown">{fmtLeft(awake.left)}</b></> : <>rise over <b data-testid="awake-mins-value">{awake.mins}</b> min</>}

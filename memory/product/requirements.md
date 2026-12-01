@@ -1216,3 +1216,7 @@ Add these seven morning modes to the morning modes list, after good morning and 
 - "one button in each corbner every visit"
   Owner chose the fourth button: "wake". Layout default (owner didn't pick shuffle): the same corners every visit — "more" top-left, "wake" top-right, "sleep" bottom-left, "awake" bottom-right. On the morning side, the top-right corner holds the button that goes back to the night side (the morning list's existing "sleep" button), since wake isn't used there. Everything else stays inside "more" and keeps working; M still mutes, Esc still wakes.
 - Fix (builder's Round 208 note): on You Made It, the about text sits on top of the kind line; it shouldn't cover it.
+
+## Round 210 (user request, verbatim)
+- "replace "awake" with "wake""
+  Meaning: the bottom-right "awake" button (music slowly rises over the timer) is now labelled "wake"; it works exactly as before. Note: the top-right corner also has a "wake" button (fades to the morning side); leave that as it is unless the owner says otherwise.
