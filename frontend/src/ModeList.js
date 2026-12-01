@@ -24,13 +24,13 @@ const Item = ({ e, i, activeId, onSelect, className = "ml-item", label, style, t
   </button>
 );
 
-const useActiveInView = (activeId) => useEffect(() => {
+const useActiveInView = (activeId, list = ".hud-modes") => useEffect(() => {
   // keep the active mode visible when the list scrolls on short screens
-  const go = () => document.querySelector('.hud-modes ul [data-active="true"]')?.scrollIntoView({ block: "nearest" });
+  const go = () => document.querySelector(`${list} ul [data-active="true"]`)?.scrollIntoView({ block: "nearest" });
   // again after the list height settles (the NHS link changes the room it has)
   const t = [setTimeout(go, 0), setTimeout(go, 250)];
   return () => t.forEach(clearTimeout);
-}, [activeId]);
+}, [activeId, list]);
 
 export const ModeList = ({ activeId, showAcid, onSelect }) => {
   useActiveInView(activeId);
@@ -54,7 +54,9 @@ export const ModeList = ({ activeId, showAcid, onSelect }) => {
 };
 
 // Round 182: the right-hand "morning modes" list
-export const MorningList = ({ activeId, onSelect, onSleep }) => (
+export const MorningList = ({ activeId, onSelect, onSleep }) => {
+  useActiveInView(activeId, ".hud-morning");
+  return (
   <nav className="hud hud-morning" aria-label="Morning modes" data-testid="morning-list">
     <span className="ml-label">morning modes</span>
     <ul>
@@ -64,7 +66,8 @@ export const MorningList = ({ activeId, onSelect, onSleep }) => (
     </ul>
     <button type="button" className="fs-link morning-sleep" onClick={onSleep} data-testid="morning-sleep-button">sleep</button>
   </nav>
-);
+  );
+};
 
 export const NowSleepLink = ({ activeId, onSelect, scale = 1 }) => {
   const i = EFFECTS.findIndex((e) => e.id === "milkyway");

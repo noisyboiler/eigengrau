@@ -1,0 +1,31 @@
+{
+  "summary": "Round 201 frontend test (7 new morning modes). PASS: wake -> morning list shows 9 items in the right order with the right testids; each new mode becomes active, sets window.__morningSound to its id, switching changes it, still water/good morning set it null, sleep button -> Eigengrau sets it null; canvas frames change over time for every mode (Dawn Chorus is still during its first 6s of silence, as intended); Dawn Chorus __chorusVoices goes 0 (3s) -> 1 (7s) -> 2 (12s, 17s) -> 3 (25s) -> 4 (33s) and resets to 0 when you leave; made-it-line shows the exact text only in You Made It; MUTE click and the M key toggle window.__muted; the more menu opens and closes; Esc on the morning side breaks nothing; no page errors. Luminance sampled every 50ms in all 7 modes showed no jumps over 10/255, so no flashing. FAIL: at 844x390 the morning list (z-index 11, now taller with 9 items) sits fully over the MUTE button, so MUTE cannot be clicked; only the M key works.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "Morning list vs MUTE (landscape phone 844x390)", "issue": "The morning list box [648,72,812,398] covers the MUTE button [669,316,804,350]. elementFromPoint at MUTE's centre returns mode-list-item-walk, and Playwright clicks on mute-button time out because the morning-list subtree intercepts them. MUTE must always be reachable. This is a regression from the longer 9-item list.", "selector": "[data-testid=mute-button], [data-testid=morning-list]", "priority": "HIGH"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "You Made It at 390x844", "issues": ["The made-it-line (centred at top 42%) runs under the right-hand morning list (items 'Morning Walk' and 'You Made It' around y 330-370), so the kind line and the list text overlap and are hard to read. Move the line lower or narrow it on narrow screens."]},
+      {"screen": "Morning list at 844x390", "issues": ["The last item 'You Made It' is cut off and you have to scroll the list to reach it (it does scroll, scrollHeight 263 > clientHeight 246). The list has no useActiveInView, so the active item is not scrolled into view."]}
+    ]
+  },
+  "test_report_links": [],
+  "action_items": [
+    "HIGH: at max-height 460px landscape, stop .hud-morning from covering the MUTE chip, e.g. limit .hud-morning ul max-height so the nav ends above the mute chip, or anchor the list top and bottom (bottom: ~4.5rem) instead of top:50%/translateY, or place MUTE above the list.",
+    "Fix the made-it-line overlapping the morning list at 390x844 (push it lower, e.g. top 60%, or limit its width so it stays left of the list).",
+    "Optional: scroll the active item into view in MorningList, the way ModeList's useActiveInView does."
+  ],
+  "critical_code_review_comments": [
+    "morningSounds chorus: n = floor(t/9000) + (t > 6000 ? 1 : 0) gives voice 1 at 6s and voice 2 at 9s (only 3s apart), then every 9s after that. Small difference from 'about one every ~9s'.",
+    "Sleep Inertia sets ctx.filter blur(up to 26px) over the full canvas on every frame, which costs a lot on low-end mobiles; consider blurring a smaller offscreen canvas.",
+    "Kettle steam puffs are created on every frame with Math.random and have no cap; with a long life (~1/0.003k) the array can grow to hundreds of radial gradients per frame. Consider capping it."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A", "frontend": "90%"},
+  "seed_data_creation": "none",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Morning side: click safety-stop-button (wake), then the morning-list items mode-list-item-{morning,stillwater,hypnopompia,inertia,chorus,openwindow,kettle,walk,madeit}. Move the mouse before each click because controls hide when idle. Retest the 844x390 overlap with document.elementFromPoint at the centre of mute-button; it should return the mute button, not a list item. The rest of the checks passed."
+}

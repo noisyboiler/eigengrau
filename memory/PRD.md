@@ -854,3 +854,6 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 
 ## Round 200 (Nov 2026) - DONE
 - Removed "dark," from the about text: "This is a dreamlike interactive space..."
+
+## Round 201 (Dec 2026) - DONE
+- Seven new morning modes after good morning/still water: Hypnopompia, Sleep Inertia, Dawn Chorus, Open Window, Kettle, Morning Walk, You Made It (morningModes.js visuals, morningSounds.js site-made sound via useMorningSounds). Dawn Chorus adds a voice ~every 9s after 6s of silence; sky lifts with window.__chorusVoices. You Made It shows a DOM kind line (made-it-line). Morning list scrolls and keeps the active item in view; short landscape list kept clear of MUTE. iteration_201 passed apart from the MUTE overlap and line placement, both fixed and checked by screenshot.

@@ -19,7 +19,7 @@ const chirp = (ctx, dest, t, f0, f1, len, peak) => {
 };
 
 // a few kinds of soft call: trills, falling whistles and two-note songs
-const CALLS = [
+export const CALLS = [
   (ctx, d, t) => { const n = 3 + Math.floor(rand(0, 5)); const f = rand(3200, 4400); for (let i = 0; i < n; i++) chirp(ctx, d, t + i * 0.09, f, f * 1.25, 0.06, 0.05); },
   (ctx, d, t) => { const f = rand(2600, 3400); chirp(ctx, d, t, f * 1.3, f * 0.85, 0.35, 0.045); },
   (ctx, d, t) => { const f = rand(2200, 2900); chirp(ctx, d, t, f, f * 1.05, 0.22, 0.04); chirp(ctx, d, t + 0.3, f * 1.33, f * 1.3, 0.25, 0.035); },

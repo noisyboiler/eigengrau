@@ -4,6 +4,7 @@ import { ColourBloom } from "@/ColourBloom";
 import { About, AboutCorner, AboutText } from "@/About";
 import { SafetyStop, useSafetyStop } from "@/SafetyStop";
 import { ModeList, MorningList, NowSleepLink } from "@/ModeList";
+import { useMorningSounds } from "@/morningSounds";
 import { startWakeTune, stopWakeTune } from "@/wakeTune";
 import { enterFull, exitFull, fullElement, onFullChange } from "@/fullscreen";
 import { RotateControl, useRotate } from "@/Rotate";
@@ -216,6 +217,7 @@ export const Stage = () => {
   usePruritus(effect.id === "pruritus" && !sleep);
   useApnoea(effect.id === "apnoea" && !sleep);
   useBirdSounds(effect.id === "stillwater" && !safety.stopped);
+  useMorningSounds(effect.id, morningSide && !safety.stopped);
   useRbdThud(effect.id === "rbd" && !sleep);
   useEyelidChoir(effect.id === "eyelid" && !sleep);
   useEffect(() => {
@@ -339,6 +341,7 @@ export const Stage = () => {
       <MoonVeil moon={moon} show={!morningSide} />
       <MoonInSky moon={moon} show={effect.id === "eigengrau" && !safety.stopped} />
       <DawnNote sync={sync} show={!morningSide && !safety.stopped} />
+      {effect.id === "madeit" && <p className="made-it-line" data-testid="made-it-line">The night is over. You made it. Be gentle with yourself today.</p>}
       {wakeFade > 0 && <div key={wakeFade} className="morning-fade" data-testid="morning-fade" aria-hidden="true" />}
 
       <AboutCorner />

@@ -1171,3 +1171,13 @@ Notes: birdsong should be site-made (generated) sound, like the rest of the site
 ## Round 200 (user request, verbatim)
 - "remove the word "darkj" from the about site text"
   Meaning: remove "dark," from the about text, so it reads "...This is a dreamlike interactive space that turns your strange experiences..."
+
+## Round 201 (user request: "imagine some morning modes. i can only see sleeplessness, so help for morning would be greateful." then chose "all")
+Add these seven morning modes to the morning modes list, after good morning and still water (both stay unchanged). Each morning mode "answers" the night side. Site-made visuals and sound, like the rest of the site; flashing at or below 3 per second; MUTE, wake/sleep and the "more" menu keep working.
+- **Hypnopompia**: the waking twin of Hypnagogic Hallucinations; dream shapes slowly dissolve into the outline of a real room.
+- **Sleep Inertia**: everything starts blurred and heavy, then slowly sharpens into focus over a minute or two.
+- **Dawn Chorus**: silence, then one bird, then another, until the whole sky is singing; the light lifts as each voice joins.
+- **Open Window**: curtains breathing in a cool breeze, distant traffic, pale light moving across a wall.
+- **Kettle**: steam curling up in warm light, the quiet rumble and click of the first cup.
+- **Morning Walk**: the answer to Sleepwalking; frost, breath clouds and slow footsteps moving left to right, awake this time.
+- **You Made It**: for mornings after no sleep at all; a soft warm glow and one kind line saying the night is over.
