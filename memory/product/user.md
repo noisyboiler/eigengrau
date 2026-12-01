@@ -23,3 +23,4 @@
 - Of the three soundtracks, Apollo feels most like the user's own nights.
 - Nov 2026: asked assistant for its thoughts/plans for Eigengrau (engaged, reflective)
 - Nov 2026: defers to assistant's design advice when asked (chose 'one quiet menu' to reduce clutter)
+- Dec 2026: finds morning hard to imagine ('i can only see sleeplessness'); asked assistant to imagine morning modes
