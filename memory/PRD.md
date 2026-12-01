@@ -851,3 +851,6 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 
 ## Round 199 (Nov 2026) - DONE
 - Eigengrau starts instantly on open: no START screen. Visuals run straight away; sound unlocks on the first tap, click or key (including Esc or a control). Tested in iteration_200: all checks passed.
+
+## Round 200 (Nov 2026) - DONE
+- Removed "dark," from the about text: "This is a dreamlike interactive space..."

@@ -1167,3 +1167,7 @@ Notes: birdsong should be site-made (generated) sound, like the rest of the site
 ## Round 199 (user request, verbatim)
 - "start eigeingru instabtly"
   Meaning: Eigengrau starts straight away when the site opens, without needing to press START. Browsers block sound until a visitor taps, clicks or presses a key, so visuals start instantly and sound begins on the visitor's first interaction.
+
+## Round 200 (user request, verbatim)
+- "remove the word "darkj" from the about site text"
+  Meaning: remove "dark," from the about text, so it reads "...This is a dreamlike interactive space that turns your strange experiences..."
