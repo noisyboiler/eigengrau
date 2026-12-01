@@ -1185,3 +1185,9 @@ Add these seven morning modes to the morning modes list, after good morning and 
 ## Round 202 (user request, verbatim)
 - "replacee "can't" with "cannot""
   Meaning: everywhere "can't" appears in text visitors can see (including the about text "for those who can't sleep" and the SEO/share description "Can't sleep? You're not alone."), replace it with "cannot" / "Cannot".
+
+## Round 203 (user request, verbatim)
+- "Morning Dream: Add a slow automatic cycle through the morning modes, like dream on the night side"
+- "Your Own Kind Line: Let visitors write their own line for You Made It to keep for next morning"
+  Notes: the visitor's own line is remembered for that visitor and shown in You Made It next time; if they haven't written one, the current line stays ("The night is over. You made it. Be gentle with yourself today.").
+- "Your Night's Order: Reorder the guided night to follow the real path your own sleepless nights take" — WAITING for the owner's real order of modes; not part of this round yet.

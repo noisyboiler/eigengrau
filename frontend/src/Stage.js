@@ -5,6 +5,7 @@ import { About, AboutCorner, AboutText } from "@/About";
 import { SafetyStop, useSafetyStop } from "@/SafetyStop";
 import { ModeList, MorningList, NowSleepLink } from "@/ModeList";
 import { useMorningSounds } from "@/morningSounds";
+import { KindLine } from "@/KindLine";
 import { startWakeTune, stopWakeTune } from "@/wakeTune";
 import { enterFull, exitFull, fullElement, onFullChange } from "@/fullscreen";
 import { RotateControl, useRotate } from "@/Rotate";
@@ -195,6 +196,7 @@ export const Stage = () => {
   const [nsClicks, setNsClicks] = useState(0);
   useEffect(() => { setAmbientLevel(1 - 0.08 * nsClicks); }, [nsClicks]);
   const rotate = useRotate({ index, setIndex, acid: acidUnlocked, stopped: safety.stopped, sleep });
+  const morningRotate = useRotate({ index, setIndex, stopped: safety.stopped, morning: true });
   const sync = useSunSync({ stopped: safety.stopped, morningSide, goSide });
   const moon = useMoonSync();
   const [drift, setDrift] = useState(false);
@@ -341,7 +343,7 @@ export const Stage = () => {
       <MoonVeil moon={moon} show={!morningSide} />
       <MoonInSky moon={moon} show={effect.id === "eigengrau" && !safety.stopped} />
       <DawnNote sync={sync} show={!morningSide && !safety.stopped} />
-      {effect.id === "madeit" && <p className="made-it-line" data-testid="made-it-line">The night is over. You made it. Be gentle with yourself today.</p>}
+      {effect.id === "madeit" && <KindLine />}
       {wakeFade > 0 && <div key={wakeFade} className="morning-fade" data-testid="morning-fade" aria-hidden="true" />}
 
       <AboutCorner />
@@ -360,7 +362,7 @@ export const Stage = () => {
             setIndex(i);
             setNsClicks((c) => Math.min(NS_MAX, c + 1));
           }} />
-          <RotateControl rotate={rotate} />
+          {morningSide ? <RotateControl rotate={morningRotate} prefix="morning-rotate" label="morning dream" className="morning-rotate" /> : <RotateControl rotate={rotate} />}
           <GuideStatus guide={guide} />
           <MoreMenu open={more} setOpen={setMore}>
             <div className="more-chips">

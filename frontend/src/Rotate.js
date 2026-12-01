@@ -20,10 +20,12 @@ const loadMins = () => {
   return v;
 };
 
-export const useRotate = ({ index, setIndex, acid, stopped, sleep }) => {
+// Round 203: morning = true cycles only the morning modes, and pauses on the sleepless side
+export const useRotate = ({ index, setIndex, acid, stopped, sleep, morning = false }) => {
+  const key = morning ? "sleep-site-morning-rotate-mins" : KEY;
   const [on, setOn] = useState(false);
-  const [mins, setMinsRaw] = useState(loadMins);
-  const setMins = (v) => { setMinsRaw(v); localStorage.setItem(KEY, String(v)); };
+  const [mins, setMinsRaw] = useState(() => (morning ? Math.min(INDEFINITE, Math.max(1, Number(localStorage.getItem(key)) || 2)) : loadMins()));
+  const setMins = (v) => { setMinsRaw(v); localStorage.setItem(key, String(v)); };
   const elapsed = useRef(0);
   const live = useRef({});
   live.current = { index, acid, sleep, mins };
@@ -32,38 +34,40 @@ export const useRotate = ({ index, setIndex, acid, stopped, sleep }) => {
     if (!on || stopped) return;
     const id = setInterval(() => {
       const { index: i, acid: a, sleep: s, mins: total } = live.current;
-      if (EFFECTS[i].id === "milkyway") { setOn(false); return; }
-      // cycling pauses on the morning side; it carries on after "sleep"
-      if (MORNING_MODES.includes(EFFECTS[i].id)) return;
+      if (!morning && EFFECTS[i].id === "milkyway") { setOn(false); return; }
+      // each cycle pauses on the other side and carries on when you come back
+      if (MORNING_MODES.includes(EFFECTS[i].id) !== morning) return;
       if (total >= INDEFINITE) { window.__rotateLeft = null; return; }
+      // hold still while a panel or the kind-line form is open
+      if (window.__modals > 0) return;
       elapsed.current += 1000 * (window.__rotateScale || 1);
       window.__rotateLeft = Math.max(0, total * 60000 - elapsed.current);
       if (elapsed.current < total * 60000) return;
       let n = i;
       do n = (n + 1) % EFFECTS.length;
-      while ((!a && ACID_MODES.includes(EFFECTS[n].id)) || MORNING_MODES.includes(EFFECTS[n].id) || (s && EFFECTS[n].id === "parasomnia"));
+      while (morning ? !MORNING_MODES.includes(EFFECTS[n].id) : (!a && ACID_MODES.includes(EFFECTS[n].id)) || MORNING_MODES.includes(EFFECTS[n].id) || (s && EFFECTS[n].id === "parasomnia"));
       setIndex(n);
       if (EFFECTS[n].id === "milkyway") setOn(false);
       window.__rotations = (window.__rotations || 0) + 1;
     }, 1000);
     return () => clearInterval(id);
-  }, [on, stopped, setIndex]);
+  }, [on, stopped, setIndex, morning]);
   const toggle = () => {
-    if (!on) setIndex(0);
+    if (!on && !morning) setIndex(0);
     setOn(!on);
   };
   return { on, toggle, mins, setMins };
 };
 
-export const RotateControl = ({ rotate }) => (
-  <div className="rotate-control" data-on={rotate.on} data-testid="rotate-control">
-    <AudioToggle on={rotate.on} onClick={rotate.toggle} testId="rotate-button" ariaLabel="Rotate through all modes"
-      icon={<RefreshCw size={14} />} label="dream" />
+export const RotateControl = ({ rotate, prefix = "rotate", label = "dream", className = "" }) => (
+  <div className={`rotate-control ${className}`} data-on={rotate.on} data-testid={`${prefix}-control`}>
+    <AudioToggle on={rotate.on} onClick={rotate.toggle} testId={`${prefix}-button`} ariaLabel={prefix === "rotate" ? "Rotate through all modes" : "Slowly cycle through the morning modes"}
+      icon={<RefreshCw size={14} />} label={label} />
     {rotate.on && (
-      <div className="rotate-panel" data-testid="rotate-panel">
-        <span className="rotate-value" data-testid="rotate-interval-value">{rotate.mins >= INDEFINITE ? "indefinite" : `every ${rotate.mins} min`}</span>
+      <div className="rotate-panel" data-testid={`${prefix}-panel`}>
+        <span className="rotate-value" data-testid={`${prefix}-interval-value`}>{rotate.mins >= INDEFINITE ? "indefinite" : `every ${rotate.mins} min`}</span>
         <Slider className="rotate-slider" min={1} max={INDEFINITE} step={1} value={[rotate.mins]} onValueChange={([v]) => rotate.setMins(v)}
-          aria-label="How often rotate moves to the next mode" data-testid="rotate-slider" />
+          aria-label="How often rotate moves to the next mode" data-testid={`${prefix}-slider`} />
         <div className="rotate-scale"><span>1 min</span><span>60 min</span><span>∞</span></div>
       </div>
     )}

@@ -860,3 +860,7 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 
 ## Round 202 (Dec 2026) - DONE
 - Replaced every visible "can't" with "cannot"/"Cannot" (about text, meta/OG/Twitter/JSON-LD descriptions, noscript, manifest).
+
+## Round 203 (Dec 2026) - DONE (guided-night reorder WAITING on owner)
+- Morning dream: useRotate({morning:true}) cycles only morning modes, own interval key sleep-site-morning-rotate-mins, pauses on the night side and while a panel/form is open; shown as "morning dream" on the morning side.
+- Your own kind line (KindLine.js): visitors write a line (max 140) kept in localStorage sleep-site-kind-line and shown in You Made It next time; "use the original" restores the default. Bottom-left controls step aside while writing. iteration_203 passed apart from layout overlaps, fixed and checked with elementFromPoint/screenshots.

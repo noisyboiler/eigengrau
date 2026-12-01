@@ -1,0 +1,29 @@
+{
+  "summary": "Round 203 frontend test (Morning Dream and Your Own Kind Line), using Playwright at 1920x800, 390x844 and 844x390. PASS: after wake, the morning side shows morning-rotate-button labelled 'morning dream', and the night rotate-button is not rendered. Turning it on shows the panel with 'every 2 min' and stays on good morning (no jump to Eigengrau). With __rotateScale=60 it went morning, stillwater, hypnopompia, inertia, chorus, openwindow, kettle, walk, madeit, then back to morning and on again, never into a night mode. Changing the slider with the arrow keys saved sleep-site-morning-rotate-mins=4, separate from sleep-site-rotate-mins=5, and both survived a reload. morning-sleep-button goes to Eigengrau and the morning dream pauses (0 rotations in 6s). Night dream starts at Eigengrau, runs through the night modes only and stops at Milky Way. Waking again resumes the morning dream at 4 min. Kind line: the default text shows, the edit form opens with the input focused and maxlength 140 (a 200-char fill is cut to 140), and save trims and stores the line. After a reload the custom line shows again in You Made It (data-own=true), and the button reads 'change your line'. Cancel and Esc close the form without leaving You Made It or stopping anything (__modals goes back to 0). 'use the original' restores the default, clears localStorage and only shows when a custom line exists; saving an empty line keeps the default. Typing 'memory acid mama AAA' in the input did not toggle mute, about or acid. No page errors. FAIL: at 844x390 the form's save and cancel buttons sit under the morning dream and more buttons, so you cannot click them. At 390x844 the made-it-line overlaps the 'sleep' word and the morning dream control.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "KindLine form at 844x390 (landscape phone)", "issue": "With the form open, kind-line-save [266,285,335,318] and kind-line-cancel [343,285,409,318] lie under morning-rotate-control [170,309,349,342] and more-button [363,297,440,325]. At the centre of save, elementFromPoint returns morning-rotate-button; at the centre of cancel it returns more-button. A Playwright click on kind-line-save times out because the click is intercepted, so you cannot save by mouse or touch (only Enter and Esc work). The form is placed at top calc(45% + 3.6rem) by the max-height:460px rule, which is too low and sits behind the bottom-left controls (they have a higher z-index).", "selector": "[data-testid=kind-line-save], [data-testid=kind-line-cancel]", "priority": "HIGH"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "You Made It at 390x844", "issues": ["The made-it-line text [27,600,363,651] runs over now-sleep-word 'sleep' [55,630,115,658] and up against morning-rotate-control [34,671,214,705]. When the controls are visible, the text and the controls overlap (see screenshot). The edit button (y 505) also sits ABOVE the line it edits, so the order looks inverted. Under max-width:640px, move the line up (e.g. top ~50%) and keep the button under it, above y ~600."]}
+    ]
+  },
+  "test_report_links": [],
+  "action_items": [
+    "HIGH: at max-height:460px landscape, move .kind-open/.kind-form higher (e.g. top: calc(30% + 3rem)), or lay out the form's buttons in one row next to the input, or raise .kind-line's z-index above the bottom-left controls while the form is open, so that kind-line-save and kind-line-cancel can be clicked (check with elementFromPoint).",
+    "Fix the 390x844 layout so the made-it-line doesn't overlap the 'sleep' word and the morning dream control, and the edit button sits below the line."
+  ],
+  "critical_code_review_comments": [
+    "If morning dream is on and moves on from You Made It while you are typing in the kind-line form, KindLine unmounts and your draft is lost without warning. Consider pausing the rotation while the form is open (e.g. a check on window.__modals in the useRotate tick).",
+    "useRotate morning: Number(localStorage.getItem(key)) || 2 accepts out-of-range values (e.g. 999 or a negative number). Clamp it to 1..INDEFINITE as loadMins does.",
+    "The top-left chip still reads 'eigengrau' on the morning side (seen in every morning screenshot). It may be existing behaviour, but it looks inconsistent."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A", "frontend": "88%"},
+  "seed_data_creation": "none (only localStorage in the test browser; the kind-line key was removed at the end)",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Wake with safety-stop-button, then click mode-list-item-madeit. Move the mouse before each click (controls hide when idle). Retest 844x390 with the form open: elementFromPoint at the centres of kind-line-save and kind-line-cancel should return those buttons. Retest 390x844: made-it-line must not overlap now-sleep-word or morning-rotate-control. The active mode is found with [aria-current=true]. Morning dream and night dream logic all passed."
+}
