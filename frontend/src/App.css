@@ -1042,3 +1042,31 @@ body:has(.about-copy) .kind-line * { pointer-events: none !important; }
 .stage .side .hud-modes li, .stage .side .hud-morning li { display: list-item !important; list-style: none; }
 .stage .side .hud-modes .ml-item, .stage .side .hud-morning .ml-item { display: inline-flex !important; }
 .stage .side .hud-modes .ml-label { display: inline !important; }
+/* Round 229: "morning modes" button is styled exactly like the "SLEEPLESS MODES" title; it keeps a comfortable tap area */
+.stage .side-wake .safety-stop[data-testid="safety-stop-button"][data-stopped="false"] { background: none; border: 0; box-shadow: none; backdrop-filter: none; padding: 0.6rem 0; min-height: 2rem; opacity: 1; cursor: pointer; }
+.stage .side-wake .safety-stop[data-testid="safety-stop-button"] .ml-label { padding-left: 0; transition: color 0.3s ease; }
+.stage .side-wake .safety-stop[data-testid="safety-stop-button"]:hover .ml-label, .stage .side-wake .safety-stop[data-testid="safety-stop-button"]:focus-visible .ml-label { color: #fff; text-decoration: underline; text-underline-offset: 4px; }
+.stage.is-bright .side-wake .safety-stop[data-testid="safety-stop-button"] { background: none; }
+/* night-side alarm chip */
+.alarm-chip { display: inline-flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; padding: 0.3rem 0.7rem; border-radius: 999px; border: 1px solid rgba(232,137,74,0.3); background: rgba(14,10,16,0.5); }
+.alarm-chip-label { font-size: 0.62rem; letter-spacing: 0.12em; text-transform: uppercase; color: rgba(255,220,190,0.75); }
+.alarm-chip input { font: inherit; font-size: 0.78rem; color: #fde7c8; background: rgba(40,22,14,0.6); border: 1px solid rgba(232,137,74,0.35); border-radius: 0.5rem; padding: 0.1rem 0.35rem; color-scheme: dark; }
+.alarm-chip[data-on="true"] { border-color: rgba(232,137,74,0.6); }
+.stage .side-wake .safety-stop[data-testid="safety-stop-button"] .ml-label { font-weight: 400; }
+/* Round 229: always-visible side switch, top right */
+.side-switch { position: fixed; top: 32px; right: 40px; z-index: 10002; opacity: 1 !important; pointer-events: auto !important; }
+.side-switch * { pointer-events: auto !important; }
+.stage .side-switch .safety-stop { position: relative !important; top: auto !important; left: auto !important; transform: none !important; background: none !important; border: 0 !important;
+  box-shadow: none; backdrop-filter: none !important; padding: 0.6rem 0 !important; min-height: 2rem; opacity: 1 !important; visibility: visible !important; cursor: pointer; }
+.stage .side-switch .ml-label { padding-left: 0; font-weight: 400; transition: color 0.3s ease; }
+.stage .side-switch .safety-stop:hover .ml-label, .stage .side-switch .safety-stop:focus-visible .ml-label { color: #fff; text-decoration: underline; text-underline-offset: 4px; }
+.stage .side-wake { padding-top: 2.6rem; }
+@media (max-width: 640px) { .side-switch { top: 64px; right: 16px; } .stage .side-wake { padding-top: 2.4rem; } }
+@media (max-height: 460px) and (min-width: 600px) { .side-switch { top: 28px; } }
+.stage.is-idle .side-switch .safety-stop[data-stopped="false"], .stage .side-switch .safety-stop[data-stopped="false"] { opacity: 1 !important; pointer-events: auto !important; visibility: visible !important; }
+/* Round 229 fix: in daylight the always-visible switch is dark with a soft light halo, readable on bright and dim morning skies alike */
+.stage.is-morning .side-switch .ml-label { color: rgba(28,16,8,0.92); text-shadow: 0 0 3px rgba(255,244,228,0.95), 0 0 10px rgba(255,236,210,0.8), 0 0 18px rgba(255,236,210,0.5); }
+.stage.is-morning .side-switch .safety-stop:hover .ml-label, .stage.is-morning .side-switch .safety-stop:focus-visible .ml-label { color: rgba(10,5,2,1); }
+/* the halo blurred on dim skies; a soft pale backing behind the dark letters reads on every morning sky */
+.stage.is-morning .side-switch .ml-label { text-shadow: none; color: rgba(30,18,10,0.95); background: rgba(255,242,226,0.86); border-radius: 999px; padding: 0.4rem 0.6rem 0.4rem 0.9rem; box-shadow: 0 2px 14px rgba(0,0,0,0.18); transition: background-color 0.3s ease, color 0.3s ease; }
+.stage.is-morning .side-switch .safety-stop:hover .ml-label, .stage.is-morning .side-switch .safety-stop:focus-visible .ml-label { background: rgba(255,250,242,1); text-decoration: none; }

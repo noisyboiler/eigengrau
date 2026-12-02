@@ -48,3 +48,15 @@
 - **Changes**: removed the top "mute" pill and its muted state from app/index.tsx; "full screen" stays centred at the top; everything else unchanged. engine.setMuted still exists but is no longer called. Website keeps its mute button (not touched).
 - **Checked**: 390x844 night + morning, 1024x1366, 1366x1024 — mode list (phone 18,90), "morning modes" pill and full screen in place; no mute-button in the page
 - **Files modified**: mobile/app/index.tsx
+
+## Iteration 6 — Round 229 mirrored (alarm at night, matching titles, side switch)
+- **Commit**: 25ee06b (base; changes on top)
+- **Date**: 2026-12-02T05:03:43Z
+- **Changes**:
+  - Night side: "WAKE RISING AT --:--" chip (testID night-alarm) opens a "wake alarm" panel with the same hour/minute steppers + "no alarm" (shared AlarmSetter; same useAwake alarm as the morning wake panel)
+  - One title style (ui.tsx TITLE) for "sleepless modes"/"morning modes" list titles and the side switch
+  - Removed the "night" pill on the morning side and the "morning modes" pill on the night side
+  - New SideSwitch (components/SideSwitch.tsx) outside the fading controls, top right: "MORNING MODES" at night (safety-stop-button), "SLEEP" in daylight (morning-sleep-button) in dark letters with a stacked light halo; same gentle 7 s fade (goSide); double-tap unchanged
+  - Morning column and night dawn note moved down 36 pt to make room for the switch
+- **Checked**: 390x844, 1024x1366, 1366x1024 on both sides; alarm set at night shows on the morning wake corner; switch stays visible when controls fade
+- **Files modified**: mobile/app/index.tsx, mobile/src/components/{Controls,Sides,ui,SideSwitch}.tsx

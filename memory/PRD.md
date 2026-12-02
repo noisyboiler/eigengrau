@@ -937,3 +937,9 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 
 ## Round 228 (Dec 2026) - DONE (website)
 - On-screen MUTE button removed (top centre now only has full screen). The M key still toggles mute (window.__muted); checked on desktop, phone and sideways phone.
+
+## Round 229 (Dec 2026) - DONE (website)
+- Night side: an alarm chip "wake rising at" (night-alarm-input) shares the same alarm state/localStorage as the morning wake panel.
+- Owner chose "match sleepless": the night-side "morning modes" button now uses the .ml-label title style (small spaced capitals, weight 400, same colour/size) with no pill; the morning list title already matched. Checked with getComputedStyle at 1440, 390 and 844x390.
+- (Round 229 addition) The morning-side "night" button is removed. The way back to night is double-tap on empty screen, sun sync at sunset or a fresh visit; the morning side has no visible on-screen button for it.
+- (Round 229 addition) An always-visible side switch (side-switch, top right, never idle-fades): "morning modes" at night, "sleep" in daylight (morning-sleep-button, replaces "night"), same .ml-label style, same fades. Checked idle visibility and clickability at 1440, 390 and 844x390.

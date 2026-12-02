@@ -1326,3 +1326,15 @@ Add these seven morning modes to the morning modes list, after good morning and 
 ## Round 228 (user request, verbatim)
 - "move the mute button" then "just remove it"
   Remove the on-screen MUTE button on both the website and the iPhone app. On the website the M key still mutes and unmutes exactly as before. On the app, people use the phone's own volume buttons. Everything else stays where it is.
+
+## Round 229 (user request, verbatim) — website and iPhone app
+- "Alarm at Night: Show the wake alarm setting on the night side, where people set it before sleeping"
+  (The wake alarm "start rising at" time can be set and changed from the night side too; it still works exactly as now.)
+- "sleepless modes and morning modes must have same font, style and size"
+  (Owner still sees a difference after Round 226. On the night side the "SLEEPLESS MODES" list title is tiny spaced capitals, while "morning modes" in the top-right is a pill button in a different style. Everywhere the words "sleepless modes" and "morning modes" appear, as list titles or as buttons, on both sides, they must use the same font, letter case, style and size. The mode names in both lists stay matched as they are.)
+- (Round 229, owner's direction, verbatim) "match sleepless"
+  Use the current "SLEEPLESS MODES" title style (small spaced capitals) as the one style. Every "morning modes" (the top-right button on the night side and the list title on the morning side) changes to match it exactly. "sleepless modes" stays as it is.
+- (Round 229, owner, verbatim) "remove the "night" button"
+  Remove the "night" button on the morning side (the one that goes back to the night side). Double-tap still switches back to night, and so does sun sync at sunset. Do the same in the iPhone app later.
+- (Round 229, owner, verbatim) "when in daylight, allow a "sleeep" button allways. and vice versa."
+  On the morning side, a "sleep" button that goes back to the night side is always on screen: it does NOT fade after 3 seconds like the other controls (it replaces the removed "night" button). Vice versa: on the night side, the button that goes to the morning side (currently "morning modes", top-right) is also always on screen and never fades. Both use the same gentle fade between sides as now. Do the same in the iPhone app later.

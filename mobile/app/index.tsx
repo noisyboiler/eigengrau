@@ -23,6 +23,7 @@ import { AboutText, KindLine, Lift, MoonVeil, NotesDrift, ScreenOff, SleepNight 
 import { NotesPanel } from "@/src/components/NotesPanel";
 import { DripPanel, GuideIntro, LegalPanel } from "@/src/components/Panels";
 import { ModeItem, Pill, Press } from "@/src/components/ui";
+import { SideSwitch } from "@/src/components/SideSwitch";
 import { fonts, makeStyles } from "@/src/theme";
 
 const NS_MAX = 8;
@@ -189,11 +190,10 @@ export default function Stage() {
                 guide={guide} onGuide={() => setGuideOpen(true)} showSleepPanel={sleep || nowSleep} sleep={sleep} nowSleep={nowSleep} sleepMins={sleepMins} setSleepMins={setSleepMins}
                 sleepLeft={nowSleep ? sleepMode.left : sleepLeft} toggleSleep={() => setSleepOn((s) => !s)} never={never} rotate={rotate} hum={hum} silent={silent} toggleHum={() => setHum((h) => !h)}
                 moon={moon} drift={drift} toggleDrift={() => setDrift((d) => !d)} dripOn={dripOn && !!auth.user} openDrip={() => setDripOpen(true)} openNotes={() => setNotesOpen(true)}
-                screenOff={() => setScreenOff(true)} keepDream={() => visual.current?.send({ t: "snap" })} dreamKept={dreamKept} acidOn={acidOn} toggleAcid={() => setAcidOn((a) => !a)} onLegal={() => setLegalOpen(true)} />
+                screenOff={() => setScreenOff(true)} awake={awake} keepDream={() => visual.current?.send({ t: "snap" })} dreamKept={dreamKept} acidOn={acidOn} toggleAcid={() => setAcidOn((a) => !a)} onLegal={() => setLegalOpen(true)} />
               </Pressable>
             </ScrollView>
-            <View style={[st.right, { top: insets.top + 54 }]} pointerEvents="box-none">
-              <Pill label="morning modes" onPress={() => goSide("morning")} testID="safety-stop-button" />
+            <View style={[st.right, { top: insets.top + 90 }]} pointerEvents="box-none">
               <DawnNote on={sync.on} zone={sync.zone} />
             </View>
             <Animated.View style={[st.bl, bright && st.brightBox, { bottom: insets.bottom + 46, transform: sleepDrift.getTranslateTransform() }]}>
@@ -203,9 +203,9 @@ export default function Stage() {
           </>
         ) : (
           <>
-            <ScrollView style={[st.col, { top: insets.top + 54, bottom: insets.bottom + 140, right: 12, width: sideW }]} contentContainerStyle={st.colInner} showsVerticalScrollIndicator={false}>
+            <ScrollView style={[st.col, { top: insets.top + 92, bottom: insets.bottom + 140, right: 12, width: sideW }]} contentContainerStyle={st.colInner} showsVerticalScrollIndicator={false}>
               <Pressable onPress={onBackTap} testID="wake-side-tap-area" accessible={false}>
-                <WakeSide wide={ui.wide} colW={colW} activeId={id} onSelect={(i) => setIndex(i)} onNight={() => goSide("eigengrau")} rotate={morningRotate} sync={sync} onLegal={() => setLegalOpen(true)} />
+                <WakeSide wide={ui.wide} colW={colW} activeId={id} onSelect={(i) => setIndex(i)} rotate={morningRotate} sync={sync} onLegal={() => setLegalOpen(true)} />
               </Pressable>
             </ScrollView>
             <Animated.View style={[st.br, st.brightBox, { bottom: insets.bottom + 40, transform: wakeDrift.getTranslateTransform() }]}>
@@ -219,6 +219,9 @@ export default function Stage() {
       {sleep && <SleepNight op={fade.op} night={fade.night} dreamAfter={dreamAfter} onWake={() => setSleepOn(false)} />}
       <Scaled>
       <AboutText n={aboutN} />
+      <View style={[st.switch, { top: insets.top + 54 }]} pointerEvents="box-none" testID="side-switch">
+        <SideSwitch morning={morningSide} onPress={() => goSide(morningSide ? "eigengrau" : "morning")} />
+      </View>
       <View style={[st.markWrap, { bottom: insets.bottom + 10 }]} pointerEvents="box-none">
         <Press style={[st.mark, MORNING_MODES.includes(id) || id === "phosphenes" ? st.markBright : null]} onPress={() => setAboutN(Date.now())} onLongPress={() => !morningSide && engine.toggleBeat()}
           testID="eigengrau-mark" label="eigengrau: show the about text">
@@ -244,6 +247,7 @@ const useStyles = makeStyles((c) => ({
   col: { position: "absolute" },
   colInner: { paddingBottom: 12 },
   right: { position: "absolute", right: 12, alignItems: "flex-end", gap: 8 },
+  switch: { position: "absolute", right: 12 },
   bl: { position: "absolute", left: 14 },
   br: { position: "absolute", right: 14 },
   brightBox: { backgroundColor: c.brightBg, borderRadius: 16, paddingVertical: 4, paddingHorizontal: 6 },

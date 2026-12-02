@@ -111,3 +111,12 @@ export const AwakeCorner = ({ awake, disabled }) => {
     </div>
   );
 };
+
+// Round 229: the alarm time can also be set on the night side, before sleeping
+export const AlarmChip = ({ awake }) => (
+  <label className="alarm-chip" data-on={!!awake.alarm} data-testid="night-alarm">
+    <span className="alarm-chip-label">wake rising at</span>
+    <input type="time" value={awake.alarm} onChange={(e) => awake.setAlarm(e.target.value)} aria-label="Clock time the music starts rising" data-testid="night-alarm-input" />
+    {awake.alarm && <button type="button" className="awake-clear" onClick={(e) => { e.preventDefault(); awake.setAlarm(""); }} data-testid="night-alarm-clear">no alarm</button>}
+  </label>
+);

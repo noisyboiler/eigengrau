@@ -6,7 +6,7 @@ import { SafetyStop, useSafetyStop } from "@/SafetyStop";
 import { ModeList, MorningList, NowSleepLink } from "@/ModeList";
 import { useMorningSounds } from "@/morningSounds";
 import { KindLine } from "@/KindLine";
-import { AwakeCorner, useAwake } from "@/Awake";
+import { AlarmChip, AwakeCorner, useAwake } from "@/Awake";
 import { NotesChip, NotesDrift, NotesPanel } from "@/NightNotes";
 import { ScreenOffChip, ScreenOffLayer, useScreenOff } from "@/ScreenOff";
 import { useDoubleTap } from "@/doubleTap";
@@ -412,6 +412,7 @@ export const Stage = () => {
           <DripChip on={dripOn && !!auth.user} onOpen={() => setDripOpen(true)} />
           <NotesChip onOpen={() => setNotesOpen(true)} />
           <ScreenOffChip onOff={screen.turnOff} />
+          <AlarmChip awake={awake} />
           {effect.id === "dreaming" && <DreamJournal />}
           {acidUnlocked && (
             <AudioToggle on={acidOn} testId="acid-sounds-button" ariaLabel="Random acid sounds" icon={<Zap size={14} />} label="303"
@@ -422,9 +423,6 @@ export const Stage = () => {
         {narrow && neutral}
       </aside>}
       <aside className="side side-wake" data-testid="side-wake" aria-label={morningSide ? "Wake options" : "Morning modes"}>
-        {morningSide
-          ? <button type="button" className="safety-stop corner-sleep side-go" data-stopped="false" onClick={() => goSide("eigengrau")} aria-label="night: fade back to the sleepless side" data-testid="morning-sleep-button">night</button>
-          : <SafetyStop stopped={safety.stopped} onToggle={safety.toggle} checked={safety.checked} />}
         {!morningSide && <DawnNote sync={sync} show={!safety.stopped} />}
         {morningSide && <>
           <MorningList activeId={effect.id} onSelect={setIndex} />
@@ -435,6 +433,12 @@ export const Stage = () => {
           {narrow && neutral}
         </>}
       </aside>
+      {/* Round 229: the side switch never fades: "morning modes" at night, "sleep" in daylight */}
+      <div className="side-switch" data-testid="side-switch">
+        {morningSide
+          ? <button type="button" className="safety-stop side-switch-btn" data-stopped="false" onClick={() => goSide("eigengrau")} aria-label="sleep: fade back to the sleepless side" data-testid="morning-sleep-button"><span className="ml-label">sleep</span></button>
+          : <SafetyStop stopped={safety.stopped} onToggle={safety.toggle} checked={safety.checked} />}
+      </div>
       <AboutMark />
       {!narrow && neutral}
       <ScreenOffLayer off={screen.off} />

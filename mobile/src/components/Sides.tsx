@@ -3,8 +3,8 @@ import { ACID_MODES, EFFECTS, MORNING_MODES, NHS } from "@/src/data";
 import { INDEFINITE } from "@/src/hooks/useCycles";
 import { litPct } from "@/src/hooks/useSky";
 import { fonts, makeStyles } from "@/src/theme";
-import { Chip, LinkText, ModeItem, Pill, Press, Range } from "./ui";
-import { GuideStatus, NeutralFoot, SleepPanel, SunSyncControl } from "./Controls";
+import { Chip, LinkText, ModeItem, Press, Range, TITLE } from "./ui";
+import { AlarmChip, GuideStatus, NeutralFoot, SleepPanel, SunSyncControl } from "./Controls";
 
 type Rotate = { on: boolean; toggle: () => void; mins: number; setMins: (v: number) => void };
 
@@ -45,7 +45,7 @@ export type NightProps = {
   rotate: Rotate; hum: boolean; silent: boolean; toggleHum: () => void;
   moon: { on: boolean; toggle: () => void; phase: { name: string; lit: number } };
   drift: boolean; toggleDrift: () => void; dripOn: boolean; openDrip: () => void; openNotes: () => void; screenOff: () => void;
-  keepDream: () => void; dreamKept: boolean; acidOn: boolean; toggleAcid: () => void; onLegal: () => void;
+  awake: any; keepDream: () => void; dreamKept: boolean; acidOn: boolean; toggleAcid: () => void; onLegal: () => void;
 };
 
 // Round 223: sleep options down the left (the night side)
@@ -71,6 +71,7 @@ export const NightSide = (p: NightProps) => {
         <Chip on={p.dripOn} onPress={p.openDrip} icon="droplet" label="drip" testID="drip-button" />
         <Chip on={false} onPress={p.openNotes} icon="feather" label="night notes" testID="notes-button" />
         <Chip on={false} onPress={p.screenOff} icon="eye-off" label="screen off" testID="screen-off-button" />
+        <AlarmChip awake={p.awake} />
         {p.activeId === "dreaming" && <Chip on={p.dreamKept} onPress={p.keepDream} icon="download" label={p.dreamKept ? "kept" : "keep this dream"} testID="dream-journal-button" />}
         {p.showAcid && <Chip on={p.acidOn} onPress={p.toggleAcid} icon="zap" label="303" testID="acid-sounds-button" />}
       </View>
@@ -81,14 +82,13 @@ export const NightSide = (p: NightProps) => {
   );
 };
 
-export type WakeProps = { wide?: boolean; colW?: number; activeId: string; onSelect: (i: number) => void; onNight: () => void; rotate: Rotate; sync: any; onLegal: () => void };
+export type WakeProps = { wide?: boolean; colW?: number; activeId: string; onSelect: (i: number) => void; rotate: Rotate; sync: any; onLegal: () => void };
 
 // the morning side: only the wake / morning options, on the right
 export const WakeSide = (p: WakeProps) => {
   const st = useStyles();
   return (
     <View style={[st.side, st.sideRight]} testID="side-wake">
-      <Pill label="night" onPress={p.onNight} testID="morning-sleep-button" />
       <View style={[st.wakeBody, p.wide && st.wideRowReverse]}>
         <View style={p.wide ? { width: p.colW } : st.stretch}>
           <List bright title="morning modes" ids={MORNING_MODES} activeId={p.activeId} onSelect={p.onSelect} testID="morning-list" />
@@ -117,7 +117,7 @@ const useStyles = makeStyles((c) => ({
   list: { gap: 2, paddingVertical: 8, paddingHorizontal: 6, borderRadius: 16, backgroundColor: c.listBg, alignSelf: "stretch" },
   listBright: { backgroundColor: c.brightBg },
   footBox: { backgroundColor: c.brightBg, borderRadius: 16, paddingHorizontal: 12, paddingBottom: 8, alignSelf: "stretch" },
-  label: { fontFamily: fonts.sans, fontSize: 10, fontWeight: "400", fontStyle: "normal", letterSpacing: 3, lineHeight: 14, textTransform: "uppercase", color: c.mist, paddingLeft: 10, paddingVertical: 6 },
+  label: { ...TITLE, paddingLeft: 10, paddingVertical: 6 },
   nhs: { color: c.pearl, opacity: 0.85, fontSize: 13, paddingLeft: 10, paddingVertical: 8, textDecorationLine: "none" },
   chips: { gap: 8, alignItems: "flex-start" },
   chipsRight: { alignItems: "flex-end" },

@@ -65,15 +65,43 @@ export const AwakeCorner = ({ awake, disabled }: { awake: Awake; disabled: boole
         <Range testID="awake-slider" value={awake.mins} min={1} max={60} step={1} onChange={awake.setMins} />
         <View style={st.scale}><Text style={st.sub}>1m</Text><Text style={st.sub}>60m</Text></View>
         <P>start rising at</P>
-        <View style={st.alarmRow}>
-          <Stepper label={awake.alarm ? awake.alarm.slice(0, 2) : "--"} onMinus={() => awake.setAlarm(shift(awake.alarm, -60))} onPlus={() => awake.setAlarm(shift(awake.alarm, 60))} testID="awake-alarm-hour" />
-          <Text style={st.colon}>:</Text>
-          <Stepper label={awake.alarm ? awake.alarm.slice(3) : "--"} onMinus={() => awake.setAlarm(shift(awake.alarm, -5))} onPlus={() => awake.setAlarm(shift(awake.alarm, 5))} testID="awake-alarm-minute" />
-        </View>
-        {awake.alarm ? <Text style={st.clear} onPress={() => awake.setAlarm("")} testID="awake-alarm-clear">no alarm</Text> : null}
-        <Text style={st.note}>{awake.alarm ? "leave Eigengrau playing (the phone can be locked); a running SLEEP timer will end and the music rises" : "set a time for a soft morning alarm"}</Text>
+        <AlarmSetter awake={awake} prefix="awake-alarm" />
       </Sheet>
     </View>
+  );
+};
+
+// the "start rising at" clock time; the morning wake panel and the night-side chip set the same alarm
+const AlarmSetter = ({ awake, prefix }: { awake: Awake; prefix: string }) => {
+  const st = useStyles();
+  return (
+    <>
+      <View style={st.alarmRow}>
+        <Stepper label={awake.alarm ? awake.alarm.slice(0, 2) : "--"} onMinus={() => awake.setAlarm(shift(awake.alarm, -60))} onPlus={() => awake.setAlarm(shift(awake.alarm, 60))} testID={`${prefix}-hour`} />
+        <Text style={st.colon}>:</Text>
+        <Stepper label={awake.alarm ? awake.alarm.slice(3) : "--"} onMinus={() => awake.setAlarm(shift(awake.alarm, -5))} onPlus={() => awake.setAlarm(shift(awake.alarm, 5))} testID={`${prefix}-minute`} />
+      </View>
+      {awake.alarm ? <Text style={st.clear} onPress={() => awake.setAlarm("")} testID={`${prefix}-clear`}>no alarm</Text> : null}
+      <Text style={st.note}>{awake.alarm ? "leave Eigengrau playing (the phone can be locked); a running SLEEP timer will end and the music rises" : "set a time for a soft morning alarm"}</Text>
+    </>
+  );
+};
+
+// Round 229: set the wake alarm on the night side, before sleeping
+export const AlarmChip = ({ awake }: { awake: Awake }) => {
+  const st = useStyles();
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <Press style={[st.alarmChip, !!awake.alarm && st.alarmChipOn]} onPress={() => setOpen(true)} testID="night-alarm" label="wake rising at">
+        <Text style={st.alarmChipLabel}>wake rising at</Text>
+        <Text style={st.alarmChipTime} testID="night-alarm-value">{awake.alarm || "--:--"}</Text>
+      </Press>
+      <Sheet open={open} onClose={() => setOpen(false)} title="wake alarm" testID="night-alarm-panel">
+        <P>start rising at</P>
+        <AlarmSetter awake={awake} prefix="night-alarm" />
+      </Sheet>
+    </>
   );
 };
 
@@ -161,6 +189,10 @@ const useStyles = makeStyles((c) => ({
   awake: { alignItems: "flex-end", gap: 2 },
   awakeTimer: { fontFamily: fonts.sans, fontSize: 11, letterSpacing: 0.6, color: c.wakeTimer, paddingVertical: 6, paddingHorizontal: 4 },
   awakeB: { fontFamily: fonts.sansBold, color: c.wakeTimerBold },
+  alarmChip: { flexDirection: "row", alignItems: "center", gap: 8, minHeight: 34, paddingVertical: 6, paddingHorizontal: 12, borderRadius: 999, borderWidth: 1, borderColor: "rgba(232,137,74,0.3)", backgroundColor: "rgba(14,10,16,0.5)", alignSelf: "flex-start" },
+  alarmChipOn: { borderColor: "rgba(232,137,74,0.6)" },
+  alarmChipLabel: { fontFamily: fonts.sans, fontSize: 10, letterSpacing: 1.2, textTransform: "uppercase", color: "rgba(255,220,190,0.75)" },
+  alarmChipTime: { fontFamily: fonts.sans, fontSize: 12.5, color: "#fde7c8", paddingVertical: 1, paddingHorizontal: 6, borderRadius: 8, borderWidth: 1, borderColor: "rgba(232,137,74,0.35)", backgroundColor: "rgba(40,22,14,0.6)", overflow: "hidden", fontVariant: ["tabular-nums"] },
   alarmRow: { flexDirection: "row", alignItems: "center", gap: 8 },
   colon: { fontFamily: fonts.sans, fontSize: 26, color: c.pearl },
   stepper: { flexDirection: "row", alignItems: "center", gap: 6 },

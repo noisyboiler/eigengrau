@@ -7,6 +7,9 @@ import { useUiScale } from "@/src/hooks/useUiScale";
 
 type FeatherName = keyof typeof Feather.glyphMap;
 
+// Round 229: the one title style for "sleepless modes" and "morning modes", as list titles and as the side switch
+export const TITLE = { fontFamily: fonts.sans, fontSize: 10, fontWeight: "400" as const, fontStyle: "normal" as const, letterSpacing: 3, lineHeight: 14, textTransform: "uppercase" as const, color: colors.mist };
+
 // a soft press: everything shrinks a touch under the thumb
 export const Press = ({ children, style, onPress, testID, disabled, onLongPress, hitSlop = 6, label }:
   { children: ReactNode; style?: StyleProp<ViewStyle>; onPress?: () => void; testID?: string; disabled?: boolean; onLongPress?: () => void; hitSlop?: number; label?: string }) => {
