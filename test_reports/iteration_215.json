@@ -1,0 +1,24 @@
+{
+  "summary": "Round 215 'Dreaming' mode tested on the frontend only, with Playwright at 1920x1080 on the public URL. All 6 spec items passed. (1) more → the sleepless list ends with 'Dreaming' straight after Sleepwalking. Clicking it sets aria-current=true, the canvas animates and window.__morningSound='dreaming'. (2) In a 100s run, window.__dreamScenes went 0→1 at 49.7s (inside the 45-75s window). Average canvas colour at ~5s was different on each of 3 page loads: [44,29,18], [32,49,28] and [51,53,54]. (3) A glimpse ('kettle') began at 42s and ended (null) at 64.5s, lasting about 22.5s, inside 14-24s. There were no console or page errors; the only errors were pre-existing 401s from the auth session check. (4) The MUTE button in more turns mute on and off (window.__muted). The M key with more closed turns mute on and off. Going to Sleepwalking sets __morningSound to null, and coming back sets it to 'dreaming'. Esc with more closed fades to the morning side and the morning sound takes over. The morning-side sleep button returns to the sleepless side (onto eigengrau, by design). The bottom-left 'sleep' goes to milkyway and shows the sleep panel. The SLEEP chip turns ON with a 1:00:00 countdown and Dreaming stays active, then turns OFF. The top-left 'morning' button goes to the morning side. (5) Luminance was sampled at 10fps for about 96s (966 samples). The largest change between frames was 1.2/255, the range was 23-40, and there were 0 reversals per second above the threshold, so no flashing. Canvas and stage style.transform stayed empty the whole time. (6) With dream rotate on and __rotateScale sped up, the order went dream→…→sleepwalking→dreaming, then on to milkyway, which stops rotate as before.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [],
+  "action_items": [
+    "Optional: when Dreaming unmounts or changes mode mid-glimpse, window.__dreamGlimpse is not reset to null. It only clears when the glimpse ends inside draw(), so the test hook can go stale after leaving the mode mid-glimpse. Not user-visible."
+  ],
+  "critical_code_review_comments": [
+    "dreaming.js: window.__dreamGlimpse and __dreamScenes are never reset when the mode is left. __dreamScenes also carries over between visits. These are test hooks only.",
+    "dreaming.js: glimpsed modes (eyelid, milkyway) still write their own window globals (__eyelidShown, __breath, __milkyBend) while drawing off-screen. Nothing reads them (checked with grep), so this is harmless today.",
+    "dreaming.js imports EFFECTS from effects.js, and effects.js imports dreaming. The cycle is safe because EFFECTS is only used at draw time."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "n/a (skipped)", "frontend": "100%"},
+  "seed_data_creation": "none",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Dreaming is EFFECTS index 13, after sleepwalking. Glimpse timing runs in real seconds (sec = t/0.4): the first glimpse comes at 25-50s and needs a run of about 100s. window.__rotateScale=60000 makes rotate step about once a second. The top-left 'morning' button is data-testid=safety-stop-button. The bottom-left sleep is now-sleep-word and goes to milkyway. The SLEEP chip is sleep-button inside more. 401 console errors are pre-existing (auth check)."
+}

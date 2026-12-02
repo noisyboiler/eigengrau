@@ -894,3 +894,6 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 
 ## Round 214 (Dec 2026) - DONE
 - Top-left wake label is now "morning" (same action). A quiet "eigengrau" mark (AboutMark, eigengrau-mark) sits bottom centre on both sides, never idle-hides and opens the about text. Night notes on phones now drift within the screen.
+
+## Round 215 (Dec 2026) - DONE
+- New sleepless mode "Dreaming" (dreaming.js) after Sleepwalking: random generated dreamscapes (palette, blobs, veils, motes, horizon) that regenerate every 45-75s with 12s crossfades, plus glimpses of calm night/morning modes drawn off-screen at 55% for 14-24s, every 30-70s. Generated bell/drone music per visit (BUILD.dreaming). No flashing/shake. iteration_215 passed.

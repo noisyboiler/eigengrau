@@ -223,7 +223,7 @@ export const Stage = () => {
   usePruritus(effect.id === "pruritus" && !sleep);
   useApnoea(effect.id === "apnoea" && !sleep);
   useBirdSounds(effect.id === "stillwater" && !safety.stopped);
-  useMorningSounds(effect.id, morningSide && !safety.stopped);
+  useMorningSounds(effect.id, (morningSide || effect.id === "dreaming") && !safety.stopped);
   useRbdThud(effect.id === "rbd" && !sleep);
   useEyelidChoir(effect.id === "eyelid" && !sleep);
   useEffect(() => {

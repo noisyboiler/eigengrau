@@ -1249,3 +1249,5 @@ Add these seven morning modes to the morning modes list, after good morning and 
 ## Round 215 (user request, verbatim)
 - "create a mode that randomises what you see when you are asleep."
   Details to confirm with owner (what it randomises); keep flashing at or below 3 per second.
+  Owner chose "both": mostly freshly generated dreamscapes (shapes, colours, drift and sound made new each time, so no two visits look alike), with glimpses of the existing night and morning modes surfacing now and then, blending in and out in random order.
+  Default: it's a new mode called "Dreaming" at the end of the sleepless modes list (inside "more"). Slow, dreamlike transitions; flashing at or below 3 per second; MUTE, M, Esc, sleep and the SLEEP timer keep working.

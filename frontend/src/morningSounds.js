@@ -129,6 +129,34 @@ const BUILD = {
     }, 900);
     return { nodes: [wind.s, l], stop: () => clearInterval(id) };
   },
+  // Round 215: a new soft dream music each visit: random root and scale, slow bell-like tones over a low drone
+  dreaming(ctx, bus) {
+    const root = 110 * 2 ** (Math.floor(rand(0, 12)) / 12);
+    const scale = [[0, 2, 4, 7, 9], [0, 3, 5, 7, 10], [0, 2, 3, 7, 8], [0, 4, 6, 7, 11]][Math.floor(rand(0, 4))];
+    const drone = ctx.createGain(); drone.gain.value = 0.5; drone.connect(bus);
+    const os = pad(ctx, drone, [root / 2, root * 0.75], 0.012);
+    const l = lfo(ctx, drone.gain, 0.04, 0.25);
+    const verb = ctx.createDelay(1.2); verb.delayTime.value = rand(0.4, 0.9);
+    const fb = ctx.createGain(); fb.gain.value = 0.45;
+    verb.connect(fb).connect(verb); verb.connect(bus);
+    let timer;
+    const bell = () => {
+      if (live(ctx)) {
+        const o = ctx.createOscillator(); const g = ctx.createGain();
+        o.type = "sine";
+        o.frequency.value = root * 2 ** (scale[Math.floor(rand(0, scale.length))] / 12) * [1, 2, 2, 4][Math.floor(rand(0, 4))];
+        const t = ctx.currentTime;
+        g.gain.setValueAtTime(0, t);
+        g.gain.linearRampToValueAtTime(0.03, t + rand(0.3, 1.2));
+        g.gain.exponentialRampToValueAtTime(0.0001, t + rand(4, 8));
+        o.connect(g); g.connect(bus); g.connect(verb);
+        o.start(t); o.stop(t + 9);
+      }
+      timer = setTimeout(bell, rand(2500, 7000));
+    };
+    timer = setTimeout(bell, 2000);
+    return { nodes: [...os, l], stop: () => { clearTimeout(timer); fb.gain.value = 0; } };
+  },
   madeit(ctx, bus) {
     const g = ctx.createGain(); g.connect(bus);
     g.gain.setValueAtTime(0, ctx.currentTime);
