@@ -4,7 +4,7 @@ import { Animated, Platform, Pressable, ScrollView, StyleSheet, Text, View } fro
 import { StatusBar } from "expo-status-bar";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { engine } from "@/src/audio/engine";
-import { ACID_MODES, EFFECTS, MORNING_MODES, idx } from "@/src/data";
+import { ACID_MODES, EFFECTS, MORNING_MODES, fmtLeft, idx } from "@/src/data";
 import { api } from "@/src/api";
 import { Visual, type VisualHandle } from "@/src/visual/Visual";
 import { useAuth } from "@/src/hooks/useAuth";
@@ -18,7 +18,7 @@ import { useDrift } from "@/src/hooks/useDrift";
 import { Scaled, useUiScale } from "@/src/hooks/useUiScale";
 import { saveDream } from "@/src/dreamJournal";
 import { NightSide, WakeSide } from "@/src/components/Sides";
-import { AwakeCorner, DawnNote } from "@/src/components/Controls";
+import { AwakeCorner, DawnNote, GuideStatus, SleepPanel } from "@/src/components/Controls";
 import { AboutText, KindLine, Lift, MoonVeil, NotesDrift, ScreenOff, SleepNight } from "@/src/components/Overlays";
 import { NotesPanel } from "@/src/components/NotesPanel";
 import { DripPanel, GuideIntro, LegalPanel } from "@/src/components/Panels";
@@ -182,18 +182,21 @@ export default function Stage() {
       {showNotes && <NotesDrift notes={notes} fresh={fresh} />}
       {wakeFade > 0 && <Lift key={wakeFade} ms={7000} color="#050508" testID="morning-fade" />}
       <Pressable style={StyleSheet.absoluteFill} onPress={onBackTap} testID="stage-tap-layer" accessibilityLabel="double-tap to switch between night and morning" />
-      {id === "madeit" && <Scaled><KindLine hidden={aboutN > 0} /></Scaled>}
+      {id === "madeit" && <Scaled><KindLine hidden={aboutN > 0} editable={tingle} /></Scaled>}
 
       <Animated.View style={[StyleSheet.absoluteFill, { opacity: op }]} pointerEvents={hidden ? "none" : "box-none"} testID="controls">
         <Scaled>
+        {/* Round 235: a minimal facade; with tingle closed only the side switch, tingle and the eigengrau mark show */}
+        {tingle && (
         <View style={[st.top, { top: insets.top + 6 }]} pointerEvents="box-none">
           <Pill label={full ? "exit full screen" : "full screen"} icon={full ? "minimize" : "maximize"} onPress={() => setFull((f) => !f)} testID="fullscreen-top-button" active={full} />
         </View>
+        )}
         {/* Round 232: tingle shows both sides at once at 78%; otherwise only the current side, as before */}
-        {(!morningSide || tingle) && (
-          <ScrollView style={[st.col, { top: insets.top + 54, bottom: insets.bottom + 118, left: 12, width: tingle ? tingleW : sideW }]} contentContainerStyle={st.colInner} showsVerticalScrollIndicator={false} testID="night-column">
+        {tingle && (
+          <ScrollView style={[st.col, { top: insets.top + 54, bottom: insets.bottom + 118, left: 12, width: tingleW }]} contentContainerStyle={st.colInner} showsVerticalScrollIndicator={false} testID="night-column">
             <Pressable onPress={onBackTap} testID="night-side-tap-area" accessible={false}>
-              <Zoom k={tingle ? TINGLE : 1} width={tingle ? tingleW : sideW}>
+              <Zoom k={TINGLE} width={tingleW}>
               <NightSide foot={!morningSide} wide={ui.wide} colW={colW} bright={bright} activeId={id} showAcid={acidUnlocked} onSelect={pick} onRevealAcid={() => { if (!sleep) { setAcidUnlocked(true); setRaving(true); } }}
                 guide={guide} onGuide={() => setGuideOpen(true)} showSleepPanel={sleep || nowSleep} sleep={sleep} nowSleep={nowSleep} sleepMins={sleepMins} setSleepMins={setSleepMins}
                 sleepLeft={nowSleep ? sleepMode.left : sleepLeft} toggleSleep={() => setSleepOn((s) => !s)} never={never} rotate={rotate} hum={hum} silent={silent} toggleHum={() => setHum((h) => !h)}
@@ -203,22 +206,25 @@ export default function Stage() {
             </Pressable>
           </ScrollView>
         )}
-        {(morningSide || tingle) && (
-          <ScrollView style={[st.col, { top: insets.top + 92, bottom: insets.bottom + (tingle ? 118 : 140), right: 12, width: tingle ? tingleW : sideW }]} contentContainerStyle={st.colInner} showsVerticalScrollIndicator={false} testID="wake-column">
+        {tingle && (
+          <ScrollView style={[st.col, { top: insets.top + 92, bottom: insets.bottom + 118, right: 12, width: tingleW }]} contentContainerStyle={st.colInner} showsVerticalScrollIndicator={false} testID="wake-column">
             <Pressable onPress={onBackTap} testID="wake-side-tap-area" accessible={false}>
-              <Zoom k={tingle ? TINGLE : 1} width={tingle ? tingleW : sideW}>
-                {tingle && !morningSide && <View style={st.dawnIn}><DawnNote on={sync.on} zone={sync.zone} /></View>}
+              <Zoom k={TINGLE} width={tingleW}>
+                {!morningSide && <View style={st.dawnIn}><DawnNote on={sync.on} zone={sync.zone} /></View>}
                 <WakeSide foot={morningSide} wide={ui.wide} colW={colW} activeId={id} onSelect={pick} rotate={morningRotate} sync={sync} onLegal={() => setLegalOpen(true)} />
               </Zoom>
             </Pressable>
           </ScrollView>
         )}
-        {!morningSide && !tingle && (
-          <View style={[st.right, { top: insets.top + 90 }]} pointerEvents="box-none">
-            <DawnNote on={sync.on} zone={sync.zone} />
+        {/* running statuses stay readable with tingle closed */}
+        {!tingle && (
+          <View style={[st.status, { top: insets.top + 54, width: Math.min(260, ui.w - 180) }]} pointerEvents="box-none" testID="status-stack">
+            <GuideStatus step={guide.step} onEnd={guide.end} />
+            {(sleep || nowSleep) && <SleepPanel sleep={sleep} live={nowSleep} mins={sleepMins} setMins={setSleepMins} leftMs={nowSleep ? sleepMode.left : sleepLeft} onToggle={() => setSleepOn((v) => !v)} />}
+            {awake.on && <Text style={st.rising} testID="awake-status">rising · {fmtLeft(awake.left)}</Text>}
           </View>
         )}
-        {!morningSide && (
+        {!morningSide && tingle && (
           <Animated.View style={[st.bl, bright && st.brightBox, { bottom: insets.bottom + 46, transform: sleepDrift.getTranslateTransform() }]}>
             <ModeItem label="sleep" active={nowSleep} big={25 * (1 + 0.08 * nsClicks)} color="#c2510f" testID="mode-list-item-milkyway"
               onPress={() => { awake.stop(); setIndex(idx("milkyway")); setNsClicks((c) => Math.min(NS_MAX, c + 1)); }} />
@@ -228,9 +234,11 @@ export default function Stage() {
           <TingleButton on={tingle} onPress={() => setTingle((t) => !t)} />
         </View>
         {/* Round 230: "wake" bottom right on both sides, mirroring "sleep" bottom left */}
+        {tingle && (
         <Animated.View style={[st.br, bright && st.brightBox, { bottom: insets.bottom + 40, transform: wakeDrift.getTranslateTransform() }]}>
           <AwakeCorner awake={awake} disabled={sleep} onToggle={() => { if (!awake.on) leaveMilkyway(); awake.toggle(); }} />
         </Animated.View>
+        )}
         </Scaled>
       </Animated.View>
 
@@ -266,6 +274,8 @@ const useStyles = makeStyles((c) => ({
   colInner: { paddingBottom: 12 },
   right: { position: "absolute", right: 12, alignItems: "flex-end", gap: 8 },
   switch: { position: "absolute", right: 12 },
+  status: { position: "absolute", left: 12, gap: 10, alignItems: "flex-start" },
+  rising: { fontFamily: fonts.sans, fontSize: 12, letterSpacing: 0.6, color: c.wakeTimerBold, paddingVertical: 4 },
   tingleWrap: { position: "absolute", left: 0, right: 0, alignItems: "center" },
   dawnIn: { alignItems: "flex-end", marginBottom: 8 },
   bl: { position: "absolute", left: 14 },

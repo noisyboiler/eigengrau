@@ -1366,3 +1366,11 @@ Add these seven morning modes to the morning modes list, after good morning and 
 - Sizes Apple accepts: iPhone 6.9" portrait 1320x2868 and iPad 13" portrait 2064x2752 (PNG, no transparency). One of each mode at each size, so 8 images.
 - Clean shots of the artwork: let each mode settle to a good-looking moment (e.g. Dawn Chorus with birds on the wire, You Made It with its line showing). The eigengrau mark may show; other controls hidden.
 - Put them on a simple private download page on the website (not linked from anywhere, e.g. /app-store-screenshots) with a preview and a download button for each image, plus "download all" if easy, so the owner can save them and upload to App Store Connect.
+
+## Round 235 (user request, verbatim) — website and iPhone app
+- "hide all links behind the "tingle" button. only show "sleeplesss" and "morning" links. keep the facade minimal."
+  On screen (when tingle is closed) only these show:
+  - the side switch link: "MORNING MODES" at night / "SLEEPLESS MODES" in the morning (top-right, as now, never fades)
+  - the "tingle" button (bottom centre), which is how everything else is reached
+  - the bottom-centre "eigengrau" mark (owner earlier asked for it to always be visible)
+  Everything else moves behind tingle and appears only when tingle is open: both mode lists and all side controls, the large "sleep" and "wake" buttons with the rise timer, full screen, the charity spotlight, visitor count, legal & privacy, and the screen-off tab. Tingle open still shows every option from both sides at 78% text size; sleep and wake keep their size. Keys (M, A, B, Esc) and double-tap keep working. Panels that are currently open (e.g. a running guided night status, SLEEP countdown) stay readable.

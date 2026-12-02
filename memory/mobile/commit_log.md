@@ -96,3 +96,10 @@
 - **Changes**: SideSwitch daylight label "sleep" -> "sleepless modes" (TITLE style, dark letters + stacked light halo kept), single line (numberOfLines 1) for label and halo layers; same goSide behaviour; testID morning-sleep-button unchanged
 - **Checked**: 390x844 (box 233..378 x 54..88), 1024x1366, 1366x1024; tingle closed + open; no overlaps; tap returns to night side
 - **Files modified**: mobile/src/components/SideSwitch.tsx
+
+## Iteration 12 — Round 235: minimal facade, everything behind "tingle"
+- **Commit**: fc7d963 (base; changes on top)
+- **Date**: 2026-12-02T09:44:46Z
+- **Changes**: index.tsx — with tingle closed only the side switch, tingle and the eigengrau mark render; both columns, sleep, wake (+rise timer), full screen, charity/visitor/legal foot, screen off, dawn note and the kind-line edit button render only in tingle (78% columns as before). New status stack top-left (closed only): guided night status, SLEEP / Milky Way countdown (tap for its controls, can wake up from there), "rising · m:ss" while wake rises. KindLine takes editable prop.
+- **Checked**: 390x844, 1024x1366, 1366x1024; night + morning; closed + open; overlap check (none visible; phone foot bbox under mark is scrolled/clipped content); SLEEP started in tingle shows countdown closed and can be stopped there; double-tap switches; mark tap shows about
+- **Files modified**: mobile/app/index.tsx, mobile/src/components/Overlays.tsx

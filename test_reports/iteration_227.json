@@ -1,0 +1,32 @@
+{
+  "summary": "Round 235 'minimal facade' tested on the frontend only (Playwright on the public URL) at 1440x860, 390x844 and 844x390, night and morning, tingle open and closed. Working: with tingle closed only the side switch, tingle and eigengrau-mark are visible and clickable at all 3 sizes on both sides. Everything else is visibility:hidden and elementFromPoint does not reach it. Tingle stays at opacity 1 while the page is idle. Tingle open shows both mode lists, all chips (including guided night), large sleep (also on the morning side), wake with its rise timer, full screen and the neutral foot. dream item zoom is 0.78 (20.4px); sleep and wake keep their size. Esc closes tingle without changing side, and tapping tingle again closes it. Double-tap switches night to morning with tingle closed, and the side switch goes back. M toggles window.__muted (true, then false). Wake on, then tingle closed: the wake corner and 'rising · 9:57' stay visible and clickable. Guided night (guide panel, then start), then tingle closed: guide-status with 'end' stays visible on desktop and on the 390px phone. SLEEP countdown stays visible after closing on desktop and on the 390px phone. The overlaps the rect check found inside the side columns are clipped scroll content, not real overlaps. Two bugs, listed below.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "tingle-button while SLEEP is running (all sizes)", "issue": "You can't tap or click tingle while sleeping, either to close it or to open it again. Only the keyboard (focus + Enter, or Esc to close) works. Cause: the Round 235 rule `.stage.is-sleeping .tingle-btn { z-index: 8 }` drops tingle below footer.hud.hud-bottom (z-index 10, pointer-events auto). On the phone it also drops below .bottom-right. elementFromPoint at tingle's centre returns 'hud hud-bottom' (1440 and 844) or 'bottom-right' (390). It is not the sleep fade overlay. A user on a phone who starts SLEEP from tingle can't close tingle, and after Esc can't get back in. Fix: keep tingle above the footer while sleeping (z-index > 10) or make hud-bottom pointer-events:none apart from its children. Then put the sleep fade above it only once the screen has actually faded, if that is what you want.", "selector": "[data-testid=tingle-button]", "priority": "HIGH"},
+      {"component": "side-night at sideways phone 844x390, tingle closed", "issue": "Running statuses get clipped. Tested by starting the status in tingle and closing tingle. With SLEEP running, only 'ASLEEP IN' shows and the digits are cut off (sleep-countdown y=271-303 but the side's visible area is 70-275). With guided night running, guide-status is fully clipped (y=480, side bottom 275) and you can't see it or reach its 'end' button. Cause: the hidden children use visibility:hidden, so they still take up their space inside the scrolling .side (overflow-y:auto, clientHeight 205). The status keeps its long offset and is cut off by the overflow. Fix: with tingle closed, use display:none for the hidden side children (not visibility:hidden), or move the statuses out of the scrolling area.", "selector": "[data-testid=guide-status], [data-testid=sleep-countdown]", "priority": "HIGH"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Night, tingle closed", "issues": ["The drifting night-note text ([data-testid=notes-drift], e.g. 'Awake at 3am again, listening to the fridge.') still shows at full opacity on the minimal facade. It isn't a link, but it is the only other text on screen. Confirm with the owner whether this is intended."]},
+      {"screen": "Night, tingle open (all sizes)", "issues": ["The top-right side switch 'MORNING MODES' and the morning-list header 'MORNING MODES' just below it say the same thing twice", "At 844x390 the side columns are only about 205px tall, so you have to scroll inside the column to reach the chips. Usable, but cramped."]}
+    ]
+  },
+  "test_report_links": [],
+  "action_items": [
+    "Make tingle tappable while is-sleeping: raise its z-index above .hud-bottom (10) and the phone .bottom-right, or make the footer pointer-events:none apart from its children",
+    "At 844x390 (and any short viewport) keep guide-status and the sleep countdown visible with tingle closed: hide the other side children with display:none instead of visibility:hidden, or take the statuses out of the scrolling side",
+    "Optional: decide whether notes-drift should show on the minimal facade, and drop the duplicate 'MORNING MODES' header in tingle at night"
+  ],
+  "critical_code_review_comments": [
+    "App.css: `.stage.is-sleeping .tingle-btn { z-index: 8 }` contradicts the comment 'tingle never fades: it is the way in to everything'",
+    "App.css Round 235 facade: visibility:hidden on .side > * keeps the layout space inside an overflow:auto column, which clips the statuses on short screens",
+    "App.css is over 1100 lines with stacked !important overrides from many rounds. It should be split up."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A", "frontend": "80% (8 of 10 requested checks fully pass; the SLEEP and guide status checks fail at 844x390, and tingle can't be tapped while sleeping)"},
+  "seed_data_creation": "none",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "No auth. Click empty space once first (audio unlock). Mute state is window.__muted. M has a 600ms debounce, so wait about 1s between presses. To test the sleep blocker, start SLEEP in tingle, then check document.elementFromPoint at the centre of tingle-button. The sides are overflow-y:auto scroll containers, so rect overlaps against clipped items are false positives. Check elementFromPoint instead. Fullscreen and Esc-exits-fullscreen were not tested (headless). B and A keys were not tested."
+}

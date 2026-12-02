@@ -99,7 +99,7 @@ export const NotesDrift = ({ notes, fresh }: { notes: { id: string; text: string
 };
 
 // KindLine.js: the You Made It line; visitors can write their own for next morning
-export const KindLine = ({ hidden }: { hidden: boolean }) => {
+export const KindLine = ({ hidden, editable = true }: { hidden: boolean; editable?: boolean }) => {
   const st = useStyles();
   const [mine, setMine] = useStored<string>("sleep-site-kind-line", "");
   const [editing, setEditing] = useState(false);
@@ -110,7 +110,7 @@ export const KindLine = ({ hidden }: { hidden: boolean }) => {
   return (
     <View style={[st.kind, hidden && { opacity: 0 }]} pointerEvents={hidden ? "none" : "box-none"}>
       <Animated.Text style={[st.madeIt, { opacity: o }]} testID="made-it-line">{mine || DEFAULT_LINE}</Animated.Text>
-      {editing ? (
+      {!editable ? null : editing ? (
         <View style={st.kindForm} testID="kind-line-form">
           <TextInput style={st.input} autoFocus maxLength={140} value={draft} onChangeText={setDraft} placeholder="a kind line for next morning" placeholderTextColor="rgba(255,243,228,0.4)" testID="kind-line-input" onSubmitEditing={() => save(draft)} />
           <View style={st.kindActions}>

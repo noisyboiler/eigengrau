@@ -397,7 +397,7 @@ export const Stage = () => {
       <DripPanel open={dripOpen} onClose={() => setDripOpen(false)} user={auth.user} drip={drip} on={dripOn} setOn={setDripOn} />
       <footer className="hud hud-bottom" ref={footRef}>
         <div className="title-stack">
-          {!morningSide && <NowSleepLink activeId={effect.id} scale={1 + 0.08 * nsClicks} onSelect={(i) => {
+          {(!morningSide || tingle) && <NowSleepLink activeId={effect.id} scale={1 + 0.08 * nsClicks} onSelect={(i) => {
             awake.stop();
             setIndex(i);
             setNsClicks((c) => Math.min(NS_MAX, c + 1));
