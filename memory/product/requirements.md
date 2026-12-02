@@ -1397,3 +1397,10 @@ Add these seven morning modes to the morning modes list, after good morning and 
   - Image: a real capture of the website (wide, e.g. 1920x1080 PNG) starting from the dark Eigengrau screen, with both "SLEEPLESS MODES" and "MORNING MODES" links showing and the about text displayed. Save it in the repository (e.g. /app/docs/eigengrau.png).
   - README.md at the top of the repository (/app/README.md) for GitHub: opens with that image, then the about text in the owner's words ("Eigengrau is a quiet, atmospheric experience for those who cannot sleep. This is a dreamlike interactive space that turns your strange experiences of sleeplessness into something to explore and not to be afraid of anymore."), a link to https://eigengrau.life, the sleepless modes and morning modes, the main features, the charities, the not-medical-advice / photosensitivity note, what's in each folder (frontend, backend, mobile) and the names of the settings needed to run it (names only, no values). No secrets.
   - Rebuild eigengrau.zip afterwards so it includes the new README and image.
+
+## Round 239 (user request, verbatim) — website and iPhone app
+- "put back the sleep and wake buttonms in site coners"
+  The large orange "sleep" (bottom-left, Milky Way sleep mode) and "wake" (bottom-right, music slowly rising, with its rise timer line) are back in the bottom corners on both sides, shown with tingle closed as part of the facade, and they don't fade (like the two mode links). They work exactly as before, including never being on together.
+- "add "spangle" link next to tingle." / "spangle shoud link to eyelids"
+  A "spangle" link sits next to "tingle" at the bottom centre, in the same style as tingle. Tapping it goes straight to the Eyelid Hallucinations mode (switching to the night side with the usual gentle fade if needed).
+  - Facade with nothing open: "SLEEPLESS MODES", "MORNING MODES", "sleep", "wake", "tingle", "spangle" and the "eigengrau" mark. Everything else stays behind tingle or the mode links.

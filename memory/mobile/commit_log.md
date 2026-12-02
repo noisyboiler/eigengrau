@@ -118,3 +118,11 @@
 - **Checked**: 390x844, 1024x1366, 1366x1024; night + morning; opts open/closed; tingle open/closed; tap again hides; link from tingle closes tingle and switches; double-tap closes opts; SLEEP countdown readable at opacity 1 after idle
 - **Files modified**: mobile/src/components/{SideSwitch,Sides}.tsx, mobile/app/index.tsx
 - **Web files referenced**: frontend/src/Stage.js, frontend/src/App.css (uncommitted Round 237 diff)
+
+## Iteration 15 — Round 239: sleep/wake back in corners, "spangle" link
+- **Commit**: d93b647 (base; changes on top)
+- **Date**: 2026-12-02T12:20:37Z
+- **Changes**: index.tsx: large "sleep" (bottom-left) and "wake" + rise timer (bottom-right) moved out of the fading controls layer into the never-fading layer, on both sides, with tingle closed; sleep from the morning side uses goSide("milkyway") (fade). Mutual exclusion unchanged. tingle + new spangle row also never fades; on phones (ui.w < 480) the row sits at bottom+114 above the corners and the tingle/option columns end at bottom+154 (iPad unchanged: row bottom+56, columns +118). Tingle.tsx: SpangleButton (same style as tingle, lit while Eyelid Hallucinations is on) -> setIndex(eyelid) at night, goSide("eyelid") from morning.
+- **Checked**: 390x844, 1024x1366, 1366x1024; night + morning; bbox overlap check clean (incl. sleep grown x8); spangle from morning -> night side Eyelid; wake during Milky Way leaves it and rises
+- **Files modified**: mobile/app/index.tsx, mobile/src/components/Tingle.tsx
+- **Note**: Round 239 not yet in requirements.md and not built on the website at time of work; implemented from the request text

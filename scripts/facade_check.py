@@ -6,14 +6,14 @@ CHECK = r"""() => {
  const shown = (e) => e.checkVisibility({opacityProperty: true, visibilityProperty: true}) && e.getBoundingClientRect().width > 0;
  const o = {};
  o.text = [...document.querySelectorAll('button, a')].filter(shown).map(e => (e.innerText || e.getAttribute('aria-label') || '').trim().slice(0, 18));
- const sw = [...document.querySelectorAll('.side-switch .safety-stop')];
+ const sw = [...document.querySelectorAll('.side-switch .safety-stop, .centre-links button, [data-testid=now-sleep-word], [data-testid=awake-button], [data-testid=eigengrau-mark]')];
  o.cur = sw.map(b => b.dataset.testid + (b.classList.contains('is-current') ? '*' : ''));
  o.overlaps = [];
  for (const a of sw) { const r = a.getBoundingClientRect();
-  for (const e of document.querySelectorAll('button, a, .guide-status, .sleep-panel, .drift-stop, .ml-heading, .eigengrau-mark, .ml-item')) {
+  for (const e of document.querySelectorAll('button, a, .guide-status, .sleep-panel, .drift-stop, .ml-heading, .eigengrau-mark, .ml-item, .awake-timer, .ns-sleep')) {
    if (a === e || a.contains(e) || e.contains(a) || !shown(e)) continue;
-   const q = e.getBoundingClientRect();
-   if (q.left < r.right && q.right > r.left && q.top < r.bottom && q.bottom > r.top) o.overlaps.push(a.dataset.testid + ' x ' + (e.dataset.testid || e.className));
+   let q = e.getBoundingClientRect(); const sc = e.closest('.side'); if (sc && !a.closest('.side')) { const c = sc.getBoundingClientRect(); q = {left: q.left, right: q.right, top: Math.max(q.top, c.top), bottom: Math.min(q.bottom, c.bottom)}; if (q.bottom <= q.top) continue; }
+   if (q.left < r.right && q.right > r.left && q.top < r.bottom && q.bottom > r.top) o.overlaps.push((a.dataset.testid||a.className) + ' x ' + (e.dataset.testid || e.className));
   } }
  return o; }"""
 
@@ -22,7 +22,7 @@ async def main():
     shots = []
     async with async_playwright() as p:
         b = await p.chromium.launch()
-        for w, h in [(1440, 860), (390, 844), (844, 390)]:
+        for w, h in [(1440, 860), (390, 844), (360, 740), (844, 390)]:
             for side in ["night", "morning"]:
                 pg = await b.new_page(viewport={"width": w, "height": h})
                 await pg.goto("http://localhost:3000/", wait_until="networkidle")

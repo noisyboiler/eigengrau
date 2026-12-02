@@ -1,0 +1,28 @@
+{
+  "summary": "Round 239 tested on the frontend only, with Playwright on the public URL, at 1440x860, 390x844, 360x740 and 844x390, on the night and morning sides. All requested checks passed. (1) With nothing open, the only elements that are visible (opacity>0.05) and hit-testable at all 4 sizes, night and morning, before and after 6s idle (is-idle) are: sleepless-switch-button, morning-switch-button, now-sleep-word (sleep), awake-button and awake-timer (wake), tingle-button, spangle-button and eigengrau-mark. All are at opacity 1. During Milky Way, the SLEEP countdown (sound off in 59:53) also shows. (2) sleep and wake are clickable with tingle closed and while idle. sleep from night goes to milkyway. sleep from morning goes to milkyway on night, with morning-fade shown and is-morning removed. (3) Mutual exclusion works. With sleep (Milky Way) on, tapping wake moves to eigengrau and turns wake on. With wake on, tapping sleep goes to milkyway and turns wake off. With wake on, the SLEEP chip turns wake off and disables awake-button while sleeping (by design). (4) spangle from night goes to eyelid with aria-pressed=true. From morning with the morning options open, it fades to night, goes to eyelid and clears is-opts. With tingle open, spangle closes tingle and goes to eyelid. With the night options open, spangle closes them. It also works from morning after idle at 844x390. (5) Overlap scan: rect intersections were checked between the key elements (sleep word, wake, wake timer, tingle, spangle, mark, both side links, sleep-panel) and every visible side-column element, with clipping by scroll containers. The scan ran with night options open, tingle on night, morning options open, tingle on morning, Milky Way countdown, and Milky Way idle at all 4 sizes. It found 0 overlaps in all 24 states. (6) tingle open/close, Esc closes tingle, double-tap switches night to morning and back, and M toggles window.__muted.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Morning side, all sizes", "issues": ["The corner 'sleep' and 'wake' words use rgb(194,81,15) on the orange sunrise gradient. Contrast is very low (about 1.3:1) and the words are hard to read on morning. Consider a dark backing like the tingle and spangle pills and the awake-timer pill, or a lighter colour or text-shadow on is-morning."]},
+      {"screen": "Phone 390x844 and 360x740", "issues": ["The 'sleep' word sits about 140px above the bottom edge, above the tingle/spangle row, while wake is in the true bottom-right corner. They do not mirror each other. The gap between the sleep word (bottom 703) and tingle/spangle (top 707) is only 4px. On Milky Way the active sleep pill nearly touches the tingle row. Nothing overlaps, but it looks crowded."]},
+      {"screen": "Sideways 844x390", "issues": ["The bottom of centre-links (338) and the top of eigengrau-mark (340) are 2px apart. They do not overlap, but they are very tight."]}
+    ]
+  },
+  "test_report_links": [],
+  "action_items": [
+    "Optional: raise the contrast of the sleep and wake corner words on the morning side",
+    "Optional: give the phone layout more spacing between the sleep word and the tingle/spangle row, or align sleep with wake at the bottom"
+  ],
+  "critical_code_review_comments": [
+    "App.css Round 239 has two conflicting .centre-links rules for @media (max-width:640px): bottom 46px at line 1127 and bottom 108px at line 1131. The later one wins. Remove the dead rule.",
+    "The .stage.is-idle overrides use !important stacked on older idle rules (lines 831-832 and 219). Deleting the old fade rules would be cleaner than overriding them."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A", "frontend": "100%"},
+  "seed_data_creation": "none",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "No auth. Click empty space first (audio unlock). Use elementFromPoint plus clipping by scroll-container ancestors to judge visibility. effect id is in [data-testid=effect-flash] data-effect. awake-corner data-on shows the wake state. Milky Way = corner sleep; the SLEEP chip is sleep-button in the night options."
+}

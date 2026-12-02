@@ -408,11 +408,11 @@ export const Stage = () => {
       <DripPanel open={dripOpen} onClose={() => setDripOpen(false)} user={auth.user} drip={drip} on={dripOn} setOn={setDripOn} />
       <footer className="hud hud-bottom" ref={footRef}>
         <div className="title-stack">
-          {(!morningSide || tingle) && <NowSleepLink activeId={effect.id} scale={1 + 0.08 * nsClicks} onSelect={(i) => {
+          <NowSleepLink activeId={effect.id} scale={1 + 0.08 * nsClicks} onSelect={(i) => {
             awake.stop();
-            setIndex(i);
+            if (morningSide) goSide(EFFECTS[i].id); else setIndex(i);
             setNsClicks((c) => Math.min(NS_MAX, c + 1));
-          }} />}
+          }} />
         </div>
         <div className="bottom-right">
           <AwakeCorner awake={awake} disabled={sleep} onToggle={() => { if (!awake.on) leaveMilkyway(); awake.toggle(); }} />
@@ -468,8 +468,15 @@ export const Stage = () => {
           : <button type="button" className="safety-stop side-switch-btn" data-stopped="false" aria-expanded={morningSide && opts}
               onClick={() => tapSide("morning")} aria-label="morning modes: show the morning options" data-testid="morning-switch-button"><span className="ml-label">morning modes</span></button>}
       </div>
-      <button type="button" className="tingle-btn" aria-pressed={tingle} onClick={() => setTingle((t) => !t)}
-        aria-label={tingle ? "Hide all options" : "tingle: show every option from both sides"} data-testid="tingle-button">tingle</button>
+      <div className="centre-links" data-testid="centre-links">
+        <button type="button" className="tingle-btn" aria-pressed={tingle} onClick={() => setTingle((t) => !t)}
+          aria-label={tingle ? "Hide all options" : "tingle: show every option from both sides"} data-testid="tingle-button">tingle</button>
+        {/* Round 239: "spangle" goes straight to Eyelid Hallucinations */}
+        <button type="button" className="tingle-btn spangle-btn" aria-pressed={effect.id === "eyelid"} onClick={() => {
+          setTingle(false); setOptsSide(null);
+          if (morningSide) goSide("eyelid"); else setIndex(EFFECTS.findIndex((e) => e.id === "eyelid"));
+        }} aria-label="spangle: go to Eyelid Hallucinations" data-testid="spangle-button">spangle</button>
+      </div>
       <AboutMark />
       {!narrow && neutral}
       <ScreenOffLayer off={screen.off} />

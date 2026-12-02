@@ -24,7 +24,7 @@ import { NotesPanel } from "@/src/components/NotesPanel";
 import { DripPanel, GuideIntro, LegalPanel } from "@/src/components/Panels";
 import { ModeItem, Pill, Press } from "@/src/components/ui";
 import { SideLinks, type Side } from "@/src/components/SideSwitch";
-import { TINGLE, TingleButton, Zoom } from "@/src/components/Tingle";
+import { SpangleButton, TINGLE, TingleButton, Zoom } from "@/src/components/Tingle";
 import { fonts, makeStyles } from "@/src/theme";
 
 const NS_MAX = 8;
@@ -184,6 +184,10 @@ export default function Stage() {
   const wakeDrift = useDrift(drift && !sleep, 1, { w: 150, h: 70 });
   const colW = Math.min(290, ui.w - 150);
   const sideW = ui.wide ? colW * 2 + 16 : colW;
+  // Round 239: on phones the tingle / spangle row sits just above the sleep and wake corners
+  const narrowRow = ui.w < 480;
+  const rowBottom = narrowRow ? 114 : 56;
+  const colBottom = narrowRow ? 154 : 118;
   const tingleW = Math.min((ui.w - 36) / 2, sideW * TINGLE);
   // in tingle, a mode from the other side's list gently switches sides
   const pick = (i: number) => (MORNING_MODES.includes(EFFECTS[i].id) !== morningSide ? goSide(EFFECTS[i].id) : setIndex(i));
@@ -209,7 +213,7 @@ export default function Stage() {
         )}
         {/* Round 232: tingle shows both sides at once at 78%; otherwise only the current side, as before */}
         {showNight && (
-          <ScrollView style={[st.col, { top: insets.top + 92, bottom: insets.bottom + 118, left: 12, width: tingleW }]} contentContainerStyle={st.colInner} showsVerticalScrollIndicator={false} testID="night-column">
+          <ScrollView style={[st.col, { top: insets.top + 92, bottom: insets.bottom + colBottom, left: 12, width: tingleW }]} contentContainerStyle={st.colInner} showsVerticalScrollIndicator={false} testID="night-column">
             <Pressable onPress={onBackTap} testID="night-side-tap-area" accessible={false}>
               <Zoom k={TINGLE} width={tingleW}>
               <NightSide heading={tingle} foot={tingle && !morningSide} wide={ui.wide} colW={colW} bright={bright} activeId={id} showAcid={acidUnlocked} onSelect={pick} onRevealAcid={() => { if (!sleep) { setAcidUnlocked(true); setRaving(true); } }}
@@ -222,7 +226,7 @@ export default function Stage() {
           </ScrollView>
         )}
         {showWake && (
-          <ScrollView style={[st.col, { top: insets.top + 92, bottom: insets.bottom + 118, right: 12, width: tingleW }]} contentContainerStyle={st.colInner} showsVerticalScrollIndicator={false} testID="wake-column">
+          <ScrollView style={[st.col, { top: insets.top + 92, bottom: insets.bottom + colBottom, right: 12, width: tingleW }]} contentContainerStyle={st.colInner} showsVerticalScrollIndicator={false} testID="wake-column">
             <Pressable onPress={onBackTap} testID="wake-side-tap-area" accessible={false}>
               <Zoom k={TINGLE} width={tingleW}>
                 {tingle && !morningSide && <View style={st.dawnIn}><DawnNote on={sync.on} zone={sync.zone} /></View>}
@@ -230,21 +234,6 @@ export default function Stage() {
               </Zoom>
             </Pressable>
           </ScrollView>
-        )}
-        {!morningSide && tingle && (
-          <Animated.View style={[st.bl, bright && st.brightBox, { bottom: insets.bottom + 46, transform: sleepDrift.getTranslateTransform() }]}>
-            <ModeItem label="sleep" active={nowSleep} big={25 * (1 + 0.08 * nsClicks)} color="#c2510f" testID="mode-list-item-milkyway"
-              onPress={() => { awake.stop(); setIndex(idx("milkyway")); setNsClicks((c) => Math.min(NS_MAX, c + 1)); }} />
-          </Animated.View>
-        )}
-        <View style={[st.tingleWrap, { bottom: insets.bottom + 56 }]} pointerEvents="box-none">
-          <TingleButton on={tingle} onPress={() => setTingle((t) => !t)} />
-        </View>
-        {/* Round 230: "wake" bottom right on both sides, mirroring "sleep" bottom left */}
-        {tingle && (
-        <Animated.View style={[st.br, bright && st.brightBox, { bottom: insets.bottom + 40, transform: wakeDrift.getTranslateTransform() }]}>
-          <AwakeCorner awake={awake} disabled={sleep} onToggle={() => { if (!awake.on) leaveMilkyway(); awake.toggle(); }} />
-        </Animated.View>
         )}
         </Scaled>
       </Animated.View>
@@ -260,6 +249,18 @@ export default function Stage() {
           {awake.on && <Text style={st.rising} testID="awake-status">rising · {fmtLeft(awake.left)}</Text>}
         </View>
       )}
+      {/* Round 239: sleep and wake back in the corners on both sides, never fading, like the mode links */}
+      <Animated.View style={[st.bl, bright && st.brightBox, { bottom: insets.bottom + 46, transform: sleepDrift.getTranslateTransform() }]}>
+        <ModeItem label="sleep" active={nowSleep} big={25 * (1 + 0.08 * nsClicks)} color="#c2510f" testID="mode-list-item-milkyway"
+          onPress={() => { awake.stop(); if (morningSide) goSide("milkyway"); else setIndex(idx("milkyway")); setNsClicks((c) => Math.min(NS_MAX, c + 1)); }} />
+      </Animated.View>
+      <Animated.View style={[st.br, bright && st.brightBox, { bottom: insets.bottom + 40, transform: wakeDrift.getTranslateTransform() }]}>
+        <AwakeCorner awake={awake} disabled={sleep} onToggle={() => { if (!awake.on) leaveMilkyway(); awake.toggle(); }} />
+      </Animated.View>
+      <View style={[st.tingleWrap, { bottom: insets.bottom + rowBottom }]} pointerEvents="box-none">
+        <TingleButton on={tingle} onPress={() => setTingle((t) => !t)} />
+        <SpangleButton on={id === "eyelid"} onPress={() => (morningSide ? goSide("eyelid") : setIndex(idx("eyelid")))} />
+      </View>
       <SideLinks open={opts ? here : null} bright={bright} top={insets.top + 54} onTap={tapSide} />
       <View style={[st.markWrap, { bottom: insets.bottom + 10 }]} pointerEvents="box-none">
         <Press style={[st.mark, MORNING_MODES.includes(id) || id === "phosphenes" ? st.markBright : null]} onPress={() => setAboutN(Date.now())} onLongPress={() => !morningSide && engine.toggleBeat()}
@@ -289,7 +290,7 @@ const useStyles = makeStyles((c) => ({
   status: { position: "absolute", left: 12, gap: 10, alignItems: "flex-start" },
   statusBright: { backgroundColor: c.brightBg, borderRadius: 14, padding: 10 },
   rising: { fontFamily: fonts.sans, fontSize: 12, letterSpacing: 0.6, color: c.wakeTimerBold, paddingVertical: 4 },
-  tingleWrap: { position: "absolute", left: 0, right: 0, alignItems: "center" },
+  tingleWrap: { position: "absolute", left: 0, right: 0, flexDirection: "row", justifyContent: "center", gap: 8 },
   dawnIn: { alignItems: "flex-end", marginBottom: 8 },
   bl: { position: "absolute", left: 14 },
   br: { position: "absolute", right: 14 },

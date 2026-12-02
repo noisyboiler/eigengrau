@@ -974,3 +974,6 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 
 ## Round 238 (Dec 2026) - DONE
 - /app/docs/eigengrau.png (1920x1080 real capture: Eigengrau screen, both side links, about text, tingle, mark; scripts/github_shot.py). /app/README.md for GitHub (image, about, link, modes, features, charities, safety notes, folders, env var names). make_eigengrau_zip.py now adds README.md + docs/; zip 22.3 MB, scan clean.
+
+## Round 239 (Dec 2026) - DONE (website)
+- Corner sleep (now-sleep-word, both sides; from morning it fades to night Milky Way) and wake (+ rise timer) always shown, never idle-fade. spangle-button beside tingle in .centre-links goes to Eyelid Hallucinations (goSide from morning) and closes tingle/side options. Phone: sleep and wake share the bottom row, centre links above them. Morning: sleep/wake get a dark pill + light text for contrast. iteration_229 passed (0 overlaps in 24 states).

@@ -1093,8 +1093,6 @@ body:has(.about-copy) .kind-line * { pointer-events: none !important; }
 .ass-btn { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; border: 1px solid rgba(232,170,110,0.5); color: #e8aa6e; font-size: 0.8rem; text-decoration: none; white-space: nowrap; transition: background-color 0.2s ease; }
 .ass-btn:hover { background-color: rgba(232,170,110,0.12); }
 /* Round 235: minimal facade: with tingle closed only the side switch, tingle and the eigengrau mark show (running statuses stay readable) */
-.stage:not(.is-tingle) .hud-bottom .title-stack,
-.stage:not(.is-tingle) .awake-corner[data-on="false"],
 .stage:not(.is-tingle) .corner-tc,
 .stage:not(.is-tingle) .neutral-foot,
 .stage:not(.is-tingle) .screen-off-corner { visibility: hidden !important; pointer-events: none !important; }
@@ -1122,3 +1120,18 @@ body:has(.about-copy) .kind-line * { pointer-events: none !important; }
 .stage .side .sleep-panel .spn-time { padding-left: 0 !important; padding-right: 0 !important; margin-left: 0 !important; align-self: flex-start; }
 .stage .side-night .sleep-panel { align-items: flex-start; text-align: left; }
 .stage .side-night .sleep-panel .spn-label { align-self: flex-start; margin-left: 0; padding-left: 0; }
+/* Round 239: sleep and wake back in the bottom corners, always on, never fade; spangle beside tingle */
+.stage.is-idle .awake-corner, .stage.is-idle .awake-corner[data-on="true"], .stage.is-idle .now-sleep-link, .stage.is-idle .title-stack { opacity: 1 !important; pointer-events: auto !important; visibility: visible !important; }
+.centre-links { position: fixed; left: 50%; bottom: 84px; transform: translateX(-50%); z-index: 10001; display: flex; gap: 0.6rem; }
+.centre-links .tingle-btn { position: static; transform: none; left: auto; bottom: auto; }
+@media (max-height: 460px) and (min-width: 600px) { .centre-links { bottom: 60px; } }
+.spangle-btn[aria-pressed="true"] { background: transparent; color: #fff; border-color: rgba(240,178,122,0.8); }
+.stage.is-idle .hud.hud-bottom { opacity: 1 !important; transform: none !important; pointer-events: none !important; }
+@media (max-width: 640px) { .centre-links { bottom: 108px; gap: 0.45rem; } .centre-links .tingle-btn { padding: 0.32rem 0.75rem; letter-spacing: 0.16em; } }
+@media (max-width: 640px) {
+  .stage .hud.hud-bottom { flex-direction: row; justify-content: space-between; align-items: flex-end; }
+  .stage .hud-bottom .bottom-right { width: auto; align-items: flex-end; }
+  .stage .hud-bottom .title-stack .now-sleep-link { margin-bottom: 0.2rem; }
+}
+.stage.is-morning .now-sleep-link .ns-sleep, .stage.is-morning .awake-button { color: #fff1e2 !important; text-shadow: 0 1px 3px rgba(60,25,5,0.55), 0 0 12px rgba(60,25,5,0.35); }
+.stage.is-morning .now-sleep-link, .stage.is-morning .awake-corner .awake-button { background: rgba(22,15,10,0.5); border-radius: 999px; padding: 0.1rem 0.8rem 0.2rem; }

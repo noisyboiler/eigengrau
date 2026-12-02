@@ -32,6 +32,16 @@ export const TingleButton = ({ on, onPress }: { on: boolean; onPress: () => void
   );
 };
 
+// Round 239: "spangle" sits next to tingle, same style, and goes straight to Eyelid Hallucinations
+export const SpangleButton = ({ on, onPress }: { on: boolean; onPress: () => void }) => {
+  const st = useStyles();
+  return (
+    <Press style={[st.btn, on && st.on]} onPress={onPress} testID="spangle-button" hitSlop={8} label="spangle: go to Eyelid Hallucinations">
+      <Text style={[st.text, on && st.textOn]}>spangle</Text>
+    </Press>
+  );
+};
+
 const useStyles = makeStyles((c) => ({
   btn: { paddingVertical: 6, paddingHorizontal: 15, borderRadius: 999, borderWidth: 1, borderColor: "rgba(232,137,74,0.35)", backgroundColor: "rgba(14,10,16,0.45)", minHeight: 30, justifyContent: "center" },
   on: { backgroundColor: "rgba(232,137,74,0.85)", borderColor: "transparent" },
