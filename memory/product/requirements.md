@@ -1239,3 +1239,13 @@ Add these seven morning modes to the morning modes list, after good morning and 
 ## Round 213 (user request, verbatim)
 - "move "more" to top right"
   Assumption: "more" and the top-right "wake" swap places, so "more" sits top-right and "wake" (on the morning side, "sleep") sits top-left. The more menu opens from its new corner. Bottom corners and the top-centre full screen button stay as they are.
+
+## Round 214 (user request, verbatim)
+- "Rename Top Corner: Rename the top-left "wake" to "morning" so each corner has its own word"
+  (top-left button label only; it still fades to the morning side. On the morning side the top-left "sleep" back button is unchanged. Bottom-right "wake" with rising music is unchanged.)
+- "ensure the word/message "eigegrau" is always visible"
+  Default: a small, quiet "eigengrau" button stays on screen at all times on both sides, at the bottom centre, and does NOT hide after 3 seconds like the other buttons. It still opens the about text when clicked. It shouldn't overlap anything on desktop, phones or sideways phones. The "eigengrau" item inside "more" can stay.
+
+## Round 215 (user request, verbatim)
+- "create a mode that randomises what you see when you are asleep."
+  Details to confirm with owner (what it randomises); keep flashing at or below 3 per second.

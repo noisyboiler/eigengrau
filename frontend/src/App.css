@@ -891,12 +891,12 @@ body:has(.about-copy) .kind-line * { pointer-events: none !important; }
   font-size: clamp(0.95rem, 1.6vw, 1.25rem); color: rgba(210,200,230,1); opacity: 0; filter: blur(0.3px);
   animation-name: note-drift; animation-timing-function: linear; animation-fill-mode: forwards; will-change: transform, opacity; }
 @keyframes note-drift {
-  0% { opacity: 0; transform: translateX(calc(50vw - 50% + var(--dir) * 30vw)); }
+  0% { opacity: 0; transform: translateX(calc(50vw - 50% + var(--dir) * var(--span, 30vw))); }
   15% { opacity: 0.3; }
   85% { opacity: 0.3; }
-  100% { opacity: 0; transform: translateX(calc(50vw - 50% - var(--dir) * 30vw)); }
+  100% { opacity: 0; transform: translateX(calc(50vw - 50% - var(--dir) * var(--span, 30vw))); }
 }
-@media (max-width: 640px) { .night-note { white-space: normal; width: 80vw; text-align: center; } }
+@media (max-width: 640px) { .night-note { white-space: normal; width: 80vw; text-align: center; --span: 6vw; } }
 .notes-form { display: flex; flex-direction: column; gap: 0.6rem; margin: 0.8rem 0; }
 .notes-row { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; }
 .notes-count { font-size: 0.7rem; opacity: 0.6; }
@@ -925,3 +925,11 @@ body:has(.about-copy) .kind-line * { pointer-events: none !important; }
 .stage .corner-tl .more-panel { left: auto !important; right: 0 !important; transform-origin: top right; }
 .corner-tr .safety-stop[data-tip]::after { left: 0; right: auto; }
 .corner-tl .more { display: flex; flex-direction: column; align-items: flex-end; }
+/* Round 214: "eigengrau" always on screen, bottom centre; it never idle-hides */
+.eigengrau-mark { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 10002; font: inherit; font-size: 0.72rem; letter-spacing: 0.28em;
+  text-transform: lowercase; color: rgba(200,190,225,0.55); background: none; border: 0; padding: 0.35rem 0.6rem; cursor: pointer; opacity: 1 !important; pointer-events: auto !important;
+  transition: color 0.3s ease, letter-spacing 0.4s ease; }
+.eigengrau-mark:hover, .eigengrau-mark:focus-visible, .eigengrau-mark[data-on="true"] { color: rgba(235,225,255,0.95); letter-spacing: 0.32em; }
+.stage.is-bright .eigengrau-mark { color: rgba(40,24,12,0.7); }
+.stage.is-bright .eigengrau-mark:hover { color: rgba(30,16,8,0.95); }
+@media (max-width: 640px) { .eigengrau-mark { bottom: 14px; font-size: 0.66rem; } }

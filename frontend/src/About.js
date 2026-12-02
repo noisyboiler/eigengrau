@@ -56,3 +56,13 @@ export const AboutCorner = () => {
     </button>
   );
 };
+
+// Round 214: a quiet "eigengrau" mark that never hides, bottom centre on both sides
+export const AboutMark = () => {
+  const on = useAboutOn();
+  return (
+    <button type="button" className="eigengrau-mark" data-on={on} aria-pressed={on} onClick={show} aria-label="eigengrau: show the about text" data-testid="eigengrau-mark">
+      eigengrau
+    </button>
+  );
+};

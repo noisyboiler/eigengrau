@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { BellOff, Maximize, Minimize, Moon, Volume2, VolumeX, Zap } from "lucide-react";
 import { ColourBloom } from "@/ColourBloom";
-import { AboutCorner, AboutText } from "@/About";
+import { AboutCorner, AboutMark, AboutText } from "@/About";
 import { SafetyStop, useSafetyStop } from "@/SafetyStop";
 import { ModeList, MorningList, NowSleepLink } from "@/ModeList";
 import { useMorningSounds } from "@/morningSounds";
@@ -408,6 +408,7 @@ export const Stage = () => {
         <LegalLink />
       </MoreMenu>
       </div>
+      <AboutMark />
       <div className="corner corner-tc" data-testid="corner-fullscreen">
         <button type="button" className="safety-stop corner-full" data-stopped="false" onClick={toggleFull} aria-pressed={isFull}
           aria-label={isFull ? "Leave full screen" : "Full screen"} data-testid="fullscreen-top-button">

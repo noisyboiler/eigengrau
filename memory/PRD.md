@@ -891,3 +891,6 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 
 ## Round 213 (Dec 2026) - DONE
 - Swapped top corners: more is top-right (panel opens from the right), wake / morning sleep is top-left. Done with CSS on .corner-tl/.corner-tr (class names kept).
+
+## Round 214 (Dec 2026) - DONE
+- Top-left wake label is now "morning" (same action). A quiet "eigengrau" mark (AboutMark, eigengrau-mark) sits bottom centre on both sides, never idle-hides and opens the about text. Night notes on phones now drift within the screen.
