@@ -909,3 +909,6 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 
 ## Round 218 (Dec 2026) - DONE (guided-night reorder still WAITING)
 - Notes in Dreams: dreaming.js loads approved notes (/api/notes) and about 2 in 3 glimpses carry one as faint italic words (max ~0.42 alpha, slow drift, fades with the glimpse). Test hooks: window.__dreamNote, __dreamNoteChance.
+
+## Round 219 (Dec 2026) - DONE
+- Removed the "stop this mode..." hover tooltip (data-tip) from the top-left morning/wake button; the button still works and keeps its screen-reader label.

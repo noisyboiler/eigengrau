@@ -1270,3 +1270,7 @@ Add these seven morning modes to the morning modes list, after good morning and 
 - "Notes in Dreams: Let approved night notes surface as faint words inside Dreaming's glimpses"
   (Only approved notes; same faint, slow, no-flash feel as Dreaming.)
 - "Your Night's Order: Reorder the guided night to follow the real path your own sleepless nights take" — STILL WAITING for the owner's real order of modes; not part of this round yet.
+
+## Round 219 (user request, verbatim)
+- "remove the "stop this mode..." hover text"
+  (Remove the hover tooltip that begins "stop this mode..." wherever it appears; the button itself keeps working as before.)
