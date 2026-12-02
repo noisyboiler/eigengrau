@@ -1448,3 +1448,7 @@ Add these seven morning modes to the morning modes list, after good morning and 
 ## Round 246 (user request, verbatim) — website and iPhone app
 - "Pillfill Glow: Give "pillfill" a slow, faint pulse like a resting heartbeat while full screen is on"
   While full screen is on, the "pillfill" label's gentle glow softly swells and fades like a slow resting heartbeat (about once a second or slower). Very faint, never a flash; well under 3 per second. It stops when full screen is off. Everything else unchanged.
+
+## Round 247 (user request, verbatim) — website and iPhone app
+- "NHS Inside More: Move each mode's NHS link inside "more..." so the lists show only your modes"
+  Each mode's NHS link (e.g. "NHS: insomnia") no longer shows under the modes list; it now sits inside "more..." (for the mode currently playing), on both night and morning sides where a mode has one. It works exactly as before (opens the NHS page). With "more..." closed, each side's options show only the mode names and the "more..." button.

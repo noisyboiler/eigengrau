@@ -199,3 +199,11 @@
 - **Changes**: ui.tsx Heartbeat: warm fill layer inside the active Pill, opacity 0.03 -> 0.14 (450 ms ease-out) -> 0.03 (950 ms), looping = one beat every 1.4 s (~0.7/s); unmounts when full screen is off
 - **Checked**: 390x844 sampled opacity: 2 soft peaks in 3 s, range 0.03-0.14; gone when off
 - **Files modified**: mobile/src/components/ui.tsx
+
+## Iteration 26 — Round 247: NHS link moves inside "more..."
+- **Commit**: 2c4109c (base; changes on top)
+- **Date**: 2026-12-02T19:04:49Z
+- **Changes**: Sides.tsx: NHS link removed from List; NhsLink(activeId) rendered in both sides' part="more" (after the chips); same LinkText/url/testID nhs-mode-link. Morning modes currently have no NHS entry in data.ts, so none shows there.
+- **Checked**: 390x844, 1024x1366, 1366x1024; not under the list; inside the panel for Sleep Paralysis; opens as before
+- **Files modified**: mobile/src/components/Sides.tsx
+- **Note**: Round 247 not yet in requirements.md at time of work

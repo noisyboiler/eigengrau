@@ -27,7 +27,7 @@ const Item = ({ e, i, activeId, onSelect, className = "ml-item", label, style, t
 const useActiveInView = (activeId, list = ".hud-modes") => useEffect(() => {
   // keep the active mode visible when the list scrolls on short screens
   const go = () => document.querySelector(`${list} ul [data-active="true"]`)?.scrollIntoView({ block: "nearest" });
-  // again after the list height settles (the NHS link changes the room it has)
+  // again after the list height settles
   const t = [setTimeout(go, 0), setTimeout(go, 250)];
   return () => t.forEach(clearTimeout);
 }, [activeId, list]);
@@ -44,14 +44,16 @@ export const ModeList = ({ activeId, showAcid, onSelect }) => {
     </ul>
     {/* the START / wake up button is placed over this slot (it's fixed so it stays above the stopped screen) */}
     <div className="wake-slot" aria-hidden="true" data-testid="wake-slot" />
-    {NHS[activeId] && (
-      <a className="help-link nhs-mode-link" href={NHS[activeId][1]} target="_blank" rel="noopener noreferrer" data-testid="nhs-mode-link">
-        NHS: {NHS[activeId][0]} <ArrowUpRight size={12} />
-      </a>
-    )}
   </nav>
 );
 };
+
+// Round 247: the playing mode's NHS link now lives inside "more..."
+export const NhsLink = ({ activeId }) => (NHS[activeId] ? (
+  <a className="help-link nhs-mode-link" href={NHS[activeId][1]} target="_blank" rel="noopener noreferrer" data-testid="nhs-mode-link">
+    NHS: {NHS[activeId][0]} <ArrowUpRight size={12} />
+  </a>
+) : null);
 
 // Round 182: the right-hand "morning modes" list
 export const MorningList = ({ activeId, onSelect, onSleep }) => {

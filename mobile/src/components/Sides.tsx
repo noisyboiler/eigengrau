@@ -33,13 +33,17 @@ const List = ({ title, ids, activeId, onSelect, testID, onLongTitle, bright, hea
         const i = EFFECTS.findIndex((e) => e.id === id);
         return <ModeItem key={id} label={EFFECTS[i].name} active={id === activeId} onPress={() => onSelect(i)} testID={`mode-list-item-${id}`} />;
       })}
-      {NHS[activeId] && <LinkText label={`NHS: ${NHS[activeId][0]} ↗`} url={NHS[activeId][1]} testID="nhs-mode-link" style={st.nhs} />}
     </View>
   );
 };
 
 // Round 244: each side's options are just its list and one "more..."; part="more" is what that panel holds
 type Part = { part?: "list" | "more"; moreOn?: boolean; onMore?: () => void };
+// Round 247: the playing mode's NHS link lives inside "more...", no longer under the list
+const NhsLink = ({ id }: { id: string }) => {
+  const st = useStyles();
+  return NHS[id] ? <LinkText label={`NHS: ${NHS[id][0]} ↗`} url={NHS[id][1]} testID="nhs-mode-link" style={st.nhs} /> : null;
+};
 const MoreButton = ({ on, onPress }: { on?: boolean; onPress?: () => void }) => (
   <Chip on={!!on} onPress={() => onPress?.()} icon="more-horizontal" label="more..." testID="more-button" />
 );
@@ -74,6 +78,7 @@ export const NightSide = (p: NightProps) => {
           {p.activeId === "dreaming" && <Chip on={p.dreamKept} onPress={p.keepDream} icon="download" label={p.dreamKept ? "kept" : "keep this dream"} testID="dream-journal-button" />}
           {p.showAcid && <Chip on={p.acidOn} onPress={p.toggleAcid} icon="zap" label="303" testID="acid-sounds-button" />}
         </View>
+        <NhsLink id={p.activeId} />
         {p.moon.on && <Text style={st.sub} testID="moon-phase">{p.moon.phase.name}, {litPct(p.moon.phase.lit)}% lit</Text>}
         {p.guide.step < 0 && <Text style={st.guideLink} onPress={p.onGuide} testID="guide-button">guided night</Text>}
         <NeutralFoot onLegal={p.onLegal} />
@@ -104,6 +109,7 @@ export const WakeSide = (p: WakeProps) => {
           <RotateControl rotate={p.rotate} prefix="morning-rotate" label="morning dream" />
           <SunSyncControl sync={p.sync} />
         </View>
+        <NhsLink id={p.activeId} />
         <NeutralFoot onLegal={p.onLegal} right />
       </View>
     );

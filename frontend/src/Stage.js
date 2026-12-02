@@ -3,7 +3,7 @@ import { Moon, Volume2, VolumeX, Zap } from "lucide-react";
 import { ColourBloom } from "@/ColourBloom";
 import { AboutMark, AboutText, showAbout } from "@/About";
 import { SafetyStop, useSafetyStop } from "@/SafetyStop";
-import { ModeList, MorningList, NowSleepLink } from "@/ModeList";
+import { ModeList, MorningList, NhsLink, NowSleepLink } from "@/ModeList";
 import { useMorningSounds } from "@/morningSounds";
 import { KindLine } from "@/KindLine";
 import { AlarmChip, AwakeCorner, useAwake } from "@/Awake";
@@ -104,7 +104,7 @@ export const Stage = () => {
         const nr = nav.getBoundingClientRect(), [, ny] = drift(nav);
         root.setProperty("--nav-top", `${Math.ceil(nr.top - ny)}px`);
         root.setProperty("--nav-bottom", `${Math.ceil(nr.bottom - ny)}px`);
-        // everything in the nav except the scrolling list (label, wake + full screen slot, NHS link, padding)
+        // everything in the nav except the scrolling list (label, wake + full screen slot, padding)
         const ul = nav.querySelector("ul");
         if (ul) root.setProperty("--modes-rest", `${Math.ceil(nav.offsetHeight - ul.offsetHeight)}px`);
       }
@@ -418,6 +418,7 @@ export const Stage = () => {
         {(sleep || effect.id === "milkyway") && <SleepPanel sleep={sleep} live={nowSleep} mins={sleepMins} setMins={setSleepMins} leftMs={nowSleep ? sleepMode.left : sleepLeft} onToggle={() => setSleepOn((s) => !s)} />}
         <DriftStop on={drift && !safety.stopped} onStop={() => setDrift(false)} />
         <MoreMenu open={moreOpen} setOpen={setMoreOpen}>
+          <NhsLink activeId={effect.id} />
           <div className="more-chips side-chips">
             <AudioToggle on={sleep} disabled={never} onClick={() => setSleepOn((s) => !s)} testId="sleep-button"
               ariaLabel="Sleep: no acid or loud surprises, fade to black" icon={<Moon size={14} />} label="sleep" />

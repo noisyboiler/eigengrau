@@ -999,3 +999,6 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 
 ## Round 246 (Dec 2026) - DONE (website)
 - pillfill glow beats like a slow resting heartbeat (1.2s cycle, faint, reduced-motion: static) only while full screen is on. Fix: Esc in full screen now always only leaves full screen, even with options or more... open (SafetyStop handles full screen before the open-panel bail; Stage/More Esc handlers skip while full screen).
+
+## Round 247 (Dec 2026) - DONE (website)
+- The playing mode's NHS link (NhsLink in ModeList.js) moved from under the night list into "more..." (first item). Morning modes have no NHS links. Short-landscape more... grid: 3 columns from 800px wide, compact 2 columns below, so everything fits. Zip rebuilt.

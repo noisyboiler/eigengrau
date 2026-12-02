@@ -24,6 +24,9 @@ async def main():
                 if side == "morning":
                     await pg.click("[data-testid=morning-switch-button]")
                     await pg.wait_for_timeout(3500)
+                if side == "night":
+                    await pg.click("[data-testid=mode-list-item-dream]")
+                    await pg.wait_for_timeout(800)
                 mb = pg.locator("[data-testid=more-button]")
                 await mb.scroll_into_view_if_needed()
                 await mb.click()
