@@ -1,0 +1,146 @@
+import { useEffect, useRef, useState } from "react";
+import { Animated, Easing, Platform, Pressable, StyleSheet, Text, TextInput, View, useWindowDimensions } from "react-native";
+import { Feather } from "@expo/vector-icons";
+import { ABOUT, DEFAULT_LINE } from "@/src/data";
+import { useStored } from "@/src/hooks/useStored";
+import { colors, fonts, makeStyles } from "@/src/theme";
+import { Press } from "./ui";
+
+const ND = Platform.OS !== "web";
+const fade = (v: Animated.Value, to: number, ms: number, delay = 0) =>
+  Animated.timing(v, { toValue: to, duration: ms, delay, easing: Easing.inOut(Easing.ease), useNativeDriver: ND });
+
+// a full-screen black that lifts once (welcome-fade 7 s, morning-fade 7 s)
+export const Lift = ({ ms, delay = 0, color = "#000", testID }: { ms: number; delay?: number; color?: string; testID: string }) => {
+  const o = useRef(new Animated.Value(1)).current;
+  const [done, setDone] = useState(false);
+  useEffect(() => { fade(o, 0, ms, delay).start(() => setDone(true)); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  if (done) return null;
+  return <Animated.View pointerEvents="none" testID={testID} style={[StyleSheet.absoluteFill, { backgroundColor: color, opacity: o }]} />;
+};
+
+// SleepFade.js overlay: black deepens with the SLEEP timer; "goodnight" in the last 30 s; tap to wake once dark
+export const SleepNight = ({ op, night, dreamAfter, onWake }: { op: number; night: number; dreamAfter: boolean; onWake: () => void }) => {
+  const st = useStyles();
+  const o = useRef(new Animated.Value(0)).current;
+  useEffect(() => { (dreamAfter ? fade(o, 0.45, 25000) : Animated.timing(o, { toValue: op, duration: 500, useNativeDriver: ND })).start(); }, [op, dreamAfter, o]);
+  return (
+    <Animated.View style={[StyleSheet.absoluteFill, st.night, { opacity: o }]} pointerEvents={op > 0.6 ? "auto" : "none"} testID="sleep-fade-overlay">
+      <Pressable style={st.center} onPress={() => op > 0.6 && onWake()} testID="sleep-fade-wake">
+        <Text style={[st.goodnight, { opacity: night }]} testID="goodnight-message">goodnight</Text>
+      </Pressable>
+    </Animated.View>
+  );
+};
+
+export const MoonVeil = ({ opacity }: { opacity: number }) => {
+  const o = useRef(new Animated.Value(opacity)).current;
+  useEffect(() => { fade(o, opacity, 6000).start(); }, [opacity, o]);
+  return <Animated.View pointerEvents="none" testID="moon-veil" style={[StyleSheet.absoluteFill, { backgroundColor: colors.moonVeil, opacity: o }]} />;
+};
+
+// ScreenOff.js: completely black; sound and timers carry on; a tap brings it back
+export const ScreenOff = ({ off, onWake }: { off: boolean; onWake: () => void }) => {
+  const armed = useRef(0);
+  useEffect(() => { if (off) armed.current = Date.now() + 400; }, [off]);
+  if (!off) return null;
+  return <Pressable style={[StyleSheet.absoluteFill, { backgroundColor: "#000", zIndex: 999 }]} onPress={() => Date.now() > armed.current && onWake()} testID="screen-off-layer" accessibilityLabel="Screen off. Tap to bring it back." />;
+};
+
+// About.js: the about text surfaces for about 25 s
+export const AboutText = ({ n }: { n: number }) => {
+  const st = useStyles();
+  const o = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    if (!n) return;
+    o.setValue(0);
+    Animated.sequence([fade(o, 1, 2500), Animated.delay(20000), fade(o, 0, 2500)]).start();
+  }, [n, o]);
+  if (!n) return null;
+  return (
+    <Animated.View pointerEvents="none" style={[st.about, { opacity: o }]} testID="about-copy">
+      <Text style={st.aboutText}>{ABOUT}</Text>
+    </Animated.View>
+  );
+};
+
+// NightNotes.js NotesDrift: approved notes drift slowly and faintly through Eigengrau, no flashing
+const rand = (a: number, b: number) => a + Math.random() * (b - a);
+const DriftNote = ({ text, top, dir, dur, onEnd }: { text: string; top: number; dir: number; dur: number; onEnd: () => void }) => {
+  const st = useStyles();
+  const { width } = useWindowDimensions();
+  const p = useRef(new Animated.Value(0)).current;
+  useEffect(() => { Animated.timing(p, { toValue: 1, duration: dur * 1000, easing: Easing.linear, useNativeDriver: ND }).start(onEnd); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const span = width * 0.3;
+  return (
+    <Animated.Text testID="night-note" numberOfLines={1} style={[st.note, { top: `${top}%` as any, opacity: p.interpolate({ inputRange: [0, 0.18, 0.82, 1], outputRange: [0, 0.55, 0.55, 0] }),
+      transform: [{ translateX: p.interpolate({ inputRange: [0, 1], outputRange: [width * 0.1 + dir * span, width * 0.1 - dir * span] }) }] }]}>{text}</Animated.Text>
+  );
+};
+export const NotesDrift = ({ notes, fresh }: { notes: { id: string; text: string }[]; fresh: { id: string; text: string }[] }) => {
+  const [live, setLive] = useState<{ key: string; text: string; top: number; dir: number; dur: number }[]>([]);
+  const i = useRef(0);
+  useEffect(() => {
+    if (!notes.length && !fresh.length) { setLive([]); return; }
+    let t: any;
+    const next = () => {
+      const n = fresh.shift() || notes[i.current++ % Math.max(1, notes.length)];
+      if (n) setLive((l) => l.some((x) => x.text === n.text) ? l : [...l.slice(-2), { key: `${n.id}-${Date.now()}`, text: n.text, top: rand(14, 72), dir: Math.random() < 0.5 ? 1 : -1, dur: rand(38, 52) }]);
+      t = setTimeout(next, rand(13, 19) * 1000);
+    };
+    t = setTimeout(next, 3000);
+    return () => clearTimeout(t);
+  }, [notes, fresh]);
+  return (
+    <View pointerEvents="none" style={StyleSheet.absoluteFill} testID="notes-drift">
+      {live.map((n) => <DriftNote key={n.key} text={n.text} top={n.top} dir={n.dir} dur={n.dur} onEnd={() => setLive((l) => l.filter((x) => x.key !== n.key))} />)}
+    </View>
+  );
+};
+
+// KindLine.js: the You Made It line; visitors can write their own for next morning
+export const KindLine = ({ hidden }: { hidden: boolean }) => {
+  const st = useStyles();
+  const [mine, setMine] = useStored<string>("sleep-site-kind-line", "");
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState("");
+  const o = useRef(new Animated.Value(0)).current;
+  useEffect(() => { fade(o, 1, 6000, 1500).start(); }, [o]);
+  const save = (v: string) => { setMine(v.trim()); setEditing(false); };
+  return (
+    <View style={[st.kind, hidden && { opacity: 0 }]} pointerEvents={hidden ? "none" : "box-none"}>
+      <Animated.Text style={[st.madeIt, { opacity: o }]} testID="made-it-line">{mine || DEFAULT_LINE}</Animated.Text>
+      {editing ? (
+        <View style={st.kindForm} testID="kind-line-form">
+          <TextInput style={st.input} autoFocus maxLength={140} value={draft} onChangeText={setDraft} placeholder="a kind line for next morning" placeholderTextColor="rgba(255,243,228,0.4)" testID="kind-line-input" onSubmitEditing={() => save(draft)} />
+          <View style={st.kindActions}>
+            <Press style={st.kindBtn} onPress={() => save(draft)} testID="kind-line-save"><Text style={st.kindBtnText}>keep it</Text></Press>
+            {!!mine && <Press style={st.kindBtn} onPress={() => save("")} testID="kind-line-reset"><Text style={st.kindBtnText}>use the original</Text></Press>}
+            <Press style={st.kindBtn} onPress={() => setEditing(false)} testID="kind-line-cancel"><Text style={st.kindBtnText}>cancel</Text></Press>
+          </View>
+        </View>
+      ) : (
+        <Press style={st.kindBtn} onPress={() => { setDraft(mine); setEditing(true); }} testID="kind-line-edit">
+          <Feather name="edit-3" size={13} color={colors.inputText} />
+          <Text style={st.kindBtnText}>{mine ? "change your line" : "write your own line for next morning"}</Text>
+        </Press>
+      )}
+    </View>
+  );
+};
+
+const useStyles = makeStyles((c) => ({
+  night: { backgroundColor: "#000", zIndex: 9 },
+  center: { flex: 1, alignItems: "center", justifyContent: "center" },
+  goodnight: { fontFamily: fonts.serif, fontSize: 44, color: c.goodnight, textShadowColor: "rgba(201,184,255,0.45)", textShadowRadius: 30 },
+  about: { position: "absolute", left: 28, right: 28, top: "22%", alignItems: "center" },
+  aboutText: { fontFamily: fonts.sans, fontSize: 19, lineHeight: 30, textAlign: "center", color: "rgba(236,230,255,0.88)", textShadowColor: "rgba(0,0,0,0.9)", textShadowRadius: 20 },
+  note: { position: "absolute", left: 0, fontFamily: fonts.serif, fontSize: 17, color: c.note },
+  kind: { position: "absolute", left: 24, right: 24, top: "30%", alignItems: "center", gap: 18 },
+  madeIt: { fontFamily: fonts.sans, fontSize: 22, lineHeight: 31, textAlign: "center", color: c.madeIt, textShadowColor: "rgba(255,180,120,0.4)", textShadowRadius: 24 },
+  kindForm: { alignSelf: "stretch", gap: 10 },
+  input: { fontFamily: fonts.sans, fontSize: 15, color: c.inputText, backgroundColor: c.inputBg, borderWidth: 1, borderColor: c.inputBorder, borderRadius: 13, paddingHorizontal: 14, paddingVertical: 12 },
+  kindActions: { flexDirection: "row", flexWrap: "wrap", gap: 8, justifyContent: "center" },
+  kindBtn: { flexDirection: "row", alignItems: "center", gap: 6, paddingVertical: 9, paddingHorizontal: 14, borderRadius: 999, backgroundColor: "rgba(30,16,10,0.55)", borderWidth: 1, borderColor: c.inputBorder, minHeight: 38 },
+  kindBtnText: { fontFamily: fonts.sans, fontSize: 12.5, color: c.inputText },
+}));

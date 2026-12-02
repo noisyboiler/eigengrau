@@ -834,30 +834,30 @@ html:has(.stage.is-black), html:has(.stage.is-black) body, html:has(.stage.is-bl
 @media (max-width: 640px) { .awake-corner { align-self: flex-end; } }
 @media (max-width: 640px) { .awake-panel { width: min(220px, calc(100vw - 150px)); } }
 /* Round 208: only sleep, awake and more on screen; everything else sits in flow inside the more panel */
-.stage .more-panel .top-left-row, .stage .more-panel .fs-corner, .stage .more-panel .fs-link.fs-corner, .stage .more-panel .hud,
-.stage .more-panel .hud.hud-modes, .stage .more-panel .hud.hud-morning, .stage .more-panel .safety-stop, .stage .more-panel .sleep-panel,
-.stage .more-panel .dawn-note, .stage .more-panel .drift-stop, .stage .more-panel .guide-status {
+.stage :is(.more-panel, .side) .top-left-row, .stage :is(.more-panel, .side) .fs-corner, .stage :is(.more-panel, .side) .fs-link.fs-corner, .stage :is(.more-panel, .side) .hud,
+.stage :is(.more-panel, .side) .hud.hud-modes, .stage :is(.more-panel, .side) .hud.hud-morning, .stage :is(.more-panel, .side) .safety-stop, .stage :is(.more-panel, .side) .sleep-panel,
+.stage :is(.more-panel, .side) .dawn-note, .stage :is(.more-panel, .side) .drift-stop, .stage :is(.more-panel, .side) .guide-status {
   position: relative !important; inset: auto !important; top: auto !important; left: auto !important; right: auto !important; bottom: auto !important;
   transform: none !important; translate: none !important; z-index: auto !important; opacity: 1 !important; pointer-events: auto !important;
   margin: 0; max-width: 100%; width: auto; }
-.stage .more-panel .hud.hud-modes, .stage .more-panel .hud.hud-morning { padding: 0; background: none !important; backdrop-filter: none !important; border: 0; box-shadow: none; }
-.stage .more-panel .hud-modes ul, .stage .more-panel .hud-morning ul { max-height: none !important; overflow: visible !important; display: flex !important; flex-direction: column; }
+.stage :is(.more-panel, .side) .hud.hud-modes, .stage :is(.more-panel, .side) .hud.hud-morning { padding: 0; background: none !important; backdrop-filter: none !important; border: 0; box-shadow: none; }
+.stage :is(.more-panel, .side) .hud-modes ul, .stage :is(.more-panel, .side) .hud-morning ul { max-height: none !important; overflow: visible !important; display: flex !important; flex-direction: column; }
 .more-top { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; padding-bottom: 0.75rem; border-bottom: 1px solid rgba(255,255,255,0.07); }
 .more-top .top-left-row { display: flex; flex-wrap: wrap; gap: 0.5rem; }
-.more-panel .rotate-control { display: flex; flex-direction: column; align-items: flex-start; gap: 0.5rem; }
-.more-panel .rotate-panel { position: static !important; width: 100% !important; min-width: 200px; }
-.more-panel .audio-toggle .at-led, .more-panel .audio-toggle svg { display: inline-block; }
+:is(.more-panel, .side) .rotate-control { display: flex; flex-direction: column; align-items: flex-start; gap: 0.5rem; }
+:is(.more-panel, .side) .rotate-panel { position: static !important; width: 100% !important; min-width: 200px; }
+:is(.more-panel, .side) .audio-toggle .at-led, :is(.more-panel, .side) .audio-toggle svg { display: inline-block; }
 .more-modes { display: flex; flex-direction: column; align-items: flex-start; gap: 0.6rem; padding: 0.75rem 0; border-bottom: 1px solid rgba(255,255,255,0.07); }
 .stage.is-morning .more-panel .hud.hud-modes, .stage.is-morning .more-panel .safety-stop { display: none !important; }
-.more-panel .sleep-panel .spn-controls { opacity: 1; pointer-events: auto; }
-.stage.is-sleeping .more-panel { z-index: 30; }
-.stage .more-panel .ml-item { text-align: left; }
-.stage .more-panel .hud-modes .ml-heading, .stage .more-panel .hud-morning .ml-heading { margin-left: 0.5rem; }
-.stage .more-panel .wake-slot { display: none; }
+:is(.more-panel, .side) .sleep-panel .spn-controls { opacity: 1; pointer-events: auto; }
+.stage.is-sleeping :is(.more-panel, .side) { z-index: 30; }
+.stage :is(.more-panel, .side) .ml-item { text-align: left; }
+.stage :is(.more-panel, .side) .hud-modes .ml-heading, .stage :is(.more-panel, .side) .hud-morning .ml-heading { margin-left: 0.5rem; }
+.stage :is(.more-panel, .side) .wake-slot { display: none; }
 @media (min-width: 641px) and (min-height: 461px) { .more-panel { left: 9rem; bottom: 0; } }
 @media (max-width: 640px) { .stage .more-panel { position: fixed; top: 12px; bottom: auto; left: 20px; max-height: calc(100vh - 230px); } }
 .more-top, .more-top .top-left-row { align-items: flex-start; }
-.stage .more-panel .top-left-row .audio-toggle .at-state { display: inline-block; }
+.stage :is(.more-panel, .side) .top-left-row .audio-toggle .at-state { display: inline-block; }
 /* Round 209: one button in each corner */
 .corner { position: fixed; z-index: 10001; pointer-events: none; }
 .corner > * { pointer-events: auto; }
@@ -965,3 +965,73 @@ body:has(.about-copy) .kind-line * { pointer-events: none !important; }
 .stage.is-idle .dream-journal, .stage.is-more .dream-journal { opacity: 0; pointer-events: none; }
 .dream-journal[data-saved="true"] span { max-width: 8rem; }
 @media (max-width: 640px) { .awake-panel { right: 0; bottom: calc(100% + 8px); width: min(240px, calc(100vw - 40px)); } }
+/* Round 222: quiet add-to-home-screen hint, just under the top row */
+.a2hs-hint { position: fixed; top: calc(32px + 3.2rem); left: 50%; transform: translateX(-50%); z-index: 10001; width: min(22rem, calc(100vw - 40px));
+  display: flex; align-items: flex-start; gap: 0.6rem; padding: 0.7rem 0.8rem 0.7rem 1rem; border-radius: 0.9rem;
+  background: rgba(14,10,22,0.78); border: 1px solid rgba(200,190,225,0.16); backdrop-filter: blur(12px); color: rgba(225,215,245,0.85);
+  font-size: 0.74rem; line-height: 1.5; animation: a2hs-in 1.4s ease-out both; }
+@media (max-width: 640px) { .a2hs-hint { top: calc(16px + 3rem); } }
+.a2hs-hint p { margin: 0; flex: 1; }
+.a2hs-hint b { font-weight: 500; color: #f1e8ff; }
+.a2hs-share { display: inline-block; vertical-align: -2px; margin: 0 0.1rem; }
+.a2hs-close { flex: none; background: none; border: 0; padding: 0.15rem; color: rgba(225,215,245,0.6); cursor: pointer; transition: color 0.3s ease; }
+.a2hs-close:hover, .a2hs-close:focus-visible { color: #fff; }
+@keyframes a2hs-in { from { opacity: 0; transform: translate(-50%, -6px); } to { opacity: 1; transform: translate(-50%, 0); } }
+.stage.is-sleeping .a2hs-hint { display: none; }
+.stage.is-more .a2hs-hint { opacity: 0; pointer-events: none; }
+/* Round 223: no more menu. Sleep options down the left (night side only), wake options down the right (morning side only) */
+.side { position: fixed; top: 32px; bottom: 7.5rem; z-index: 9999; width: min(15.5rem, calc(50vw - 30px)); overflow-y: auto; overflow-x: hidden; scrollbar-width: none;
+  display: flex; flex-direction: column; gap: 0.75rem; pointer-events: auto; transition: opacity 0.8s ease; }
+.side::-webkit-scrollbar { display: none; }
+.side-night { left: 40px; align-items: flex-start; }
+.side-wake { right: 40px; align-items: flex-end; text-align: right; }
+.stage.is-idle .side, .stage.is-idle .neutral-foot { opacity: 0; pointer-events: none; }
+.stage.is-idle .side * , .stage.is-idle .neutral-foot * { pointer-events: none !important; }
+.stage.is-sleeping .side { z-index: 8; }
+.side-chips { gap: 0.4rem; }
+.side-wake .side-chips { justify-content: flex-end; }
+.side-wake .rotate-control { align-items: flex-end; }
+.side-wake .hud-morning, .side-wake .hud-morning ul { align-items: flex-end; }
+.stage .side-wake .ml-item { text-align: right; }
+.stage .side-wake .hud-morning .ml-heading { margin-left: 0; margin-right: 0.5rem; }
+.stage.is-morning .side .hud.hud-modes { visibility: visible !important; opacity: 1 !important; pointer-events: auto !important; }
+.stage .side .hud-morning .morning-sleep { display: none; }
+.side-go { align-self: flex-start; }
+.side .dream-journal { position: static; transform: none; border: 1px solid rgba(200,190,225,0.2); border-radius: 999px; padding: 0.35rem 0.7rem; }
+.side .dream-journal span { max-width: 8rem; }
+/* the morning list's own "sleep back" button is gone; the night side has a "night" button instead */
+.corner-tc { display: flex; align-items: center; gap: 0.5rem; }
+.neutral-foot { position: fixed; left: 50%; bottom: 52px; transform: translateX(-50%); z-index: 10000; display: flex; align-items: center; gap: 0.9rem;
+  font-size: 0.68rem; opacity: 0.75; transition: opacity 0.8s ease; white-space: nowrap; }
+.neutral-foot .visitor-count { display: inline-block !important; margin: 0; }
+@media (max-width: 640px) {
+  .side { top: 64px; bottom: 9.5rem; width: calc(50vw - 26px); }
+  .side-night { left: 16px; } .side-wake { right: 16px; }
+  .side .ml-item { font-size: 0.78rem; }
+  .side-chips .audio-toggle .at-label { font-size: 0.62rem; }
+  .neutral-foot { bottom: 40px; gap: 0.6rem; font-size: 0.6rem; max-width: calc(100vw - 32px); overflow: hidden; }
+  .corner-tc { top: 16px; }
+}
+@media (max-height: 460px) and (min-width: 600px) { .side { top: 70px; bottom: 7.2rem; } }
+.side-chips .audio-toggle .at-state { display: none; }
+.side-chips .audio-toggle { padding-right: 0.75rem; }
+@media (min-width: 641px) { .side { width: min(18rem, calc(50vw - 60px)); } }
+.neutral-foot .charity-footer.cf-inline { display: flex; flex-direction: row; align-items: baseline; gap: 0.5rem; }
+.neutral-foot .cf-line { max-width: 22rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 1100px) { .neutral-foot .cf-line { display: none; } }
+@media (max-width: 640px) {
+  .side { bottom: 11.5rem; }
+  .neutral-foot { bottom: 40px; }
+  .neutral-foot .cf-label { display: none; }
+}
+.side .neutral-foot { position: static; transform: none; flex-direction: column; align-items: flex-start; gap: 0.4rem; white-space: normal; max-width: 100%; }
+.side .neutral-foot .cf-line { display: block; white-space: normal; }
+.side .neutral-foot .charity-footer.cf-inline { flex-direction: column; gap: 0.2rem; }
+.side-wake .side-go { align-self: flex-end; }
+.side-wake .neutral-foot { align-items: flex-end; text-align: right; }
+.side > * { flex-shrink: 0; }
+.side .neutral-foot { overflow: visible; }
+.stage.is-bright .eigengrau-mark { color: rgba(253,231,200,0.9); background: rgba(22,15,10,0.45); border-radius: 999px; backdrop-filter: blur(6px); }
+.stage.is-bright .side .neutral-foot { background: rgba(22,15,10,0.5); border-radius: 0.8rem; padding: 0.5rem 0.7rem; opacity: 0.95; }
+.stage.is-bright .side-wake .ml-heading { color: rgba(40,24,12,0.8); }
+.side-wake .neutral-foot .charity-footer.cf-inline, .side-wake .neutral-foot > * { align-items: flex-end; align-self: flex-end; text-align: right; }

@@ -48,7 +48,7 @@ const Intro = ({ onStart, onClose }) => (
     <section className="legal-panel guide-panel" role="dialog" aria-modal="true" aria-label="Guided night" onClick={(e) => e.stopPropagation()} data-testid="guide-panel">
       <button type="button" className="legal-close" onClick={onClose} aria-label="Close" data-testid="guide-close-button"><X size={16} /></button>
       <h2>guided night</h2>
-      <p>A gentle journey of about {total} minutes, following the path a real sleepless night takes: lying awake, sleep paralysis, the sudden bang of exploding head syndrome, at last dreaming, and then the dawn chorus. Each part fades into the next on its own, and it rests on the dawn chorus at the end. Pick any mode or press morning to leave the guide at any time.</p>
+      <p>A gentle journey of about {total} minutes, following the path a real sleepless night takes: lying awake, sleep paralysis, the sudden bang of exploding head syndrome, at last dreaming, and then the dawn chorus. Each part fades into the next on its own, and it rests on the dawn chorus at the end. Pick any mode or press morning modes to leave the guide at any time.</p>
       <ol className="guide-steps">
         {GUIDE.map((s) => <li key={s.id}>{nameOf(s.id)}</li>)}
       </ol>

@@ -7,11 +7,9 @@ import { Move } from "lucide-react";
 const GROUPS = [
   [".title-stack > .now-sleep-link"],
   [".awake-corner"],
-  [".corner-tl .more-button"],
-  [".corner-tr > *"],
 ];
 // moved with a group but not measured (the more panel follows its button)
-const FOLLOW = { 2: [".corner-tl .more-panel"] };
+const FOLLOW = {};
 const PAD = 8;
 const SPEED = 14;
 

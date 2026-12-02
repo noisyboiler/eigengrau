@@ -1,126 +1,92 @@
-// Design tokens for this app. Light theme only.Always modify the colors and theme to Dark, Light or Dark and Light according to the design guidelines.
-//
-// The keys match the "color" block of /app/design_guidelines.json. Fill the
-// values from that file (or from the user's brand colors). Keep every key; do
-// not add a second theme or colors file; do not write color literals in
-// components.
-//
-// How the names work: a plain key is a background, and its `on` partner is the
-// text or icon color that sits on top of it. Always use them as a pair.
-//   <View style={{ backgroundColor: colors.brandPrimary }}>
-//     <Text style={{ color: colors.onBrandPrimary }}>Continue</Text>
-//   </View>
-//
-// Styling a screen or component: build the sheet with makeStyles so colors
-// and layout live together and follow the active scheme:
-//   const useStyles = makeStyles((colors) => ({
-//     card: { backgroundColor: colors.surfaceSecondary, padding: 16 },
-//     title: { color: colors.onSurfaceSecondary, fontSize: 16 },
-//   }));
-//   function Screen() {
-//     const styles = useStyles();
-//     return <View style={styles.card}><Text style={styles.title}>Hi</Text></View>;
-//   }
-// For color props that are not styles (icon color, placeholderTextColor,
-// ActivityIndicator) read useTheme().colors inside the component.
-// Never call StyleSheet.create with color values at module level; it cannot
-// follow the scheme.
-//
-// To support dark mode later: add `dark` to `themes` with every key filled.
-// Nothing else changes; the device setting takes over automatically.
-// Feel free to add as many new colors as you need to support the design guidelines.
-
+// Design tokens: Eigengrau's own night palette, mirrored from the website (App.css "sh" palette).
+// The app has one fixed dark look, like the site, so only one scheme is defined.
 import { useMemo } from "react";
-import { Appearance, StyleSheet, useColorScheme } from "react-native";
+import { StyleSheet } from "react-native";
 
-export type ColorScheme = "light" | "dark";
+const palette = {
+  surface: "#120f2a", // sh-ink: the night behind everything
+  onSurface: "#f4efff", // sh-pearl
+  surfaceSecondary: "rgba(14,12,30,0.96)", // panels (legal, notes, drip, guide)
+  onSurfaceSecondary: "rgba(229,231,235,0.85)",
+  surfaceTertiary: "rgba(28,22,64,0.55)", // chips
+  onSurfaceTertiary: "#a9a3c9", // sh-mist
+  surfaceInverse: "#ffe7a3",
+  onSurfaceInverse: "#120f2a",
+  muted: "rgba(244,239,255,0.5)",
 
-const light = {
-  // ---------------------------------------------------------------------------
-  // Surfaces: backgrounds, from the screen down to small fills.
-  // Each `on` key is the text and icon color for that background.
-  // ---------------------------------------------------------------------------
-  surface: "#FFFFFF", // primary canvas, most of every screen
-  onSurface: "#111827", // text and icons on the canvas
-  surfaceSecondary: "#F9FAFB", // cards, sheets, list rows
-  onSurfaceSecondary: "#374151", // text and icons on cards, sheets, rows
-  surfaceTertiary: "#F3F4F6", // input backgrounds, chips, deepest nesting
-  onSurfaceTertiary: "#4B5563", // text on inputs and chips; also muted text
-  surfaceInverse: "#1F2937", // tooltips, snackbars, anything popping against the theme
-  onSurfaceInverse: "#FFFFFF", // text and icons on the inverse surface
-  muted: "#6B7280", // subdued text on surface: captions, timestamps, placeholders
+  brand: "#ffe7a3", // sh-gold
+  onBrand: "#120f2a",
+  brandPrimary: "#ffe7a3",
+  onBrandPrimary: "#120f2a",
+  brandSecondary: "#c9b8ff", // sh-lav
+  onBrandSecondary: "#120f2a",
+  brandTertiary: "rgba(201,184,255,0.1)",
+  onBrandTertiary: "#a9a3c9",
 
-  // ---------------------------------------------------------------------------
-  // Brand: the identity color and the fills built from it.
-  // Neutral by default; replace with the design guidelines values.
-  // ---------------------------------------------------------------------------
-  brand: "#111827", // base hue, anchor only; Primary, Secondary, Tertiary are weights of it
-  onBrand: "#FFFFFF", // text and icons placed directly on brand
-  brandPrimary: "#111827", // primary CTA, active tab indicator, selected states
-  onBrandPrimary: "#FFFFFF", // text and icons on brandPrimary
-  brandSecondary: "#E5E7EB", // secondary CTA, less prominent accents
-  onBrandSecondary: "#111827", // text and icons on brandSecondary
-  brandTertiary: "#F3F4F6", // chips, tags, badges, subtle brand moments
-  onBrandTertiary: "#111827", // text and icons on brandTertiary
+  success: "#a3e635",
+  onSuccess: "#0a0a0a",
+  warning: "#fde68a",
+  onWarning: "#120f2a",
+  error: "#fca5a5",
+  onError: "#120f2a",
+  info: "#c9b8ff",
+  onInfo: "#120f2a",
 
-  // ---------------------------------------------------------------------------
-  // Status: semantic only, never decorative. Fill for badges, banners and
-  // toasts; the `on` key is text on that fill. The plain key is also safe as
-  // text on `surface`.
-  // ---------------------------------------------------------------------------
-  success: "#15803D",
-  onSuccess: "#FFFFFF",
-  warning: "#B45309",
-  onWarning: "#FFFFFF",
-  error: "#B91C1C",
-  onError: "#FFFFFF",
-  info: "#1D4ED8",
-  onInfo: "#FFFFFF",
+  border: "rgba(201,184,255,0.28)",
+  borderStrong: "rgba(201,184,255,0.5)",
+  divider: "rgba(201,184,255,0.18)",
 
-  // ---------------------------------------------------------------------------
-  // Lines
-  // ---------------------------------------------------------------------------
-  border: "#E5E7EB", // hairline outline, 0.5pt or 1pt max: inputs, cards
-  borderStrong: "#D1D5DB", // focus rings, selected outlines, 1.5pt max
-  divider: "#E5E7EB", // subtle list separators
+  // Eigengrau specials
+  black: "#000000",
+  deep: "#050508",
+  pearl: "#f4efff",
+  lav: "#c9b8ff",
+  mist: "#a9a3c9",
+  gold: "#ffe7a3",
+  amber: "#fde68a",
+  sleepOrange: "#c2510f",
+  sleepOrangeActive: "#9a3a05",
+  wakeTimer: "rgba(232,170,120,0.75)",
+  wakeTimerBold: "#e8894a",
+  pillBg: "rgba(40,10,14,0.55)",
+  pillBorder: "rgba(255,120,120,0.35)",
+  pillText: "rgba(255,214,214,0.85)",
+  listBg: "rgba(18,15,42,0.55)",
+  brightBg: "rgba(22,15,10,0.62)",
+  backdrop: "rgba(3,3,8,0.72)",
+  inputBg: "rgba(30,16,10,0.7)",
+  inputBorder: "rgba(255,214,170,0.35)",
+  inputText: "#fff3e4",
+  note: "rgba(210,200,230,1)",
+  madeIt: "rgba(255,236,210,0.92)",
+  goodnight: "rgba(255,231,163,0.75)",
+  dawnNote: "rgba(253,230,138,0.55)",
+  link: "rgba(229,231,235,0.6)",
+  faint: "rgba(229,231,235,0.5)",
+  mark: "rgba(235,225,255,0.55)",
+  moonVeil: "#000004",
 };
 
-export type ThemeColors = typeof light;
+export type ThemeColors = typeof palette;
+export const colors = palette;
 
-export const defaultScheme = "light" satisfies ColorScheme;
+export const fonts = {
+  serif: "CormorantGaramond_300Light_Italic",
+  serifRegular: "CormorantGaramond_400Regular",
+  serifItalic: "CormorantGaramond_400Regular_Italic",
+  sans: "Mulish_400Regular",
+  sansBold: "Mulish_600SemiBold",
+  sansHeavy: "Mulish_700Bold",
+};
 
-export const themes: { light: ThemeColors; dark?: ThemeColors } = { light };
-
-// In-app theme toggle, only after `dark` exists in `themes`. Call
-// setColorScheme("dark"), setColorScheme("light"), or setColorScheme(null) to
-// follow the device. Every useTheme() consumer re-renders. Persisting the
-// choice and re-applying it on launch is the toggle's job.
-export function setColorScheme(scheme: ColorScheme | null) {
-  // RN 0.86 re-reads the device scheme only for the literal "unspecified";
-  // null would pin useColorScheme() to null and the app to light.
-  Appearance.setColorScheme?.(scheme ?? "unspecified");
+export function useTheme(): { scheme: "dark"; colors: ThemeColors } {
+  return { scheme: "dark", colors: palette };
 }
 
-// Keep native surfaces (alerts, pickers, navigation chrome) on the schemes this
-// app ships: light only forces light; once `dark` exists the device decides.
-// Optional call because react-native-web does not implement it.
-setColorScheme?.(themes.dark ? null : defaultScheme);
-
-export function useTheme(): { scheme: ColorScheme; colors: ThemeColors } {
-  const system = useColorScheme();
-  const scheme: ColorScheme = (system === "light" || system === "dark") && themes[system] ? system : defaultScheme;
-  return { scheme, colors: themes[scheme] ?? themes.light };
-}
-
-// Themed StyleSheet: returns a hook that builds the sheet from the active
-// scheme's colors and memoizes it until the scheme changes.
 export function makeStyles<T extends StyleSheet.NamedStyles<T> | StyleSheet.NamedStyles<any>>(
   factory: (colors: ThemeColors) => T & StyleSheet.NamedStyles<any>,
 ): () => T {
   return function useStyles(): T {
-    const { colors } = useTheme();
-    return useMemo(() => StyleSheet.create(factory(colors)), [colors]);
+    return useMemo(() => StyleSheet.create(factory(palette)), []);
   };
 }
-
-

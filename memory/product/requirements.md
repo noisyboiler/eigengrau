@@ -1287,3 +1287,29 @@ Add these seven morning modes to the morning modes list, after good morning and 
 ## Round 221 (owner's answer for "Your Night's Order", verbatim)
 - "nsomnia, Sleep Paralysis, Exploding Head Syndrome, Dreaming, Dawn Chorus is fine"
   The guided night now follows exactly this order: Insomnia → Sleep Paralysis → Exploding Head Syndrome → Dreaming → Dawn Chorus. Keep about 3 minutes per part (about 15 minutes in total) with the same gentle fades, the optional charity panel before it starts, and the same ways of ending it. The journey stops on Dawn Chorus at the end.
+
+## Round 222 (user request: "can this bercome an iphone app?" then chose "c. Both: the hint now, and the app next")
+- Now: a gentle "add to home screen" hint for iPhone visitors on the website, explaining in Safari they can tap Share then "Add to Home Screen" so Eigengrau opens with its own icon, full screen. Quiet, in keeping with the site, shown only to iPhone/iPad Safari visitors who haven't already added it, easy to dismiss, and remembered once dismissed. It must not crowd the four corners, full screen button or eigengrau mark.
+
+## Round 225 (next, after Round 224): iPhone app
+- Turn Eigengrau into a real iPhone app (Expo) that mirrors the website and uses the same backend (night notes, sign-in, drip settings, etc.). Key reason the owner wants it: sound should keep playing when the phone is locked (music, SLEEP timer, wake alarm).
+
+## Round 223 (user request, verbatim) — build before the iPhone app (Round 224), so the app mirrors this layout
+- "remove the "more" menu and have sleep options on the left and wake options on the right"
+  Meaning: the "more" menu and its button are removed. Everything that was inside it moves onto the screen, split by side:
+  - Left side = sleep options (the night side): sleepless modes list, "sleep", SLEEP timer, dream, drift, drip, hum, moon sync, guided night, night notes, screen off, and similar night things.
+  - Right side = wake options (the morning side): morning modes list, the rising "wake" with its timer and alarm, morning dream, sun sync, "morning", and similar morning things.
+  - Owner's latest wish overrides the earlier "do not show both lists at the same time" rule: both sides are shown together.
+  - Items that belong to neither (eigengrau/about mark, full screen, MUTE, charity, legal & privacy, visitor count) keep sensible quiet places; the bottom-centre eigengrau mark stays always visible.
+  - Controls still fade away after 3 seconds of no input and return on any interaction, so the artwork stays clear. Double-tap, Esc, M and everything else keep working.
+- (added to Round 223) "replace morning with "morning modes""
+  The button currently labelled "morning" (fades to the morning side) is relabelled "morning modes"; it works exactly as before, wherever it sits in the new layout.
+- (correction to Round 223, owner, verbatim) "only show sleep oor morning at one time, never both"
+  This replaces the line above about showing both sides together. The original rule is back: never show the sleep options and the morning options at the same time.
+  - On the night side: only the sleep options show, on the left. The "morning modes" button (fades to the morning side) stays available.
+  - On the morning side: only the wake/morning options show, on the right, plus the button back to the night side.
+  - The "more" menu stays removed; the left/right split stays.
+
+## Round 224 (user request, verbatim) — build before the iPhone app (Round 225)
+- "when someone presses the button b slowly start playing a massive attack style beat and gradually increase the volume"
+  Assumptions (owner can change): "button b" = the B key on the keyboard, like the hidden M and A keys. The beat is original and site-made, in the spirit of Massive Attack / trip-hop (slow and heavy, deep bass, dusty drums, dark atmosphere); it must not copy or use Massive Attack's actual music. It starts very quietly and gradually rises to a safe maximum. Pressing B again fades it out. MUTE / M silence it as usual. It must not break the typed secret words (e.g. "memory", "acid").

@@ -1,0 +1,128 @@
+import { type ReactNode, useRef } from "react";
+import { Animated, KeyboardAvoidingView, Linking, Modal, Platform, Pressable, ScrollView, Text, View, type StyleProp, type ViewStyle } from "react-native";
+import { Feather } from "@expo/vector-icons";
+import Slider from "@react-native-community/slider";
+import { colors, fonts, makeStyles } from "@/src/theme";
+
+type FeatherName = keyof typeof Feather.glyphMap;
+
+// a soft press: everything shrinks a touch under the thumb
+export const Press = ({ children, style, onPress, testID, disabled, onLongPress, hitSlop = 6, label }:
+  { children: ReactNode; style?: StyleProp<ViewStyle>; onPress?: () => void; testID?: string; disabled?: boolean; onLongPress?: () => void; hitSlop?: number; label?: string }) => {
+  const s = useRef(new Animated.Value(1)).current;
+  const to = (v: number) => Animated.spring(s, { toValue: v, useNativeDriver: Platform.OS !== "web", speed: 40, bounciness: 6 }).start();
+  return (
+    <Pressable onPress={onPress} onLongPress={onLongPress} delayLongPress={700} disabled={disabled} testID={testID} hitSlop={hitSlop} accessibilityRole="button" accessibilityLabel={label}
+      onPressIn={() => to(0.95)} onPressOut={() => to(1)}>
+      <Animated.View style={[style, { transform: [{ scale: s }] }, disabled && { opacity: 0.35 }]}>{children}</Animated.View>
+    </Pressable>
+  );
+};
+
+// AudioToggle.js: a quiet pill with a little light that glows gold when on
+export const Chip = ({ on, onPress, icon, label, testID, disabled, onLongPress }: { on: boolean; onPress: () => void; icon: FeatherName; label: string; testID: string; disabled?: boolean; onLongPress?: () => void }) => {
+  const st = useStyles();
+  return (
+    <Press style={[st.chip, on && st.chipOn]} onPress={onPress} onLongPress={onLongPress} disabled={disabled} testID={testID} label={label}>
+      <View style={[st.led, on && st.ledOn]} />
+      <Feather name={icon} size={13} color={on ? colors.surface : colors.mist} />
+      <Text style={[st.chipText, on && st.chipTextOn]} testID={`${testID}-state`}>{label}</Text>
+    </Press>
+  );
+};
+
+// the red-tinted pill used by "morning modes", "night", full screen and mute
+export const Pill = ({ label, onPress, testID, icon, active }: { label: string; onPress: () => void; testID: string; icon?: FeatherName; active?: boolean }) => {
+  const st = useStyles();
+  return (
+    <Press style={[st.pill, active && st.pillActive]} onPress={onPress} testID={testID} label={label}>
+      {icon && <Feather name={icon} size={12} color={colors.pillText} />}
+      <Text style={st.pillText}>{label}</Text>
+    </Press>
+  );
+};
+
+export const ModeItem = ({ label, active, onPress, testID, big, color }: { label: string; active: boolean; onPress: () => void; testID: string; big?: number; color?: string }) => {
+  const st = useStyles();
+  return (
+    <Press style={[st.item, active && st.itemOn]} onPress={onPress} testID={testID} label={label}>
+      <View style={[st.dot, active && st.dotOn]} />
+      <Text style={[st.itemText, big ? { fontSize: big } : null, color ? { color } : null, active && st.itemTextOn, active && color ? { color: colors.sleepOrangeActive } : null]}>{label}</Text>
+    </Press>
+  );
+};
+
+export const Btn = ({ label, onPress, testID, soft, disabled }: { label: string; onPress: () => void; testID: string; soft?: boolean; disabled?: boolean }) => {
+  const st = useStyles();
+  return (
+    <Press style={[st.btn, soft && st.btnSoft]} onPress={onPress} testID={testID} disabled={disabled} label={label}>
+      <Text style={[st.btnText, soft && st.btnSoftText]}>{label}</Text>
+    </Press>
+  );
+};
+
+export const LinkText = ({ label, url, testID, style }: { label: string; url: string; testID: string; style?: any }) => {
+  const st = useStyles();
+  return <Text style={[st.link, style]} onPress={() => Linking.openURL(url)} testID={testID} suppressHighlighting>{label}</Text>;
+};
+
+export const Range = ({ value, min, max, step, onChange, testID }: { value: number; min: number; max: number; step: number; onChange: (v: number) => void; testID: string }) => (
+  <Slider testID={testID} style={{ width: "100%", height: 36 }} minimumValue={min} maximumValue={max} step={step} value={value}
+    onValueChange={(v: number) => onChange(Math.round(v / step) * step)} minimumTrackTintColor={colors.gold} maximumTrackTintColor="rgba(201,184,255,0.25)" thumbTintColor={colors.gold} />
+);
+
+// Legal-style panel: dark glass, a close cross, scrolls when long
+export const Sheet = ({ open, onClose, title, children, testID }: { open: boolean; onClose: () => void; title: string; children: ReactNode; testID: string }) => {
+  const st = useStyles();
+  return (
+    <Modal visible={open} transparent animationType="fade" onRequestClose={onClose} statusBarTranslucent>
+      <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : "height"} style={st.backdrop}>
+        <Pressable style={StyleOverlay} onPress={onClose} testID={`${testID}-backdrop`} />
+        <View style={st.panel} testID={testID}>
+          <Press style={st.close} onPress={onClose} testID={`${testID}-close-button`} label="Close" hitSlop={10}>
+            <Feather name="x" size={18} color={colors.onSurfaceSecondary} />
+          </Press>
+          <ScrollView contentContainerStyle={st.panelBody} keyboardShouldPersistTaps="handled">
+            <Text style={st.h2}>{title}</Text>
+            {children}
+          </ScrollView>
+        </View>
+      </KeyboardAvoidingView>
+    </Modal>
+  );
+};
+const StyleOverlay = { position: "absolute" as const, top: 0, left: 0, right: 0, bottom: 0 };
+
+export const P = ({ children, style, testID }: { children: ReactNode; style?: any; testID?: string }) => {
+  const st = useStyles();
+  return <Text style={[st.p, style]} testID={testID}>{children}</Text>;
+};
+
+const useStyles = makeStyles((c) => ({
+  chip: { flexDirection: "row", alignItems: "center", gap: 7, minHeight: 34, paddingVertical: 7, paddingLeft: 10, paddingRight: 12, borderRadius: 999, backgroundColor: c.surfaceTertiary, borderWidth: 1, borderColor: c.border, alignSelf: "flex-start" },
+  chipOn: { backgroundColor: c.gold, borderColor: c.gold, shadowColor: c.gold, shadowOpacity: 0.5, shadowRadius: 11 },
+  led: { width: 8, height: 8, borderRadius: 4, borderWidth: 1.5, borderColor: c.mist },
+  ledOn: { backgroundColor: c.surface, borderColor: c.surface },
+  chipText: { fontFamily: fonts.sansBold, fontSize: 11, letterSpacing: 1.1, textTransform: "uppercase", color: c.mist },
+  chipTextOn: { color: c.surface },
+  pill: { flexDirection: "row", alignItems: "center", gap: 6, minHeight: 32, paddingVertical: 6, paddingHorizontal: 13, borderRadius: 999, backgroundColor: c.pillBg, borderWidth: 1, borderColor: c.pillBorder, opacity: 0.85 },
+  pillActive: { backgroundColor: "rgba(90,18,24,0.8)", opacity: 1 },
+  pillText: { fontFamily: fonts.sansBold, fontSize: 12, letterSpacing: 0.4, color: c.pillText },
+  item: { flexDirection: "row", alignItems: "center", gap: 9, paddingVertical: 5, paddingLeft: 10, paddingRight: 13, borderRadius: 999, alignSelf: "flex-start", minHeight: 32 },
+  itemOn: { backgroundColor: c.gold, shadowColor: c.gold, shadowOpacity: 0.35, shadowRadius: 9 },
+  dot: { width: 6, height: 6, borderRadius: 3, borderWidth: 1, borderColor: "rgba(201,184,255,0.5)" },
+  dotOn: { backgroundColor: c.surface, borderColor: c.surface },
+  itemText: { fontFamily: fonts.serifRegular, fontSize: 17, color: "rgba(244,239,255,0.7)", flexShrink: 1 },
+  itemTextOn: { color: c.surface },
+  btn: { alignSelf: "flex-start", paddingVertical: 10, paddingHorizontal: 18, borderRadius: 999, backgroundColor: c.amber, borderWidth: 1, borderColor: c.amber, minHeight: 40, justifyContent: "center" },
+  btnSoft: { backgroundColor: "transparent", borderColor: "rgba(253,230,138,0.4)" },
+  btnText: { fontFamily: fonts.sansBold, fontSize: 13, color: c.surface },
+  btnSoftText: { color: c.amber },
+  link: { fontFamily: fonts.sans, fontSize: 12, color: c.link, textDecorationLine: "underline" },
+  backdrop: { flex: 1, backgroundColor: c.backdrop, justifyContent: "center", padding: 16 },
+  panel: { maxHeight: "86%", borderRadius: 16, backgroundColor: c.surfaceSecondary, borderWidth: 1, borderColor: c.divider, overflow: "hidden" },
+  panelBody: { padding: 24, paddingTop: 22, gap: 10 },
+  close: { position: "absolute", right: 10, top: 10, zIndex: 2, width: 40, height: 40, alignItems: "center", justifyContent: "center" },
+  h2: { fontFamily: fonts.sansBold, fontSize: 16, letterSpacing: 1.2, color: c.amber, marginBottom: 4 },
+  p: { fontFamily: fonts.sans, fontSize: 14, lineHeight: 22, color: c.onSurfaceSecondary },
+}));

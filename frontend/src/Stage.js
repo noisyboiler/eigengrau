@@ -1,16 +1,18 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { BellOff, Maximize, Minimize, Moon, Volume2, VolumeX, Zap } from "lucide-react";
 import { ColourBloom } from "@/ColourBloom";
-import { AboutCorner, AboutMark, AboutText } from "@/About";
+import { AboutMark, AboutText } from "@/About";
 import { SafetyStop, useSafetyStop } from "@/SafetyStop";
 import { ModeList, MorningList, NowSleepLink } from "@/ModeList";
 import { useMorningSounds } from "@/morningSounds";
 import { KindLine } from "@/KindLine";
 import { AwakeCorner, useAwake } from "@/Awake";
 import { NotesChip, NotesDrift, NotesPanel } from "@/NightNotes";
-import { ScreenOffChip, ScreenOffCorner, ScreenOffLayer, useScreenOff } from "@/ScreenOff";
+import { ScreenOffChip, ScreenOffLayer, useScreenOff } from "@/ScreenOff";
 import { useDoubleTap } from "@/doubleTap";
 import { DreamJournal } from "@/DreamJournal";
+import { HomeScreenHint } from "@/HomeScreenHint";
+import { stopBeat, toggleBeat } from "@/tripHop";
 import { startWakeTune, stopWakeTune } from "@/wakeTune";
 import { enterFull, exitFull, fullElement, onFullChange } from "@/fullscreen";
 import { RotateControl, useRotate } from "@/Rotate";
@@ -23,7 +25,6 @@ import { DroneShade } from "@/DroneShade";
 import { VisitorCount } from "@/VisitorCount";
 import { LegalLink } from "@/Legal";
 import { GuideControl, GuideStatus, useGuide } from "@/Guide";
-import { MoreMenu } from "@/More";
 import { CharityFooter } from "@/CharityFooter";
 import { DriftControl, DriftStop, useDrift } from "@/drift";
 import { useDrip, useDripSettings } from "@/drip";
@@ -165,6 +166,8 @@ export const Stage = () => {
   const goSide = (id) => { setIndex(EFFECTS.findIndex((e) => e.id === id)); setWakeFade(Date.now()); };
   const safety = useSafetyStop(() => setHum(true), () => { if (!morningSide) goSide("morning"); });
   // Round 217: a double-tap anywhere (not on a control) switches gently between night and morning
+  // drift lives on the night side; switching sides settles everything back in place
+  useEffect(() => { setDrift(false); if (morningSide) stopBeat(); }, [morningSide]); // eslint-disable-line react-hooks/exhaustive-deps
   useDoubleTap(() => { if (morningSide) goSide("eigengrau"); else safety.toggle(); });
   // the Round 181 wake-up tune is the sound of good morning
   useEffect(() => {
@@ -188,6 +191,7 @@ export const Stage = () => {
     wasStopped.current = safety.stopped;
   }, [safety.stopped]);
   const [muted, setMutedState] = useState(false);
+  useEffect(() => () => stopBeat(0.5), []);
   useEffect(() => { setMuted(muted); }, [muted]);
   useEffect(() => {
     // M toggles mute, A surfaces the about text; wait briefly so typing a word like "memory" or "acid" doesn't trigger them
@@ -199,6 +203,8 @@ export const Stage = () => {
       const k = e.key.toLowerCase();
       if (k === "m") pending = setTimeout(() => setMutedState((m) => !m), 600);
       else if (k === "a") pending = setTimeout(() => window.dispatchEvent(new Event("about:show")), 600);
+      // Round 224: B slowly brings in (or fades out) the site's own trip-hop beat
+      else if (k === "b") pending = setTimeout(toggleBeat, 600);
     };
     window.addEventListener("keydown", onKey);
     return () => { clearTimeout(pending); window.removeEventListener("keydown", onKey); };
@@ -210,9 +216,16 @@ export const Stage = () => {
   const sync = useSunSync({ stopped: safety.stopped, morningSide, goSide });
   const moon = useMoonSync();
   const [drift, setDrift] = useState(false);
-  const [more, setMore] = useState(false);
   const [notesOpen, setNotesOpen] = useState(false);
   const screen = useScreenOff();
+  const NARROW = "(max-width: 640px), (max-height: 460px)";
+  const [narrow, setNarrow] = useState(() => window.matchMedia(NARROW).matches);
+  useEffect(() => {
+    const m = window.matchMedia(NARROW);
+    const on = () => setNarrow(m.matches);
+    m.addEventListener("change", on);
+    return () => m.removeEventListener("change", on);
+  }, []);
   useDrift(drift && !safety.stopped && !sleep);
   const guide = useGuide({ goSide, effectId: effect.id, rotate });
   const [welcome, setWelcome] = useState(true);
@@ -332,8 +345,16 @@ export const Stage = () => {
     };
   }, []);
 
-  const cls = ["stage", "dark", effect.id === "dream" && "is-dream", effect.id === "hypnagogic" || effect.id === "exploding" ? "is-black" : null, (effect.id === "phosphenes" || MORNING_MODES.includes(effect.id)) && "is-bright", idle && !drift && !more && "is-idle", more && "is-more", drift && "is-drifting", sleep && "is-sleeping", secret.raving && "is-raving", safety.stopped && "is-stopped", morningSide && "is-morning", isFull && "is-full"].filter(Boolean).join(" ");
+  const cls = ["stage", "dark", effect.id === "dream" && "is-dream", effect.id === "hypnagogic" || effect.id === "exploding" ? "is-black" : null, (effect.id === "phosphenes" || MORNING_MODES.includes(effect.id)) && "is-bright", idle && !drift && "is-idle", drift && "is-drifting", sleep && "is-sleeping", secret.raving && "is-raving", safety.stopped && "is-stopped", morningSide && "is-morning", isFull && "is-full"].filter(Boolean).join(" ");
 
+  // charity, visitor count and legal: a quiet line above the eigengrau mark, or at the end of the left side on phones
+  const neutral = (
+    <div className="neutral-foot" data-testid="neutral-foot">
+      <CharityFooter inline />
+      <VisitorCount />
+      <LegalLink />
+    </div>
+  );
   return (
     <main className={cls} data-testid="visualiser-stage">
       <h1 className="sr-only">Eigengrau</h1>
@@ -364,74 +385,67 @@ export const Stage = () => {
       <DripPanel open={dripOpen} onClose={() => setDripOpen(false)} user={auth.user} drip={drip} on={dripOn} setOn={setDripOn} />
       <footer className="hud hud-bottom" ref={footRef}>
         <div className="title-stack">
-          <NowSleepLink activeId={effect.id} scale={1 + 0.08 * nsClicks} onSelect={(i) => {
+          {!morningSide && <NowSleepLink activeId={effect.id} scale={1 + 0.08 * nsClicks} onSelect={(i) => {
             setIndex(i);
             setNsClicks((c) => Math.min(NS_MAX, c + 1));
-          }} />
+          }} />}
         </div>
         <div className="bottom-right">
-          <AwakeCorner awake={awake} disabled={sleep} />
+          {morningSide && <AwakeCorner awake={awake} disabled={sleep} />}
         </div>
       </footer>
-      {/* Round 209: one button in each corner: more, wake (or sleep on the morning side), sleep, awake */}
-      <div className="corner corner-tl" data-testid="corner-more">
-      <MoreMenu open={more} setOpen={setMore}>
-        {/* Round 208: every control except sleep, awake and more lives in here */}
-        <div className="more-top" data-testid="more-top">
-          <div className="top-left-row" data-testid="top-left-row">
-            <AboutCorner />
-            {morningSide ? <RotateControl rotate={morningRotate} prefix="morning-rotate" label="morning dream" className="morning-rotate" /> : <RotateControl rotate={rotate} />}
-          </div>
-          <button className="fs-link fs-corner" onClick={toggleFull} data-on={isFull} aria-pressed={isFull} aria-label={isFull ? "Leave full screen" : "Full screen"} data-testid="fullscreen-link">
-            experience
-          </button>
-          <AudioToggle on={muted} onClick={() => setMutedState((m) => !m)} testId="mute-button" ariaLabel="Mute all site sound (M)"
-            icon={<BellOff size={14} />} label="mute" />
-        </div>
-        <div className="more-modes" data-testid="more-modes">
-          <ModeList activeId={effect.id} showAcid={acidUnlocked} onSelect={(i) => { setIndex(i); if (EFFECTS[i].id === "eigengrau" && safety.stopped) safety.toggle(); }} />
-          {morningSide && <MorningList activeId={effect.id} onSelect={setIndex} />}
-        </div>
+      {/* Round 223: no more menu: sleep options down the left, wake options down the right */}
+      {/* owner: only one side's options at a time, never both */}
+      {!morningSide && <aside className="side side-night" data-testid="side-night" aria-label="Sleep options">
+        <ModeList activeId={effect.id} showAcid={acidUnlocked} onSelect={(i) => { setIndex(i); if (EFFECTS[i].id === "eigengrau" && safety.stopped) safety.toggle(); }} />
         <GuideStatus guide={guide} />
-        <DawnNote sync={sync} show={!morningSide && !safety.stopped} />
         {(sleep || effect.id === "milkyway") && <SleepPanel sleep={sleep} live={nowSleep} mins={sleepMins} setMins={setSleepMins} leftMs={nowSleep ? sleepMode.left : sleepLeft} onToggle={() => setSleepOn((s) => !s)} />}
         <DriftStop on={drift && !safety.stopped} onStop={() => setDrift(false)} />
-        <div className="more-chips">
-        <AudioToggle on={sleep} disabled={never} onClick={() => setSleepOn((s) => !s)} testId="sleep-button"
-          ariaLabel="Sleep: no acid or loud surprises, fade to black" icon={<Moon size={14} />} label="sleep" />
-        <AudioToggle on={hum && !silent} disabled={silent} onClick={() => setHum((h) => !h)} testId="hum-button" ariaLabel="Hum forever"
-          icon={hum && !silent ? <Volume2 size={14} /> : <VolumeX size={14} />} label="hum" />
-        <SunSyncControl sync={sync} />
-        <MoonSyncControl moon={moon} />
-        <DriftControl on={drift} toggle={() => setDrift((d) => !d)} />
-        <DripChip on={dripOn && !!auth.user} onOpen={() => setDripOpen(true)} />
-        <NotesChip onOpen={() => setNotesOpen(true)} />
-        <ScreenOffChip onOff={() => { setMore(false); screen.turnOff(); }} />
-        {acidUnlocked && (
-          <AudioToggle on={acidOn} testId="acid-sounds-button" ariaLabel="Random acid sounds" icon={<Zap size={14} />} label="303"
-            onClick={() => setAcidOn(!acidOn)} />
-        )}
+        <div className="more-chips side-chips">
+          <AudioToggle on={sleep} disabled={never} onClick={() => setSleepOn((s) => !s)} testId="sleep-button"
+            ariaLabel="Sleep: no acid or loud surprises, fade to black" icon={<Moon size={14} />} label="sleep" />
+          <RotateControl rotate={rotate} />
+          <AudioToggle on={hum && !silent} disabled={silent} onClick={() => setHum((h) => !h)} testId="hum-button" ariaLabel="Hum forever"
+            icon={hum && !silent ? <Volume2 size={14} /> : <VolumeX size={14} />} label="hum" />
+          <MoonSyncControl moon={moon} />
+          <DriftControl on={drift} toggle={() => setDrift((d) => !d)} />
+          <DripChip on={dripOn && !!auth.user} onOpen={() => setDripOpen(true)} />
+          <NotesChip onOpen={() => setNotesOpen(true)} />
+          <ScreenOffChip onOff={screen.turnOff} />
+          {effect.id === "dreaming" && <DreamJournal />}
+          {acidUnlocked && (
+            <AudioToggle on={acidOn} testId="acid-sounds-button" ariaLabel="Random acid sounds" icon={<Zap size={14} />} label="303"
+              onClick={() => setAcidOn(!acidOn)} />
+          )}
         </div>
         <GuideControl guide={guide} />
-        <CharityFooter inline />
-        <VisitorCount />
-        <LegalLink />
-      </MoreMenu>
-      </div>
+        {narrow && neutral}
+      </aside>}
+      <aside className="side side-wake" data-testid="side-wake" aria-label={morningSide ? "Wake options" : "Morning modes"}>
+        {morningSide
+          ? <button type="button" className="safety-stop corner-sleep side-go" data-stopped="false" onClick={() => goSide("eigengrau")} aria-label="night: fade back to the sleepless side" data-testid="morning-sleep-button">night</button>
+          : <SafetyStop stopped={safety.stopped} onToggle={safety.toggle} checked={safety.checked} />}
+        {!morningSide && <DawnNote sync={sync} show={!safety.stopped} />}
+        {morningSide && <>
+          <MorningList activeId={effect.id} onSelect={setIndex} />
+          <div className="more-chips side-chips">
+            <RotateControl rotate={morningRotate} prefix="morning-rotate" label="morning dream" className="morning-rotate" />
+            <SunSyncControl sync={sync} />
+          </div>
+          {narrow && neutral}
+        </>}
+      </aside>
       <AboutMark />
+      {!narrow && neutral}
       <ScreenOffLayer off={screen.off} />
-      <ScreenOffCorner onOff={() => { setMore(false); screen.turnOff(); }} />
-      {effect.id === "dreaming" && <DreamJournal />}
+      <HomeScreenHint />
       <div className="corner corner-tc" data-testid="corner-fullscreen">
         <button type="button" className="safety-stop corner-full" data-stopped="false" onClick={toggleFull} aria-pressed={isFull}
           aria-label={isFull ? "Leave full screen" : "Full screen"} data-testid="fullscreen-top-button">
           {isFull ? <Minimize size={13} /> : <Maximize size={13} />}<span>{isFull ? "exit full screen" : "full screen"}</span>
         </button>
-      </div>
-      <div className="corner corner-tr" data-testid="corner-wake">
-        {morningSide
-          ? <button type="button" className="safety-stop corner-sleep" data-stopped="false" onClick={() => goSide("eigengrau")} aria-label="sleep: fade back to the sleepless side" data-testid="morning-sleep-button">sleep</button>
-          : <SafetyStop stopped={safety.stopped} onToggle={safety.toggle} checked={safety.checked} />}
+        <AudioToggle on={muted} onClick={() => setMutedState((m) => !m)} testId="mute-button" ariaLabel="Mute all site sound (M)"
+          icon={<BellOff size={14} />} label="mute" />
       </div>
       {welcome && <div className="welcome-fade" data-testid="welcome-fade" aria-hidden="true" onAnimationEnd={() => setWelcome(false)} />}
     </main>

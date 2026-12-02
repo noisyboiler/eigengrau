@@ -1,0 +1,11 @@
+## Iteration 1 — Eigengrau iPhone app (Round 225), first full mirror
+- **Commit**: f2788bdc4923a37bdfd5a22c14602e628742ecc5 (base; mobile work sits on top of it, not committed by the agent yet)
+- **Date**: 2026-12-02T04:01Z
+- **Changes**:
+  - Single-screen Stage (app/index.tsx) mirroring Stage.js: night side (left) / morning side (right), never both; controls fade after 3 s; double-tap switches sides
+  - Visuals: the website's own canvas modes, bundled with esbuild into src/visual/visualHtml.ts, shown in a WebView (iframe on web)
+  - Sound: the website's own site-made Web Audio, recorded per mode in headless Chromium into 120 s seamless loops (assets/sound/*.m4a), played by expo-audio with background playback; SLEEP fade, wake rise, alarm, lullaby, dawn birdsong, hum, 303, trip-hop beat, drip
+  - Bang/jolt timeline (src/audio/events.json) drives the visual flashes for Exploding Head, Hypnagogic, RBD
+  - Night notes (+ owner approve/remove with Google sign-in), drip settings, visitor count, guided night, sun/moon sync, drift, screen off, dream journal, kind line, legal, charity
+- **Files modified**: app/_layout.tsx, app/index.tsx, app.json (background audio + location permission), src/theme.ts, src/api.ts, src/data.ts, src/audio/*, src/visual/*, src/hooks/*, src/components/{ui,Sides,Controls,Panels,NotesPanel,Overlays}.tsx, src/dreamJournal.ts, assets/sound/*, tools/visual/*
+- **Web files referenced**: Stage.js, App.js, ModeList.js, effects.js, useCanvasEffect.js, audio.js, SleepFade.js, Awake.js, SafetyStop.js, Guide.js, Rotate.js, drift.js, drip.js, DripPanel.js, auth.js, NightNotes.js, About.js, Legal.js, CharityFooter.js, VisitorCount.js, ScreenOff.js, sunSync.js, moon.js, Dawn.js, KindLine.js, DreamJournal.js, AudioToggle.js, SleepModeCountdown.js, useHiddenTriggers.js, tripHop.js, lullaby.js, ambientBeat.js, App.css

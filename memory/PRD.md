@@ -921,3 +921,13 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 
 ## Round 221 (Dec 2026) - DONE
 - Guided night follows the owner's order: Insomnia (dream) -> Sleep Paralysis -> Exploding Head Syndrome -> Dreaming -> Dawn Chorus, 3 min each (15 min), and rests on Dawn Chorus. Intro text updated; charity panel and ways of ending unchanged.
+
+## Round 222 (Dec 2026) - DONE (Round 223 iPhone app is for a later builder)
+- HomeScreenHint.js: on iPhone/iPad Safari only (not in-app or other browsers, not already installed), after 8s a quiet card under the top row explains Share -> Add to Home Screen. Dismiss is remembered (localStorage sleep-site-a2hs-dismissed). Hidden while more is open or sleeping. Preview with ?a2hs=1.
+
+## Round 223 (Dec 2026) - DONE (Round 224 iPhone app is for another builder)
+- "more" menu removed. Night side: the left column (side-night) holds the sleepless list, SLEEP/dream/hum/moon sync/drift/drip/night notes/screen off/(keep this dream)/303 and guided night, with the "sleep" word bottom-left; the right side shows only "morning modes" (relabelled from "morning") plus the dawn countdown. Morning side: the right column (side-wake) holds "night" (back), the morning list, morning dream and sun sync, with "wake" rise/alarm bottom-right. Never both sides. Top centre: full screen + MUTE. Charity/visitors/legal sit in a quiet line above the eigengrau mark (inside the side column on phones and landscape phones). Switching sides stops drift. On bright skies the eigengrau mark gets a dark pill.
+- iteration_221: the flows passed; the phone/landscape neutral-item clipping, drift on the morning side and mark contrast are fixed, checked with elementFromPoint.
+
+## Round 224 (Dec 2026) - DONE (iPhone app is now Round 225, another builder)
+- B key (600ms guard like M/A, ignored in inputs/dialogs) toggles an original site-made trip-hop beat (tripHop.js): 78 BPM, swung dusty drums, sub bass in A minor, dark saw pad, vinyl crackle, a short delay on the snare. It rises from near silence to a safe 0.55 over about 75s through the master chain (MUTE/M/SLEEP fade apply); B again fades it out over 4s; going to the morning side fades it too. Test hooks: window.__beatOn, __beatScale.

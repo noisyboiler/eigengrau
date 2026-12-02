@@ -1,0 +1,39 @@
+{
+  "summary": "Round 223 tested on the frontend only, with Playwright on the public URL. Most of it works. The 'more' button is gone. Night side: the left column has the 13 sleepless modes and the chips sleep/dream/hum/moon sync/drift/drip/night notes/screen off/guided night; the sleep word sits bottom-left; the right column shows only 'morning modes'. Morning side: the left column and the sleep word are gone; the right column has 'night', the 9 morning modes, morning dream and sun sync; 'wake' and its timer sit bottom-right. Switching works with the morning modes button, the night button, Esc (night to morning only) and a double-click in either direction. These all work: SLEEP timer (ASLEEP IN 1:00:00), dream rotate panel and slider, hum, moon sync, drift (moves the sleep word, and moves 'wake' on the morning side), drip and notes dialogs (Esc closes them without waking), screen-off layer (a tap restores), guided night intro and start (picking a mode ends it), legal panel, charity link (target=_blank), and mode picks from both lists. The M key mutes with gaps over 600ms, and the mute button works. Idle works: after 3s, side-night, side-wake, neutral-foot and corner-tc go to opacity 0 with pointer-events none, and a mouse move brings them back; the eigengrau mark stays. No page errors. Layout problems: (1) on phones the charity, visitor count and legal links in the side column are squashed or cut off; (2) on landscape phones they are hidden completely; (3) the eigengrau mark is close to invisible on the bright morning side.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "neutral-foot inside .side (phones <=640px)", "issue": "The night side at 390x844 and 360x740: neutral-foot is 0px tall. The column flexes and flex-shrink is 1, and the 640px media query sets overflow:hidden. So charity, visitor count and legal never show, even with side-night scrolled to the very end (scrollTop at max, legal-link at y=772 while the side ends at 660; elementFromPoint hits hud-bottom). Morning side at 360x740: neutral-foot is cut to 96px of its 129px, so legal-link (y 572-589) is clipped behind the side's bottom edge at 556 and cannot be clicked (elementFromPoint gives canvas-experience). Fix: .side .neutral-foot { flex-shrink: 0; overflow: visible; max-width: 100%; } and probably .side > * { flex-shrink: 0 }.", "selector": "[data-testid=neutral-foot]", "priority": "HIGH"},
+      {"component": "neutral-foot on landscape phones (844x390)", "issue": "The rule @media (max-height:460px) and (min-width:600px) sets .neutral-foot to display:none. narrow is false at 844px, so the line is not put into a side either. Charity, visitor count and legal & privacy cannot be reached at all in landscape. The neutral items should still have a quiet place, e.g. at the end of a side column.", "selector": "[data-testid=neutral-foot]", "priority": "HIGH"},
+      {"component": "side-wake vs awake-button at 844x390", "issue": "On the morning side the side-wake column (top 70, bottom 286) overlaps awake-button (top 280) by about 6px. The centre of the button can still be clicked.", "selector": "[data-testid=side-wake]", "priority": "LOW"},
+      {"component": "Drift on the morning side", "issue": "Drift turned on at night keeps running on the morning side ('wake' drifts). The morning side has no drift chip or DriftStop (DriftStop is only in side-night), so it can only be stopped by going back to night. While drifting the sides never idle-hide, and 'wake' can wander under the side-wake column.", "selector": "[data-testid=awake-button]", "priority": "MEDIUM"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Morning side (good morning / kettle)", "issues": ["The eigengrau mark (.stage.is-bright gives rgba(40,24,12,0.7)) almost disappears on the dark-brown start of 'good morning' and on the kettle table. The owner wants it always visible.", "The 'wake' word in orange on the orange sunrise is low contrast. The neutral-foot line (opacity 0.75) and the MORNING MODES heading are also faint on the bright background."]},
+      {"screen": "Morning side on phones (390x844)", "issues": ["Inside side-wake, the neutral-foot items (charity name, visitor count, legal) are left-aligned while the charity description is right-aligned, so the alignment is mixed. Add align-items:flex-end in .side-wake .neutral-foot."]},
+      {"screen": "Night side, panels open", "issues": ["With the dream rotate panel or the SLEEP timer open on 1920x800, the chips and guided night go below the side's bottom edge. The scrollbar is hidden, so nothing shows that the column scrolls.", "The 'ASLEEP IN' label is centred while the 1:00:00 timer is left-aligned in the left column.", "The notes-drift lines ('Awake at 3am again...') drift across the left column and overlap the chips."]},
+      {"screen": "Night side right column", "issues": ["With sun sync on, the right column also shows a 'sunrise in Xh Ym' note (DawnNote) under 'morning modes'. Fine, but the owner asked for only the morning modes button there."]}
+    ]
+  },
+  "test_report_links": [],
+  "action_items": [
+    "Phones: make the neutral-foot inside .side not shrink and not clip (flex-shrink:0; overflow:visible), so charity, visitor count and legal show at the end of the column at 390x844 and 360x740, on both sides.",
+    "Landscape phones (max-height:460px): do not hide neutral-foot with display:none. Put it in a side column or give it another quiet spot, so legal & privacy can be reached.",
+    "Give the morning side a way to stop drift (DriftStop or a drift chip in side-wake), or turn drift off when switching sides.",
+    "Make the eigengrau mark easier to see on the morning side (it is near invisible on good morning and kettle).",
+    "Optional: right-align the neutral items in side-wake on phones; remove the 6px side-wake/awake-button overlap at 844x390."
+  ],
+  "critical_code_review_comments": [
+    "SafetyStop.js and doubleTap.js still check window.__moreOpen, and doubleTap SKIP still lists .more-panel. More.js still exists but is never imported. This is dead code left from the removed menu.",
+    "drift.js comments still mention the more button/panel.",
+    "App.css Round 223 block comment says 'both shown', which no longer matches the owner's 'only one side at a time' rule.",
+    "Turning sun sync on at night jumps straight to the night side (by design). Tests that read sun-sync-button right after clicking it will time out, because the side has changed."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A", "frontend": "85%"},
+  "seed_data_creation": "none",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "The 'more' menu is gone. Testids: side-night (left, night only), side-wake (right, always rendered: on night it holds only safety-stop-button 'morning modes' and an optional dawn-countdown; on morning it holds morning-sleep-button 'night', the mode-list-item-morning..madeit items, morning-rotate-button and sun-sync-button), neutral-foot (desktop: fixed above eigengrau-mark; <=640px: inside the side column), corner-fullscreen (fullscreen-top-button + mute-button). Esc on the morning side does nothing; double-click toggles sides (it also works over the empty part of a side aside). Move the mouse before clicks, because controls idle-hide after 3s. Turning sun sync on at night switches to the night side."
+}
