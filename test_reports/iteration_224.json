@@ -1,0 +1,21 @@
+{
+  "summary": "Focused frontend retest of the Round 229 daylight SLEEP switch. Everything passes. The double pill is gone. On good morning, Dawn Chorus and You Made It, at 1440x860 and 390x844, the label span [data-testid=morning-sleep-button] .ml-label has background rgba(0,0,0,0), padding 0px, box-shadow none and text-shadow none. The button has the one cream pill: rgba(255,240,222,0.78), padding 7.2px 12.8px. Text colour is exactly rgba(28,16,8,0.95). The font matches .side-wake .hud-morning .ml-label exactly: 9.6px/2.88px on desktop and 8.8px/2.64px on phone, weight 400, uppercase, same family. Close-up screenshots show a single pill in all 6 cases. The switch stays at opacity 1 and visible after 5.5s idle. Clicking it returns to the night side, where the switch reads 'morning modes' with no background. Its colour at rest is rgb(169,163,201), the same as the SLEEPLESS MODES title. It is white and underlined only while the mouse hovers it, which is the intended hover style. Regression checks pass: the awake/wake button and timer are present on both sides, and the DOM has no .cf-label.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {"ui_bugs": [], "integration_issues": [], "design_issues": []},
+  "verified_passing": [
+    "Label span has no background, padding or shadow on all 3 morning modes x 2 viewports",
+    "Button cream pill rgba(255,240,222,0.78). Text rgba(28,16,8,0.95). Contrast is 16.7:1 against the pill colour, and an estimated ~10:1 after the pill's 0.78 alpha is blended over the dark sky behind it (>7:1)",
+    "Font family, size, weight, letter-spacing and text-transform are identical to .ml-label in .hud-morning",
+    "Switch is visible at opacity 1 after 5.5s idle; clicking it returns to night, where it reads 'morning modes' with a transparent background and the pale title colour rgb(169,163,201) at rest",
+    "Wake corner (awake-button, awake-timer) is present on both sides; .cf-label count is 0"
+  ],
+  "test_report_links": [],
+  "action_items": [],
+  "critical_code_review_comments": ["App.css still holds several stacked Round 229 rules that override each other on .side-switch / .safety-stop (lines 1043-1070), some using !important. They work now, but merging them into one block would stop this kind of regression happening again."],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A", "frontend": "100%"},
+  "seed_data_creation": "none",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Press Esc to switch to the morning side. Mode items are mode-list-item-morning/chorus/madeit. After clicking the switch back to night, the cursor is still hovering it, so it shows white and underlined (the hover style). Move the mouse away to see the resting pale colour."
+}

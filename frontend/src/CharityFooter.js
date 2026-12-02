@@ -29,7 +29,6 @@ export const CharityFooter = ({ inline = false }) => {
   const [name, href, id] = SPOT;
   return (
     <nav className={inline ? "charity-footer cf-inline" : "charity-footer"} aria-label="Charity spotlight" data-testid="charity-footer">
-      <span className="cf-label">charity</span>
       <a href={href} target="_blank" rel="noopener noreferrer" data-testid={id}>{name}</a>
       <span className="cf-line" data-testid="charity-spotlight-line">{LINES[id]}</span>
     </nav>

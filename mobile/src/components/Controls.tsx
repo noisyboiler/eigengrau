@@ -166,7 +166,6 @@ export const NeutralFoot = ({ onLegal, right }: { onLegal: () => void; right?: b
   const [name, href, id] = spot;
   return (
     <View style={[st.foot, right && st.footRight]} testID="neutral-foot">
-      <Text style={st.cfLabel}>charity</Text>
       <LinkText label={name} url={href} testID={id} />
       <Text style={[st.cfLine, right && st.tr]} testID="charity-spotlight-line">{CHARITY_LINES[id]}</Text>
       {!!count && <View style={st.vc} testID="visitor-count"><View style={st.vcDot} /><Text style={st.vcText}><Text style={st.vcNum} testID="visitor-count-number">{count}</Text> sleepless {count === 1 ? "soul" : "souls"} here now</Text></View>}
@@ -214,7 +213,6 @@ const useStyles = makeStyles((c) => ({
   foot: { gap: 4, alignItems: "flex-start", marginTop: 10 },
   footRight: { alignItems: "flex-end" },
   tr: { textAlign: "right" },
-  cfLabel: { fontFamily: fonts.sans, fontSize: 10, letterSpacing: 1.4, textTransform: "uppercase", color: "rgba(201,184,255,0.55)" },
   cfLine: { fontFamily: fonts.sans, fontStyle: "italic", fontSize: 11, lineHeight: 16, color: c.faint },
   vc: { flexDirection: "row", alignItems: "center", gap: 7, marginTop: 2 },
   vcDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: c.gold, shadowColor: c.gold, shadowOpacity: 0.7, shadowRadius: 5 },

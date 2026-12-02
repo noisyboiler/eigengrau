@@ -1,0 +1,38 @@
+{
+  "summary": "Frontend-only retest of Round 229 (morning SLEEP switch), Round 230 (charity label removed) and the Round 230 'wake' button bottom-right. Parts B and C pass on every viewport. Part A still FAILS on one point: the double pill is still there. The .ml-label span inside [data-testid=morning-sleep-button] still has its own cream background, padding and shadow, so it sits as a pill inside the button's pill. This shows clearly in screenshots on all 3 modes and both viewports.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "App.css side-switch (morning)", "issue": "Double pill not removed. Computed style on the label span (.stage.is-morning .side-switch .ml-label): background rgba(255,242,226,0.86), padding 6.4px 9.6px 6.4px 14.4px, box-shadow rgba(0,0,0,0.18) 0 2px 14px. The button also has background rgba(255,240,222,0.78) and padding 7.2px 12.8px. Cause: App.css line 1069 (the older 'soft pale backing' rule) still sets background, padding, border-radius and box-shadow on .ml-label. The later rule on line 1072 only overrides text-shadow and color. Line 1070's hover rule also sets a label background.", "selector": "[data-testid=morning-sleep-button] .ml-label", "priority": "HIGH"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Night side, bottom right", "issues": ["The 'wake' word and the 'rise over 10 min' timer are quite dim on the dark night sky. This mirrors the dim 'sleep' word bottom-left, so it is probably intended, but the timer line is hard to read."]},
+      {"screen": "Wake panel open, 1440x860", "issues": ["The panel (x 1058-1278) slightly covers the right edge of the 'legal & privacy' link (ends ~1062) while it is open. Minor: this only happens while the panel is open."]}
+    ]
+  },
+  "verified_passing": [
+    "Charity: no .cf-label in the DOM and no 'charity' word in [data-testid=charity-footer] at 1440x860 (footer bottom 806.8, above the eigengrau mark top 809.5) or at 390x844 (inside the side column). The link has target=_blank, the charity's own href and a charity-*-link testid. charity-spotlight-line is present.",
+    "SLEEP switch: font-family, size, weight, letter-spacing and text-transform match .side-wake .hud-morning .ml-label exactly (9.6px/2.88px desktop, 8.8px/2.64px phone, weight 400, uppercase). Colour is rgba(28,16,8,0.95) (now exact). Contrast is well above 7:1 on good morning, Dawn Chorus and You Made It. It stays at opacity 1 after 5.5s idle, and clicking it returns to the night side.",
+    "Wake button + timer are present bottom-right on the night and morning sides at 1440x860, 390x844, 844x390 and 360x740. elementFromPoint hits both at their centres. No bounding-box overlap with now-sleep-word, eigengrau-mark, side-night, side-wake, neutral-foot, side-switch or sleep-button.",
+    "Clicking wake sets aria-pressed=true and shows 'rising · 9:59'. Clicking again stops it ('rise over 10 min'). This works on both sides.",
+    "awake-timer opens awake-panel with the slider and alarm input. The panel fits inside the viewport at 1440, 390 and 844x390, and closes on an outside click.",
+    "The wake button is disabled while the SLEEP timer runs and enabled again afterwards.",
+    "Alarm sync: the panel set to 06:45 shows in the night chip and in localStorage. The chip set to 07:10 shows in the panel and the timer line ('· at 07:10'). Clearing removes it from localStorage and from the chip.",
+    "Idle: awake-corner fades to opacity 0 when the rise is not running."
+  ],
+  "test_report_links": [],
+  "action_items": [
+    "Remove background, padding, border-radius and box-shadow from '.stage.is-morning .side-switch .ml-label' (App.css line 1069), and remove the label background from the hover rule on line 1070. Keep only the button pill (line 1073). Better still, merge lines 1066-1074 into one rule set."
+  ],
+  "critical_code_review_comments": [
+    "App.css 1066-1074 has three overlapping Round 229 rule sets for the morning switch. The leftovers are what caused the double-pill regression. Consolidate them.",
+    "App.css is 1074 lines with many layered overrides and !important. Consider splitting it into per-component files."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A", "frontend": "~90% (3 of 4 feature groups fully pass; Part A fails only on the double pill)"},
+  "seed_data_creation": "none (only localStorage alarm values in the test browser, cleared afterwards)",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Use Esc to switch to the morning side. Mode items are mode-list-item-morning/chorus/madeit. Move the mouse before clicks (3s idle fade). To check the double pill, read getComputedStyle('[data-testid=morning-sleep-button] .ml-label').backgroundColor: it should be transparent or rgba(0,0,0,0)."
+}

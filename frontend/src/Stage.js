@@ -391,7 +391,7 @@ export const Stage = () => {
           }} />}
         </div>
         <div className="bottom-right">
-          {morningSide && <AwakeCorner awake={awake} disabled={sleep} />}
+          <AwakeCorner awake={awake} disabled={sleep} />
         </div>
       </footer>
       {/* Round 223: no more menu: sleep options down the left, wake options down the right */}

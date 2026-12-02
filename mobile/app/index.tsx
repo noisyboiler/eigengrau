@@ -208,11 +208,12 @@ export default function Stage() {
                 <WakeSide wide={ui.wide} colW={colW} activeId={id} onSelect={(i) => setIndex(i)} rotate={morningRotate} sync={sync} onLegal={() => setLegalOpen(true)} />
               </Pressable>
             </ScrollView>
-            <Animated.View style={[st.br, st.brightBox, { bottom: insets.bottom + 40, transform: wakeDrift.getTranslateTransform() }]}>
-              <AwakeCorner awake={awake} disabled={sleep} />
-            </Animated.View>
           </>
         )}
+        {/* Round 230: "wake" bottom right on both sides, mirroring "sleep" bottom left */}
+        <Animated.View style={[st.br, bright && st.brightBox, { bottom: insets.bottom + 40, transform: wakeDrift.getTranslateTransform() }]}>
+          <AwakeCorner awake={awake} disabled={sleep} />
+        </Animated.View>
         </Scaled>
       </Animated.View>
 

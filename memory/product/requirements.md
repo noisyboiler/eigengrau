@@ -1338,3 +1338,9 @@ Add these seven morning modes to the morning modes list, after good morning and 
   Remove the "night" button on the morning side (the one that goes back to the night side). Double-tap still switches back to night, and so does sun sync at sunset. Do the same in the iPhone app later.
 - (Round 229, owner, verbatim) "when in daylight, allow a "sleeep" button allways. and vice versa."
   On the morning side, a "sleep" button that goes back to the night side is always on screen: it does NOT fade after 3 seconds like the other controls (it replaces the removed "night" button). Vice versa: on the night side, the button that goes to the morning side (currently "morning modes", top-right) is also always on screen and never fades. Both use the same gentle fade between sides as now. Do the same in the iPhone app later.
+
+## Round 230 (user request, verbatim) — website and iPhone app
+- "remove the word "charity""
+  Remove the small "CHARITY" label in front of the charity spotlight at the bottom. The charity name, its kind line and its link stay exactly as they are.
+- (Round 230, owner, verbatim) "put "wake" button back in bottom right"
+  The large orange "wake" button (music slowly rises over its timer, with the rise timer line under it) shows in the bottom-right corner again on the night side as well as the morning side, mirroring "sleep" bottom-left, as it did before Round 223. It works exactly as before. Website and iPhone app.

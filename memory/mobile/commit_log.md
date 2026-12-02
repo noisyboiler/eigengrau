@@ -60,3 +60,17 @@
   - Morning column and night dawn note moved down 36 pt to make room for the switch
 - **Checked**: 390x844, 1024x1366, 1366x1024 on both sides; alarm set at night shows on the morning wake corner; switch stays visible when controls fade
 - **Files modified**: mobile/app/index.tsx, mobile/src/components/{Controls,Sides,ui,SideSwitch}.tsx
+
+## Iteration 7 — Round 230: "CHARITY" label removed
+- **Commit**: ff67374 (base; changes on top)
+- **Date**: 2026-12-02T07:15:17Z
+- **Changes**: removed the small "CHARITY" label (and its style) from NeutralFoot in Controls.tsx; charity name link, kind line, visitor count and legal unchanged. Re-ran `yarn install --frozen-lockfile` because mobile/node_modules had been replaced (no .bin, wrong resolve version) which broke lint/export; restarted mobile.
+- **Checked**: 390x844 and 1366x1024, night + morning sides
+- **Files modified**: mobile/src/components/Controls.tsx
+
+## Iteration 8 — Round 230: "wake" back bottom right on both sides
+- **Commit**: ff67374 (base; changes on top)
+- **Date**: 2026-12-02T07:27:31Z
+- **Changes**: AwakeCorner (wake + rise timer line + wake panel) now rendered on the night side too, bottom right, mirroring "sleep" bottom left; dark backing box only on bright modes (morning side unchanged); still dimmed/disabled while SLEEP runs; same alarm; drifts with drift
+- **Checked**: 390x844, 1024x1366, 1366x1024 night + morning: no overlap with column, sleep word, mark, foot; wake rises (out 0.03 -> 1), dims to 0.35 while SLEEP on
+- **Files modified**: mobile/app/index.tsx

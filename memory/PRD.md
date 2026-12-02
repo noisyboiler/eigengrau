@@ -943,3 +943,9 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 - Owner chose "match sleepless": the night-side "morning modes" button now uses the .ml-label title style (small spaced capitals, weight 400, same colour/size) with no pill; the morning list title already matched. Checked with getComputedStyle at 1440, 390 and 844x390.
 - (Round 229 addition) The morning-side "night" button is removed. The way back to night is double-tap on empty screen, sun sync at sunset or a fresh visit; the morning side has no visible on-screen button for it.
 - (Round 229 addition) An always-visible side switch (side-switch, top right, never idle-fades): "morning modes" at night, "sleep" in daylight (morning-sleep-button, replaces "night"), same .ml-label style, same fades. Checked idle visibility and clickability at 1440, 390 and 844x390.
+
+## Round 229 fix + Round 230 (Dec 2026) - website
+- The daylight "SLEEP" switch keeps its font/size/spacing, now dark text (rgba(28,16,8,.95)) on a soft cream pill, readable on every morning mode.
+- Round 230: removed the "charity" label before the charity spotlight; the name, kind line and link are unchanged.
+- (Round 230 addition) The bottom-right "wake" rise button + timer line shows on both sides again.
+- iteration_224: the daylight SLEEP switch passes (one cream pill, dark text, matching title font, readable on good morning/Dawn Chorus/You Made It, desktop+phone). The charity label is gone; wake rise shows on both sides.

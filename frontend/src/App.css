@@ -704,7 +704,6 @@ html:has(.stage.is-black), html:has(.stage.is-black) body, html:has(.stage.is-bl
 /* Round 189: dedicated charity footer along the very bottom */
 .charity-footer { position: absolute; left: 2.5rem; right: 2.5rem; bottom: 0.65rem; z-index: 11; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 1rem;
   font-size: 0.68rem; letter-spacing: 0.05em; pointer-events: auto; transition: opacity 0.6s ease; }
-.charity-footer .cf-label { text-transform: uppercase; letter-spacing: 0.14em; font-size: 0.6rem; color: rgba(201,184,255,0.55); }
 .charity-footer a { color: rgba(229,231,235,0.6); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(229,231,235,0.22); }
 .charity-footer a:hover, .charity-footer a:focus-visible { color: #fde68a; }
 .stage.is-idle .charity-footer { opacity: 0; pointer-events: none; }
@@ -1022,7 +1021,6 @@ body:has(.about-copy) .kind-line * { pointer-events: none !important; }
 @media (max-width: 640px) {
   .side { bottom: 11.5rem; }
   .neutral-foot { bottom: 40px; }
-  .neutral-foot .cf-label { display: none; }
 }
 .side .neutral-foot { position: static; transform: none; flex-direction: column; align-items: flex-start; gap: 0.4rem; white-space: normal; max-width: 100%; }
 .side .neutral-foot .cf-line { display: block; white-space: normal; }
@@ -1064,9 +1062,9 @@ body:has(.about-copy) .kind-line * { pointer-events: none !important; }
 @media (max-width: 640px) { .side-switch { top: 64px; right: 16px; } .stage .side-wake { padding-top: 2.4rem; } }
 @media (max-height: 460px) and (min-width: 600px) { .side-switch { top: 28px; } }
 .stage.is-idle .side-switch .safety-stop[data-stopped="false"], .stage .side-switch .safety-stop[data-stopped="false"] { opacity: 1 !important; pointer-events: auto !important; visibility: visible !important; }
-/* Round 229 fix: in daylight the always-visible switch is dark with a soft light halo, readable on bright and dim morning skies alike */
-.stage.is-morning .side-switch .ml-label { color: rgba(28,16,8,0.92); text-shadow: 0 0 3px rgba(255,244,228,0.95), 0 0 10px rgba(255,236,210,0.8), 0 0 18px rgba(255,236,210,0.5); }
-.stage.is-morning .side-switch .safety-stop:hover .ml-label, .stage.is-morning .side-switch .safety-stop:focus-visible .ml-label { color: rgba(10,5,2,1); }
-/* the halo blurred on dim skies; a soft pale backing behind the dark letters reads on every morning sky */
-.stage.is-morning .side-switch .ml-label { text-shadow: none; color: rgba(30,18,10,0.95); background: rgba(255,242,226,0.86); border-radius: 999px; padding: 0.4rem 0.6rem 0.4rem 0.9rem; box-shadow: 0 2px 14px rgba(0,0,0,0.18); transition: background-color 0.3s ease, color 0.3s ease; }
-.stage.is-morning .side-switch .safety-stop:hover .ml-label, .stage.is-morning .side-switch .safety-stop:focus-visible .ml-label { background: rgba(255,250,242,1); text-decoration: none; }
+/* Round 229 fix: in daylight the switch is dark text on one soft cream pill (the button); the label itself has no backing */
+.stage .side-switch .ml-label { background: none !important; box-shadow: none !important; padding: 0 !important; border-radius: 0; text-shadow: none; }
+.stage.is-morning .side-switch .ml-label { color: rgba(28,16,8,0.95); }
+.stage.is-morning .side-switch .safety-stop:hover .ml-label, .stage.is-morning .side-switch .safety-stop:focus-visible .ml-label { color: rgba(10,5,2,1); text-decoration: none; }
+.stage.is-morning .side-switch .safety-stop { background: rgba(255,240,222,0.78) !important; border-radius: 999px; padding: 0.45rem 0.8rem !important; min-height: 0; backdrop-filter: blur(6px) !important; transition: background-color 0.3s ease; }
+.stage.is-morning .side-switch .safety-stop:hover, .stage.is-morning .side-switch .safety-stop:focus-visible { background: rgba(255,248,236,0.95) !important; }

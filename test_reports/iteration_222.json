@@ -1,0 +1,32 @@
+{
+  "summary": "Frontend-only test of Round 229 fix (morning-side SLEEP switch readability) and Round 230 (remove 'charity' label). Part A PASSES on desktop 1440x860 and phone 390x844 for good morning, Dawn Chorus (40s wait) and You Made It. Part B FAILS: the 'CHARITY' label is still rendered.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "CharityFooter.js", "issue": "Round 230 not implemented. Line 32 still renders <span className=\"cf-label\">charity</span>. On desktop 1440x860 the night side shows 'CHARITY  Sleep Action' above the eigengrau mark (cf-label display:block). On phone it is only hidden by CSS (.neutral-foot .cf-label {display:none}), but it is still in the DOM.", "selector": "[data-testid=charity-footer] .cf-label", "priority": "HIGH"}
+    ],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "verified_passing": [
+    "morning-sleep-button .ml-label text 'SLEEP'. font-family, size, weight, letter-spacing and text-transform match .side-wake .hud-morning .ml-label exactly (desktop 9.6px/2.88px, phone 8.8px/2.64px, weight 400, Aptos stack, uppercase)",
+    "Colour rgba(30,18,10,0.95) on a cream pill rgba(255,242,226,0.86). Contrast is 10.99:1 on dark skies and 15.03:1 on light skies, on all 3 modes and both viewports. Close-up screenshots look clear.",
+    "The switch stays visible after 5.5s idle (opacity 1). Clicking it goes back to the night side.",
+    "Night side: the switch reads 'MORNING MODES' with no pill (transparent background). Measured colour rgb(255,255,255), probably hover (mouse was over it after the click). The resting pale colour was not checked separately.",
+    "Charity link (a, target=_blank, own site href, charity-*-link testid) and charity-spotlight-line are present on desktop and phone"
+  ],
+  "test_report_links": [],
+  "action_items": [
+    "Remove '<span className=\"cf-label\">charity</span>' from /app/frontend/src/CharityFooter.js. Optionally remove the now-dead .cf-label CSS rules (App.css lines 707 and 1025).",
+    "Minor: the text colour is rgba(30,18,10,0.95), not the stated rgba(28,16,8,0.95). It is visually the same, so only align it if exactness matters."
+  ],
+  "critical_code_review_comments": [
+    "App.css has several overriding Round 229 rules for .stage.is-morning .side-switch .ml-label (text-shadow halo, then a pill that overrides it). Consolidate them into one rule."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A", "frontend": "75% (3/4 feature groups)"},
+  "seed_data_creation": "none",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Use Esc to switch to the morning side. Click the mode-list-item-* entries after moving the mouse. Contrast is computed from getComputedStyle with the colours composited. The charity pick rotates per visit via localStorage 'eigengrau-charity-visit'."
+}
