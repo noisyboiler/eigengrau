@@ -148,3 +148,11 @@
 - **Changes**: index.tsx: Pill label always "fulfill", icon always maximize; ui.tsx pillActive = soft warm glow (border + shadow) instead of dark red fill (Pill only used here)
 - **Checked**: 390x844, 1024x1366; on/off keeps "fulfill", glow on
 - **Files modified**: mobile/app/index.tsx, mobile/src/components/ui.tsx
+
+## Iteration 19 — Round 243: "more" holds charity, visitor count, legal
+- **Commit**: 20ed741 (base; changes on top)
+- **Date**: 2026-12-02T14:11:42Z
+- **Changes**: Controls.tsx MoreFoot: a "more" Chip (more-horizontal icon, testID more-button) at the end of each side's options; opens a small transparent Modal panel (testID more-panel, backdrop more-backdrop) anchored to the chip via measureInWindow, laid out inside Scaled (phone points), below the chip when >260 pt room else above, left-aligned at night / right-aligned in the morning; holds NeutralFoot unchanged; legal closes the panel then opens the legal sheet after 350 ms. Tapping more again (lands on backdrop) or outside closes. Sides.tsx: NeutralFoot/footBox replaced by MoreFoot on both sides.
+- **Checked**: 390x844, 1024x1366, 1366x1024; night + morning; open/close by more and outside; legal opens; charity/visitor inside; no collisions with corners/spangle
+- **Files modified**: mobile/src/components/{Controls,Sides}.tsx
+- **Note**: Round 243 not yet in requirements.md at time of work

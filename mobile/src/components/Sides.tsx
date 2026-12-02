@@ -4,7 +4,7 @@ import { INDEFINITE } from "@/src/hooks/useCycles";
 import { litPct } from "@/src/hooks/useSky";
 import { fonts, makeStyles } from "@/src/theme";
 import { Chip, LinkText, ModeItem, Press, Range, TITLE } from "./ui";
-import { AlarmChip, GuideStatus, NeutralFoot, SleepPanel, SunSyncControl } from "./Controls";
+import { AlarmChip, GuideStatus, MoreFoot, SleepPanel, SunSyncControl } from "./Controls";
 
 type Rotate = { on: boolean; toggle: () => void; mins: number; setMins: (v: number) => void };
 
@@ -76,7 +76,7 @@ export const NightSide = (p: NightProps) => {
         {p.showAcid && <Chip on={p.acidOn} onPress={p.toggleAcid} icon="zap" label="303" testID="acid-sounds-button" />}
       </View>
       {p.guide.step < 0 && <Text style={st.guideLink} onPress={p.onGuide} testID="guide-button">guided night</Text>}
-      {p.foot !== false && <View style={p.bright ? st.footBox : null}><NeutralFoot onLegal={p.onLegal} /></View>}
+      {p.foot !== false && <MoreFoot onLegal={p.onLegal} />}
       </View>
     </View>
   );
@@ -98,7 +98,7 @@ export const WakeSide = (p: WakeProps) => {
             <RotateControl rotate={p.rotate} prefix="morning-rotate" label="morning dream" />
             <SunSyncControl sync={p.sync} />
           </View>
-          {p.foot !== false && <View style={st.footBox}><NeutralFoot onLegal={p.onLegal} right /></View>}
+          {p.foot !== false && <MoreFoot onLegal={p.onLegal} right />}
         </View>
       </View>
     </View>
@@ -116,7 +116,6 @@ const useStyles = makeStyles((c) => ({
   wakeBody: { gap: 12, alignItems: "flex-end", alignSelf: "stretch" },
   list: { gap: 2, paddingVertical: 8, paddingHorizontal: 6, borderRadius: 16, backgroundColor: c.listBg, alignSelf: "stretch" },
   listBright: { backgroundColor: c.brightBg },
-  footBox: { backgroundColor: c.brightBg, borderRadius: 16, paddingHorizontal: 12, paddingBottom: 8, alignSelf: "stretch" },
   label: { ...TITLE, paddingLeft: 10, paddingVertical: 6 },
   nhs: { color: c.pearl, opacity: 0.85, fontSize: 13, paddingLeft: 10, paddingVertical: 8, textDecorationLine: "none" },
   chips: { gap: 8, alignItems: "flex-start" },

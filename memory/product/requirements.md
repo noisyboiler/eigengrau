@@ -1424,3 +1424,7 @@ Add these seven morning modes to the morning modes list, after good morning and 
   When a visitor first arrives (page load / app open), the sleepless modes options (the night list and its controls, as shown when "SLEEPLESS MODES" is tapped) are already open, and they stay open until the visitor closes them (tapping "SLEEPLESS MODES" again, Esc) or switches to morning. Everything else works as now.
 - (Round 242 addition, owner, verbatim) "replace "full screen" with "fulfill""
   The top-centre "full screen" button now reads "fulfill" (website and iPhone app). It still switches full screen on and off exactly as before. While full screen is on it keeps reading "fulfill" (no "exit fulfill") and is gently lit instead; Esc still leaves full screen without waking.
+
+## Round 243 (user request, verbatim) — website and iPhone app
+- "remove links from under left nav and recreate a "more" option to house those links"
+  The links at the end of the side options (charity spotlight, "sleepless souls here now" visitor count, "legal & privacy") are removed from there, on both night and morning sides. In their place, a small quiet "more" option (same style as the other small options) opens a little panel with those links; they work exactly as before (charity link opens its site, legal & privacy opens the UK privacy notice). Tapping "more" again, Esc, or tapping outside closes it. Nothing else moves.

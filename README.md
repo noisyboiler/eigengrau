@@ -31,7 +31,7 @@ good morning · still water · Hypnopompia · Sleep Inertia · Dawn Chorus · Op
 
 ## Charities
 
-Eigengrau shines a quiet spotlight on charities that help with sleep and mental health:
+Eigengrau shines a quiet spotlight on charities that help with sleep and mental health. The spotlight sits under **more** at the end of each side's options, with the visitor count and legal & privacy:
 
 - [The Sleep Charity](https://thesleepcharity.org.uk/)
 - [Mind](https://www.mind.org.uk/)

@@ -986,3 +986,7 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 
 ## Round 242 (Dec 2026) - DONE (website)
 - "spangle" label back (spangle-button). Sleepless options open on arrival (optsSide initial "night"); stay open (no idle fade) until SLEEPLESS MODES tap, Esc or switching to morning. Full screen button reads "fulfill" always and glows gently while on. Fix: window.__optsOpen stops SafetyStop's Esc wake/morning while options are open (Esc only closes them). README, docs image, zip refreshed.
+
+## Round 243 (Dec 2026) - DONE (website)
+- Charity spotlight, visitor count and legal & privacy moved from the end of the side options into a small "more" (MoreMenu reused, more-button / more-panel, inline panel below it) on both sides. Closes on tap again, Esc (only the panel) and outside tap; the panel closes when the options close. README mentions it; zip rebuilt.
+- Fix (Round 243): opening "more" scrolls its side column to the end so the whole panel shows above the soft bottom fade (was cut at 1920x800 and shorter); panel legal link/visitor count brighter.

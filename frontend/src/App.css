@@ -1149,3 +1149,16 @@ body:has(.about-copy) .kind-line * { pointer-events: none !important; }
 /* Round 242: "fulfill" glows gently while full screen is on */
 .stage .corner-tc .corner-full .ml-label { transition: color 0.4s ease, text-shadow 0.4s ease; }
 .stage .corner-tc .corner-full[aria-pressed="true"] .ml-label { color: #fff !important; text-shadow: 0 0 8px rgba(255,214,170,0.85), 0 0 18px rgba(240,178,122,0.45) !important; }
+/* Round 243: "more" at the end of the side options; its little panel opens just below it */
+.stage .side .more { align-self: flex-start; position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 0.5rem; }
+.stage .side .more-panel { position: static !important; top: auto; left: auto !important; bottom: auto; width: min(20rem, calc(100vw - 4rem)); max-height: none; display: none; transform: none;
+  padding: 0.8rem 0.9rem; gap: 0.6rem; border-radius: 0.9rem; background: rgba(14,12,30,0.88); }
+.stage .side .more-panel[data-open="true"] { display: flex; opacity: 1; visibility: visible; }
+.stage .side .more-panel .neutral-foot { display: flex; flex-direction: column; align-items: flex-start; gap: 0.5rem; text-align: left; }
+.stage .side-wake .more { align-self: flex-end; align-items: flex-end; }
+.stage .side .more-link { display: inline-flex !important; background: rgba(28,22,64,0.45); border: 1px solid rgba(201,184,255,0.22); color: rgba(229,231,235,0.85); }
+.stage .side .more-link[aria-expanded="true"] { color: #fde68a; border-color: rgba(253,230,138,0.4); }
+.stage .side .more-panel { width: auto; max-width: 100%; box-sizing: border-box; }
+.stage .side-wake .more-panel .neutral-foot { align-items: flex-end; text-align: right; }
+.stage .side-wake .more { align-self: flex-end !important; align-items: flex-end !important; } .stage .side-wake .more-link { align-self: flex-end !important; }
+.stage .side .more-panel .legal-link, .stage .side .more-panel .visitor-count { color: rgba(229,231,235,0.85) !important; opacity: 1 !important; }

@@ -8,6 +8,7 @@ import { useMorningSounds } from "@/morningSounds";
 import { KindLine } from "@/KindLine";
 import { AlarmChip, AwakeCorner, useAwake } from "@/Awake";
 import { NotesChip, NotesDrift, NotesPanel } from "@/NightNotes";
+import { MoreMenu } from "@/More";
 import { ScreenOffChip, ScreenOffLayer, useScreenOff } from "@/ScreenOff";
 import { useDoubleTap } from "@/doubleTap";
 import { DreamJournal } from "@/DreamJournal";
@@ -225,11 +226,13 @@ export const Stage = () => {
   const [optsSide, setOptsSide] = useState("night"); // Round 242: sleepless options open on arrival
   const opts = optsSide === (morningSide ? "morning" : "night");
   const anyOpen = opts;
+  const [moreOpen, setMoreOpen] = useState(false);
+  useEffect(() => { if (!opts) setMoreOpen(false); }, [opts]);
   useEffect(() => { setOptsSide((o) => (o === (morningSide ? "morning" : "night") ? o : null)); }, [morningSide]);
   useEffect(() => {
     window.__optsOpen = anyOpen;
     if (!anyOpen) return;
-    const onKey = (e) => { if (e.key === "Escape" && !(window.__modals > 0)) { e.stopImmediatePropagation(); setOptsSide(null); } };
+    const onKey = (e) => { if (e.key === "Escape" && !(window.__modals > 0) && !window.__moreOpen) { e.stopImmediatePropagation(); setOptsSide(null); } };
     window.addEventListener("keydown", onKey, true);
     return () => window.removeEventListener("keydown", onKey, true);
   }, [anyOpen]);
@@ -361,11 +364,13 @@ export const Stage = () => {
 
   // charity, visitor count and legal: at the end of either side's options
   const neutral = (
-    <div className="neutral-foot" data-testid="neutral-foot">
-      <CharityFooter inline />
-      <VisitorCount />
-      <LegalLink />
-    </div>
+    <MoreMenu open={moreOpen} setOpen={setMoreOpen}>
+      <div className="neutral-foot" data-testid="neutral-foot">
+        <CharityFooter inline />
+        <VisitorCount />
+        <LegalLink />
+      </div>
+    </MoreMenu>
   );
   return (
     <main className={cls} data-testid="visualiser-stage">
