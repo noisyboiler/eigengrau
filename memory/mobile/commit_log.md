@@ -126,3 +126,11 @@
 - **Checked**: 390x844, 1024x1366, 1366x1024; night + morning; bbox overlap check clean (incl. sleep grown x8); spangle from morning -> night side Eyelid; wake during Milky Way leaves it and rises
 - **Files modified**: mobile/app/index.tsx, mobile/src/components/Tingle.tsx
 - **Note**: Round 239 not yet in requirements.md and not built on the website at time of work; implemented from the request text
+
+## Iteration 16 — Round 241: tingle removed, "spangled"
+- **Commit**: 514f491 (base; changes on top)
+- **Date**: 2026-12-02T13:17:03Z
+- **Changes**: index.tsx: tingle state/button removed; options only from the mode links (one side at a time, 78%, no heading) and now end with the charity spotlight, visitor count and legal & privacy (NeutralFoot) on both sides. Things that lived only behind tingle re-homed: full screen pill shows at top centre while options are open; "sunrise in" DawnNote at the end of the night options; kind-line edit while options are open; 303 reveal (was long-press on the hidden list heading) = long-press on the "SLEEPLESS MODES" link. "spangled" (testID spangled-button) sits alone bottom centre between sleep and wake on all sizes (phone row back to bottom+56, columns end bottom+118); closes options and goes to Eyelid Hallucinations (fade from morning). Tingle.tsx keeps TINGLE/Zoom/SpangleButton only.
+- **Checked**: 390x844, 1024x1366, 1366x1024; night + morning; options open/closed; bbox overlap check clean; legal link scrolls into view and opens the panel; spangled from morning -> night
+- **Files modified**: mobile/app/index.tsx, mobile/src/components/{Tingle,SideSwitch}.tsx
+- **Note**: Round 241 not yet in requirements.md at time of work; implemented from the request text

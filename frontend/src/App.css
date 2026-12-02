@@ -1064,21 +1064,18 @@ body:has(.about-copy) .kind-line * { pointer-events: none !important; }
 .stage.is-idle .side-switch .safety-stop[data-stopped="false"], .stage .side-switch .safety-stop[data-stopped="false"] { opacity: 1 !important; pointer-events: auto !important; visibility: visible !important; }
 /* Round 229 fix: in daylight the switch is dark text on one soft cream pill (the button); the label itself has no backing */
 .stage .side-switch .ml-label { background: none !important; box-shadow: none !important; padding: 0 !important; border-radius: 0; text-shadow: none; }
-/* Round 232: tingle: every option from both sides at once, text at 78% */
-.tingle-btn { position: fixed; left: 50%; bottom: 84px; transform: translateX(-50%); z-index: 10001; font: inherit; font-size: 0.78rem; letter-spacing: 0.2em; text-transform: lowercase;
+/* side options text at 78% (from Round 232) */
+.centre-link { position: fixed; left: 50%; bottom: 84px; transform: translateX(-50%); z-index: 10001; font: inherit; font-size: 0.78rem; letter-spacing: 0.2em; text-transform: lowercase;
   color: rgba(240,178,122,0.9); background: rgba(14,10,16,0.45); border: 1px solid rgba(232,137,74,0.35); border-radius: 999px; padding: 0.4rem 1.1rem; cursor: pointer;
   transition: opacity 0.6s ease, background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease; }
-.tingle-btn:hover, .tingle-btn:focus-visible { color: #fff; border-color: rgba(240,178,122,0.8); }
-.tingle-btn[aria-pressed="true"] { background: rgba(232,137,74,0.85); color: #1a0f08; border-color: transparent; }
-/* Round 235: tingle never fades: it is the way in to everything */
+.centre-link:hover, .centre-link:focus-visible { color: #fff; border-color: rgba(240,178,122,0.8); }
+.centre-link[aria-pressed="true"] { background: rgba(232,137,74,0.85); color: #1a0f08; border-color: transparent; }
+
 .stage.is-opts .side > * { zoom: 0.78; }
 .stage.is-opts .side .rotate-control { display: flex !important; }
 .stage.is-opts .side .hud.hud-modes, .stage.is-opts .side .hud.hud-morning { visibility: visible !important; opacity: 1 !important; pointer-events: auto !important; display: flex !important; }
-@media (max-width: 640px) { .tingle-btn { bottom: 46px; font-size: 0.7rem; padding: 0.35rem 0.9rem; } }
-@media (max-height: 460px) and (min-width: 600px) { .tingle-btn { bottom: 52px; } }
 .stage.is-opts .guide-link { display: inline-flex !important; }
 .stage.is-opts .side { -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 1.6rem), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 1.6rem), transparent); padding-bottom: 1.6rem; }
-.stage.is-tingle .notes-drift { opacity: 0.4; }
 /* Round 234: private App Store screenshots page */
 .ass-page { height: 100vh; overflow-y: auto; background: #16161d; color: #e8e2d8; padding: 48px clamp(16px, 4vw, 64px); }
 .ass-page header { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between; margin-bottom: 40px; }
@@ -1092,10 +1089,9 @@ body:has(.about-copy) .kind-line * { pointer-events: none !important; }
 .ass-shot small { display: block; opacity: 0.55; font-size: 0.7rem; margin-top: 2px; }
 .ass-btn { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; border: 1px solid rgba(232,170,110,0.5); color: #e8aa6e; font-size: 0.8rem; text-decoration: none; white-space: nowrap; transition: background-color 0.2s ease; }
 .ass-btn:hover { background-color: rgba(232,170,110,0.12); }
-/* Round 235: minimal facade: with tingle closed only the side switch, tingle and the eigengrau mark show (running statuses stay readable) */
+/* Round 235: minimal facade: only the always-on links show until a side is opened (running statuses stay readable) */
 
-.stage:not(.is-tingle) .neutral-foot,
-.stage:not(.is-tingle) .screen-off-corner { visibility: hidden !important; pointer-events: none !important; }
+.stage .screen-off-corner { visibility: hidden !important; pointer-events: none !important; }
 .stage:not(.is-opts) .side > *:not(.guide-status):not(.sleep-panel):not(.drift-stop) { display: none !important; }
 /* Round 236: private code download page */
 .dl-page { display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 24px; }
@@ -1116,18 +1112,18 @@ body:has(.about-copy) .kind-line * { pointer-events: none !important; }
 .stage.is-idle:not(.is-opts) .side { opacity: 1; }
 .stage.is-idle:not(.is-opts) .side > :is(.guide-status, .sleep-panel, .drift-stop), .stage.is-idle:not(.is-opts) .side > :is(.guide-status, .sleep-panel, .drift-stop) * { pointer-events: auto !important; }
 .stage .side-switch .safety-stop { min-height: 2rem !important; display: inline-flex !important; align-items: center; }
-.stage.is-opts:not(.is-tingle) .side :is(.hud-modes, .hud-morning) .ml-heading { display: none; }
+.stage.is-opts .side :is(.hud-modes, .hud-morning) .ml-heading { display: none; }
 .stage .side .sleep-panel .spn-time { padding-left: 0 !important; padding-right: 0 !important; margin-left: 0 !important; align-self: flex-start; }
 .stage .side-night .sleep-panel { align-items: flex-start; text-align: left; }
 .stage .side-night .sleep-panel .spn-label { align-self: flex-start; margin-left: 0; padding-left: 0; }
-/* Round 239: sleep and wake back in the bottom corners, always on, never fade; spangle beside tingle */
+/* Round 239: sleep and wake back in the bottom corners, always on, never fade; spangled at bottom centre */
 .stage.is-idle .awake-corner, .stage.is-idle .awake-corner[data-on="true"], .stage.is-idle .now-sleep-link, .stage.is-idle .title-stack { opacity: 1 !important; pointer-events: auto !important; visibility: visible !important; }
 .centre-links { position: fixed; left: 50%; bottom: 84px; transform: translateX(-50%); z-index: 10001; display: flex; gap: 0.6rem; }
-.centre-links .tingle-btn { position: static; transform: none; left: auto; bottom: auto; }
+.centre-links .centre-link { position: static; transform: none; left: auto; bottom: auto; }
 @media (max-height: 460px) and (min-width: 600px) { .centre-links { bottom: 60px; } }
-.spangle-btn[aria-pressed="true"] { background: transparent; color: #fff; border-color: rgba(240,178,122,0.8); }
+.spangled-btn[aria-pressed="true"] { background: transparent; color: #fff; border-color: rgba(240,178,122,0.8); }
 .stage.is-idle .hud.hud-bottom { opacity: 1 !important; transform: none !important; pointer-events: none !important; }
-@media (max-width: 640px) { .centre-links { bottom: 108px; gap: 0.45rem; } .centre-links .tingle-btn { padding: 0.32rem 0.75rem; letter-spacing: 0.16em; } }
+@media (max-width: 640px) { .centre-links { bottom: 108px; gap: 0.45rem; } .centre-links .centre-link { padding: 0.32rem 0.75rem; letter-spacing: 0.16em; } }
 @media (max-width: 640px) {
   .stage .hud.hud-bottom { flex-direction: row; justify-content: space-between; align-items: flex-end; }
   .stage .hud-bottom .bottom-right { width: auto; align-items: flex-end; }
@@ -1144,3 +1140,9 @@ body:has(.about-copy) .kind-line * { pointer-events: none !important; }
 .stage.is-morning .corner-tc .corner-full .ml-label { text-shadow: 0 0 6px rgba(60,30,10,0.35), 0 1px 2px rgba(60,30,10,0.3); }
 .stage .corner-tc .corner-full:focus-visible { outline: 1px solid rgba(255,255,255,0.6); outline-offset: 4px; }
 .stage.is-idle .corner-tc .corner-full[data-stopped], .stage.is-sleeping .corner-tc .corner-full[data-stopped], .stage .corner-tc .corner-full[data-stopped] { opacity: 1 !important; visibility: visible !important; pointer-events: auto !important; }
+/* Round 241: side columns start below the top links so scrolled options never pass under them */
+.stage .side { top: 72px; padding-top: 0.4rem; }
+@media (max-width: 640px) { .stage .side { top: 104px; } }
+@media (max-height: 460px) and (min-width: 600px) { .stage .side { top: 68px; } }
+.side .neutral-foot .cf-line { padding-right: 0.2em; overflow: visible; }
+.stage .side.side-night .hud.hud-modes > .ml-label, .stage .side.side-wake .hud.hud-morning > .ml-label { display: none !important; }

@@ -980,3 +980,6 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 
 ## Round 240 (Dec 2026) - DONE (website)
 - fullscreen-top-button back at top centre (.corner-tc), always shown (also idle/sleeping), slim white spaced caps like the side links (icon removed), "exit full screen" while on, soft shadow in daylight. Esc exits full screen only. Desktop/sideways: same row as the links; phone: just above them.
+
+## Round 241 (Dec 2026) - DONE (website)
+- Tingle removed (state, button, CSS). neutral-foot (charity, visitors, legal & privacy) now ends both sides' options. spangle -> "spangled" (spangled-button, .centre-link). Sides start below the top links. Duplicate text removed: noscript no longer repeats the meta description (now "Eigengrau needs JavaScript turned on."), hidden sr-only h1 removed, side list headings hidden (top links say it). NotesDrift hidden while options open. README + docs image + zip refreshed. iteration_230 passed + fixes.

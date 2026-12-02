@@ -221,34 +221,22 @@ export const Stage = () => {
   const [drift, setDrift] = useState(false);
   const [notesOpen, setNotesOpen] = useState(false);
   const screen = useScreenOff();
-  // Round 232: "tingle" shows every option from both sides at once, smaller; tap again or Esc to hide
-  const [tingle, setTingle] = useState(false);
   // Round 237: tapping a side link shows that side's options; tap again (or Esc) to hide
   const [optsSide, setOptsSide] = useState(null);
   const opts = optsSide === (morningSide ? "morning" : "night");
-  const anyOpen = tingle || opts;
+  const anyOpen = opts;
   useEffect(() => { setOptsSide((o) => (o === (morningSide ? "morning" : "night") ? o : null)); }, [morningSide]);
   useEffect(() => {
-    window.__moreOpen = tingle;
     if (!anyOpen) return;
-    const onKey = (e) => { if (e.key === "Escape" && !(window.__modals > 0)) { e.stopImmediatePropagation(); setTingle(false); setOptsSide(null); } };
+    const onKey = (e) => { if (e.key === "Escape" && !(window.__modals > 0)) { e.stopImmediatePropagation(); setOptsSide(null); } };
     window.addEventListener("keydown", onKey, true);
-    return () => { window.removeEventListener("keydown", onKey, true); setTimeout(() => { window.__moreOpen = false; }, 0); };
+    return () => window.removeEventListener("keydown", onKey, true);
   }, [anyOpen]);
   const tapSide = (side) => {
-    setTingle(false);
     if ((side === "morning") === morningSide) { setOptsSide((o) => (o === side ? null : side)); return; }
     setOptsSide(side);
     if (side === "night") goSide("eigengrau"); else safety.toggle();
   };
-  const NARROW = "(max-width: 640px), (max-height: 460px)";
-  const [narrow, setNarrow] = useState(() => window.matchMedia(NARROW).matches);
-  useEffect(() => {
-    const m = window.matchMedia(NARROW);
-    const on = () => setNarrow(m.matches);
-    m.addEventListener("change", on);
-    return () => m.removeEventListener("change", on);
-  }, []);
   useDrift(drift && !safety.stopped && !sleep);
   const guide = useGuide({ goSide, effectId: effect.id, rotate });
   const [welcome, setWelcome] = useState(true);
@@ -368,9 +356,9 @@ export const Stage = () => {
     };
   }, []);
 
-  const cls = ["stage", "dark", effect.id === "dream" && "is-dream", effect.id === "hypnagogic" || effect.id === "exploding" ? "is-black" : null, (effect.id === "phosphenes" || MORNING_MODES.includes(effect.id)) && "is-bright", idle && !drift && !anyOpen && "is-idle", tingle && "is-tingle", anyOpen && "is-opts", drift && "is-drifting", sleep && "is-sleeping", secret.raving && "is-raving", safety.stopped && "is-stopped", morningSide && "is-morning", isFull && "is-full"].filter(Boolean).join(" ");
+  const cls = ["stage", "dark", effect.id === "dream" && "is-dream", effect.id === "hypnagogic" || effect.id === "exploding" ? "is-black" : null, (effect.id === "phosphenes" || MORNING_MODES.includes(effect.id)) && "is-bright", idle && !drift && !anyOpen && "is-idle", anyOpen && "is-opts", drift && "is-drifting", sleep && "is-sleeping", secret.raving && "is-raving", safety.stopped && "is-stopped", morningSide && "is-morning", isFull && "is-full"].filter(Boolean).join(" ");
 
-  // charity, visitor count and legal: a quiet line above the eigengrau mark, or at the end of the left side on phones
+  // charity, visitor count and legal: at the end of either side's options
   const neutral = (
     <div className="neutral-foot" data-testid="neutral-foot">
       <CharityFooter inline />
@@ -380,7 +368,6 @@ export const Stage = () => {
   );
   return (
     <main className={cls} data-testid="visualiser-stage">
-      <h1 className="sr-only">Eigengrau</h1>
       <canvas ref={canvasRef} className="stage-canvas" data-testid="canvas-experience" />
       <div className="vignette" />
       <div className="grain" />
@@ -404,7 +391,7 @@ export const Stage = () => {
       <AboutText />
 
       <NotesPanel open={notesOpen} onClose={() => setNotesOpen(false)} user={auth.user} />
-      <NotesDrift show={effect.id === "eigengrau" && !morningSide && !sleep} />
+      <NotesDrift show={effect.id === "eigengrau" && !morningSide && !sleep && !opts} />
       <DripPanel open={dripOpen} onClose={() => setDripOpen(false)} user={auth.user} drip={drip} on={dripOn} setOn={setDripOn} />
       <footer className="hud hud-bottom" ref={footRef}>
         <div className="title-stack">
@@ -420,7 +407,7 @@ export const Stage = () => {
       </footer>
       {/* Round 223: no more menu: sleep options down the left, wake options down the right */}
       {/* owner: only one side's options at a time, never both */}
-      {(!morningSide || tingle) && <aside className="side side-night" data-testid="side-night" aria-label="Sleep options">
+      {!morningSide && <aside className="side side-night" data-testid="side-night" aria-label="Sleep options">
         <ModeList activeId={effect.id} showAcid={acidUnlocked} onSelect={(i) => { setIndex(i); if (EFFECTS[i].id === "eigengrau" && safety.stopped) safety.toggle(); }} />
         <GuideStatus guide={guide} />
         {(sleep || effect.id === "milkyway") && <SleepPanel sleep={sleep} live={nowSleep} mins={sleepMins} setMins={setSleepMins} leftMs={nowSleep ? sleepMode.left : sleepLeft} onToggle={() => setSleepOn((s) => !s)} />}
@@ -444,17 +431,17 @@ export const Stage = () => {
           )}
         </div>
         <GuideControl guide={guide} />
-        {narrow && !morningSide && neutral}
+        {neutral}
       </aside>}
       <aside className="side side-wake" data-testid="side-wake" aria-label={morningSide ? "Wake options" : "Morning modes"}>
         {!morningSide && <DawnNote sync={sync} show={!safety.stopped} />}
-        {(morningSide || tingle) && <>
+        {morningSide && <>
           <MorningList activeId={effect.id} onSelect={setIndex} />
           <div className="more-chips side-chips">
             <RotateControl rotate={morningRotate} prefix="morning-rotate" label="morning dream" className="morning-rotate" />
             <SunSyncControl sync={sync} />
           </div>
-          {narrow && morningSide && neutral}
+          {neutral}
         </>}
       </aside>
       {/* Round 237: both side links always show, identical slim white; tap to show that side's options */}
@@ -469,16 +456,13 @@ export const Stage = () => {
               onClick={() => tapSide("morning")} aria-label="morning modes: show the morning options" data-testid="morning-switch-button"><span className="ml-label">morning modes</span></button>}
       </div>
       <div className="centre-links" data-testid="centre-links">
-        <button type="button" className="tingle-btn" aria-pressed={tingle} onClick={() => setTingle((t) => !t)}
-          aria-label={tingle ? "Hide all options" : "tingle: show every option from both sides"} data-testid="tingle-button">tingle</button>
-        {/* Round 239: "spangle" goes straight to Eyelid Hallucinations */}
-        <button type="button" className="tingle-btn spangle-btn" aria-pressed={effect.id === "eyelid"} onClick={() => {
-          setTingle(false); setOptsSide(null);
+        {/* Round 241: "spangled" goes straight to Eyelid Hallucinations */}
+        <button type="button" className="centre-link spangled-btn" aria-pressed={effect.id === "eyelid"} onClick={() => {
+          setOptsSide(null);
           if (morningSide) goSide("eyelid"); else setIndex(EFFECTS.findIndex((e) => e.id === "eyelid"));
-        }} aria-label="spangle: go to Eyelid Hallucinations" data-testid="spangle-button">spangle</button>
+        }} aria-label="spangled: go to Eyelid Hallucinations" data-testid="spangled-button">spangled</button>
       </div>
       <AboutMark />
-      {!narrow && neutral}
       <ScreenOffLayer off={screen.off} />
       <HomeScreenHint />
       <div className="corner corner-tc" data-testid="corner-fullscreen">

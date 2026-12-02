@@ -6,10 +6,10 @@ export type Side = "night" | "morning";
 
 // Round 237: "SLEEPLESS MODES" top left and "MORNING MODES" top right, always on screen, never fading.
 // Correction: both look exactly the same (slim white), and tapping one shows that side's options.
-const Link = ({ label, open, bright, onPress, testID }: { label: string; open: boolean; bright: boolean; onPress: () => void; testID: string }) => {
+const Link = ({ label, open, bright, onPress, onLongPress, testID }: { label: string; open: boolean; bright: boolean; onPress: () => void; onLongPress?: () => void; testID: string }) => {
   const st = useStyles();
   return (
-    <Press style={st.btn} onPress={onPress} hitSlop={10} testID={testID}
+    <Press style={st.btn} onPress={onPress} onLongPress={onLongPress} hitSlop={10} testID={testID}
       label={open ? `${label}: hide the options` : `${label}: show the options`}>
       <Text numberOfLines={1} style={[st.text, bright && st.soft]} testID={`${testID}-text`}>{label}</Text>
       {open && <View testID={`${testID}-open`} />}
@@ -17,12 +17,12 @@ const Link = ({ label, open, bright, onPress, testID }: { label: string; open: b
   );
 };
 
-export const SideLinks = ({ open, bright, onTap, top }: { open: Side | null; bright: boolean; onTap: (s: Side) => void; top: number }) => {
+export const SideLinks = ({ open, bright, onTap, onLongSleepless, top }: { open: Side | null; bright: boolean; onTap: (s: Side) => void; onLongSleepless?: () => void; top: number }) => {
   const st = useStyles();
   return (
     <>
       <View style={[st.wrap, st.left, { top }]} pointerEvents="box-none" testID="side-switch-sleepless">
-        <Link label="sleepless modes" open={open === "night"} bright={bright} onPress={() => onTap("night")} testID="side-link-sleepless" />
+        <Link label="sleepless modes" open={open === "night"} bright={bright} onPress={() => onTap("night")} onLongPress={onLongSleepless} testID="side-link-sleepless" />
       </View>
       <View style={[st.wrap, st.right, { top }]} pointerEvents="box-none" testID="side-switch">
         <Link label="morning modes" open={open === "morning"} bright={bright} onPress={() => onTap("morning")} testID="side-link-morning" />

@@ -3,7 +3,7 @@ import { Text, View } from "react-native";
 import { makeStyles } from "@/src/theme";
 import { Press } from "./ui";
 
-// Round 232: options shown by tingle use text at 78% of their normal size
+// Round 232: options shown from the mode links use text at 78% of their normal size
 export const TINGLE = 0.78;
 
 // like CSS zoom: lays the children out wider, then shrinks them to fit `width` with no gap left below
@@ -21,23 +21,12 @@ export const Zoom = ({ k, width, children }: { k: number; width: number; childre
   );
 };
 
-// a small orange "tingle" at the bottom centre, between "sleep" and "wake"
-export const TingleButton = ({ on, onPress }: { on: boolean; onPress: () => void }) => {
-  const st = useStyles();
-  return (
-    <Press style={[st.btn, on && st.on]} onPress={onPress} testID="tingle-button" hitSlop={8}
-      label={on ? "Hide all options" : "tingle: show every option from both sides"}>
-      <Text style={[st.text, on && st.textOn]}>tingle</Text>
-    </Press>
-  );
-};
-
-// Round 239: "spangle" sits next to tingle, same style, and goes straight to Eyelid Hallucinations
+// Round 241: "spangled" (was "spangle"; tingle removed) goes straight to Eyelid Hallucinations
 export const SpangleButton = ({ on, onPress }: { on: boolean; onPress: () => void }) => {
   const st = useStyles();
   return (
-    <Press style={[st.btn, on && st.on]} onPress={onPress} testID="spangle-button" hitSlop={8} label="spangle: go to Eyelid Hallucinations">
-      <Text style={[st.text, on && st.textOn]}>spangle</Text>
+    <Press style={[st.btn, on && st.on]} onPress={onPress} testID="spangled-button" hitSlop={8} label="spangled: go to Eyelid Hallucinations">
+      <Text style={[st.text, on && st.textOn]}>spangled</Text>
     </Press>
   );
 };

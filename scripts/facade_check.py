@@ -5,6 +5,7 @@ from PIL import Image
 CHECK = r"""() => {
  const shown = (e) => e.checkVisibility({opacityProperty: true, visibilityProperty: true}) && e.getBoundingClientRect().width > 0;
  const o = {};
+ o.neutral = [...document.querySelectorAll('[data-testid=neutral-foot] a, [data-testid=neutral-foot] button')].filter(shown).map(e=>e.innerText.trim().slice(0,20));
  o.text = [...document.querySelectorAll('button, a')].filter(shown).map(e => (e.innerText || e.getAttribute('aria-label') || '').trim().slice(0, 18));
  const sw = [...document.querySelectorAll('[data-testid=fullscreen-top-button], .side-switch .safety-stop, .centre-links button, [data-testid=now-sleep-word], [data-testid=awake-button], [data-testid=eigengrau-mark]')];
  o.cur = sw.map(b => b.dataset.testid + (b.classList.contains('is-current') ? '*' : ''));
@@ -36,20 +37,20 @@ async def main():
                 else:
                     await pg.mouse.click(w // 2, h // 3)
                     await pg.wait_for_timeout(600)
-                    await pg.click("[data-testid=tingle-button]")
+                    await pg.click("[data-testid=sleepless-switch-button]")
                     await pg.click("[data-testid=sleep-button]")
-                    await pg.click("[data-testid=tingle-button]")
+                    await pg.click("[data-testid=sleepless-switch-button]")
                 await pg.mouse.move(w / 2, h / 3)
                 await pg.wait_for_timeout(4000)
-                for state in ["closed", "opts", "open"]:
+                for state in ["closed", "opts"]:
                     if state == "opts":
                         await pg.click("[data-testid=morning-switch-button]" if side == "morning" else "[data-testid=sleepless-switch-button]")
                         await pg.wait_for_timeout(5000)
-                    if state == "open":
-                        await pg.click("[data-testid=tingle-button]")
-                        await pg.wait_for_timeout(600)
+                    if state == "opts":
+                        await pg.evaluate("document.querySelector('.stage .side:not([hidden]) .neutral-foot')?.scrollIntoView()")
+                        await pg.wait_for_timeout(400)
                     r = await pg.evaluate(CHECK)
-                    print(w, h, side, state, await pg.evaluate("document.querySelector('.stage').className.match(/is-(opts|tingle|morning|idle)/g)"), "\n    text:", r["text"][:8] if state == "closed" else (r["text"][:14] if state == "opts" else len(r["text"])), "\n    overlaps:", r["overlaps"])
+                    print(w, h, side, state, await pg.evaluate("document.querySelector('.stage').className.match(/is-(opts|tingle|morning|idle)/g)"), "\n    text:", r["text"][:8] if state == "closed" else (r["text"][:14] if state == "opts" else len(r["text"])), "\n    overlaps:", r["overlaps"], "\n    neutral:", r["neutral"])
                     f = f"/app/scripts/out/f_{w}_{side}_{state}.png"
                     await pg.screenshot(path=f)
                     shots.append(f)
@@ -57,8 +58,8 @@ async def main():
         await b.close()
     ims = [Image.open(f) for f in shots]
     ims = [i.resize((360, int(360 * i.height / i.width))) for i in ims]
-    rows = [ims[k:k + 6] for k in range(0, len(ims), 6)]
-    c = Image.new("RGB", (2160, sum(max(i.height for i in r) for r in rows)), "white")
+    rows = [ims[k:k + 4] for k in range(0, len(ims), 4)]
+    c = Image.new("RGB", (1440, sum(max(i.height for i in r) for r in rows)), "white")
     y = 0
     for r in rows:
         for k, i in enumerate(r):

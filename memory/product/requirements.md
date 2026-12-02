@@ -1408,3 +1408,11 @@ Add these seven morning modes to the morning modes list, after good morning and 
 ## Round 240 (user request, verbatim) — website
 - "put back the totally full sceen button"
   The "full screen" button is back on screen with nothing open, at the top centre between "SLEEPLESS MODES" and "MORNING MODES", in the same slim white small spaced capitals as those links. It doesn't fade. It switches the browser into full screen (reads "exit full screen" while on), and Esc leaves full screen without waking, as before. Readable on bright morning skies; overlaps nothing. (The iPhone app already fills the whole screen, so no change there.)
+
+## Round 241 (user request, verbatim) — website and iPhone app
+- "remove tingle"
+  Remove the "tingle" button. Nothing that lived only behind tingle may be lost: when a side's options are opened from "SLEEPLESS MODES" or "MORNING MODES", that side's list and controls show as now, and the charity spotlight, visitor count and legal & privacy (the UK privacy notice must stay reachable) appear at the end of either side's options.
+- "replace "spangle" with "spangled""
+  The "spangle" link now reads "spangled"; it still goes straight to Eyelid Hallucinations. It sits at the bottom centre where tingle and spangle were.
+- "remove duplicated javascript text" (website)
+  Owner sees some text appearing twice (likely the no-JavaScript fallback text, e.g. the page description, showing to visitors alongside the real page, or appearing while the page loads). Find any text that visitors can see twice, including any no-JavaScript fallback that shows when it shouldn't, and remove the duplicate. Search engines must still get the title and description.

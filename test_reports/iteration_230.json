@@ -1,0 +1,29 @@
+{
+  "summary": "Round 241 frontend-only test (Playwright, public URL) at 1440x860, 390x844, 360x740 and 844x390, night and morning, including idle. All 9 requested checks pass. Tingle is gone: no 'tingle' or old 'spangle' text anywhere. With nothing open, night or morning, active or idle, only SLEEPLESS MODES, MORNING MODES, FULL SCREEN, sleep (now-sleep-word), wake plus awake-timer, spangled and the eigengrau mark show, along with the drifting night note on night eigengrau. Night options show the 13-mode list, the SLEEP/dream/HUM/MOON SYNC/DRIFT/DRIP/NIGHT NOTES/SCREEN OFF chips, wake rising at and guided night, and neutral-foot is the side's last child (charity name, line and link, visitor count, legal & privacy). Morning options show the 9-mode morning list, morning dream and SUN SYNC, then neutral-foot as last child. legal & privacy opens the UK GDPR privacy notice from both sides; Esc and the X both close it. spangled goes to eyelid from night and from morning (is-morning removed), bottom centre. Side columns start below the top links (top 72/104/68px): no overlap with top or bottom controls at scrollTop 0 or max, and neutral-foot stays inside the side at every viewport. Esc closes options, double-tap switches sides both ways, M toggles window.__muted after its 600ms debounce, and full screen toggles FULL SCREEN / EXIT FULL SCREEN. With JS disabled the body text is exactly 'Eigengrau needs JavaScript turned on.', title is 'Eigengrau', meta description, og and twitter tags are present, and there are 0 h1 elements. With JS on and nothing open, document.body.innerText has no duplicate lines and there are no h1 or .sr-only text duplicates.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Night or morning options open", "issues": ["innerText then has 'SLEEPLESS MODES' twice (top link and the side list heading). The same happens with 'MORNING MODES' (ml-heading under the top link). Not covered by the nothing-open rule, but the owner may count it as duplicated text."]},
+      {"screen": "Night eigengrau, nothing open / night options on phone", "issues": ["The drifting NotesDrift line ('Awake at 3am again, listening to the fridge.') is visible with nothing open, which goes beyond the strict 7-item list. On 390x844 with night options open it drifts behind the 'wake rising at' control and the chips (low opacity, behind them). This was raised before in iteration_226/227."]},
+      {"screen": "844x390 morning options, neutral-foot", "issues": ["The right-aligned italic charity line (.cf-line has overflow:hidden) can clip the last glyph's italic overhang at the right edge. For example, the 'mental' line for the Mind charity looked cut. This is cosmetic only."]}
+    ]
+  },
+  "test_report_links": [],
+  "action_items": [
+    "Optional: decide whether the side headings 'SLEEPLESS MODES' / 'MORNING MODES' should stay while the same top link is visible, since visible text repeats when options are open.",
+    "Optional: hide NotesDrift while night options are open (or on phones) so it does not sit behind the controls.",
+    "Optional: add a little right padding or overflow:visible on .side .neutral-foot .cf-line so italic glyphs are not clipped."
+  ],
+  "critical_code_review_comments": [
+    "Stage.js: spangled button still uses className 'tingle-btn spangle-btn'. That is harmless, but rename it for clarity.",
+    "Stage.js: the comment above `neutral` still says 'a quiet line above the eigengrau mark, or at the end of the left side on phones'. It now only renders inside the sides; update the comment."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A (skipped)", "frontend": "100% of requested checks (3 minor design notes)"},
+  "seed_data_creation": "none",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "No auth. Click empty space first (audio unlock). Mute state: window.__muted (M is debounced 600ms). effect id: [data-testid=effect-flash] data-effect. neutral-foot now only lives inside side-night/side-wake as the last child. JS-disabled check: browser.new_context(java_script_enabled=False)."
+}
