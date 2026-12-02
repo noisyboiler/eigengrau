@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { Download } from "lucide-react";
+import { FramedNote } from "@/DownloadZip";
 
 const BASE = `${process.env.PUBLIC_URL}/app-store-screenshots`;
 const MODES = [["dawn-chorus", "Dawn Chorus"], ["eyelid-hallucinations", "Eyelid Hallucinations"], ["dreaming", "Dreaming"], ["you-made-it", "You Made It"]];
@@ -14,7 +15,7 @@ const Shot = ({ mode, name, dev, label, size }) => {
       </a>
       <figcaption>
         <span>{name}<small>{label} · {size} PNG</small></span>
-        <a className="ass-btn" href={`${BASE}/${file}`} download={file} data-testid={`shot-download-${mode}-${dev}`}><Download size={14} /> download</a>
+        <a className="ass-btn" href={`${BASE}/${file}`} download={file} target="_blank" rel="noopener" data-testid={`shot-download-${mode}-${dev}`}><Download size={14} /> download</a>
       </figcaption>
     </figure>
   );
@@ -30,8 +31,9 @@ export default function AppStoreShots() {
     <main className="ass-page" data-testid="app-store-screenshots-page">
       <header>
         <h1>eigengrau · App Store screenshots</h1>
-        <a className="ass-btn" href={`${BASE}/eigengrau-app-store-screenshots.zip`} download data-testid="download-all-button"><Download size={14} /> download all (zip)</a>
+        <a className="ass-btn" href="/app-store-screenshots/eigengrau-app-store-screenshots.zip" target="_blank" rel="noopener" data-testid="download-all-button"><Download size={14} /> download all (zip)</a>
       </header>
+      <FramedNote />
       {DEVICES.map(([dev, label, size]) => (
         <section key={dev} data-testid={`section-${dev}`}>
           <h2>{label} portrait · {size}</h2>

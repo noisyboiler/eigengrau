@@ -1108,3 +1108,5 @@ body:has(.about-copy) .kind-line * { pointer-events: none !important; }
 .dl-page > * { max-width: 640px; }
 .dl-page p { opacity: 0.75; line-height: 1.6; font-size: 0.95rem; }
 .dl-btn { font-size: 1rem; padding: 12px 24px; }
+.dl-framed { font-size: 0.85rem; color: #e8aa6e; opacity: 0.9 !important; }
+.dl-framed a { color: #fff; text-decoration: underline; text-underline-offset: 3px; }
