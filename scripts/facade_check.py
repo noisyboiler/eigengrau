@@ -6,7 +6,7 @@ CHECK = r"""() => {
  const shown = (e) => e.checkVisibility({opacityProperty: true, visibilityProperty: true}) && e.getBoundingClientRect().width > 0;
  const o = {};
  o.text = [...document.querySelectorAll('button, a')].filter(shown).map(e => (e.innerText || e.getAttribute('aria-label') || '').trim().slice(0, 18));
- const sw = [...document.querySelectorAll('.side-switch .safety-stop, .centre-links button, [data-testid=now-sleep-word], [data-testid=awake-button], [data-testid=eigengrau-mark]')];
+ const sw = [...document.querySelectorAll('[data-testid=fullscreen-top-button], .side-switch .safety-stop, .centre-links button, [data-testid=now-sleep-word], [data-testid=awake-button], [data-testid=eigengrau-mark]')];
  o.cur = sw.map(b => b.dataset.testid + (b.classList.contains('is-current') ? '*' : ''));
  o.overlaps = [];
  for (const a of sw) { const r = a.getBoundingClientRect();

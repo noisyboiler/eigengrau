@@ -977,3 +977,6 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 
 ## Round 239 (Dec 2026) - DONE (website)
 - Corner sleep (now-sleep-word, both sides; from morning it fades to night Milky Way) and wake (+ rise timer) always shown, never idle-fade. spangle-button beside tingle in .centre-links goes to Eyelid Hallucinations (goSide from morning) and closes tingle/side options. Phone: sleep and wake share the bottom row, centre links above them. Morning: sleep/wake get a dark pill + light text for contrast. iteration_229 passed (0 overlaps in 24 states).
+
+## Round 240 (Dec 2026) - DONE (website)
+- fullscreen-top-button back at top centre (.corner-tc), always shown (also idle/sleeping), slim white spaced caps like the side links (icon removed), "exit full screen" while on, soft shadow in daylight. Esc exits full screen only. Desktop/sideways: same row as the links; phone: just above them.

@@ -1093,7 +1093,7 @@ body:has(.about-copy) .kind-line * { pointer-events: none !important; }
 .ass-btn { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; border: 1px solid rgba(232,170,110,0.5); color: #e8aa6e; font-size: 0.8rem; text-decoration: none; white-space: nowrap; transition: background-color 0.2s ease; }
 .ass-btn:hover { background-color: rgba(232,170,110,0.12); }
 /* Round 235: minimal facade: with tingle closed only the side switch, tingle and the eigengrau mark show (running statuses stay readable) */
-.stage:not(.is-tingle) .corner-tc,
+
 .stage:not(.is-tingle) .neutral-foot,
 .stage:not(.is-tingle) .screen-off-corner { visibility: hidden !important; pointer-events: none !important; }
 .stage:not(.is-opts) .side > *:not(.guide-status):not(.sleep-panel):not(.drift-stop) { display: none !important; }
@@ -1135,3 +1135,12 @@ body:has(.about-copy) .kind-line * { pointer-events: none !important; }
 }
 .stage.is-morning .now-sleep-link .ns-sleep, .stage.is-morning .awake-button { color: #fff1e2 !important; text-shadow: 0 1px 3px rgba(60,25,5,0.55), 0 0 12px rgba(60,25,5,0.35); }
 .stage.is-morning .now-sleep-link, .stage.is-morning .awake-corner .awake-button { background: rgba(22,15,10,0.5); border-radius: 999px; padding: 0.1rem 0.8rem 0.2rem; }
+/* Round 240: full screen is back at top centre, slim white like the side links, never fades */
+.stage .corner-tc { opacity: 1 !important; visibility: visible !important; pointer-events: auto !important; z-index: 10002; }
+.stage .corner-tc .corner-full, .stage.is-bright .corner-tc .corner-full, .stage.is-morning .corner-tc .corner-full, .stage .corner-tc .corner-full:hover {
+  background: none !important; border: 0 !important; box-shadow: none !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important;
+  padding: 0.4rem 0 !important; min-height: 2rem; display: inline-flex; align-items: center; opacity: 1 !important; font-size: 0.775rem; cursor: pointer; }
+.stage .corner-tc .corner-full .ml-label { font-size: 0.6rem; font-weight: 300; letter-spacing: 0.3em; text-transform: uppercase; color: rgba(255,255,255,0.92) !important; text-decoration: none !important; white-space: nowrap; }
+.stage.is-morning .corner-tc .corner-full .ml-label { text-shadow: 0 0 6px rgba(60,30,10,0.35), 0 1px 2px rgba(60,30,10,0.3); }
+.stage .corner-tc .corner-full:focus-visible { outline: 1px solid rgba(255,255,255,0.6); outline-offset: 4px; }
+.stage.is-idle .corner-tc .corner-full[data-stopped], .stage.is-sleeping .corner-tc .corner-full[data-stopped], .stage .corner-tc .corner-full[data-stopped] { opacity: 1 !important; visibility: visible !important; pointer-events: auto !important; }

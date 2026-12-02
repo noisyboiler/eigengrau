@@ -1404,3 +1404,7 @@ Add these seven morning modes to the morning modes list, after good morning and 
 - "add "spangle" link next to tingle." / "spangle shoud link to eyelids"
   A "spangle" link sits next to "tingle" at the bottom centre, in the same style as tingle. Tapping it goes straight to the Eyelid Hallucinations mode (switching to the night side with the usual gentle fade if needed).
   - Facade with nothing open: "SLEEPLESS MODES", "MORNING MODES", "sleep", "wake", "tingle", "spangle" and the "eigengrau" mark. Everything else stays behind tingle or the mode links.
+
+## Round 240 (user request, verbatim) — website
+- "put back the totally full sceen button"
+  The "full screen" button is back on screen with nothing open, at the top centre between "SLEEPLESS MODES" and "MORNING MODES", in the same slim white small spaced capitals as those links. It doesn't fade. It switches the browser into full screen (reads "exit full screen" while on), and Esc leaves full screen without waking, as before. Readable on bright morning skies; overlaps nothing. (The iPhone app already fills the whole screen, so no change there.)

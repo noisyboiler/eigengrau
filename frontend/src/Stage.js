@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Maximize, Minimize, Moon, Volume2, VolumeX, Zap } from "lucide-react";
+import { Moon, Volume2, VolumeX, Zap } from "lucide-react";
 import { ColourBloom } from "@/ColourBloom";
 import { AboutMark, AboutText } from "@/About";
 import { SafetyStop, useSafetyStop } from "@/SafetyStop";
@@ -484,7 +484,7 @@ export const Stage = () => {
       <div className="corner corner-tc" data-testid="corner-fullscreen">
         <button type="button" className="safety-stop corner-full" data-stopped="false" onClick={toggleFull} aria-pressed={isFull}
           aria-label={isFull ? "Leave full screen" : "Full screen"} data-testid="fullscreen-top-button">
-          {isFull ? <Minimize size={13} /> : <Maximize size={13} />}<span>{isFull ? "exit full screen" : "full screen"}</span>
+          <span className="ml-label">{isFull ? "exit full screen" : "full screen"}</span>
         </button>
       </div>
       {welcome && <div className="welcome-fade" data-testid="welcome-fade" aria-hidden="true" onAnimationEnd={() => setWelcome(false)} />}
