@@ -964,3 +964,6 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 
 ## Round 235 (Dec 2026) - DONE (website)
 - Minimal facade: tingle closed shows only the side switch, tingle (never fades, also tappable while sleeping) and the eigengrau mark. Everything else (lists, chips, big sleep/wake, full screen, neutral foot) only with tingle open; big sleep now also shows in morning tingle. Running statuses (guide status, SLEEP countdown, drift stop, wake corner while rising) stay visible (side children hidden with display:none so short screens do not clip). iteration_227 + fixes.
+
+## Round 236 (Dec 2026) - DONE
+- eigengrau.zip (frontend, backend, mobile + README.txt with env var names only) at frontend/public/eigengrau.zip, ~20.9 MB, built and secret-scanned by scripts/make_eigengrau_zip.py (excludes .env, node_modules, builds, caches, .git, backend/tests, app-store-screenshots; strips hard-coded sk_ fallbacks in the zipped copy). Private page /download-eigengrau (DownloadZip.js), noindex + robots.txt Disallow. Re-run the script after code changes.

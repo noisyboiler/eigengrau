@@ -1,5 +1,8 @@
 User-agent: *
 Allow: /
 Disallow: /api/
+Disallow: /download-eigengrau
+Disallow: /eigengrau.zip
+Disallow: /app-store-screenshots
 
 Sitemap: https://eigengrau.life/sitemap.xml

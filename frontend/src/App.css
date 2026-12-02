@@ -1103,3 +1103,8 @@ body:has(.about-copy) .kind-line * { pointer-events: none !important; }
 .stage:not(.is-tingle) .neutral-foot,
 .stage:not(.is-tingle) .screen-off-corner { visibility: hidden !important; pointer-events: none !important; }
 .stage:not(.is-tingle) .side > *:not(.guide-status):not(.sleep-panel):not(.drift-stop) { display: none !important; }
+/* Round 236: private code download page */
+.dl-page { display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 24px; }
+.dl-page > * { max-width: 640px; }
+.dl-page p { opacity: 0.75; line-height: 1.6; font-size: 0.95rem; }
+.dl-btn { font-size: 1rem; padding: 12px 24px; }

@@ -22,8 +22,8 @@ const Shot = ({ mode, name, dev, label, size }) => {
 
 export default function AppStoreShots() {
   useEffect(() => {
-    const m = Object.assign(document.createElement("meta"), { name: "robots", content: "noindex, nofollow" });
-    document.head.appendChild(m);
+    document.querySelectorAll('meta[name="robots"]').forEach((m) => m.remove());
+    document.head.appendChild(Object.assign(document.createElement("meta"), { name: "robots", content: "noindex, nofollow" }));
     document.title = "eigengrau · App Store screenshots";
   }, []);
   return (

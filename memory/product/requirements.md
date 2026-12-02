@@ -1374,3 +1374,10 @@ Add these seven morning modes to the morning modes list, after good morning and 
   - the "tingle" button (bottom centre), which is how everything else is reached
   - the bottom-centre "eigengrau" mark (owner earlier asked for it to always be visible)
   Everything else moves behind tingle and appears only when tingle is open: both mode lists and all side controls, the large "sleep" and "wake" buttons with the rise timer, full screen, the charity spotlight, visitor count, legal & privacy, and the screen-off tab. Tingle open still shows every option from both sides at 78% text size; sleep and wake keep their size. Keys (M, A, B, Esc) and double-tap keep working. Panels that are currently open (e.g. a running guided night status, SLEEP countdown) stay readable.
+
+## Round 236 (user request, verbatim)
+- "download zip" / "dowbload eigengrau zip" (owner wants the app's code as a ZIP, e.g. to give to a hosting service called letsdeployit)
+  Make a ZIP named eigengrau.zip of the app's code: the website (/app/frontend), the backend (/app/backend) and the iPhone app (/app/mobile).
+  - It must contain NO secrets: leave out every .env file, API keys, passwords and tokens. Also leave out node_modules, build folders, caches, .git and any database data.
+  - Include a short plain-English README listing what's inside and the names of the settings (environment variables) someone would need to fill in to run it elsewhere. Names only, no values.
+  - Put it on a simple private download page on the website that nothing links to (e.g. /download-eigengrau), with one clear download button. Ask search engines not to list it.
