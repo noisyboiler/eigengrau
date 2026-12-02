@@ -1,0 +1,69 @@
+import asyncio
+from playwright.async_api import async_playwright
+from PIL import Image
+
+CHECK = r"""() => {
+ const shown = (e) => e.checkVisibility({opacityProperty: true, visibilityProperty: true}) && e.getBoundingClientRect().width > 0;
+ const o = {};
+ o.text = [...document.querySelectorAll('button, a')].filter(shown).map(e => (e.innerText || e.getAttribute('aria-label') || '').trim().slice(0, 18));
+ const sw = [...document.querySelectorAll('.side-switch .safety-stop')];
+ o.cur = sw.map(b => b.dataset.testid + (b.classList.contains('is-current') ? '*' : ''));
+ o.overlaps = [];
+ for (const a of sw) { const r = a.getBoundingClientRect();
+  for (const e of document.querySelectorAll('button, a, .guide-status, .sleep-panel, .drift-stop, .ml-heading, .eigengrau-mark, .ml-item')) {
+   if (a === e || a.contains(e) || e.contains(a) || !shown(e)) continue;
+   const q = e.getBoundingClientRect();
+   if (q.left < r.right && q.right > r.left && q.top < r.bottom && q.bottom > r.top) o.overlaps.push(a.dataset.testid + ' x ' + (e.dataset.testid || e.className));
+  } }
+ return o; }"""
+
+
+async def main():
+    shots = []
+    async with async_playwright() as p:
+        b = await p.chromium.launch()
+        for w, h in [(1440, 860), (390, 844), (844, 390)]:
+            for side in ["night", "morning"]:
+                pg = await b.new_page(viewport={"width": w, "height": h})
+                await pg.goto("http://localhost:3000/", wait_until="networkidle")
+                await pg.wait_for_timeout(3500)
+                if side == "morning":
+                    await pg.mouse.click(w // 2, h // 3)
+                    await pg.wait_for_timeout(600)
+                    await pg.click("[data-testid=morning-switch-button]")
+                    await pg.wait_for_function("document.querySelector('.stage').classList.contains('is-morning')")
+                    await pg.wait_for_timeout(2500)
+                else:
+                    await pg.mouse.click(w // 2, h // 3)
+                    await pg.wait_for_timeout(600)
+                    await pg.click("[data-testid=tingle-button]")
+                    await pg.click("[data-testid=sleep-button]")
+                    await pg.click("[data-testid=tingle-button]")
+                await pg.mouse.move(w / 2, h / 3)
+                await pg.wait_for_timeout(4000)
+                for state in ["closed", "opts", "open"]:
+                    if state == "opts":
+                        await pg.click("[data-testid=morning-switch-button]" if side == "morning" else "[data-testid=sleepless-switch-button]")
+                        await pg.wait_for_timeout(5000)
+                    if state == "open":
+                        await pg.click("[data-testid=tingle-button]")
+                        await pg.wait_for_timeout(600)
+                    r = await pg.evaluate(CHECK)
+                    print(w, h, side, state, await pg.evaluate("document.querySelector('.stage').className.match(/is-(opts|tingle|morning|idle)/g)"), "\n    text:", r["text"][:8] if state == "closed" else (r["text"][:14] if state == "opts" else len(r["text"])), "\n    overlaps:", r["overlaps"])
+                    f = f"/app/scripts/out/f_{w}_{side}_{state}.png"
+                    await pg.screenshot(path=f)
+                    shots.append(f)
+                await pg.close()
+        await b.close()
+    ims = [Image.open(f) for f in shots]
+    ims = [i.resize((360, int(360 * i.height / i.width))) for i in ims]
+    rows = [ims[k:k + 6] for k in range(0, len(ims), 6)]
+    c = Image.new("RGB", (2160, sum(max(i.height for i in r) for r in rows)), "white")
+    y = 0
+    for r in rows:
+        for k, i in enumerate(r):
+            c.paste(i, (k * 360, y))
+        y += max(i.height for i in r)
+    c.save("/app/scripts/out/facade.jpg", quality=70)
+
+asyncio.run(main())

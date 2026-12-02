@@ -103,3 +103,18 @@
 - **Changes**: index.tsx — with tingle closed only the side switch, tingle and the eigengrau mark render; both columns, sleep, wake (+rise timer), full screen, charity/visitor/legal foot, screen off, dawn note and the kind-line edit button render only in tingle (78% columns as before). New status stack top-left (closed only): guided night status, SLEEP / Milky Way countdown (tap for its controls, can wake up from there), "rising · m:ss" while wake rises. KindLine takes editable prop.
 - **Checked**: 390x844, 1024x1366, 1366x1024; night + morning; closed + open; overlap check (none visible; phone foot bbox under mark is scrolled/clipped content); SLEEP started in tingle shows countdown closed and can be stopped there; double-tap switches; mark tap shows about
 - **Files modified**: mobile/app/index.tsx, mobile/src/components/Overlays.tsx
+
+## Iteration 13 — Round 237: both side links always on screen
+- **Commit**: 5acd020 (base; changes on top)
+- **Date**: 2026-12-02T10:36:14Z
+- **Changes**: SideSwitch.tsx now exports SideLinks: "SLEEPLESS MODES" top-left (testID side-link-sleepless, wrapper side-switch-sleepless) and "MORNING MODES" top-right (side-link-morning, wrapper side-switch), TITLE style, never fade (Scaled layer above controls/sleep overlay). Current side: brighter text + short soft underline (`*-current`), tapping it does nothing; tapping the other calls goSide. Bright skies (morning modes + phosphenes): dark letters with stacked light halo. Night column (tingle) moved to top+92; status stack moved to top+96, only rendered when a status runs, with a dark backing box on bright skies. Old testIDs safety-stop-button / morning-sleep-button are gone.
+- **Checked**: 390x844, 1024x1366, 1366x1024; night + morning; tingle open + closed; no collisions (SLEEP panel inside the night column is expected)
+- **Files modified**: mobile/src/components/SideSwitch.tsx, mobile/app/index.tsx
+
+## Iteration 14 — Round 237 correction: side links open that side's options, identical slim white
+- **Commit**: 5acd020 (base; changes on top)
+- **Date**: 2026-12-02T10:52:44Z
+- **Changes**: SideSwitch.tsx: SideLinks({open, bright, onTap}); both links identical slim white TITLE (weight 300, rgba(255,255,255,0.92)), bright skies only a very soft shadow; no current highlight/underline/dark letters; `*-open` marker view when that side's options are open. index.tsx: optsSide state (night|morning|null) mirroring web Stage.js tapSide: closes tingle, same side toggles, other side opens + goSide fade; resets whenever the side changes otherwise (double-tap explicitly clears, sun sync/guided via effect on side). Opts shows only the current side's column at 78% (no heading, no charity foot, no sleep/wake corners); controls don't fade while open. Sides.tsx: heading prop (List title hidden when opened from a link; tingle keeps headings). Status stack moved out of the fading controls layer (never fades), hidden only while the night column is shown (the column carries the SLEEP panel / guide status).
+- **Checked**: 390x844, 1024x1366, 1366x1024; night + morning; opts open/closed; tingle open/closed; tap again hides; link from tingle closes tingle and switches; double-tap closes opts; SLEEP countdown readable at opacity 1 after idle
+- **Files modified**: mobile/src/components/{SideSwitch,Sides}.tsx, mobile/app/index.tsx
+- **Web files referenced**: frontend/src/Stage.js, frontend/src/App.css (uncommitted Round 237 diff)

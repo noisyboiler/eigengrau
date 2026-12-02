@@ -1,0 +1,35 @@
+{
+  "summary": "Round 237 side links tested on the frontend only, with Playwright on the public URL, at 1440x860, 390x844 and 844x390, on the night and morning sides. Working: both 'sleepless modes' and 'morning modes' links are visible, at opacity 1, and clickable (elementFromPoint reaches them) in every state checked: fresh load, after 5-6s idle (is-idle), options open, tingle open, during SLEEP, and on morning. Their computed styles are identical on both sides: color rgba(255,255,255,0.92), 9.6px, weight 300, letter-spacing 2.88px, uppercase, no text-decoration, no background or border. Hover and focus-visible do not change them. On morning both get the same soft text-shadow (alpha 0.35/0.3). Night: tapping SLEEPLESS shows mode-list, sleep-button, rotate, hum, moon sync, drift, drip, notes, screen off, night alarm and guided night; tapping again hides them, and Esc hides them too. Tapping MORNING from night fades to is-morning and shows morning-list, morning rotate and sun sync. Tapping it again hides them, and Esc also hides them on morning. Tapping SLEEPLESS on morning goes back to night with the night options shown. aria-expanded matches the state. With everything closed, only the two links, tingle-button and eigengrau-mark are visible and hit-testable at all 3 sizes. Double-tap with the options hidden switches night to morning and back, with no is-opts after. SLEEP countdown: started from the options, then options hidden. sleep-panel stays visible and clickable under the left link and while idle at all 3 sizes, with no rect overlap with the links, tingle or the mark. Tingle opens everything from both sides, and Esc closes it. Tapping a side link while tingle is open closes tingle and shows that side's options. M toggles window.__muted (false, true, false). One behaviour issue and some minor items are below.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "Double-tap while side options are open", "issue": "With side options open (is-opts), double-tapping empty screen (for example x=900,y=450 at 1440x860) does nothing: no side switch and the options stay open. Cause: doubleTap.js line 12 returns early when window.__moreOpen is true, and Stage.js now sets __moreOpen for side options as well as tingle. Double-tap only works once the options are hidden. If the owner expects double-tap to work at any time and leave the options hidden, allow it when only side options are open (not tingle), and call setOptsSide(null) in the double-tap handler.", "selector": ".stage.is-opts", "priority": "MEDIUM"},
+      {"component": "optsSide state goes stale", "issue": "optsSide is never cleared when the side changes by other means: picking a morning mode inside tingle, then closing tingle by tapping it; sun sync; safety stop. If optsSide is still 'night' and the user comes back to night, for example by double-tap, the night options reopen on their own. Suggest a useEffect on morningSide that clears optsSide unless tapSide set it. Found by reading the code; the full path was not reproduced.", "selector": "Stage.js tapSide/optsSide", "priority": "LOW"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Side links night vs morning", "issues": ["The button is 32px tall on night and 27px on morning (top 32 vs 33), so the links shift 1px vertically when switching sides. This is barely visible."]},
+      {"screen": "Side options open", "issues": ["The list heading 'SLEEPLESS MODES' / 'MORNING MODES' repeats right under the identical link text. This is redundant; consider hiding the heading when the options open from a link.", "At 390x844 the 'wake rising at' chip sits on top of the canvas quote text ('Awake at 3am again...'), so the two read on top of each other. This is cosmetic.", "At 844x390 the option list is clipped and scrolls with a mask. sleep-button is below the fold, but auto-scroll and click work."]},
+      {"screen": "SLEEP panel on 390px", "issues": ["The 'ASLEEP IN' label (x=16) and the countdown digits (x=31) are not left-aligned with each other on the phone."]}
+    ]
+  },
+  "test_report_links": [],
+  "action_items": [
+    "Decide whether double-tap should switch sides while side options are open. If yes, skip the __moreOpen guard in doubleTap.js when tingle is closed, and clear optsSide in the double-tap handler.",
+    "Clear optsSide when the side changes by any path other than tapSide, so stale options do not reopen.",
+    "Optional: give both links the same height on both sides, so they do not shift 1px."
+  ],
+  "critical_code_review_comments": [
+    "Stage.js tapSide: setOptsSide is wired only to the link taps. Side changes from double-tap, sun sync, mode pick or safety stop leave optsSide stale.",
+    "doubleTap.js reads window.__moreOpen, which now covers both tingle and side options.",
+    "App.css: the Round 229 morning pill rules are still there and are overridden by the Round 237 !important rules. This is dead CSS worth pruning.",
+    "Stage.js is 485 lines and App.css is 1123 lines. App.css is getting large."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A", "frontend": "95%"},
+  "seed_data_creation": "none",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "No auth. Click empty space first (audio unlock). Use elementFromPoint to check visibility, because the sides are scroll containers. M has a 600ms debounce. Double-tap is ignored while is-opts is set (__moreOpen guard). Sleep was started via sleep-button in the side options and stopped the same way. Guide status was not retested this round (it was checked in iteration_227).",
+  "rca of the issue": "Double-tap does nothing with the options open because Stage.js sets window.__moreOpen = tingle || opts, and useDoubleTap bails out when __moreOpen is true."
+}

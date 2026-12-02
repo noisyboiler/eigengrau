@@ -171,7 +171,7 @@ export const Stage = () => {
   // Round 217: a double-tap anywhere (not on a control) switches gently between night and morning
   // drift lives on the night side; switching sides settles everything back in place
   useEffect(() => { setDrift(false); if (morningSide) stopBeat(); }, [morningSide]); // eslint-disable-line react-hooks/exhaustive-deps
-  useDoubleTap(() => { if (morningSide) goSide("eigengrau"); else safety.toggle(); });
+  useDoubleTap(() => { setOptsSide(null); if (morningSide) goSide("eigengrau"); else safety.toggle(); });
   // the Round 181 wake-up tune is the sound of good morning
   useEffect(() => {
     if (effect.id !== "morning" || safety.stopped) return;
@@ -223,13 +223,24 @@ export const Stage = () => {
   const screen = useScreenOff();
   // Round 232: "tingle" shows every option from both sides at once, smaller; tap again or Esc to hide
   const [tingle, setTingle] = useState(false);
+  // Round 237: tapping a side link shows that side's options; tap again (or Esc) to hide
+  const [optsSide, setOptsSide] = useState(null);
+  const opts = optsSide === (morningSide ? "morning" : "night");
+  const anyOpen = tingle || opts;
+  useEffect(() => { setOptsSide((o) => (o === (morningSide ? "morning" : "night") ? o : null)); }, [morningSide]);
   useEffect(() => {
     window.__moreOpen = tingle;
-    if (!tingle) return;
-    const onKey = (e) => { if (e.key === "Escape" && !(window.__modals > 0)) { e.stopImmediatePropagation(); setTingle(false); } };
+    if (!anyOpen) return;
+    const onKey = (e) => { if (e.key === "Escape" && !(window.__modals > 0)) { e.stopImmediatePropagation(); setTingle(false); setOptsSide(null); } };
     window.addEventListener("keydown", onKey, true);
     return () => { window.removeEventListener("keydown", onKey, true); setTimeout(() => { window.__moreOpen = false; }, 0); };
-  }, [tingle]);
+  }, [anyOpen]);
+  const tapSide = (side) => {
+    setTingle(false);
+    if ((side === "morning") === morningSide) { setOptsSide((o) => (o === side ? null : side)); return; }
+    setOptsSide(side);
+    if (side === "night") goSide("eigengrau"); else safety.toggle();
+  };
   const NARROW = "(max-width: 640px), (max-height: 460px)";
   const [narrow, setNarrow] = useState(() => window.matchMedia(NARROW).matches);
   useEffect(() => {
@@ -357,7 +368,7 @@ export const Stage = () => {
     };
   }, []);
 
-  const cls = ["stage", "dark", effect.id === "dream" && "is-dream", effect.id === "hypnagogic" || effect.id === "exploding" ? "is-black" : null, (effect.id === "phosphenes" || MORNING_MODES.includes(effect.id)) && "is-bright", idle && !drift && !tingle && "is-idle", tingle && "is-tingle", drift && "is-drifting", sleep && "is-sleeping", secret.raving && "is-raving", safety.stopped && "is-stopped", morningSide && "is-morning", isFull && "is-full"].filter(Boolean).join(" ");
+  const cls = ["stage", "dark", effect.id === "dream" && "is-dream", effect.id === "hypnagogic" || effect.id === "exploding" ? "is-black" : null, (effect.id === "phosphenes" || MORNING_MODES.includes(effect.id)) && "is-bright", idle && !drift && !anyOpen && "is-idle", tingle && "is-tingle", anyOpen && "is-opts", drift && "is-drifting", sleep && "is-sleeping", secret.raving && "is-raving", safety.stopped && "is-stopped", morningSide && "is-morning", isFull && "is-full"].filter(Boolean).join(" ");
 
   // charity, visitor count and legal: a quiet line above the eigengrau mark, or at the end of the left side on phones
   const neutral = (
@@ -446,11 +457,16 @@ export const Stage = () => {
           {narrow && morningSide && neutral}
         </>}
       </aside>
-      {/* Round 229: the side switch never fades: "morning modes" at night, "sleepless modes" in daylight (Round 233) */}
+      {/* Round 237: both side links always show, identical slim white; tap to show that side's options */}
+      <div className="side-switch side-switch-left" data-testid="side-switch-left">
+        <button type="button" className="safety-stop side-switch-btn" data-stopped="false" aria-expanded={!morningSide && opts}
+          onClick={() => tapSide("night")} aria-label="sleepless modes: show the sleepless options" data-testid="sleepless-switch-button"><span className="ml-label">sleepless modes</span></button>
+      </div>
       <div className="side-switch" data-testid="side-switch">
-        {morningSide
-          ? <button type="button" className="safety-stop side-switch-btn" data-stopped="false" onClick={() => goSide("eigengrau")} aria-label="sleepless modes: fade back to the sleepless side" data-testid="morning-sleep-button"><span className="ml-label">sleepless modes</span></button>
-          : <SafetyStop stopped={safety.stopped} onToggle={safety.toggle} checked={safety.checked} />}
+        {safety.stopped
+          ? <SafetyStop stopped={safety.stopped} onToggle={safety.toggle} checked={safety.checked} />
+          : <button type="button" className="safety-stop side-switch-btn" data-stopped="false" aria-expanded={morningSide && opts}
+              onClick={() => tapSide("morning")} aria-label="morning modes: show the morning options" data-testid="morning-switch-button"><span className="ml-label">morning modes</span></button>}
       </div>
       <button type="button" className="tingle-btn" aria-pressed={tingle} onClick={() => setTingle((t) => !t)}
         aria-label={tingle ? "Hide all options" : "tingle: show every option from both sides"} data-testid="tingle-button">tingle</button>

@@ -968,3 +968,9 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 ## Round 236 (Dec 2026) - DONE
 - eigengrau.zip (frontend, backend, mobile + README.txt with env var names only) at frontend/public/eigengrau.zip, ~20.9 MB, built and secret-scanned by scripts/make_eigengrau_zip.py (excludes .env, node_modules, builds, caches, .git, backend/tests, app-store-screenshots; strips hard-coded sk_ fallbacks in the zipped copy). Private page /download-eigengrau (DownloadZip.js), noindex + robots.txt Disallow. Re-run the script after code changes.
 - Fix (Round 236): download buttons are plain links (/eigengrau.zip and the screenshots zip) with target=_blank and no download attribute. Downloads were silently blocked when the page sat inside a sandboxed preview iframe, so a FramedNote now offers "open it in its own tab" when framed.
+
+## Round 237 (Dec 2026) - DONE (website)
+- Both side links (sleepless-switch-button top-left, morning-switch-button top-right) always show, identical slim white spaced caps (soft shadow in daylight), never fade. Tapping one shows that side's options (78%, .is-opts) and switches side if needed; tap again or Esc hides. Double-tap works with options open and hides them; optsSide clears on any other side change. Running statuses stay visible when idle. iteration_228 + fixes. Check script: scripts/facade_check.py.
+
+## Round 238 (Dec 2026) - DONE
+- /app/docs/eigengrau.png (1920x1080 real capture: Eigengrau screen, both side links, about text, tingle, mark; scripts/github_shot.py). /app/README.md for GitHub (image, about, link, modes, features, charities, safety notes, folders, env var names). make_eigengrau_zip.py now adds README.md + docs/; zip 22.3 MB, scan clean.

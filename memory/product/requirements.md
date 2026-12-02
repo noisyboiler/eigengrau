@@ -1381,3 +1381,19 @@ Add these seven morning modes to the morning modes list, after good morning and 
   - It must contain NO secrets: leave out every .env file, API keys, passwords and tokens. Also leave out node_modules, build folders, caches, .git and any database data.
   - Include a short plain-English README listing what's inside and the names of the settings (environment variables) someone would need to fill in to run it elsewhere. Names only, no values.
   - Put it on a simple private download page on the website that nothing links to (e.g. /download-eigengrau), with one clear download button. Ask search engines not to list it.
+
+## Round 237 (user request, verbatim) — website and iPhone app
+- "keep "sleepless modes" journey as well as "morning modes"" — owner chose: both "SLEEPLESS MODES" and "MORNING MODES" links always on screen together.
+  - "SLEEPLESS MODES" sits top-left and "MORNING MODES" sits top-right, matching the sleep-left / morning-right split. Same small spaced capitals as now; both never fade, with tingle open or closed.
+  - The link for the side you're on is shown as the current one (gently highlighted). Tapping the other one switches sides with the usual gentle fade.
+  - Keep them readable on bright morning skies (as the current daylight switch is), and clear of everything else, including any status shown top-left.
+  - The minimal facade stays: with tingle closed, only these two links, "tingle" and the "eigengrau" mark show.
+- (Round 237 correction, owner, verbatim) "when click on modes, show the optionssleepless modes and morning modews buttons must be the same. the slim white."
+  - Tapping "SLEEPLESS MODES" or "MORNING MODES" shows that side's options (its mode list and controls, as tingle shows them for that side). If it's the other side, it also switches sides with the usual gentle fade. Tapping it again hides the options.
+  - Both links look exactly the same: slim white small spaced capitals, on both sides, with no highlight, underline, pill or dark-lettering differences. On bright morning skies keep them white, with only a very soft shadow so they stay readable.
+
+## Round 238 (user request, verbatim)
+- "create an eigengrau image and readme for github start with black screen, both navs, and the about text"
+  - Image: a real capture of the website (wide, e.g. 1920x1080 PNG) starting from the dark Eigengrau screen, with both "SLEEPLESS MODES" and "MORNING MODES" links showing and the about text displayed. Save it in the repository (e.g. /app/docs/eigengrau.png).
+  - README.md at the top of the repository (/app/README.md) for GitHub: opens with that image, then the about text in the owner's words ("Eigengrau is a quiet, atmospheric experience for those who cannot sleep. This is a dreamlike interactive space that turns your strange experiences of sleeplessness into something to explore and not to be afraid of anymore."), a link to https://eigengrau.life, the sleepless modes and morning modes, the main features, the charities, the not-medical-advice / photosensitivity note, what's in each folder (frontend, backend, mobile) and the names of the settings needed to run it (names only, no values). No secrets.
+  - Rebuild eigengrau.zip afterwards so it includes the new README and image.

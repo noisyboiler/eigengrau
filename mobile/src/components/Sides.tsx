@@ -24,11 +24,11 @@ export const RotateControl = ({ rotate, prefix, label }: { rotate: Rotate; prefi
   );
 };
 
-const List = ({ title, ids, activeId, onSelect, testID, onLongTitle, bright }: { bright?: boolean; title: string; ids: string[]; activeId: string; onSelect: (i: number) => void; testID: string; onLongTitle?: () => void }) => {
+const List = ({ title, ids, activeId, onSelect, testID, onLongTitle, bright, heading = true }: { heading?: boolean; bright?: boolean; title: string; ids: string[]; activeId: string; onSelect: (i: number) => void; testID: string; onLongTitle?: () => void }) => {
   const st = useStyles();
   return (
     <View style={[st.list, bright && st.listBright]} testID={testID}>
-      <Press onLongPress={onLongTitle} testID={`${testID}-label`} hitSlop={2}><Text style={st.label}>{title}</Text></Press>
+      {heading && <Press onLongPress={onLongTitle} testID={`${testID}-label`} hitSlop={2}><Text style={st.label}>{title}</Text></Press>}
       {ids.map((id) => {
         const i = EFFECTS.findIndex((e) => e.id === id);
         return <ModeItem key={id} label={EFFECTS[i].name} active={id === activeId} onPress={() => onSelect(i)} testID={`mode-list-item-${id}`} />;
@@ -39,7 +39,7 @@ const List = ({ title, ids, activeId, onSelect, testID, onLongTitle, bright }: {
 };
 
 export type NightProps = {
-  foot?: boolean; wide?: boolean; colW?: number; bright?: boolean; activeId: string; showAcid: boolean; onSelect: (i: number) => void; onRevealAcid: () => void;
+  heading?: boolean; foot?: boolean; wide?: boolean; colW?: number; bright?: boolean; activeId: string; showAcid: boolean; onSelect: (i: number) => void; onRevealAcid: () => void;
   guide: { step: number; end: () => void }; onGuide: () => void;
   showSleepPanel: boolean; sleep: boolean; nowSleep: boolean; sleepMins: number; setSleepMins: (v: number) => void; sleepLeft: number; toggleSleep: () => void; never: boolean;
   rotate: Rotate; hum: boolean; silent: boolean; toggleHum: () => void;
@@ -55,7 +55,7 @@ export const NightSide = (p: NightProps) => {
   return (
     <View style={[st.side, p.wide && st.wideRow]} testID="side-night">
       <View style={p.wide ? { width: p.colW } : st.stretch}>
-      <List bright={p.bright} title="sleepless modes" ids={ids} activeId={p.activeId} onSelect={p.onSelect} testID="mode-list" onLongTitle={p.onRevealAcid} />
+      <List bright={p.bright} heading={p.heading} title="sleepless modes" ids={ids} activeId={p.activeId} onSelect={p.onSelect} testID="mode-list" onLongTitle={p.onRevealAcid} />
       </View>
       <View style={[st.side, st.inner, p.wide && { width: p.colW }]}>
       <GuideStatus step={p.guide.step} onEnd={p.guide.end} />
@@ -82,7 +82,7 @@ export const NightSide = (p: NightProps) => {
   );
 };
 
-export type WakeProps = { foot?: boolean; wide?: boolean; colW?: number; activeId: string; onSelect: (i: number) => void; rotate: Rotate; sync: any; onLegal: () => void };
+export type WakeProps = { heading?: boolean; foot?: boolean; wide?: boolean; colW?: number; activeId: string; onSelect: (i: number) => void; rotate: Rotate; sync: any; onLegal: () => void };
 
 // the morning side: only the wake / morning options, on the right
 export const WakeSide = (p: WakeProps) => {
@@ -91,7 +91,7 @@ export const WakeSide = (p: WakeProps) => {
     <View style={[st.side, st.sideRight]} testID="side-wake">
       <View style={[st.wakeBody, p.wide && st.wideRowReverse]}>
         <View style={p.wide ? { width: p.colW } : st.stretch}>
-          <List bright title="morning modes" ids={MORNING_MODES} activeId={p.activeId} onSelect={p.onSelect} testID="morning-list" />
+          <List bright heading={p.heading} title="morning modes" ids={MORNING_MODES} activeId={p.activeId} onSelect={p.onSelect} testID="morning-list" />
         </View>
         <View style={[st.wakeBody, p.wide && { width: p.colW }]}>
           <View style={[st.chips, st.chipsRight]}>

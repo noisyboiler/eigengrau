@@ -2,7 +2,8 @@ import os, re, zipfile
 
 ROOT = "/app"
 OUT = "/app/frontend/public/eigengrau.zip"
-DIRS = ["frontend", "backend", "mobile"]
+DIRS = ["frontend", "backend", "mobile", "docs"]
+TOP_FILES = ["README.md"]
 SKIP_DIRS = {"node_modules", "build", "dist", "web-build", ".expo", ".metro-cache", "__pycache__", ".ruff_cache",
              ".pytest_cache", ".git", ".cache", ".next", "coverage", "app-store-screenshots", "tests", "data", "db"}
 SKIP_FILES = {"eigengrau.zip"}
@@ -15,6 +16,7 @@ What's inside
 - backend/   the server (Python FastAPI with MongoDB). Start: pip install -r requirements.txt, then
              uvicorn server:app --host 0.0.0.0 --port 8001. Every API route starts with /api.
 - mobile/    the iPhone app (Expo / React Native). Start: yarn install, then npx expo start.
+- docs/      the picture used by README.md (the GitHub front page).
 
 What's left out on purpose
 No .env files, keys, passwords or tokens. Also no node_modules, build folders, caches, git history,
@@ -60,6 +62,8 @@ def files():
 
 with zipfile.ZipFile(OUT, "w", zipfile.ZIP_DEFLATED) as z:
     z.writestr("eigengrau/README.txt", README)
+    for f in TOP_FILES:
+        z.write(os.path.join(ROOT, f), "eigengrau/" + f)
     for f in files():
         arc = "eigengrau/" + os.path.relpath(f, ROOT)
         if f.endswith(".py"):

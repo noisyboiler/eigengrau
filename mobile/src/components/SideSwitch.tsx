@@ -1,29 +1,42 @@
-import { Text } from "react-native";
+import { Text, View } from "react-native";
 import { makeStyles } from "@/src/theme";
 import { Press, TITLE } from "./ui";
 
-// Round 229: always on screen, never fades. At night "morning modes"; in daylight "sleep", dark with a soft light halo
-export const SideSwitch = ({ morning, onPress }: { morning: boolean; onPress: () => void }) => {
+export type Side = "night" | "morning";
+
+// Round 237: "SLEEPLESS MODES" top left and "MORNING MODES" top right, always on screen, never fading.
+// Correction: both look exactly the same (slim white), and tapping one shows that side's options.
+const Link = ({ label, open, bright, onPress, testID }: { label: string; open: boolean; bright: boolean; onPress: () => void; testID: string }) => {
   const st = useStyles();
   return (
-    <Press style={st.btn} onPress={onPress} hitSlop={10} testID={morning ? "morning-sleep-button" : "safety-stop-button"}
-      label={morning ? "sleepless modes: fade back to the sleepless side" : "morning modes: fade gently into good morning"}>
-      {morning && (
-        <>
-          {/* a soft light halo behind the dark letters, readable on bright and dim morning skies alike */}
-          <Text numberOfLines={1} style={[st.text, st.halo, st.haloWide]} aria-hidden>sleepless modes</Text>
-          <Text numberOfLines={1} style={[st.text, st.halo]} aria-hidden>sleepless modes</Text>
-        </>
-      )}
-      <Text numberOfLines={1} style={[st.text, morning && st.day]}>{morning ? "sleepless modes" : "morning modes"}</Text>
+    <Press style={st.btn} onPress={onPress} hitSlop={10} testID={testID}
+      label={open ? `${label}: hide the options` : `${label}: show the options`}>
+      <Text numberOfLines={1} style={[st.text, bright && st.soft]} testID={`${testID}-text`}>{label}</Text>
+      {open && <View testID={`${testID}-open`} />}
     </Press>
   );
 };
 
+export const SideLinks = ({ open, bright, onTap, top }: { open: Side | null; bright: boolean; onTap: (s: Side) => void; top: number }) => {
+  const st = useStyles();
+  return (
+    <>
+      <View style={[st.wrap, st.left, { top }]} pointerEvents="box-none" testID="side-switch-sleepless">
+        <Link label="sleepless modes" open={open === "night"} bright={bright} onPress={() => onTap("night")} testID="side-link-sleepless" />
+      </View>
+      <View style={[st.wrap, st.right, { top }]} pointerEvents="box-none" testID="side-switch">
+        <Link label="morning modes" open={open === "morning"} bright={bright} onPress={() => onTap("morning")} testID="side-link-morning" />
+      </View>
+    </>
+  );
+};
+
 const useStyles = makeStyles(() => ({
+  wrap: { position: "absolute" },
+  left: { left: 12 },
+  right: { right: 12 },
   btn: { paddingVertical: 10, paddingHorizontal: 4, minHeight: 34, justifyContent: "center" },
-  text: { ...TITLE },
-  day: { color: "rgba(28,16,8,0.92)", textShadowColor: "rgba(255,244,228,0.95)", textShadowOffset: { width: 0, height: 0 }, textShadowRadius: 3 },
-  halo: { position: "absolute", left: 4, top: 10, color: "rgba(255,240,222,0.9)", textShadowColor: "rgba(255,236,210,0.95)", textShadowOffset: { width: 0, height: 0 }, textShadowRadius: 6 },
-  haloWide: { textShadowRadius: 14, textShadowColor: "rgba(255,236,210,0.8)" },
+  text: { ...TITLE, color: "rgba(255,255,255,0.92)", fontWeight: "300" as const },
+  // bright morning skies: still white, with only a very soft shadow
+  soft: { textShadowColor: "rgba(60,30,10,0.4)", textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 4 },
 }));
