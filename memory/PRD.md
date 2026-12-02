@@ -906,3 +906,6 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 - Night notes are held (status "held", approved:false) until the owner approves them (POST /api/notes/{id}/approve); only approved notes (and older notes) drift; the owner panel lists waiting notes first.
 - When the SLEEP timer ends (not the milkyway countdown), the mode switches to Dreaming and the black overlay thins to 0.45 over 25s; sound stays silent.
 - Quiet screen-off button at the middle of the right edge (screen-off-corner), idle-hides and hides while more is open. iteration_217 passed; the sort issue and nits are fixed.
+
+## Round 218 (Dec 2026) - DONE (guided-night reorder still WAITING)
+- Notes in Dreams: dreaming.js loads approved notes (/api/notes) and about 2 in 3 glimpses carry one as faint italic words (max ~0.42 alpha, slow drift, fades with the glimpse). Test hooks: window.__dreamNote, __dreamNoteChance.

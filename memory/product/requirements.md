@@ -1265,3 +1265,8 @@ Add these seven morning modes to the morning modes list, after good morning and 
   (When the SLEEP timer ends, the visuals slowly fade into the Dreaming mode. Sound still goes silent at the end of SLEEP, as it does now.)
 - "Screen Off Corner: Give "screen off" its own quiet on-screen button so sleepers find it in one tap"
   (A small quiet on-screen button; it must not crowd the four corner buttons, the top-centre full screen button or the bottom-centre eigengrau mark. "screen off" inside "more" can stay.)
+
+## Round 218 (user request, verbatim)
+- "Notes in Dreams: Let approved night notes surface as faint words inside Dreaming's glimpses"
+  (Only approved notes; same faint, slow, no-flash feel as Dreaming.)
+- "Your Night's Order: Reorder the guided night to follow the real path your own sleepless nights take" — STILL WAITING for the owner's real order of modes; not part of this round yet.

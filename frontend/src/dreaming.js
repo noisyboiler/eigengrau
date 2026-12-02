@@ -1,4 +1,5 @@
 import { EFFECTS } from "@/effects";
+import { api } from "@/auth";
 
 // Round 215: Dreaming: freshly generated dreamscapes, with glimpses of other modes surfacing now and then
 const rand = (a, b) => a + Math.random() * (b - a);
@@ -7,6 +8,29 @@ const ease = (x) => { const c = Math.max(0, Math.min(1, x)); return c * c * (3 -
 const secs = (t) => t / 0.4;
 // calm modes only: nothing that flashes, shakes the screen or plays its own events
 const GLIMPSES = ["eigengrau", "dream", "eyelid", "sleepwalking", "milkyway", "morning", "stillwater", "hypnopompia", "openwindow", "kettle", "walk", "madeit"];
+
+// Round 218: approved night notes (the public list only holds approved ones) surface inside glimpses
+let NOTES = [];
+const loadNotes = () => api("/notes").then((r) => (r.ok ? r.json() : [])).then((n) => { NOTES = n; }).catch(() => {});
+
+const drawNote = (ctx, w, h, g, age, a) => {
+  if (!g.note) return;
+  const size = Math.max(16, Math.min(28, w / 45));
+  ctx.save();
+  ctx.font = `italic 300 ${size}px "Cormorant Garamond", Georgia, serif`;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.shadowColor = "rgba(220,210,255,0.5)";
+  ctx.shadowBlur = 18;
+  ctx.fillStyle = `rgba(230,222,250,${0.42 * a})`;
+  const x = w * g.nx + Math.sin(age * 0.08) * 20 + age * g.vx, y = h * g.ny - age * 1.2;
+  const words = g.note.split(" "), lines = [];
+  let line = "";
+  words.forEach((wd) => { const t = line ? `${line} ${wd}` : wd; if (ctx.measureText(t).width > w * 0.7 && line) { lines.push(line); line = wd; } else line = t; });
+  lines.push(line);
+  lines.forEach((l, i) => ctx.fillText(l, x, y + (i - (lines.length - 1) / 2) * size * 1.3));
+  ctx.restore();
+};
 
 const scene = (w, h) => {
   const hue = rand(0, 360);
@@ -69,6 +93,8 @@ export const dreaming = {
   init(w, h) {
     const off = Object.assign(document.createElement("canvas"), { width: Math.ceil(w / 2), height: Math.ceil(h / 2) });
     window.__dreamGlimpse = null;
+    window.__dreamNote = null;
+    loadNotes();
     return { cur: scene(w, h), prev: null, at: 0, glimpse: null, nextGlimpse: rand(25, 50), off, octx: off.getContext("2d") };
   },
   draw(ctx, w, h, t, s, p, k) {
@@ -80,7 +106,13 @@ export const dreaming = {
     // a glimpse of another mode surfaces, lingers, then sinks back
     if (!s.glimpse && sec > s.nextGlimpse) {
       const fx = EFFECTS.find((e) => e.id === pick(GLIMPSES));
-      try { s.glimpse = { fx, st: fx.init(s.off.width, s.off.height), start: sec, t0: t, len: rand(14, 24) }; window.__dreamGlimpse = fx.id; } catch { s.nextGlimpse = sec + 10; }
+      // about two glimpses in three carry a faint note
+      const note = NOTES.length && Math.random() < (window.__dreamNoteChance ?? 0.67) ? pick(NOTES).text : null;
+      try {
+        s.glimpse = { fx, st: fx.init(s.off.width, s.off.height), start: sec, t0: t, len: rand(14, 24), note, nx: rand(0.35, 0.65), ny: rand(0.3, 0.65), vx: rand(-1.5, 1.5) };
+        window.__dreamGlimpse = fx.id;
+        window.__dreamNote = note;
+      } catch { s.nextGlimpse = sec + 10; }
     }
     if (s.glimpse) {
       const g = s.glimpse, age = sec - g.start;
@@ -89,7 +121,8 @@ export const dreaming = {
       ctx.globalAlpha = a;
       ctx.drawImage(s.off, 0, 0, w, h);
       ctx.globalAlpha = 1;
-      if (age >= g.len) { s.glimpse = null; window.__dreamGlimpse = null; s.nextGlimpse = sec + rand(30, 70); s.octx.clearRect(0, 0, s.off.width, s.off.height); }
+      drawNote(ctx, w, h, g, age, Math.min(ease((age - 2) / 6), ease((g.len - age - 1) / 6)));
+      if (age >= g.len) { s.glimpse = null; window.__dreamGlimpse = null; window.__dreamNote = null; s.nextGlimpse = sec + rand(30, 70); s.octx.clearRect(0, 0, s.off.width, s.off.height); }
     }
   },
 };
