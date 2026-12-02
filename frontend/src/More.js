@@ -7,7 +7,7 @@ export const MoreMenu = ({ open, setOpen, children }) => {
     if (!open) return;
     const onKey = (e) => {
       // an open panel (legal, guide, drip) handles Esc itself
-      if (e.key === "Escape" && !(window.__modals > 0)) { e.stopImmediatePropagation(); setOpen(false); }
+      if (e.key === "Escape" && !(window.__modals > 0) && !document.fullscreenElement) { e.stopImmediatePropagation(); setOpen(false); }
     };
     const onDown = (e) => {
       if (ref.current && !ref.current.contains(e.target) && !e.target.closest(".legal-backdrop")) setOpen(false);

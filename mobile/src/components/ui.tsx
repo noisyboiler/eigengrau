@@ -1,5 +1,5 @@
-import { type ReactNode, useRef } from "react";
-import { Animated, KeyboardAvoidingView, Linking, Modal, Platform, Pressable, ScrollView, Text, View, type StyleProp, type ViewStyle } from "react-native";
+import { type ReactNode, useEffect, useRef } from "react";
+import { Animated, Easing, KeyboardAvoidingView, Linking, Modal, Platform, Pressable, ScrollView, Text, View, type StyleProp, type ViewStyle } from "react-native";
 import { Feather } from "@expo/vector-icons";
 import Slider from "@react-native-community/slider";
 import { colors, fonts, makeStyles } from "@/src/theme";
@@ -35,11 +35,28 @@ export const Chip = ({ on, onPress, icon, label, testID, disabled, onLongPress }
   );
 };
 
+// while on, the glow softly swells and fades like a slow resting heartbeat: one beat every 1.4 s, very faint, never a flash
+const Heartbeat = () => {
+  const st = useStyles();
+  const o = useRef(new Animated.Value(0.03)).current;
+  useEffect(() => {
+    const nd = Platform.OS !== "web";
+    const beat = Animated.loop(Animated.sequence([
+      Animated.timing(o, { toValue: 0.14, duration: 450, easing: Easing.out(Easing.sin), useNativeDriver: nd }),
+      Animated.timing(o, { toValue: 0.03, duration: 950, easing: Easing.inOut(Easing.sin), useNativeDriver: nd }),
+    ]));
+    beat.start();
+    return () => beat.stop();
+  }, [o]);
+  return <Animated.View pointerEvents="none" style={[st.beat, { opacity: o }]} testID="pillfill-heartbeat" />;
+};
+
 // the red-tinted pill used by "morning modes", "night", full screen and mute
 export const Pill = ({ label, onPress, testID, icon, active }: { label: string; onPress: () => void; testID: string; icon?: FeatherName; active?: boolean }) => {
   const st = useStyles();
   return (
     <Press style={[st.pill, active && st.pillActive]} onPress={onPress} testID={testID} label={label}>
+      {active && <Heartbeat />}
       {icon && <Feather name={icon} size={12} color={colors.pillText} />}
       <Text style={st.pillText}>{label}</Text>
     </Press>
@@ -113,6 +130,7 @@ const useStyles = makeStyles((c) => ({
   chipText: { fontFamily: fonts.sansBold, fontSize: 11, letterSpacing: 1.1, textTransform: "uppercase", color: c.mist },
   chipTextOn: { color: c.surface },
   pill: { flexDirection: "row", alignItems: "center", gap: 6, minHeight: 32, paddingVertical: 6, paddingHorizontal: 13, borderRadius: 999, backgroundColor: c.pillBg, borderWidth: 1, borderColor: c.pillBorder, opacity: 0.85 },
+  beat: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0, borderRadius: 999, backgroundColor: "#ffe7a3" },
   // full screen on: "pillfill" keeps its words and lights gently
   pillActive: { opacity: 1, borderColor: "rgba(255,231,163,0.55)", shadowColor: "#ffe7a3", shadowOpacity: 0.45, shadowRadius: 10, shadowOffset: { width: 0, height: 0 } },
   pillText: { fontFamily: fonts.sansBold, fontSize: 12, letterSpacing: 0.4, color: c.pillText },

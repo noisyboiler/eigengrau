@@ -192,3 +192,10 @@
 - **Changes**: index.tsx Pill label "pillfill" (glow while on unchanged)
 - **Checked**: 390x844, 1024x1366, 1366x1024; fits, no overlap, stays "pillfill" on/off
 - **Files modified**: mobile/app/index.tsx, mobile/src/components/ui.tsx (comment)
+
+## Iteration 25 — "pillfill" heartbeat glow while full screen is on
+- **Commit**: ac91a9d (base; changes on top)
+- **Date**: 2026-12-02T17:45:56Z
+- **Changes**: ui.tsx Heartbeat: warm fill layer inside the active Pill, opacity 0.03 -> 0.14 (450 ms ease-out) -> 0.03 (950 ms), looping = one beat every 1.4 s (~0.7/s); unmounts when full screen is off
+- **Checked**: 390x844 sampled opacity: 2 soft peaks in 3 s, range 0.03-0.14; gone when off
+- **Files modified**: mobile/src/components/ui.tsx

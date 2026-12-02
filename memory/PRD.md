@@ -996,3 +996,6 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 
 ## Round 245 (Dec 2026) - DONE (website)
 - Full screen button reads "pillfill" (was "fulfill"); behaviour, glow and Esc unchanged. README, GitHub picture and zip refreshed.
+
+## Round 246 (Dec 2026) - DONE (website)
+- pillfill glow beats like a slow resting heartbeat (1.2s cycle, faint, reduced-motion: static) only while full screen is on. Fix: Esc in full screen now always only leaves full screen, even with options or more... open (SafetyStop handles full screen before the open-panel bail; Stage/More Esc handlers skip while full screen).

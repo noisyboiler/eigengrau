@@ -1444,3 +1444,7 @@ Add these seven morning modes to the morning modes list, after good morning and 
 ## Round 245 (user request, verbatim) — website and iPhone app
 - "replace "fulfill" with ""pillfill""
   The top-centre full screen button now reads "pillfill" (same slim white small spaced capitals). It still switches full screen on and off exactly as before, glows gently while on, and Esc still leaves full screen without waking. Update the README text and picture if they mention it, and rebuild eigengrau.zip.
+
+## Round 246 (user request, verbatim) — website and iPhone app
+- "Pillfill Glow: Give "pillfill" a slow, faint pulse like a resting heartbeat while full screen is on"
+  While full screen is on, the "pillfill" label's gentle glow softly swells and fades like a slow resting heartbeat (about once a second or slower). Very faint, never a flash; well under 3 per second. It stops when full screen is off. Everything else unchanged.

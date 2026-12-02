@@ -233,7 +233,7 @@ export const Stage = () => {
   useEffect(() => {
     window.__optsOpen = anyOpen;
     if (!anyOpen) return;
-    const onKey = (e) => { if (e.key === "Escape" && !(window.__modals > 0) && !window.__moreOpen) { e.stopImmediatePropagation(); setOptsSide(null); } };
+    const onKey = (e) => { if (e.key === "Escape" && !(window.__modals > 0) && !window.__moreOpen && !document.fullscreenElement) { e.stopImmediatePropagation(); setOptsSide(null); } };
     window.addEventListener("keydown", onKey, true);
     return () => window.removeEventListener("keydown", onKey, true);
   }, [anyOpen]);
