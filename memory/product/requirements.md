@@ -1344,3 +1344,15 @@ Add these seven morning modes to the morning modes list, after good morning and 
   Remove the small "CHARITY" label in front of the charity spotlight at the bottom. The charity name, its kind line and its link stay exactly as they are.
 - (Round 230, owner, verbatim) "put "wake" button back in bottom right"
   The large orange "wake" button (music slowly rises over its timer, with the rise timer line under it) shows in the bottom-right corner again on the night side as well as the morning side, mirroring "sleep" bottom-left, as it did before Round 223. It works exactly as before. Website and iPhone app.
+
+## Round 231 (user request, verbatim) — website and iPhone app
+- "ensure that the "wake" and "sleep" buttons cannot be selected together"
+  The large orange "sleep" (bottom-left, Milky Way sleep mode with its countdown) and the large orange "wake" (bottom-right, music slowly rising) can never be on at the same time. Choosing one gently switches the other off. The SLEEP timer chip already switches wake off; keep that.
+
+## Round 232 (user request, verbatim) — website and iPhone app
+- "between "sleep" and "wake" add a "tingle" button that shows all options.  make. the font size 78% smaller."
+  Details being confirmed with owner: what "shows all options" covers, which text gets smaller, and by how much.
+  Owner replied "1" to the three detail questions; defaults taken (owner can change):
+  - "tingle" is a button at the bottom, centred between "sleep" and "wake". Tapping it shows every option from both sides at once: sleepless modes, morning modes and all the controls. Tapping it again, or Esc, hides them. Never-both rule: outside tingle, only the current side's options show, as now.
+  - The options shown by tingle use text at 78% of the current size.
+  - "sleep", "wake" and everything else keep their current size. Flashing at or below 3 per second.

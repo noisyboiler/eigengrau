@@ -1068,3 +1068,19 @@ body:has(.about-copy) .kind-line * { pointer-events: none !important; }
 .stage.is-morning .side-switch .safety-stop:hover .ml-label, .stage.is-morning .side-switch .safety-stop:focus-visible .ml-label { color: rgba(10,5,2,1); text-decoration: none; }
 .stage.is-morning .side-switch .safety-stop { background: rgba(255,240,222,0.78) !important; border-radius: 999px; padding: 0.45rem 0.8rem !important; min-height: 0; backdrop-filter: blur(6px) !important; transition: background-color 0.3s ease; }
 .stage.is-morning .side-switch .safety-stop:hover, .stage.is-morning .side-switch .safety-stop:focus-visible { background: rgba(255,248,236,0.95) !important; }
+/* Round 232: tingle: every option from both sides at once, text at 78% */
+.tingle-btn { position: fixed; left: 50%; bottom: 84px; transform: translateX(-50%); z-index: 10001; font: inherit; font-size: 0.78rem; letter-spacing: 0.2em; text-transform: lowercase;
+  color: rgba(240,178,122,0.9); background: rgba(14,10,16,0.45); border: 1px solid rgba(232,137,74,0.35); border-radius: 999px; padding: 0.4rem 1.1rem; cursor: pointer;
+  transition: opacity 0.6s ease, background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease; }
+.tingle-btn:hover, .tingle-btn:focus-visible { color: #fff; border-color: rgba(240,178,122,0.8); }
+.tingle-btn[aria-pressed="true"] { background: rgba(232,137,74,0.85); color: #1a0f08; border-color: transparent; }
+.stage.is-idle .tingle-btn { opacity: 0; pointer-events: none; }
+.stage.is-sleeping .tingle-btn { z-index: 8; }
+.stage.is-tingle .side > * { zoom: 0.78; }
+.stage.is-tingle .side .rotate-control { display: flex !important; }
+.stage.is-tingle .side .hud.hud-modes, .stage.is-tingle .side .hud.hud-morning { visibility: visible !important; opacity: 1 !important; pointer-events: auto !important; display: flex !important; }
+@media (max-width: 640px) { .tingle-btn { bottom: 46px; font-size: 0.7rem; padding: 0.35rem 0.9rem; } }
+@media (max-height: 460px) and (min-width: 600px) { .tingle-btn { bottom: 52px; } }
+.stage.is-tingle .guide-link { display: inline-flex !important; }
+.stage.is-tingle .side { -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 1.6rem), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 1.6rem), transparent); padding-bottom: 1.6rem; }
+.stage.is-tingle .notes-drift { opacity: 0.4; }

@@ -74,3 +74,18 @@
 - **Changes**: AwakeCorner (wake + rise timer line + wake panel) now rendered on the night side too, bottom right, mirroring "sleep" bottom left; dark backing box only on bright modes (morning side unchanged); still dimmed/disabled while SLEEP runs; same alarm; drifts with drift
 - **Checked**: 390x844, 1024x1366, 1366x1024 night + morning: no overlap with column, sleep word, mark, foot; wake rises (out 0.03 -> 1), dims to 0.35 while SLEEP on
 - **Files modified**: mobile/app/index.tsx
+
+## Iteration 9 — Round 231: "sleep" and "wake" never on together
+- **Commit**: 3301b02 (base; changes on top)
+- **Date**: 2026-12-02T07:44:59Z
+- **Changes** (mirrors frontend Stage.js/Awake.js): useAwake gains stop(); tapping "sleep" calls awake.stop() then Milky Way; tapping "wake" while off leaves Milky Way for Eigengrau then toggles; alarm callback ends SLEEP and leaves Milky Way; SLEEP chip still blocks wake. AwakeCorner takes onToggle.
+- **Checked**: 390x844, 1024x1366, 1366x1024 both directions + rapid alternation (never both); alarm firing during Milky Way (phone) left Milky Way and started rising; SLEEP chip turned rising off
+- **Files modified**: mobile/app/index.tsx, mobile/src/hooks/useAwake.ts, mobile/src/components/Controls.tsx
+- Note: Round 232 ("tingle") is already in requirements.md but was not requested yet
+
+## Iteration 10 — Round 232: "tingle" shows both sides at 78%
+- **Commit**: 3301b02 (base; changes on top)
+- **Date**: 2026-12-02T07:52:28Z
+- **Changes**: new src/components/Tingle.tsx (TINGLE=0.78, Zoom = CSS-zoom-like scale with collapsed layout height, TingleButton). index.tsx: tingle state; bottom-centre button (bottom insets+56, in fading controls layer); while open both columns render (night left, morning right, width min((w-36)/2, sideW*0.78)), controls never fade; picking a mode from the other side's list calls goSide (gentle fade); charity foot only on the current side; dawn note moves into the right column during tingle. Sides take foot prop.
+- **Checked**: 390x844, 1024x1366, 1366x1024; night + morning; open + closed; bounding-box overlap check (none except a pre-existing 8 px sliver between the phone night column edge and the MORNING MODES switch, closed state); taps on modes/chips inside tingle work; side switch via list picks both ways
+- **Files modified**: mobile/app/index.tsx, mobile/src/components/{Tingle,Sides}.tsx

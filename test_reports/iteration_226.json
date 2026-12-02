@@ -1,0 +1,30 @@
+{
+  "summary": "Round 232 'tingle' tested on the frontend only (Playwright on the public URL, Chrome 156). Working: the button is bottom centre between 'sleep' and 'wake' and above the eigengrau mark and the charity line. It sets aria-pressed true/false. With tingle on, both side-night and side-wake show all sleepless modes (13), all morning modes (morning…madeit) and the chips: sleep, rotate, hum, moon sync, drift, drip, notes, screen off, night-alarm, morning-rotate and sun-sync. Text shrinks to 78%: mode-list-item-dream height is 26.23px off and 20.44px on (ratio 0.779), computed zoom is 0.78, and now-sleep-word / awake-button heights don't change. With tingle off, only the current side shows on both sides (no chorus at night, no side-night in the morning). Controls don't idle-fade while tingle is open (still not is-idle after 4.5s). The tingle button idle-fades (opacity 0) when tingle is off. Esc closes tingle only and the side stays the same. Tapping tingle again closes it. Picking Dawn Chorus from the night side in tingle switches to morning (is-morning, effect=chorus, aria-current=true). Picking Insomnia (dream) from the morning side in tingle switches back to night. Overlap check at 1440x860, 1366x768, 390x844, 360x740 and 844x390, both sides, tingle open and closed: elementFromPoint at the centres of tingle, eigengrau-mark, now-sleep-word, awake-button, side-switch and full screen hit the element itself every time, and no visible text overlaps. One problem: the 'guided night' chip is missing when tingle is opened from the morning side.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "Tingle from the morning side: guide chip", "issue": "When tingle is opened from the morning side, [data-testid=guide-button] is in the DOM but has display:none. The cause is App.css line 702 '.stage.is-morning .guide-link { display: none; }', which has no tingle override. The rotate-control and hud-modes rules do have one (App.css ~1080-1081). The spec says tingle shows all controls, guide included. From the night side the guide chip shows correctly.", "selector": "[data-testid=guide-button]", "priority": "MEDIUM"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "360x740 night side, tingle open", "issues": ["The side column ends at y=556. The 'WAKE RISING AT' alarm chip is cut in half at that edge, right above the 'sleep' word. This is scroll clipping, not a real overlap, but it looks broken. A bottom fade mask or a bit more gap would help."]},
+      {"screen": "Night side, tingle open (1440, 390, 360, 844x390)", "issues": ["The faint italic drifting line (seemingly NotesDrift, e.g. 'Awake in … returning to the mo…') now crosses the morning list on the right, because that list now shows at night. At 844x390 it passes behind 'Kettle' / 'wake'. It is faint and minor."]},
+      {"screen": "1366x768", "issues": ["The charity line wraps to two lines (top 675). Its box overlaps the tingle box (bottom 684) by 9px, but no actual text is under tingle (checked each text node). It is tight but fine."]}
+    ]
+  },
+  "test_report_links": [],
+  "action_items": [
+    "Add '.stage.is-tingle .guide-link { display: inline-flex; }' (or exclude is-tingle from the line 702 rule) so 'guided night' shows when tingle is opened from the morning side",
+    "Optional: soften the clipped bottom edge of the side columns on short phones (360x740) while tingle is open"
+  ],
+  "critical_code_review_comments": [
+    "Stage.js tingle Esc handler uses a capture listener with stopImmediatePropagation and checks window.__modals. This works: Esc did not switch side while tingle was open.",
+    "The idle class is suppressed with '!tingle' and that works. The tingle button sits at z-index 10001, which is above dialogs' overlays only if dialogs use a lower z-index. Not tested with open dialogs."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A (skipped)", "frontend": "~95% (1 medium issue: guide chip missing from the morning side in tingle)"},
+  "seed_data_creation": "none",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "No auth. Esc switches night->morning when tingle is off and closes tingle when it is on. In tingle, side-night shows from the morning side and the morning list shows inside side-wake at night. Measure zoom with getBoundingClientRect of [data-testid=mode-list-item-dream] (the first .ml-item is the awake-button, so don't use it). On phones, .bottom-right spans the full width, so rect overlaps against it are false positives."
+}

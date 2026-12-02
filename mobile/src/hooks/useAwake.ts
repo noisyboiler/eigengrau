@@ -50,5 +50,6 @@ export const useAwake = (blocked: boolean, onAlarm: () => void) => {
     return () => clearInterval(id);
   }, [alarm]);
   const toggle = useCallback(() => setOn((o) => !o), []);
-  return { on, mins, setMins, left, toggle, alarm, setAlarm };
+  const stop = useCallback(() => setOn(false), []);
+  return { on, mins, setMins, left, toggle, stop, alarm, setAlarm };
 };

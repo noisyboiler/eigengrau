@@ -40,7 +40,7 @@ const Stepper = ({ label, onMinus, onPlus, testID }: { label: string; onMinus: (
   );
 };
 
-type Awake = { on: boolean; mins: number; setMins: (v: number) => void; left: number; toggle: () => void; alarm: string; setAlarm: (v: string) => void };
+type Awake = { on: boolean; mins: number; setMins: (v: number) => void; left: number; toggle: () => void; stop?: () => void; alarm: string; setAlarm: (v: string) => void };
 const shift = (alarm: string, dm: number) => {
   const [h, m] = (alarm || "07:00").split(":").map(Number);
   const t = (((h * 60 + m + dm) % 1440) + 1440) % 1440;
@@ -48,13 +48,13 @@ const shift = (alarm: string, dm: number) => {
 };
 
 // Awake.js: "wake", bottom right; the music rises over a set time, optionally at a clock time
-export const AwakeCorner = ({ awake, disabled }: { awake: Awake; disabled: boolean }) => {
+export const AwakeCorner = ({ awake, disabled, onToggle = awake.toggle }: { awake: Awake; disabled: boolean; onToggle?: () => void }) => {
   const st = useStyles();
   const [open, setOpen] = useState(false);
   return (
     <View style={st.awake} testID="awake-corner">
       <View style={disabled ? { opacity: 0.35 } : null} pointerEvents={disabled ? "none" : "auto"}>
-        <ModeItem label="wake" active={awake.on} onPress={awake.toggle} testID="awake-button" big={25} color="#c2510f" />
+        <ModeItem label="wake" active={awake.on} onPress={onToggle} testID="awake-button" big={25} color="#c2510f" />
       </View>
       <Press onPress={() => setOpen(true)} testID="awake-timer" label="wake timer">
         <Text style={st.awakeTimer}>{awake.on ? <>rising · <Text style={st.awakeB} testID="awake-countdown">{fmtLeft(awake.left)}</Text></>

@@ -155,7 +155,10 @@ export const Stage = () => {
   const sleepMode = useSleepModeCountdown(effect.id === "milkyway", sleepMins);
   const nowSleep = effect.id === "milkyway";
   const never = effect.id === "parasomnia";
-  const awake = useAwake(sleep, () => setSleepOn(false));
+  // Round 231: "sleep" (Milky Way) and "wake" (rising music) are never on together; choosing one gently ends the other
+  const EIG = EFFECTS.findIndex((e) => e.id === "eigengrau");
+  const leaveMilkyway = () => setIndex((i) => (EFFECTS[i].id === "milkyway" ? EIG : i));
+  const awake = useAwake(sleep, () => { setSleepOn(false); leaveMilkyway(); });
   useEffect(() => { if (never) setSleepOn(false); }, [never]);
   const silent = MORNING_MODES.includes(effect.id) || effect.id === "paralysis" || effect.id === "hypnagogic" || effect.id === "exploding" || sleepMode.done;
   const secret = useSecret();
@@ -218,6 +221,15 @@ export const Stage = () => {
   const [drift, setDrift] = useState(false);
   const [notesOpen, setNotesOpen] = useState(false);
   const screen = useScreenOff();
+  // Round 232: "tingle" shows every option from both sides at once, smaller; tap again or Esc to hide
+  const [tingle, setTingle] = useState(false);
+  useEffect(() => {
+    window.__moreOpen = tingle;
+    if (!tingle) return;
+    const onKey = (e) => { if (e.key === "Escape" && !(window.__modals > 0)) { e.stopImmediatePropagation(); setTingle(false); } };
+    window.addEventListener("keydown", onKey, true);
+    return () => { window.removeEventListener("keydown", onKey, true); setTimeout(() => { window.__moreOpen = false; }, 0); };
+  }, [tingle]);
   const NARROW = "(max-width: 640px), (max-height: 460px)";
   const [narrow, setNarrow] = useState(() => window.matchMedia(NARROW).matches);
   useEffect(() => {
@@ -345,7 +357,7 @@ export const Stage = () => {
     };
   }, []);
 
-  const cls = ["stage", "dark", effect.id === "dream" && "is-dream", effect.id === "hypnagogic" || effect.id === "exploding" ? "is-black" : null, (effect.id === "phosphenes" || MORNING_MODES.includes(effect.id)) && "is-bright", idle && !drift && "is-idle", drift && "is-drifting", sleep && "is-sleeping", secret.raving && "is-raving", safety.stopped && "is-stopped", morningSide && "is-morning", isFull && "is-full"].filter(Boolean).join(" ");
+  const cls = ["stage", "dark", effect.id === "dream" && "is-dream", effect.id === "hypnagogic" || effect.id === "exploding" ? "is-black" : null, (effect.id === "phosphenes" || MORNING_MODES.includes(effect.id)) && "is-bright", idle && !drift && !tingle && "is-idle", tingle && "is-tingle", drift && "is-drifting", sleep && "is-sleeping", secret.raving && "is-raving", safety.stopped && "is-stopped", morningSide && "is-morning", isFull && "is-full"].filter(Boolean).join(" ");
 
   // charity, visitor count and legal: a quiet line above the eigengrau mark, or at the end of the left side on phones
   const neutral = (
@@ -386,17 +398,18 @@ export const Stage = () => {
       <footer className="hud hud-bottom" ref={footRef}>
         <div className="title-stack">
           {!morningSide && <NowSleepLink activeId={effect.id} scale={1 + 0.08 * nsClicks} onSelect={(i) => {
+            awake.stop();
             setIndex(i);
             setNsClicks((c) => Math.min(NS_MAX, c + 1));
           }} />}
         </div>
         <div className="bottom-right">
-          <AwakeCorner awake={awake} disabled={sleep} />
+          <AwakeCorner awake={awake} disabled={sleep} onToggle={() => { if (!awake.on) leaveMilkyway(); awake.toggle(); }} />
         </div>
       </footer>
       {/* Round 223: no more menu: sleep options down the left, wake options down the right */}
       {/* owner: only one side's options at a time, never both */}
-      {!morningSide && <aside className="side side-night" data-testid="side-night" aria-label="Sleep options">
+      {(!morningSide || tingle) && <aside className="side side-night" data-testid="side-night" aria-label="Sleep options">
         <ModeList activeId={effect.id} showAcid={acidUnlocked} onSelect={(i) => { setIndex(i); if (EFFECTS[i].id === "eigengrau" && safety.stopped) safety.toggle(); }} />
         <GuideStatus guide={guide} />
         {(sleep || effect.id === "milkyway") && <SleepPanel sleep={sleep} live={nowSleep} mins={sleepMins} setMins={setSleepMins} leftMs={nowSleep ? sleepMode.left : sleepLeft} onToggle={() => setSleepOn((s) => !s)} />}
@@ -420,17 +433,17 @@ export const Stage = () => {
           )}
         </div>
         <GuideControl guide={guide} />
-        {narrow && neutral}
+        {narrow && !morningSide && neutral}
       </aside>}
       <aside className="side side-wake" data-testid="side-wake" aria-label={morningSide ? "Wake options" : "Morning modes"}>
         {!morningSide && <DawnNote sync={sync} show={!safety.stopped} />}
-        {morningSide && <>
+        {(morningSide || tingle) && <>
           <MorningList activeId={effect.id} onSelect={setIndex} />
           <div className="more-chips side-chips">
             <RotateControl rotate={morningRotate} prefix="morning-rotate" label="morning dream" className="morning-rotate" />
             <SunSyncControl sync={sync} />
           </div>
-          {narrow && neutral}
+          {narrow && morningSide && neutral}
         </>}
       </aside>
       {/* Round 229: the side switch never fades: "morning modes" at night, "sleep" in daylight */}
@@ -439,6 +452,8 @@ export const Stage = () => {
           ? <button type="button" className="safety-stop side-switch-btn" data-stopped="false" onClick={() => goSide("eigengrau")} aria-label="sleep: fade back to the sleepless side" data-testid="morning-sleep-button"><span className="ml-label">sleep</span></button>
           : <SafetyStop stopped={safety.stopped} onToggle={safety.toggle} checked={safety.checked} />}
       </div>
+      <button type="button" className="tingle-btn" aria-pressed={tingle} onClick={() => setTingle((t) => !t)}
+        aria-label={tingle ? "Hide all options" : "tingle: show every option from both sides"} data-testid="tingle-button">tingle</button>
       <AboutMark />
       {!narrow && neutral}
       <ScreenOffLayer off={screen.off} />

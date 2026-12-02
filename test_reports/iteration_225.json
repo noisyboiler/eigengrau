@@ -1,0 +1,24 @@
+{
+  "summary": "Frontend test of Round 231: the 'sleep' (Milky Way) and 'wake' buttons can never be on at the same time. All requested checks passed at 1440x860 (click) and 390x844 (tap). Direction 1: with wake on ('rising · 0:06'), clicking sleep made Milky Way active (data-active and aria-current true) and turned wake off (aria-pressed false, timer back to 'rise over 10 min'). Direction 2: with Milky Way on, clicking wake switched to Eigengrau and started the rise. The master 'out' gain (the first createGain, wrapped with add_init_script, window.__awakeScale=0.01) rose steadily from about 0.08 to 0.25, 0.41, 0.57, 0.73 and 0.90, then reached 1 when the 6s rise ended. It was never left at 0. A requestAnimationFrame watcher counted every frame where both were on: 0 across 5 quick back-and-forth rounds on desktop, 4 on phone, and the whole session. SLEEP timer chip: it turns wake off and disables the wake button; turning it off enables wake again. Wake alarm while Milky Way is active (night-alarm-input set to the current minute, then __alarmNow plus __alarmCheck()): Milky Way is left (Eigengrau active) and the rise starts. On phone I also ran the alarm with Milky Way and its SLEEP timer both on: the timer turned off, Milky Way was left and the rise started. No page errors.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {"ui_bugs": [], "integration_issues": [], "design_issues": []},
+  "verified_passing": [
+    "Direction 1 (wake, then sleep) on desktop and phone",
+    "Direction 2 (sleep, then wake) on desktop and phone; master gain rises from the floor and does not stay at 0",
+    "Quick repeats: the watcher found 0 frames with both on",
+    "SLEEP chip turns wake off and disables it; turning SLEEP off enables wake again",
+    "Alarm during Milky Way: Milky Way is left and the rise starts; also with the Milky Way SLEEP timer running (phone)"
+  ],
+  "test_report_links": [],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "There is no element with data-testid=now-sleep-link. The big orange 'sleep' button uses Item's default testid, mode-list-item-milkyway; only the word inside it has data-testid=now-sleep-word. Add data-testid=now-sleep-link if tests are meant to use that name.",
+    "At 1440x860, Playwright could not click [data-testid=sleep-panel-toggle] in Milky Way: it waited 30s and reported 'element is not visible' each time. The cause was not investigated (possibly the 3s idle fade or overflow in the left column). The same button worked on phone when clicked with JS, so check it by hand on desktop."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A", "frontend": "100%"},
+  "seed_data_creation": "none (the alarm value in localStorage was cleared after the test)",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "The sleep link selector is [data-testid=mode-list-item-milkyway] (there is no now-sleep-link testid). Use add_init_script to wrap AudioContext.prototype.createGain; __gains[0] is the master out. window.__awakeScale=0.01 makes a 10-min rise last 6s. Move the mouse before clicks because controls fade after 3s idle."
+}

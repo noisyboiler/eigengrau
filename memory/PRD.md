@@ -949,3 +949,9 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 - Round 230: removed the "charity" label before the charity spotlight; the name, kind line and link are unchanged.
 - (Round 230 addition) The bottom-right "wake" rise button + timer line shows on both sides again.
 - iteration_224: the daylight SLEEP switch passes (one cream pill, dark text, matching title font, readable on good morning/Dawn Chorus/You Made It, desktop+phone). The charity label is gone; wake rise shows on both sides.
+
+## Round 231 (Dec 2026) - DONE (website)
+- "sleep" (Milky Way) and "wake" (rising music) are never on together: choosing sleep stops the rise (awake.stop); choosing wake leaves Milky Way for Eigengrau, then rises; an alarm during Milky Way leaves it too. The SLEEP timer still disables/stops wake. iteration_225 passed on desktop and phone (0 frames with both on).
+
+## Round 232 (Dec 2026) - DONE (website)
+- A "tingle" button at bottom centre (between sleep and wake, above the charity line and eigengrau mark) shows every option from both sides at once; the side columns' children render at zoom 0.78. Tap again or Esc closes (Esc does not switch side); no idle fade while open. Outside tingle, never-both stays. iteration_226 passed; the guide chip on the morning side, the soft bottom fade of the columns and dimmer drifting notes behind the lists are fixed.

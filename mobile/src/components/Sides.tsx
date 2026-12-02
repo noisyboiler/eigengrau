@@ -39,7 +39,7 @@ const List = ({ title, ids, activeId, onSelect, testID, onLongTitle, bright }: {
 };
 
 export type NightProps = {
-  wide?: boolean; colW?: number; bright?: boolean; activeId: string; showAcid: boolean; onSelect: (i: number) => void; onRevealAcid: () => void;
+  foot?: boolean; wide?: boolean; colW?: number; bright?: boolean; activeId: string; showAcid: boolean; onSelect: (i: number) => void; onRevealAcid: () => void;
   guide: { step: number; end: () => void }; onGuide: () => void;
   showSleepPanel: boolean; sleep: boolean; nowSleep: boolean; sleepMins: number; setSleepMins: (v: number) => void; sleepLeft: number; toggleSleep: () => void; never: boolean;
   rotate: Rotate; hum: boolean; silent: boolean; toggleHum: () => void;
@@ -76,13 +76,13 @@ export const NightSide = (p: NightProps) => {
         {p.showAcid && <Chip on={p.acidOn} onPress={p.toggleAcid} icon="zap" label="303" testID="acid-sounds-button" />}
       </View>
       {p.guide.step < 0 && <Text style={st.guideLink} onPress={p.onGuide} testID="guide-button">guided night</Text>}
-      <View style={p.bright ? st.footBox : null}><NeutralFoot onLegal={p.onLegal} /></View>
+      {p.foot !== false && <View style={p.bright ? st.footBox : null}><NeutralFoot onLegal={p.onLegal} /></View>}
       </View>
     </View>
   );
 };
 
-export type WakeProps = { wide?: boolean; colW?: number; activeId: string; onSelect: (i: number) => void; rotate: Rotate; sync: any; onLegal: () => void };
+export type WakeProps = { foot?: boolean; wide?: boolean; colW?: number; activeId: string; onSelect: (i: number) => void; rotate: Rotate; sync: any; onLegal: () => void };
 
 // the morning side: only the wake / morning options, on the right
 export const WakeSide = (p: WakeProps) => {
@@ -98,7 +98,7 @@ export const WakeSide = (p: WakeProps) => {
             <RotateControl rotate={p.rotate} prefix="morning-rotate" label="morning dream" />
             <SunSyncControl sync={p.sync} />
           </View>
-          <View style={st.footBox}><NeutralFoot onLegal={p.onLegal} right /></View>
+          {p.foot !== false && <View style={st.footBox}><NeutralFoot onLegal={p.onLegal} right /></View>}
         </View>
       </View>
     </View>

@@ -72,10 +72,11 @@ export const useAwake = (blocked, onAlarm) => {
     return () => clearInterval(id);
   }, [alarm]);
   const toggle = useCallback(() => setOn((o) => !o), []);
-  return { on, mins, setMins, left, toggle, alarm, setAlarm };
+  const stop = useCallback(() => setOn(false), []);
+  return { on, mins, setMins, left, toggle, stop, alarm, setAlarm };
 };
 
-export const AwakeCorner = ({ awake, disabled }) => {
+export const AwakeCorner = ({ awake, disabled, onToggle = awake.toggle }) => {
   const [open, setOpen] = useState(false);
   const ref = useRef(null);
   useEffect(() => {
@@ -86,7 +87,7 @@ export const AwakeCorner = ({ awake, disabled }) => {
   }, [open]);
   return (
     <div ref={ref} className="awake-corner" data-on={awake.on} data-testid="awake-corner">
-      <button type="button" className="ml-item now-sleep-link awake-link" onClick={awake.toggle} disabled={disabled} aria-pressed={awake.on} data-active={awake.on}
+      <button type="button" className="ml-item now-sleep-link awake-link" onClick={onToggle} disabled={disabled} aria-pressed={awake.on} data-active={awake.on}
         title="wake: the music slowly rises from quiet to its normal level" data-testid="awake-button">
         <span className="ml-dot" /><span className="ns-sleep awake-word">wake</span>
       </button>
