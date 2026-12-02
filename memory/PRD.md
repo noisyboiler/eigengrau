@@ -897,3 +897,6 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 
 ## Round 215 (Dec 2026) - DONE
 - New sleepless mode "Dreaming" (dreaming.js) after Sleepwalking: random generated dreamscapes (palette, blobs, veils, motes, horizon) that regenerate every 45-75s with 12s crossfades, plus glimpses of calm night/morning modes drawn off-screen at 55% for 14-24s, every 30-70s. Generated bell/drone music per visit (BUILD.dreaming). No flashing/shake. iteration_215 passed.
+
+## Round 216 (Dec 2026) - DONE
+- "screen off" chip in more (ScreenOff.js): a full black layer above everything (highest z-index, no cursor). Sound and timers carry on. The first tap/click/key brings it back and is swallowed (Esc does not wake, M does not mute), via a capture listener registered at import.

@@ -1251,3 +1251,7 @@ Add these seven morning modes to the morning modes list, after good morning and 
   Details to confirm with owner (what it randomises); keep flashing at or below 3 per second.
   Owner chose "both": mostly freshly generated dreamscapes (shapes, colours, drift and sound made new each time, so no two visits look alike), with glimpses of the existing night and morning modes surfacing now and then, blending in and out in random order.
   Default: it's a new mode called "Dreaming" at the end of the sleepless modes list (inside "more"). Slow, dreamlike transitions; flashing at or below 3 per second; MUTE, M, Esc, sleep and the SLEEP timer keep working.
+
+## Round 216 (user request, verbatim)
+- "give opotion to turn screen off so we can sleep"
+  Meaning: a website can't switch the device's screen off, so this is a "screen off" option that turns the whole page completely black (no visuals, no buttons, no eigengrau mark, no night notes) so the light doesn't keep people awake. Sound carries on as it was (MUTE / M still silence it). A tap, click or key press brings the screen back. Default place: inside the "more" menu. Sleep timer, wake rising and other timers keep running while the screen is off.

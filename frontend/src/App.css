@@ -933,3 +933,6 @@ body:has(.about-copy) .kind-line * { pointer-events: none !important; }
 .stage.is-bright .eigengrau-mark { color: rgba(40,24,12,0.7); }
 .stage.is-bright .eigengrau-mark:hover { color: rgba(30,16,8,0.95); }
 @media (max-width: 640px) { .eigengrau-mark { bottom: 14px; font-size: 0.66rem; } }
+/* Round 216: screen off: nothing but black, above everything */
+.screen-off { position: fixed; inset: 0; z-index: 2147483647; background: #000; cursor: none; outline: none; animation: screen-off-in 1.2s ease-out both; }
+@keyframes screen-off-in { from { opacity: 0; } to { opacity: 1; } }

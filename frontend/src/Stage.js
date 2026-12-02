@@ -8,6 +8,7 @@ import { useMorningSounds } from "@/morningSounds";
 import { KindLine } from "@/KindLine";
 import { AwakeCorner, useAwake } from "@/Awake";
 import { NotesChip, NotesDrift, NotesPanel } from "@/NightNotes";
+import { ScreenOffChip, ScreenOffLayer, useScreenOff } from "@/ScreenOff";
 import { startWakeTune, stopWakeTune } from "@/wakeTune";
 import { enterFull, exitFull, fullElement, onFullChange } from "@/fullscreen";
 import { RotateControl, useRotate } from "@/Rotate";
@@ -205,6 +206,7 @@ export const Stage = () => {
   const [drift, setDrift] = useState(false);
   const [more, setMore] = useState(false);
   const [notesOpen, setNotesOpen] = useState(false);
+  const screen = useScreenOff();
   useDrift(drift && !safety.stopped && !sleep);
   const guide = useGuide({ goSide, effectId: effect.id, rotate });
   const [welcome, setWelcome] = useState(true);
@@ -397,6 +399,7 @@ export const Stage = () => {
         <DriftControl on={drift} toggle={() => setDrift((d) => !d)} />
         <DripChip on={dripOn && !!auth.user} onOpen={() => setDripOpen(true)} />
         <NotesChip onOpen={() => setNotesOpen(true)} />
+        <ScreenOffChip onOff={() => { setMore(false); screen.turnOff(); }} />
         {acidUnlocked && (
           <AudioToggle on={acidOn} testId="acid-sounds-button" ariaLabel="Random acid sounds" icon={<Zap size={14} />} label="303"
             onClick={() => setAcidOn(!acidOn)} />
@@ -409,6 +412,7 @@ export const Stage = () => {
       </MoreMenu>
       </div>
       <AboutMark />
+      <ScreenOffLayer off={screen.off} />
       <div className="corner corner-tc" data-testid="corner-fullscreen">
         <button type="button" className="safety-stop corner-full" data-stopped="false" onClick={toggleFull} aria-pressed={isFull}
           aria-label={isFull ? "Leave full screen" : "Full screen"} data-testid="fullscreen-top-button">
