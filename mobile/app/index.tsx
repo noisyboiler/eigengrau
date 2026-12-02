@@ -1,6 +1,6 @@
 // The Stage: a mirror of /app/frontend/src/Stage.js for the iPhone.
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Animated, Platform, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import { Animated, Platform, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { StatusBar } from "expo-status-bar";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { engine } from "@/src/audio/engine";
@@ -15,6 +15,7 @@ import { useDripSettings } from "@/src/hooks/useAccount";
 import { useSleepFade, useSleepModeCountdown } from "@/src/hooks/useSleep";
 import { useStored } from "@/src/hooks/useStored";
 import { useDrift } from "@/src/hooks/useDrift";
+import { Scaled, useUiScale } from "@/src/hooks/useUiScale";
 import { saveDream } from "@/src/dreamJournal";
 import { NightSide, WakeSide } from "@/src/components/Sides";
 import { AwakeCorner, DawnNote } from "@/src/components/Controls";
@@ -37,8 +38,10 @@ const soundFor = (id: string, sleep: boolean, done: boolean) => {
 
 export default function Stage() {
   const st = useStyles();
-  const insets = useSafeAreaInsets();
-  const { width } = useWindowDimensions();
+  // iPad: controls are laid out in phone points and scaled up (phones: s = 1, unchanged)
+  const ui = useUiScale();
+  const safe = useSafeAreaInsets();
+  const insets = { top: safe.top / ui.s, bottom: safe.bottom / ui.s };
   const visual = useRef<VisualHandle>(null);
   const [index, setIndex] = useState(() => idx("eigengrau"));
   const id = EFFECTS[index].id;
@@ -161,7 +164,8 @@ export default function Stage() {
 
   const sleepDrift = useDrift(drift && !sleep, 0, { w: 110, h: 48 });
   const wakeDrift = useDrift(drift && !sleep, 1, { w: 150, h: 70 });
-  const colW = Math.min(290, width - 150);
+  const colW = Math.min(290, ui.w - 150);
+  const sideW = ui.wide ? colW * 2 + 16 : colW;
   const onSnap = async (m: any) => { if (m.t === "snap" && (await saveDream(m.data))) { setDreamKept(true); setTimeout(() => setDreamKept(false), 2500); } };
 
   return (
@@ -172,18 +176,19 @@ export default function Stage() {
       {showNotes && <NotesDrift notes={notes} fresh={fresh} />}
       {wakeFade > 0 && <Lift key={wakeFade} ms={7000} color="#050508" testID="morning-fade" />}
       <Pressable style={StyleSheet.absoluteFill} onPress={onBackTap} testID="stage-tap-layer" accessibilityLabel="double-tap to switch between night and morning" />
-      {id === "madeit" && <KindLine hidden={aboutN > 0} />}
+      {id === "madeit" && <Scaled><KindLine hidden={aboutN > 0} /></Scaled>}
 
       <Animated.View style={[StyleSheet.absoluteFill, { opacity: op }]} pointerEvents={hidden ? "none" : "box-none"} testID="controls">
+        <Scaled>
         <View style={[st.top, { top: insets.top + 6 }]} pointerEvents="box-none">
           <Pill label={full ? "exit full screen" : "full screen"} icon={full ? "minimize" : "maximize"} onPress={() => setFull((f) => !f)} testID="fullscreen-top-button" active={full} />
           <Pill label="mute" icon="bell-off" onPress={() => setMuted((m) => !m)} testID="mute-button" active={muted} />
         </View>
         {!morningSide ? (
           <>
-            <ScrollView style={[st.col, { top: insets.top + 54, bottom: insets.bottom + 118, left: 12, width: colW }]} contentContainerStyle={st.colInner} showsVerticalScrollIndicator={false}>
+            <ScrollView style={[st.col, { top: insets.top + 54, bottom: insets.bottom + 118, left: 12, width: sideW }]} contentContainerStyle={st.colInner} showsVerticalScrollIndicator={false}>
               <Pressable onPress={onBackTap} testID="night-side-tap-area" accessible={false}>
-              <NightSide bright={bright} activeId={id} showAcid={acidUnlocked} onSelect={(i) => setIndex(i)} onRevealAcid={() => { if (!sleep) { setAcidUnlocked(true); setRaving(true); } }}
+              <NightSide wide={ui.wide} colW={colW} bright={bright} activeId={id} showAcid={acidUnlocked} onSelect={(i) => setIndex(i)} onRevealAcid={() => { if (!sleep) { setAcidUnlocked(true); setRaving(true); } }}
                 guide={guide} onGuide={() => setGuideOpen(true)} showSleepPanel={sleep || nowSleep} sleep={sleep} nowSleep={nowSleep} sleepMins={sleepMins} setSleepMins={setSleepMins}
                 sleepLeft={nowSleep ? sleepMode.left : sleepLeft} toggleSleep={() => setSleepOn((s) => !s)} never={never} rotate={rotate} hum={hum} silent={silent} toggleHum={() => setHum((h) => !h)}
                 moon={moon} drift={drift} toggleDrift={() => setDrift((d) => !d)} dripOn={dripOn && !!auth.user} openDrip={() => setDripOpen(true)} openNotes={() => setNotesOpen(true)}
@@ -201,9 +206,9 @@ export default function Stage() {
           </>
         ) : (
           <>
-            <ScrollView style={[st.col, { top: insets.top + 54, bottom: insets.bottom + 140, right: 12, width: colW }]} contentContainerStyle={st.colInner} showsVerticalScrollIndicator={false}>
+            <ScrollView style={[st.col, { top: insets.top + 54, bottom: insets.bottom + 140, right: 12, width: sideW }]} contentContainerStyle={st.colInner} showsVerticalScrollIndicator={false}>
               <Pressable onPress={onBackTap} testID="wake-side-tap-area" accessible={false}>
-                <WakeSide activeId={id} onSelect={(i) => setIndex(i)} onNight={() => goSide("eigengrau")} rotate={morningRotate} sync={sync} onLegal={() => setLegalOpen(true)} />
+                <WakeSide wide={ui.wide} colW={colW} activeId={id} onSelect={(i) => setIndex(i)} onNight={() => goSide("eigengrau")} rotate={morningRotate} sync={sync} onLegal={() => setLegalOpen(true)} />
               </Pressable>
             </ScrollView>
             <Animated.View style={[st.br, st.brightBox, { bottom: insets.bottom + 40, transform: wakeDrift.getTranslateTransform() }]}>
@@ -211,9 +216,11 @@ export default function Stage() {
             </Animated.View>
           </>
         )}
+        </Scaled>
       </Animated.View>
 
       {sleep && <SleepNight op={fade.op} night={fade.night} dreamAfter={dreamAfter} onWake={() => setSleepOn(false)} />}
+      <Scaled>
       <AboutText n={aboutN} />
       <View style={[st.markWrap, { bottom: insets.bottom + 10 }]} pointerEvents="box-none">
         <Press style={[st.mark, MORNING_MODES.includes(id) || id === "phosphenes" ? st.markBright : null]} onPress={() => setAboutN(Date.now())} onLongPress={() => !morningSide && engine.toggleBeat()}
@@ -221,6 +228,7 @@ export default function Stage() {
           <Text style={[st.markText, aboutN > 0 && st.markOn]}>eigengrau</Text>
         </Press>
       </View>
+      </Scaled>
       <ScreenOff off={screenOff} onWake={() => setScreenOff(false)} />
       <Lift ms={7000} delay={600} testID="welcome-fade" />
 

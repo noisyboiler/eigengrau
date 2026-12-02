@@ -1,9 +1,10 @@
 import { useEffect, useRef } from "react";
-import { Animated, Platform, useWindowDimensions } from "react-native";
+import { Animated, Platform } from "react-native";
+import { useUiScale } from "./useUiScale";
 
 // drift.js: "sleep" and "wake" glide slowly (about 14 px/s) around the screen, turning back softly at the edges
 export const useDrift = (on: boolean, seed: number, box: { w: number; h: number }) => {
-  const { width, height } = useWindowDimensions();
+  const { w: width, h: height } = useUiScale(); // phone points, inside the scaled controls layer
   const v = useRef(new Animated.ValueXY({ x: 0, y: 0 })).current;
   const off = useRef({ x: 0, y: 0 });
   useEffect(() => {

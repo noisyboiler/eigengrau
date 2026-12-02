@@ -30,3 +30,14 @@
   - Permissions: location "Lets sun sync follow sunrise and sunset where you are." (when-in-use only; Always/motion/full-accuracy texts removed), photos-add "Lets you save a dream postcard to your photos." (Save Image from keep-this-dream share sheet), Face ID text removed (not used)
   - Verified: expo config introspect, iOS prebuild in a temp copy (Info.plist, bundle id, 1024 icon), iOS export bundles OK, web preview loads
 - **Files modified**: mobile/app.json, mobile/assets/images/{icon,adaptive-icon,splash-image,favicon}.png
+
+## Iteration 4 — iPad layout (iPad support kept on)
+- **Commit**: 18157ea (base; changes on top)
+- **Date**: 2026-12-02T04:28:58Z
+- **Changes**:
+  - src/hooks/useUiScale.tsx: on iPad the controls layer is laid out in phone points and scaled up (portrait: shortest side / 600, landscape: height / 700, max 1.4). Phones (s = 1) unchanged
+  - Scaled layers: controls, eigengrau mark + about text, kind line; safe-area insets and drift bounds converted to phone points
+  - Wide (scaled width >= 760, i.e. iPad landscape): night side = list | options side by side; morning side = options | list
+  - Panels (Sheet): max 540 pt wide, centred, same scale; sun place picker max 420 wide
+  - iPad orientations already all four (Expo default ~ipad plist); iPhone stays portrait; app.json untouched
+- **Files modified**: mobile/src/hooks/useUiScale.tsx (new), mobile/app/index.tsx, mobile/src/hooks/useDrift.ts, mobile/src/components/{Sides,ui,Controls}.tsx

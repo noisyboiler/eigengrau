@@ -172,7 +172,7 @@ const useStyles = makeStyles((c) => ({
   sun: { gap: 6, alignItems: "flex-end" },
   zone: { fontFamily: fonts.sans, fontSize: 11, color: c.onSurfaceSecondary, textDecorationLine: "underline", textAlign: "right", paddingVertical: 4 },
   pickBack: { flex: 1, backgroundColor: c.backdrop, justifyContent: "center", padding: 32 },
-  pickPanel: { maxHeight: "70%", borderRadius: 16, backgroundColor: c.surfaceSecondary, borderWidth: 1, borderColor: c.divider, padding: 8 },
+  pickPanel: { width: "100%", maxWidth: 420, alignSelf: "center", maxHeight: "70%", borderRadius: 16, backgroundColor: c.surfaceSecondary, borderWidth: 1, borderColor: c.divider, padding: 8 },
   pickItem: { fontFamily: fonts.sans, fontSize: 15, color: c.onSurfaceSecondary, paddingVertical: 12, paddingHorizontal: 14, borderRadius: 10, overflow: "hidden" },
   pickOn: { backgroundColor: c.gold, color: c.surface },
   dawn: { fontFamily: fonts.sans, fontSize: 11, letterSpacing: 0.6, color: c.dawnNote, textAlign: "right" },

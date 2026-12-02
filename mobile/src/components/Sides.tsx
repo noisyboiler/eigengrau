@@ -39,7 +39,7 @@ const List = ({ title, ids, activeId, onSelect, testID, onLongTitle, bright }: {
 };
 
 export type NightProps = {
-  bright?: boolean; activeId: string; showAcid: boolean; onSelect: (i: number) => void; onRevealAcid: () => void;
+  wide?: boolean; colW?: number; bright?: boolean; activeId: string; showAcid: boolean; onSelect: (i: number) => void; onRevealAcid: () => void;
   guide: { step: number; end: () => void }; onGuide: () => void;
   showSleepPanel: boolean; sleep: boolean; nowSleep: boolean; sleepMins: number; setSleepMins: (v: number) => void; sleepLeft: number; toggleSleep: () => void; never: boolean;
   rotate: Rotate; hum: boolean; silent: boolean; toggleHum: () => void;
@@ -53,8 +53,11 @@ export const NightSide = (p: NightProps) => {
   const st = useStyles();
   const ids = EFFECTS.map((e) => e.id).filter((id) => !((ACID_MODES.includes(id) && !p.showAcid) || id === "milkyway" || MORNING_MODES.includes(id)));
   return (
-    <View style={st.side} testID="side-night">
+    <View style={[st.side, p.wide && st.wideRow]} testID="side-night">
+      <View style={p.wide ? { width: p.colW } : st.stretch}>
       <List bright={p.bright} title="sleepless modes" ids={ids} activeId={p.activeId} onSelect={p.onSelect} testID="mode-list" onLongTitle={p.onRevealAcid} />
+      </View>
+      <View style={[st.side, st.inner, p.wide && { width: p.colW }]}>
       <GuideStatus step={p.guide.step} onEnd={p.guide.end} />
       {p.showSleepPanel && <SleepPanel sleep={p.sleep} live={p.nowSleep} mins={p.sleepMins} setMins={p.setSleepMins} leftMs={p.sleepLeft} onToggle={p.toggleSleep} />}
       {p.drift && <Text style={st.driftStop} onPress={p.toggleDrift} testID="drift-stop-button">stop drifting</Text>}
@@ -73,11 +76,12 @@ export const NightSide = (p: NightProps) => {
       </View>
       {p.guide.step < 0 && <Text style={st.guideLink} onPress={p.onGuide} testID="guide-button">guided night</Text>}
       <View style={p.bright ? st.footBox : null}><NeutralFoot onLegal={p.onLegal} /></View>
+      </View>
     </View>
   );
 };
 
-export type WakeProps = { activeId: string; onSelect: (i: number) => void; onNight: () => void; rotate: Rotate; sync: any; onLegal: () => void };
+export type WakeProps = { wide?: boolean; colW?: number; activeId: string; onSelect: (i: number) => void; onNight: () => void; rotate: Rotate; sync: any; onLegal: () => void };
 
 // the morning side: only the wake / morning options, on the right
 export const WakeSide = (p: WakeProps) => {
@@ -85,12 +89,18 @@ export const WakeSide = (p: WakeProps) => {
   return (
     <View style={[st.side, st.sideRight]} testID="side-wake">
       <Pill label="night" onPress={p.onNight} testID="morning-sleep-button" />
-      <List bright title="morning modes" ids={MORNING_MODES} activeId={p.activeId} onSelect={p.onSelect} testID="morning-list" />
-      <View style={[st.chips, st.chipsRight]}>
-        <RotateControl rotate={p.rotate} prefix="morning-rotate" label="morning dream" />
-        <SunSyncControl sync={p.sync} />
+      <View style={[st.wakeBody, p.wide && st.wideRowReverse]}>
+        <View style={p.wide ? { width: p.colW } : st.stretch}>
+          <List bright title="morning modes" ids={MORNING_MODES} activeId={p.activeId} onSelect={p.onSelect} testID="morning-list" />
+        </View>
+        <View style={[st.wakeBody, p.wide && { width: p.colW }]}>
+          <View style={[st.chips, st.chipsRight]}>
+            <RotateControl rotate={p.rotate} prefix="morning-rotate" label="morning dream" />
+            <SunSyncControl sync={p.sync} />
+          </View>
+          <View style={st.footBox}><NeutralFoot onLegal={p.onLegal} right /></View>
+        </View>
       </View>
-      <View style={st.footBox}><NeutralFoot onLegal={p.onLegal} right /></View>
     </View>
   );
 };
@@ -98,6 +108,12 @@ export const WakeSide = (p: WakeProps) => {
 const useStyles = makeStyles((c) => ({
   side: { gap: 12, alignItems: "flex-start", paddingBottom: 24 },
   sideRight: { alignItems: "flex-end" },
+  // iPad landscape: the list and the other options sit side by side instead of one long column
+  wideRow: { flexDirection: "row", alignItems: "flex-start", gap: 16 },
+  wideRowReverse: { flexDirection: "row-reverse", alignItems: "flex-start", gap: 16 },
+  inner: { paddingBottom: 0, alignSelf: "stretch" },
+  stretch: { alignSelf: "stretch" },
+  wakeBody: { gap: 12, alignItems: "flex-end", alignSelf: "stretch" },
   list: { gap: 2, paddingVertical: 8, paddingHorizontal: 6, borderRadius: 16, backgroundColor: c.listBg, alignSelf: "stretch" },
   listBright: { backgroundColor: c.brightBg },
   footBox: { backgroundColor: c.brightBg, borderRadius: 16, paddingHorizontal: 12, paddingBottom: 8, alignSelf: "stretch" },

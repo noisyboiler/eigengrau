@@ -3,6 +3,7 @@ import { Animated, KeyboardAvoidingView, Linking, Modal, Platform, Pressable, Sc
 import { Feather } from "@expo/vector-icons";
 import Slider from "@react-native-community/slider";
 import { colors, fonts, makeStyles } from "@/src/theme";
+import { useUiScale } from "@/src/hooks/useUiScale";
 
 type FeatherName = keyof typeof Feather.glyphMap;
 
@@ -74,11 +75,14 @@ export const Range = ({ value, min, max, step, onChange, testID }: { value: numb
 // Legal-style panel: dark glass, a close cross, scrolls when long
 export const Sheet = ({ open, onClose, title, children, testID }: { open: boolean; onClose: () => void; title: string; children: ReactNode; testID: string }) => {
   const st = useStyles();
+  // iPad: a readable column, drawn at the same scale as the rest of the controls (phones unchanged)
+  const ui = useUiScale();
+  const big = ui.s > 1 ? { width: Math.min(ui.w - 32, 540), maxHeight: (ui.height * 0.86) / ui.s, alignSelf: "center" as const, transform: [{ scale: ui.s }] } : null;
   return (
     <Modal visible={open} transparent animationType="fade" onRequestClose={onClose} statusBarTranslucent>
       <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : "height"} style={st.backdrop}>
         <Pressable style={StyleOverlay} onPress={onClose} testID={`${testID}-backdrop`} />
-        <View style={st.panel} testID={testID}>
+        <View style={[st.panel, big]} testID={testID}>
           <Press style={st.close} onPress={onClose} testID={`${testID}-close-button`} label="Close" hitSlop={10}>
             <Feather name="x" size={18} color={colors.onSurfaceSecondary} />
           </Press>
