@@ -156,3 +156,32 @@
 - **Checked**: 390x844, 1024x1366, 1366x1024; night + morning; open/close by more and outside; legal opens; charity/visitor inside; no collisions with corners/spangle
 - **Files modified**: mobile/src/components/{Controls,Sides}.tsx
 - **Note**: Round 243 not yet in requirements.md at time of work
+
+## Iteration 20 — Round 244: options = list + one "more..."
+- **Commit**: 9e78599 (base; changes on top)
+- **Date**: 2026-12-02T14:25:33Z
+- **Changes**: Sides.tsx: NightSide/WakeSide take part="list"|"more". list = mode list + "more..." Chip (testID more-button) + running statuses (guide status, SLEEP countdown, stop drifting) under it; more = all chips (sleep, dream, hum, moon sync + phase, drift, drip, night notes, screen off, wake rising at, keep this dream, 303) wrapped in rows, guided night, NeutralFoot (charity, visitor count, legal). index.tsx: nightProps/wakeProps shared; moreOpen state (closes on side/options change); panel (testID more-panel, solid dark) docked at top+92 over the side's column (left at night, right in morning), width min(w-24,400), maxHeight to bottom+118 so it clears sleep/wake/spangle, ScrollView + Zoom 78%; DawnNote at its end on the night side; full-screen transparent backdrop (more-backdrop) above everything closes it (also when tapping "more..." again). Not a Modal, so Sheets (drip, notes, legal, guide, alarm) and screen off open over it. Controls.tsx: Round 243 MoreFoot removed.
+- **Checked**: 390x844, 1024x1366, 1366x1024; night + morning; all items fully inside the panel; no overlap with corners/spangle/links/fulfill; open/close via more and outside; hum, dream slider, drip, legal, screen off work; SLEEP countdown under the list
+- **Files modified**: mobile/app/index.tsx, mobile/src/components/{Sides,Controls}.tsx
+- **Note**: Round 244 not yet in requirements.md at time of work
+
+## Iteration 21 — choosing Eigengrau shows the about text
+- **Commit**: 9e78599 (base; changes on top)
+- **Date**: 2026-12-02T14:31:12Z
+- **Changes**: index.tsx pick(): Eigengrau also calls setAboutN(Date.now()) (same 2.5 s in / 20 s / 2.5 s out). AboutText gets optional beside {left, top, small}: with the night list open it sits right of the column (left-aligned, 15/23 on phones) instead of across the screen. Mark unchanged.
+- **Checked**: 390x844: text beside the list, no overlap, fades by ~26 s, mark still shows it
+- **Files modified**: mobile/app/index.tsx, mobile/src/components/Overlays.tsx
+
+## Iteration 22 — labels: "awake", both side links "MODES"
+- **Commit**: 9e78599 (base; changes on top)
+- **Date**: 2026-12-02T14:40:24Z
+- **Changes**: Controls.tsx AwakeCorner label "awake" (testIDs unchanged). SideSwitch.tsx Link shows label "modes" on both sides; accessibility names keep "sleepless modes" / "morning modes"; behaviour unchanged.
+- **Checked**: 390x844, 1024x1366, 1366x1024; night + morning; overlap check clean; left opens night, right opens morning
+- **Files modified**: mobile/src/components/{Controls,SideSwitch}.tsx
+
+## Iteration 23 — "awake" (and the alarm) brings up the morning side
+- **Commit**: 9e78599 (base; changes on top)
+- **Date**: 2026-12-02T14:43:26Z
+- **Changes**: index.tsx toMorning(): goSide("morning") from the night side (fade; leaves Milky Way), else leaveMilkyway(); used by the awake corner (when turning on) and the alarm callback (after setSleepOn(false)). Rise unchanged (engine master ramp over the new mode's sound).
+- **Checked**: 390x844: from night -> fade to good morning + rising; from morning -> rise only; sleep stops awake; awake during Milky Way -> morning + rising, sleep panel gone. Alarm path shares the same code (not waited for live).
+- **Files modified**: mobile/app/index.tsx

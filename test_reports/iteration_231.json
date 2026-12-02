@@ -1,0 +1,32 @@
+{
+  "summary": "Round 244 frontend-only test of the 'more...' panel (Playwright, public URL). Everything requested passes. Night options are open on arrival and show only the 13 mode names plus more...; morning shows only the 9 morning modes plus more.... At all 7 viewports (1920x800, 1440x700, 1440x860, 390x844, 360x640, 844x390, 667x375), night and morning: every item in the panel is inside the viewport and the side column, sits above the 26px bottom fade, and does not overlap sleep, wake, spangle, SLEEPLESS/MORNING MODES or fulfill. Night panel: SLEEP, dream, HUM, MOON SYNC, DRIFT, DRIP, NIGHT NOTES, SCREEN OFF, WAKE RISING AT, guided night, charity link, visitor count, legal & privacy. Morning panel: morning dream, SUN SYNC, charity, visitor count, legal. Closing works by tapping more... again, by Esc (same side, options stay open, effect unchanged, wake not turned on; a second Esc closes the options) and by tapping outside, on both sides. Chips: SLEEP starts sleep, turns wake off and disables it, and the sleep-panel countdown shows outside more. HUM, dream and MOON SYNC toggle. DRIFT starts and drift-stop-button shows outside more; stop works. DRIP opens drip-panel with the login prompt and closes. NIGHT NOTES opens the dialog, typing works (not submitted), Esc closes only the dialog. SCREEN OFF shows the black layer and a tap brings the screen back. WAKE RISING AT 07:30 shows in awake-alarm-value, and clear works. guided night opens its dialog; start runs step 1 (Insomnia), guide-status shows outside more, and end works. legal opens the privacy notice from both sides; Esc and X close it and more stays open. Charity link has target=_blank and rel=noopener noreferrer. 'keep this dream' appears only on Dreaming, inside more, and saves ('kept'). The 303 chip is absent while locked (unlocked state not tested). Morning dream and SUN SYNC (with zone select) toggle. Double-tap switches night<->morning both ways, M toggles window.__muted, and fulfill toggles full screen and aria-pressed. Switching sides with more open opens the other side with its more closed. Only minor issues were found.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "MoreMenu (side-night)", "issue": "If a running status appears above more... while the panel is open (SLEEP chip shows sleep-panel, DRIFT shows drift-stop), the panel is pushed down and its last items fall into the bottom fade or past the column edge. Examples: 1440x860 legal-link 706-718 vs column bottom 740; 360x640 visitor-count and legal-link; 844x390 screen-off, alarm input, visitor-count and legal-link 269-282 vs column bottom 274. Closing and reopening more... fixes it. Fix: run the MoreMenu scroll-into-view again when the panel height or position changes (ResizeObserver on the side, or re-run when sleep/drift/guide state changes).", "selector": "[data-testid=more-panel]", "priority": "LOW"},
+      {"component": "more-button at 667x375 / 1920x800", "issue": "After more... scrolls the column, the more... button's top edge sits about 9px above the column top (button 59-81, side top 68 at 667x375). It is still clickable, but partly under the top fade.", "selector": "[data-testid=more-button]", "priority": "LOW"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Night options on non-eigengrau modes", "issues": ["The NHS link (nhs-mode-link, e.g. 'NHS: insomnia') still shows outside more..., under the mode list. The owner said 'hide all other links behind more...', but this link was not in the brief's list, so please confirm whether it should move into more..."]},
+      {"screen": "Morning more panel", "issues": ["The neutral-foot block draws its own darker inner box inside the more panel on the right side (a box within a box, seen at 1440x860 with SUN SYNC on). This is cosmetic."]},
+      {"screen": "Double-tap with more open", "issues": ["With more open, the first tap of a double-tap closes more (outside tap) and the side does not switch. Probably fine, noted for awareness."]}
+    ]
+  },
+  "test_report_links": [],
+  "action_items": [
+    "Optional: re-scroll or re-fit the more panel when sleep-panel, drift-stop or guide-status appears above it while it is open",
+    "Confirm with the owner whether nhs-mode-link should move into more...",
+    "Optional: remove the inner background on .more-panel .neutral-foot"
+  ],
+  "critical_code_review_comments": [
+    "MoreMenu only scrolls on open ([open] effect), so later layout changes in the side (status rows, ModeList useActiveInView scrolling to the active item during a guided night) can push the panel out of view",
+    "window.__moreOpen is cleared in a setTimeout(0) so Stage's Esc handler skips one event. It works, but it is fragile global state shared between two MoreMenu instances"
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A (not requested)", "frontend": "100% of requested checks (3 low-priority layout/design notes)"},
+  "seed_data_creation": "None. The night note was typed but not submitted. Guided night and dream journal were run client-side only.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "more-panel is always rendered; check data-open='true'. Panels exist per side: scope as [data-testid=side-night] [data-testid=more-panel] or side-wake. Effect id: [data-testid=effect-flash] data-effect. Night options are open on arrival; clicking empty space does not close them. Statuses outside more: sleep-panel, drift-stop-button, guide-status. Fade check: item bottom <= side.bottom - 26."
+}

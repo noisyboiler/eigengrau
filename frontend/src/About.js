@@ -5,7 +5,7 @@ import { AudioToggle } from "@/AudioToggle";
 
 const SHOW_MS = 2500 + 20000 + 2500;
 
-const show = () => window.dispatchEvent(new Event("about:show"));
+export const showAbout = () => window.dispatchEvent(new Event("about:show"));
 
 // shared "on" state for every about button
 const useAboutOn = () => {
@@ -44,14 +44,14 @@ export const AboutText = () => {
 
 export const About = () => {
   const on = useAboutOn();
-  return <AudioToggle on={on} onClick={show} testId="about-link" ariaLabel="About Eigengrau" icon={<Info size={14} />} label="eigengrau" />;
+  return <AudioToggle on={on} onClick={showAbout} testId="about-link" ariaLabel="About Eigengrau" icon={<Info size={14} />} label="eigengrau" />;
 };
 
 // top-left pill, same style as full screen / wake up
 export const AboutCorner = () => {
   const on = useAboutOn();
   return (
-    <button type="button" className="fs-link fs-corner about-corner" data-on={on} aria-pressed={on} onClick={show} data-testid="about-top-button">
+    <button type="button" className="fs-link fs-corner about-corner" data-on={on} aria-pressed={on} onClick={showAbout} data-testid="about-top-button">
       <Info size={13} /> eigengrau
     </button>
   );
@@ -61,7 +61,7 @@ export const AboutCorner = () => {
 export const AboutMark = () => {
   const on = useAboutOn();
   return (
-    <button type="button" className="eigengrau-mark" data-on={on} aria-pressed={on} onClick={show} aria-label="eigengrau: show the about text" data-testid="eigengrau-mark">
+    <button type="button" className="eigengrau-mark" data-on={on} aria-pressed={on} onClick={showAbout} aria-label="eigengrau: show the about text" data-testid="eigengrau-mark">
       eigengrau
     </button>
   );

@@ -990,3 +990,6 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 ## Round 243 (Dec 2026) - DONE (website)
 - Charity spotlight, visitor count and legal & privacy moved from the end of the side options into a small "more" (MoreMenu reused, more-button / more-panel, inline panel below it) on both sides. Closes on tap again, Esc (only the panel) and outside tap; the panel closes when the options close. README mentions it; zip rebuilt.
 - Fix (Round 243): opening "more" scrolls its side column to the end so the whole panel shows above the soft bottom fade (was cut at 1920x800 and shorter); panel legal link/visitor count brighter.
+
+## Round 244 (Dec 2026) - DONE (website)
+- Side options show only the mode list + "more..." (MoreMenu per side) holding every chip, alarm, guided night, keep this dream, 303 and charity/visitors/legal. Panel re-reveals itself (MutationObserver) when statuses appear; night column widens on phones/landscape and lays out in 2 columns on short landscape. Choosing Eigengrau shows the about text (showAbout). Labels: "awake" (bottom-right), both side links "MODES". awake (tap or alarm) also fades to good morning; on morning it just starts the rise. README/picture/zip refreshed. iteration_231 passed + fixes. Known: 568x320 (SE landscape) side column too short.

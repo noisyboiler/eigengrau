@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Moon, Volume2, VolumeX, Zap } from "lucide-react";
 import { ColourBloom } from "@/ColourBloom";
-import { AboutMark, AboutText } from "@/About";
+import { AboutMark, AboutText, showAbout } from "@/About";
 import { SafetyStop, useSafetyStop } from "@/SafetyStop";
 import { ModeList, MorningList, NowSleepLink } from "@/ModeList";
 import { useMorningSounds } from "@/morningSounds";
@@ -159,7 +159,8 @@ export const Stage = () => {
   // Round 231: "sleep" (Milky Way) and "wake" (rising music) are never on together; choosing one gently ends the other
   const EIG = EFFECTS.findIndex((e) => e.id === "eigengrau");
   const leaveMilkyway = () => setIndex((i) => (EFFECTS[i].id === "milkyway" ? EIG : i));
-  const awake = useAwake(sleep, () => { setSleepOn(false); leaveMilkyway(); });
+  // Round 244: awake (tap or alarm) also brings up the morning side
+  const awake = useAwake(sleep, () => { setSleepOn(false); leaveMilkyway(); if (!morningSide) goSide("morning"); });
   useEffect(() => { if (never) setSleepOn(false); }, [never]);
   const silent = MORNING_MODES.includes(effect.id) || effect.id === "paralysis" || effect.id === "hypnagogic" || effect.id === "exploding" || sleepMode.done;
   const secret = useSecret();
@@ -360,17 +361,15 @@ export const Stage = () => {
     };
   }, []);
 
-  const cls = ["stage", "dark", effect.id === "dream" && "is-dream", effect.id === "hypnagogic" || effect.id === "exploding" ? "is-black" : null, (effect.id === "phosphenes" || MORNING_MODES.includes(effect.id)) && "is-bright", idle && !drift && !anyOpen && "is-idle", anyOpen && "is-opts", drift && "is-drifting", sleep && "is-sleeping", secret.raving && "is-raving", safety.stopped && "is-stopped", morningSide && "is-morning", isFull && "is-full"].filter(Boolean).join(" ");
+  const cls = ["stage", "dark", effect.id === "dream" && "is-dream", effect.id === "hypnagogic" || effect.id === "exploding" ? "is-black" : null, (effect.id === "phosphenes" || MORNING_MODES.includes(effect.id)) && "is-bright", idle && !drift && !anyOpen && "is-idle", anyOpen && "is-opts", moreOpen && "is-more-open", drift && "is-drifting", sleep && "is-sleeping", secret.raving && "is-raving", safety.stopped && "is-stopped", morningSide && "is-morning", isFull && "is-full"].filter(Boolean).join(" ");
 
-  // charity, visitor count and legal: at the end of either side's options
+  // charity, visitor count and legal: inside "more..." on either side (Round 244)
   const neutral = (
-    <MoreMenu open={moreOpen} setOpen={setMoreOpen}>
-      <div className="neutral-foot" data-testid="neutral-foot">
-        <CharityFooter inline />
-        <VisitorCount />
-        <LegalLink />
-      </div>
-    </MoreMenu>
+    <div className="neutral-foot" data-testid="neutral-foot">
+      <CharityFooter inline />
+      <VisitorCount />
+      <LegalLink />
+    </div>
   );
   return (
     <main className={cls} data-testid="visualiser-stage">
@@ -408,58 +407,62 @@ export const Stage = () => {
           }} />
         </div>
         <div className="bottom-right">
-          <AwakeCorner awake={awake} disabled={sleep} onToggle={() => { if (!awake.on) leaveMilkyway(); awake.toggle(); }} />
+          <AwakeCorner awake={awake} disabled={sleep} onToggle={() => { if (!awake.on) { leaveMilkyway(); if (!morningSide) goSide("morning"); } awake.toggle(); }} />
         </div>
       </footer>
       {/* Round 223: no more menu: sleep options down the left, wake options down the right */}
       {/* owner: only one side's options at a time, never both */}
       {!morningSide && <aside className="side side-night" data-testid="side-night" aria-label="Sleep options">
-        <ModeList activeId={effect.id} showAcid={acidUnlocked} onSelect={(i) => { setIndex(i); if (EFFECTS[i].id === "eigengrau" && safety.stopped) safety.toggle(); }} />
+        <ModeList activeId={effect.id} showAcid={acidUnlocked} onSelect={(i) => { setIndex(i); if (EFFECTS[i].id === "eigengrau") { if (safety.stopped) safety.toggle(); showAbout(); } }} />
         <GuideStatus guide={guide} />
         {(sleep || effect.id === "milkyway") && <SleepPanel sleep={sleep} live={nowSleep} mins={sleepMins} setMins={setSleepMins} leftMs={nowSleep ? sleepMode.left : sleepLeft} onToggle={() => setSleepOn((s) => !s)} />}
         <DriftStop on={drift && !safety.stopped} onStop={() => setDrift(false)} />
-        <div className="more-chips side-chips">
-          <AudioToggle on={sleep} disabled={never} onClick={() => setSleepOn((s) => !s)} testId="sleep-button"
-            ariaLabel="Sleep: no acid or loud surprises, fade to black" icon={<Moon size={14} />} label="sleep" />
-          <RotateControl rotate={rotate} />
-          <AudioToggle on={hum && !silent} disabled={silent} onClick={() => setHum((h) => !h)} testId="hum-button" ariaLabel="Hum forever"
-            icon={hum && !silent ? <Volume2 size={14} /> : <VolumeX size={14} />} label="hum" />
-          <MoonSyncControl moon={moon} />
-          <DriftControl on={drift} toggle={() => setDrift((d) => !d)} />
-          <DripChip on={dripOn && !!auth.user} onOpen={() => setDripOpen(true)} />
-          <NotesChip onOpen={() => setNotesOpen(true)} />
-          <ScreenOffChip onOff={screen.turnOff} />
-          <AlarmChip awake={awake} />
-          {effect.id === "dreaming" && <DreamJournal />}
-          {acidUnlocked && (
-            <AudioToggle on={acidOn} testId="acid-sounds-button" ariaLabel="Random acid sounds" icon={<Zap size={14} />} label="303"
-              onClick={() => setAcidOn(!acidOn)} />
-          )}
-        </div>
-        <GuideControl guide={guide} />
-        {neutral}
+        <MoreMenu open={moreOpen} setOpen={setMoreOpen}>
+          <div className="more-chips side-chips">
+            <AudioToggle on={sleep} disabled={never} onClick={() => setSleepOn((s) => !s)} testId="sleep-button"
+              ariaLabel="Sleep: no acid or loud surprises, fade to black" icon={<Moon size={14} />} label="sleep" />
+            <RotateControl rotate={rotate} />
+            <AudioToggle on={hum && !silent} disabled={silent} onClick={() => setHum((h) => !h)} testId="hum-button" ariaLabel="Hum forever"
+              icon={hum && !silent ? <Volume2 size={14} /> : <VolumeX size={14} />} label="hum" />
+            <MoonSyncControl moon={moon} />
+            <DriftControl on={drift} toggle={() => setDrift((d) => !d)} />
+            <DripChip on={dripOn && !!auth.user} onOpen={() => setDripOpen(true)} />
+            <NotesChip onOpen={() => setNotesOpen(true)} />
+            <ScreenOffChip onOff={screen.turnOff} />
+            <AlarmChip awake={awake} />
+            {effect.id === "dreaming" && <DreamJournal />}
+            {acidUnlocked && (
+              <AudioToggle on={acidOn} testId="acid-sounds-button" ariaLabel="Random acid sounds" icon={<Zap size={14} />} label="303"
+                onClick={() => setAcidOn(!acidOn)} />
+            )}
+          </div>
+          <GuideControl guide={guide} />
+          {neutral}
+        </MoreMenu>
       </aside>}
       <aside className="side side-wake" data-testid="side-wake" aria-label={morningSide ? "Wake options" : "Morning modes"}>
         {!morningSide && <DawnNote sync={sync} show={!safety.stopped} />}
         {morningSide && <>
           <MorningList activeId={effect.id} onSelect={setIndex} />
-          <div className="more-chips side-chips">
-            <RotateControl rotate={morningRotate} prefix="morning-rotate" label="morning dream" className="morning-rotate" />
-            <SunSyncControl sync={sync} />
-          </div>
-          {neutral}
+          <MoreMenu open={moreOpen} setOpen={setMoreOpen}>
+            <div className="more-chips side-chips">
+              <RotateControl rotate={morningRotate} prefix="morning-rotate" label="morning dream" className="morning-rotate" />
+              <SunSyncControl sync={sync} />
+            </div>
+            {neutral}
+          </MoreMenu>
         </>}
       </aside>
       {/* Round 237: both side links always show, identical slim white; tap to show that side's options */}
       <div className="side-switch side-switch-left" data-testid="side-switch-left">
         <button type="button" className="safety-stop side-switch-btn" data-stopped="false" aria-expanded={!morningSide && opts}
-          onClick={() => tapSide("night")} aria-label="sleepless modes: show the sleepless options" data-testid="sleepless-switch-button"><span className="ml-label">sleepless modes</span></button>
+          onClick={() => tapSide("night")} aria-label="modes: show the sleepless modes" data-testid="sleepless-switch-button"><span className="ml-label">modes</span></button>
       </div>
       <div className="side-switch" data-testid="side-switch">
         {safety.stopped
           ? <SafetyStop stopped={safety.stopped} onToggle={safety.toggle} checked={safety.checked} />
           : <button type="button" className="safety-stop side-switch-btn" data-stopped="false" aria-expanded={morningSide && opts}
-              onClick={() => tapSide("morning")} aria-label="morning modes: show the morning options" data-testid="morning-switch-button"><span className="ml-label">morning modes</span></button>}
+              onClick={() => tapSide("morning")} aria-label="modes: show the morning modes" data-testid="morning-switch-button"><span className="ml-label">modes</span></button>}
       </div>
       <div className="centre-links" data-testid="centre-links">
         {/* Round 242: "spangle" goes straight to Eyelid Hallucinations */}

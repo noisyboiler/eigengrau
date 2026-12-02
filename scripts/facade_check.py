@@ -37,6 +37,7 @@ async def main():
                 else:
                     await pg.mouse.click(w // 2, h // 3)
                     await pg.wait_for_timeout(600)
+                    await pg.click("[data-testid=more-button]")
                     await pg.click("[data-testid=sleep-button]")
                     await pg.click("[data-testid=sleepless-switch-button]")
                 await pg.mouse.move(w / 2, h / 3)

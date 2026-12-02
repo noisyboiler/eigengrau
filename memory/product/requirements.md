@@ -1428,3 +1428,15 @@ Add these seven morning modes to the morning modes list, after good morning and 
 ## Round 243 (user request, verbatim) — website and iPhone app
 - "remove links from under left nav and recreate a "more" option to house those links"
   The links at the end of the side options (charity spotlight, "sleepless souls here now" visitor count, "legal & privacy") are removed from there, on both night and morning sides. In their place, a small quiet "more" option (same style as the other small options) opens a little panel with those links; they work exactly as before (charity link opens its site, legal & privacy opens the UK privacy notice). Tapping "more" again, Esc, or tapping outside closes it. Nothing else moves.
+
+## Round 244 (user request, verbatim) — website and iPhone app
+- "only show modes and hide all other elinks behind a "more..." button"
+  Inside each side's options (night and morning), only the list of mode names shows, followed by one "more..." button. Every other option and link that currently sits in the options goes behind "more...": e.g. SLEEP timer, dream / morning dream, HUM, moon sync, sun sync, drift, drip, night notes, screen off, WAKE RISING AT, guided night, keep this dream, the 303 once unlocked, plus the charity spotlight, visitor count and legal & privacy (which were in the Round 243 "more" panel; that panel merges into "more..."). Tapping "more..." reveals them (fully visible on every screen size, clear of sleep, wake and spangle); tapping again, Esc or tapping outside hides them. Everything works exactly as before.
+  The screen-level items stay as they are: SLEEPLESS MODES, MORNING MODES, fulfill, sleep, wake, spangle and the eigengrau mark.
+- (Round 244 addition, owner, verbatim) "when select eigengrau, show about text"
+  Choosing the "Eigengrau" mode from the sleepless modes list also shows the about text, exactly as tapping the bottom "eigengrau" mark does (surfaces slowly, stays about 20 seconds, fades). The mark keeps working as now. Website and iPhone app.
+- (Round 244 addition, owner, verbatim) "replace "wake" with "awake"" / "replace "sleepless modes" with "modes"" / "same with "morning modes""
+  - The large orange bottom-right "wake" button (music slowly rises) now reads "awake". Works exactly as before.
+  - The top-left "SLEEPLESS MODES" link now reads "MODES", and the top-right "MORNING MODES" link also reads "MODES" (same slim white small spaced capitals). Left still opens the night side's modes, right still opens the morning side's. Anywhere else these two labels appear (e.g. list headings in guided night text or the README) follows the same change where it makes sense. Website and iPhone app.
+- (Round 244 addition, owner, verbatim) "awake buttton switch to morning / awake screen"
+  Tapping the bottom-right "awake" button now also switches to the morning side (good morning), with the usual gentle fade, and the music still slowly rises over its timer as before. If already on the morning side, it just starts the rise. The wake alarm going off also brings the morning side. "awake" and "sleep" still can never be on together. Website and iPhone app.

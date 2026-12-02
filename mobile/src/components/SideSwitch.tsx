@@ -6,11 +6,11 @@ export type Side = "night" | "morning";
 
 // Round 237: "SLEEPLESS MODES" top left and "MORNING MODES" top right, always on screen, never fading.
 // Correction: both look exactly the same (slim white), and tapping one shows that side's options.
-const Link = ({ label, open, bright, onPress, onLongPress, testID }: { label: string; open: boolean; bright: boolean; onPress: () => void; onLongPress?: () => void; testID: string }) => {
+const Link = ({ label, name, open, bright, onPress, onLongPress, testID }: { label: string; name: string; open: boolean; bright: boolean; onPress: () => void; onLongPress?: () => void; testID: string }) => {
   const st = useStyles();
   return (
     <Press style={st.btn} onPress={onPress} onLongPress={onLongPress} hitSlop={10} testID={testID}
-      label={open ? `${label}: hide the options` : `${label}: show the options`}>
+      label={open ? `${name}: hide the options` : `${name}: show the options`}>
       <Text numberOfLines={1} style={[st.text, bright && st.soft]} testID={`${testID}-text`}>{label}</Text>
       {open && <View testID={`${testID}-open`} />}
     </Press>
@@ -22,10 +22,10 @@ export const SideLinks = ({ open, bright, onTap, onLongSleepless, top }: { open:
   return (
     <>
       <View style={[st.wrap, st.left, { top }]} pointerEvents="box-none" testID="side-switch-sleepless">
-        <Link label="sleepless modes" open={open === "night"} bright={bright} onPress={() => onTap("night")} onLongPress={onLongSleepless} testID="side-link-sleepless" />
+        <Link label="modes" name="sleepless modes" open={open === "night"} bright={bright} onPress={() => onTap("night")} onLongPress={onLongSleepless} testID="side-link-sleepless" />
       </View>
       <View style={[st.wrap, st.right, { top }]} pointerEvents="box-none" testID="side-switch">
-        <Link label="morning modes" open={open === "morning"} bright={bright} onPress={() => onTap("morning")} testID="side-link-morning" />
+        <Link label="modes" name="morning modes" open={open === "morning"} bright={bright} onPress={() => onTap("morning")} testID="side-link-morning" />
       </View>
     </>
   );

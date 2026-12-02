@@ -1,10 +1,9 @@
-import { useEffect, useRef, useState } from "react";
-import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { useEffect, useState } from "react";
+import { Modal, Pressable, ScrollView, Text, View } from "react-native";
 import { CHARITIES, CHARITY_LINES, GUIDE, fmtLeft, nameOf } from "@/src/data";
 import { hhmm, sunState, ZONES } from "@/src/hooks/useSky";
 import { useVisitorCount } from "@/src/hooks/useAccount";
 import { storage } from "@/src/utils/storage";
-import { Scaled, useUiScale } from "@/src/hooks/useUiScale";
 import { fonts, makeStyles } from "@/src/theme";
 import { Chip, LinkText, ModeItem, P, Press, Range, Sheet } from "./ui";
 
@@ -55,7 +54,7 @@ export const AwakeCorner = ({ awake, disabled, onToggle = awake.toggle }: { awak
   return (
     <View style={st.awake} testID="awake-corner">
       <View style={disabled ? { opacity: 0.35 } : null} pointerEvents={disabled ? "none" : "auto"}>
-        <ModeItem label="wake" active={awake.on} onPress={onToggle} testID="awake-button" big={25} color="#c2510f" />
+        <ModeItem label="awake" active={awake.on} onPress={onToggle} testID="awake-button" big={25} color="#c2510f" />
       </View>
       <Press onPress={() => setOpen(true)} testID="awake-timer" label="wake timer">
         <Text style={st.awakeTimer}>{awake.on ? <>rising · <Text style={st.awakeB} testID="awake-countdown">{fmtLeft(awake.left)}</Text></>
@@ -175,39 +174,7 @@ export const NeutralFoot = ({ onLegal, right }: { onLegal: () => void; right?: b
   );
 };
 
-// Round 243: a quiet "more" at the end of each side's options; its little panel holds charity, visitor count and legal
-export const MoreFoot = ({ onLegal, right }: { onLegal: () => void; right?: boolean }) => {
-  const st = useStyles();
-  const ui = useUiScale();
-  const ref = useRef<any>(null);
-  const [at, setAt] = useState<{ x: number; y: number; w: number; h: number } | null>(null);
-  const close = () => setAt(null);
-  const toggle = () => (at ? close() : ref.current?.measureInWindow((x: number, y: number, w: number, h: number) => setAt({ x, y, w, h })));
-  // the panel opens just below "more" when there is room, otherwise just above it; laid out in phone points
-  const below = at && (ui.height - at.y - at.h) / ui.s > 260;
-  const pos = at && {
-    ...(right ? { right: Math.max(12, (ui.width - at.x - at.w) / ui.s) } : { left: Math.max(12, at.x / ui.s) }),
-    ...(below ? { top: (at.y + at.h) / ui.s + 6 } : { bottom: (ui.height - at.y) / ui.s + 6 }),
-  };
-  return (
-    <View ref={ref} collapsable={false} style={[st.more, right && st.moreRight]}>
-      <Chip on={!!at} onPress={toggle} icon="more-horizontal" label="more" testID="more-button" />
-      <Modal visible={!!at} transparent animationType="fade" onRequestClose={close} statusBarTranslucent>
-        <Pressable style={StyleSheet.absoluteFill} onPress={close} testID="more-backdrop" accessibilityLabel="close more" />
-        <Scaled>
-          <View style={[st.morePanel, pos]} testID="more-panel">
-            <NeutralFoot onLegal={() => { close(); setTimeout(onLegal, 350); }} right={right} />
-          </View>
-        </Scaled>
-      </Modal>
-    </View>
-  );
-};
-
 const useStyles = makeStyles((c) => ({
-  more: { alignSelf: "flex-start", marginTop: 4 },
-  moreRight: { alignSelf: "flex-end" },
-  morePanel: { position: "absolute", width: 250, paddingHorizontal: 14, paddingBottom: 10, borderRadius: 14, backgroundColor: "rgba(14,12,22,0.92)", borderWidth: 1, borderColor: "rgba(201,184,255,0.2)" },
   spn: { gap: 4, alignSelf: "stretch" },
   spnLabel: { fontFamily: fonts.sans, fontSize: 10, letterSpacing: 3, textTransform: "uppercase", color: c.mist },
   spnTime: { fontFamily: fonts.sans, fontSize: 38, color: "rgba(244,239,255,0.55)", letterSpacing: -0.5, fontVariant: ["tabular-nums"] },

@@ -71,6 +71,7 @@ export default function Stage() {
   // Round 237 correction: tapping a side link shows that side's options; tap again to hide
   // Round 242: the sleepless options are already open on arrival, until closed from the link or by going to morning
   const [optsSide, setOptsSide] = useState<Side | null>("night");
+  const [moreOpen, setMoreOpen] = useState(false);
   const [notes, setNotes] = useState<{ id: string; text: string }[]>([]);
   const fresh = useRef<{ id: string; text: string }[]>([]).current;
 
@@ -88,6 +89,7 @@ export default function Stage() {
   const anyOpen = opts;
   // options close whenever the side changes by any other means (double-tap, sun sync, guided night)
   useEffect(() => { setOptsSide((o) => (o === here ? o : null)); }, [here]);
+  useEffect(() => { setMoreOpen(false); }, [here, opts]);
   const tapSide = (side: Side) => {
     if (side === here) { setOptsSide((o) => (o === side ? null : side)); return; }
     setOptsSide(side);
@@ -98,7 +100,9 @@ export default function Stage() {
   const drip = useDripSettings(auth.user);
   // Round 231: "sleep" (Milky Way) and "wake" (rising music) are never on together; choosing one gently ends the other
   const leaveMilkyway = useCallback(() => setIndex((i) => (EFFECTS[i].id === "milkyway" ? idx("eigengrau") : i)), []);
-  const awake = useAwake(sleep, () => { setSleepOn(false); leaveMilkyway(); });
+  // "awake" (and its alarm) also brings up the morning side with the usual fade, leaving Milky Way behind
+  const toMorning = () => { if (!morningSide) goSide("morning"); else leaveMilkyway(); };
+  const awake = useAwake(sleep, () => { setSleepOn(false); toMorning(); });
   const rotate = useRotate({ index, setIndex, acid: acidUnlocked, sleep, modalOpen });
   const morningRotate = useRotate({ index, setIndex, morning: true, modalOpen });
   const sync = useSunSync({ morningSide, goSide });
@@ -188,7 +192,21 @@ export default function Stage() {
   const colBottom = 118;
   const tingleW = Math.min((ui.w - 36) / 2, sideW * TINGLE);
   // a mode from the other side's list gently switches sides
-  const pick = (i: number) => (MORNING_MODES.includes(EFFECTS[i].id) !== morningSide ? goSide(EFFECTS[i].id) : setIndex(i));
+  const pick = (i: number) => {
+    // choosing "Eigengrau" also surfaces the about text, as tapping the eigengrau mark does
+    if (EFFECTS[i].id === "eigengrau") setAboutN(Date.now());
+    if (MORNING_MODES.includes(EFFECTS[i].id) !== morningSide) goSide(EFFECTS[i].id); else setIndex(i);
+  };
+  const nightProps = {
+    heading: false, bright, activeId: id, showAcid: acidUnlocked, onSelect: pick, onRevealAcid: () => { if (!sleep) { setAcidUnlocked(true); setRaving(true); } },
+    guide, onGuide: () => setGuideOpen(true), showSleepPanel: sleep || nowSleep, sleep, nowSleep, sleepMins, setSleepMins,
+    sleepLeft: nowSleep ? sleepMode.left : sleepLeft, toggleSleep: () => setSleepOn((s) => !s), never, rotate, hum, silent, toggleHum: () => setHum((h) => !h),
+    moon, drift, toggleDrift: () => setDrift((d) => !d), dripOn: dripOn && !!auth.user, openDrip: () => setDripOpen(true), openNotes: () => setNotesOpen(true),
+    screenOff: () => setScreenOff(true), awake, keepDream: () => visual.current?.send({ t: "snap" }), dreamKept, acidOn, toggleAcid: () => setAcidOn((a) => !a), onLegal: () => setLegalOpen(true),
+  };
+  const wakeProps = { heading: false, activeId: id, onSelect: pick, rotate: morningRotate, sync, onLegal: () => setLegalOpen(true) };
+  // Round 244: the "more..." panel docks over the side's column, clear of sleep, wake and spangle; scrolls if long
+  const panelW = Math.min(ui.w - 24, 400);
   const onSnap = async (m: any) => { if (m.t === "snap" && (await saveDream(m.data))) { setDreamKept(true); setTimeout(() => setDreamKept(false), 2500); } };
 
   return (
@@ -214,12 +232,7 @@ export default function Stage() {
           <ScrollView style={[st.col, { top: insets.top + 92, bottom: insets.bottom + colBottom, left: 12, width: tingleW }]} contentContainerStyle={st.colInner} showsVerticalScrollIndicator={false} testID="night-column">
             <Pressable onPress={onBackTap} testID="night-side-tap-area" accessible={false}>
               <Zoom k={TINGLE} width={tingleW}>
-              <NightSide heading={false} foot wide={ui.wide} colW={colW} bright={bright} activeId={id} showAcid={acidUnlocked} onSelect={pick} onRevealAcid={() => { if (!sleep) { setAcidUnlocked(true); setRaving(true); } }}
-                guide={guide} onGuide={() => setGuideOpen(true)} showSleepPanel={sleep || nowSleep} sleep={sleep} nowSleep={nowSleep} sleepMins={sleepMins} setSleepMins={setSleepMins}
-                sleepLeft={nowSleep ? sleepMode.left : sleepLeft} toggleSleep={() => setSleepOn((s) => !s)} never={never} rotate={rotate} hum={hum} silent={silent} toggleHum={() => setHum((h) => !h)}
-                moon={moon} drift={drift} toggleDrift={() => setDrift((d) => !d)} dripOn={dripOn && !!auth.user} openDrip={() => setDripOpen(true)} openNotes={() => setNotesOpen(true)}
-                screenOff={() => setScreenOff(true)} awake={awake} keepDream={() => visual.current?.send({ t: "snap" })} dreamKept={dreamKept} acidOn={acidOn} toggleAcid={() => setAcidOn((a) => !a)} onLegal={() => setLegalOpen(true)} />
-                <DawnNote on={sync.on} zone={sync.zone} />
+              <NightSide {...nightProps} part="list" moreOn={moreOpen} onMore={() => setMoreOpen((o) => !o)} />
               </Zoom>
             </Pressable>
           </ScrollView>
@@ -228,7 +241,7 @@ export default function Stage() {
           <ScrollView style={[st.col, { top: insets.top + 92, bottom: insets.bottom + colBottom, right: 12, width: tingleW }]} contentContainerStyle={st.colInner} showsVerticalScrollIndicator={false} testID="wake-column">
             <Pressable onPress={onBackTap} testID="wake-side-tap-area" accessible={false}>
               <Zoom k={TINGLE} width={tingleW}>
-                <WakeSide heading={false} foot wide={ui.wide} colW={colW} activeId={id} onSelect={pick} rotate={morningRotate} sync={sync} onLegal={() => setLegalOpen(true)} />
+                <WakeSide {...wakeProps} part="list" moreOn={moreOpen} onMore={() => setMoreOpen((o) => !o)} />
               </Zoom>
             </Pressable>
           </ScrollView>
@@ -238,7 +251,7 @@ export default function Stage() {
 
       {sleep && <SleepNight op={fade.op} night={fade.night} dreamAfter={dreamAfter} onWake={() => setSleepOn(false)} />}
       <Scaled>
-      <AboutText n={aboutN} />
+      <AboutText n={aboutN} beside={showNight ? { left: 12 + tingleW + 14, top: insets.top + 96, small: ui.w < 480 } : undefined} />
       {/* running statuses stay readable and never fade (outside the fading controls) */}
       {!showNight && (guide.active || sleep || nowSleep || awake.on) && (
         <View style={[st.status, bright && st.statusBright, { top: insets.top + 96, width: Math.min(260, ui.w - 180) }]} pointerEvents="box-none" testID="status-stack">
@@ -253,7 +266,7 @@ export default function Stage() {
           onPress={() => { awake.stop(); if (morningSide) goSide("milkyway"); else setIndex(idx("milkyway")); setNsClicks((c) => Math.min(NS_MAX, c + 1)); }} />
       </Animated.View>
       <Animated.View style={[st.br, bright && st.brightBox, { bottom: insets.bottom + 40, transform: wakeDrift.getTranslateTransform() }]}>
-        <AwakeCorner awake={awake} disabled={sleep} onToggle={() => { if (!awake.on) leaveMilkyway(); awake.toggle(); }} />
+        <AwakeCorner awake={awake} disabled={sleep} onToggle={() => { if (!awake.on) toMorning(); awake.toggle(); }} />
       </Animated.View>
       <View style={[st.tingleWrap, { bottom: insets.bottom + rowBottom }]} pointerEvents="box-none">
         <SpangleButton on={id === "eyelid"} onPress={() => { setOptsSide(null); if (morningSide) goSide("eyelid"); else setIndex(idx("eyelid")); }} />
@@ -265,6 +278,18 @@ export default function Stage() {
           <Text style={[st.markText, aboutN > 0 && st.markOn]}>eigengrau</Text>
         </Press>
       </View>
+      {opts && moreOpen && (
+        <>
+          <Pressable style={StyleSheet.absoluteFill} onPress={() => setMoreOpen(false)} testID="more-backdrop" accessibilityLabel="close more" />
+          <View style={[st.morePanel, morningSide ? { right: 12 } : { left: 12 }, { top: insets.top + 92, width: panelW, maxHeight: ui.h - insets.top - 92 - insets.bottom - colBottom }]} testID="more-panel">
+            <ScrollView contentContainerStyle={st.moreInner} showsVerticalScrollIndicator={false}>
+              <Zoom k={TINGLE} width={panelW - 28}>
+                {morningSide ? <WakeSide {...wakeProps} part="more" /> : <><NightSide {...nightProps} part="more" /><DawnNote on={sync.on} zone={sync.zone} /></>}
+              </Zoom>
+            </ScrollView>
+          </View>
+        </>
+      )}
       </Scaled>
       <ScreenOff off={screenOff} onWake={() => setScreenOff(false)} />
       <Lift ms={7000} delay={600} testID="welcome-fade" />
@@ -291,6 +316,8 @@ const useStyles = makeStyles((c) => ({
   bl: { position: "absolute", left: 14 },
   br: { position: "absolute", right: 14 },
   brightBox: { backgroundColor: c.brightBg, borderRadius: 16, paddingVertical: 4, paddingHorizontal: 6 },
+  morePanel: { position: "absolute", borderRadius: 16, backgroundColor: "rgb(16,14,26)", borderWidth: 1, borderColor: "rgba(201,184,255,0.2)", overflow: "hidden" },
+  moreInner: { padding: 14 },
   markWrap: { position: "absolute", left: 0, right: 0, alignItems: "center" },
   mark: { paddingVertical: 10, paddingHorizontal: 16, borderRadius: 999, minHeight: 40, justifyContent: "center" },
   markBright: { backgroundColor: c.brightBg },

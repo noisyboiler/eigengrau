@@ -1162,3 +1162,14 @@ body:has(.about-copy) .kind-line * { pointer-events: none !important; }
 .stage .side-wake .more-panel .neutral-foot { align-items: flex-end; text-align: right; }
 .stage .side-wake .more { align-self: flex-end !important; align-items: flex-end !important; } .stage .side-wake .more-link { align-self: flex-end !important; }
 .stage .side .more-panel .legal-link, .stage .side .more-panel .visitor-count { color: rgba(229,231,235,0.85) !important; opacity: 1 !important; }
+.stage .side .more-panel { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+.stage .side .more-panel .more-chips { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+/* Round 244: with "more..." open, the night column widens so the options fit without scrolling on small screens */
+@media (max-width: 640px) { .stage.is-more-open .side-night { width: calc(100vw - 32px); max-width: none; } .stage.is-more-open .side-night .more-panel { width: 100%; } }
+@media (max-height: 460px) and (min-width: 600px) {
+  .stage.is-more-open .side-night { width: min(46rem, calc(100vw - 80px)); max-width: none; z-index: 10000; }
+  .stage.is-more-open .side-night .more-panel { width: 100%; display: grid !important; grid-template-columns: 1.1fr 1fr; column-gap: 1rem; align-items: start; }
+  .stage.is-more-open .side-night .more-panel > .more-chips { grid-row: span 3; }
+}
+.stage.is-more-open .side-night .more-panel .guide-link { justify-self: start; }
+.stage .side .more-panel .neutral-foot { background: none !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; }

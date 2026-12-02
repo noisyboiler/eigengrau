@@ -48,7 +48,8 @@ export const ScreenOff = ({ off, onWake }: { off: boolean; onWake: () => void })
 };
 
 // About.js: the about text surfaces for about 25 s
-export const AboutText = ({ n }: { n: number }) => {
+// beside: with the night list open, the text sits to the right of it instead of across the screen
+export const AboutText = ({ n, beside }: { n: number; beside?: { left: number; top: number; small: boolean } }) => {
   const st = useStyles();
   const o = useRef(new Animated.Value(0)).current;
   useEffect(() => {
@@ -58,8 +59,8 @@ export const AboutText = ({ n }: { n: number }) => {
   }, [n, o]);
   if (!n) return null;
   return (
-    <Animated.View pointerEvents="none" style={[st.about, { opacity: o }]} testID="about-copy">
-      <Text style={st.aboutText}>{ABOUT}</Text>
+    <Animated.View pointerEvents="none" style={[st.about, beside && [st.aboutBeside, { left: beside.left, top: beside.top }], { opacity: o }]} testID="about-copy">
+      <Text style={[st.aboutText, beside && st.aboutTextBeside, beside?.small && st.aboutSmall]}>{ABOUT}</Text>
     </Animated.View>
   );
 };
@@ -134,6 +135,9 @@ const useStyles = makeStyles((c) => ({
   center: { flex: 1, alignItems: "center", justifyContent: "center" },
   goodnight: { fontFamily: fonts.serif, fontSize: 44, color: c.goodnight, textShadowColor: "rgba(201,184,255,0.45)", textShadowRadius: 30 },
   about: { position: "absolute", left: 28, right: 28, top: "22%", alignItems: "center" },
+  aboutBeside: { right: 16, alignItems: "flex-start" },
+  aboutTextBeside: { textAlign: "left" },
+  aboutSmall: { fontSize: 15, lineHeight: 23 },
   aboutText: { fontFamily: fonts.sans, fontSize: 19, lineHeight: 30, textAlign: "center", color: "rgba(236,230,255,0.88)", textShadowColor: "rgba(0,0,0,0.9)", textShadowRadius: 20 },
   note: { position: "absolute", left: 0, fontFamily: fonts.serif, fontSize: 17, color: c.note },
   kind: { position: "absolute", left: 24, right: 24, top: "30%", alignItems: "center", gap: 18 },
