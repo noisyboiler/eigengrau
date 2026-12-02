@@ -16,8 +16,16 @@ const rampOut = (to, secs, from) => {
 };
 
 // Round 207: "awake" mirrors "sleep": music rises slowly from quiet to its normal level over a set time
-export const useAwake = (blocked) => {
+const ALARM_KEY = "sleep-site-awake-alarm";
+const minsOfDay = (d) => d.getHours() * 60 + d.getMinutes();
+
+export const useAwake = (blocked, onAlarm) => {
   const [on, setOn] = useState(false);
+  // Round 220: a soft alarm: the rise starts by itself at a chosen clock time (the page must stay open)
+  const [alarm, setAlarmRaw] = useState(() => localStorage.getItem(ALARM_KEY) || "");
+  const setAlarm = (v) => { setAlarmRaw(v); v ? localStorage.setItem(ALARM_KEY, v) : localStorage.removeItem(ALARM_KEY); };
+  const alarmCb = useRef(onAlarm);
+  alarmCb.current = onAlarm;
   const [mins, setMinsRaw] = useState(loadMins);
   const [left, setLeft] = useState(0);
   const minsRef = useRef(mins);
@@ -47,8 +55,24 @@ export const useAwake = (blocked) => {
     };
   }, [on]);
   useEffect(() => { if (blocked) setOn(false); }, [blocked]);
+  useEffect(() => {
+    if (!alarm) return;
+    const [hh, mm] = alarm.split(":").map(Number);
+    const target = hh * 60 + mm;
+    let last = minsOfDay(new Date());
+    const check = () => {
+      const now = minsOfDay(new Date());
+      // fires once when the clock passes the set minute (also across midnight)
+      const passed = last <= now ? last < target && target <= now : target > last || target <= now;
+      if (passed || (window.__alarmNow && now === target)) { window.__alarmNow = false; window.__alarmFiredAt = Date.now(); alarmCb.current?.(); setOn(true); }
+      last = now;
+    };
+    window.__alarmCheck = check;
+    const id = setInterval(check, 5000);
+    return () => clearInterval(id);
+  }, [alarm]);
   const toggle = useCallback(() => setOn((o) => !o), []);
-  return { on, mins, setMins, left, toggle };
+  return { on, mins, setMins, left, toggle, alarm, setAlarm };
 };
 
 export const AwakeCorner = ({ awake, disabled }) => {
@@ -67,7 +91,8 @@ export const AwakeCorner = ({ awake, disabled }) => {
         <span className="ml-dot" /><span className="ns-sleep awake-word">wake</span>
       </button>
       <button type="button" className="awake-timer" onClick={() => setOpen((o) => !o)} aria-expanded={open} data-testid="awake-timer">
-        {awake.on ? <>rising · <b data-testid="awake-countdown">{fmtLeft(awake.left)}</b></> : <>rise over <b data-testid="awake-mins-value">{awake.mins}</b> min</>}
+        {awake.on ? <>rising · <b data-testid="awake-countdown">{fmtLeft(awake.left)}</b></>
+          : <>rise over <b data-testid="awake-mins-value">{awake.mins}</b> min{awake.alarm && <> · at <b data-testid="awake-alarm-value">{awake.alarm}</b></>}</>}
       </button>
       {open && (
         <div className="awake-panel" data-testid="awake-panel">
@@ -75,6 +100,12 @@ export const AwakeCorner = ({ awake, disabled }) => {
           <Slider className="awake-slider" min={1} max={60} step={1} value={[awake.mins]} onValueChange={([v]) => awake.setMins(v)}
             aria-label="How slowly the music rises" data-testid="awake-slider" />
           <div className="awake-scale"><span>1m</span><span>60m</span></div>
+          <label className="awake-alarm">
+            <span className="awake-sub">start rising at</span>
+            <input type="time" value={awake.alarm} onChange={(e) => awake.setAlarm(e.target.value)} aria-label="Clock time the music starts rising" data-testid="awake-alarm-input" />
+          </label>
+          {awake.alarm && <button type="button" className="awake-clear" onClick={() => awake.setAlarm("")} data-testid="awake-alarm-clear">no alarm</button>}
+          <span className="awake-note">{awake.alarm ? "keep this page open; a running SLEEP timer will end and the music rises" : "set a time for a soft morning alarm"}</span>
         </div>
       )}
     </div>

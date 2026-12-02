@@ -950,3 +950,18 @@ body:has(.about-copy) .kind-line * { pointer-events: none !important; }
 .notes-manage li > span { flex: 1; }
 .notes-manage li .guide-btn { flex: none; }
 .stage.is-more .screen-off-corner { opacity: 0; pointer-events: none; }
+/* Round 220: soft alarm in the wake panel */
+.awake-alarm { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+.awake-alarm input { font: inherit; font-size: 0.8rem; color: #fde7c8; background: rgba(40,22,14,0.6); border: 1px solid rgba(232,137,74,0.35); border-radius: 0.5rem; padding: 0.2rem 0.4rem; color-scheme: dark; }
+.awake-clear { align-self: flex-start; font: inherit; font-size: 0.66rem; color: rgba(255,220,190,0.7); background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; }
+.awake-note { font-size: 0.62rem; line-height: 1.4; color: rgba(255,220,190,0.55); }
+/* Round 220: Dream Journal, mirroring the screen off tab on the left edge */
+.dream-journal { position: fixed; left: 0; top: 50%; transform: translateY(-50%); z-index: 10001; display: inline-flex; align-items: center; gap: 0.45rem;
+  font: inherit; font-size: 0.68rem; letter-spacing: 0.08em; color: rgba(200,190,225,0.5); background: rgba(10,8,16,0.35); border: 1px solid rgba(200,190,225,0.12);
+  border-left: 0; border-radius: 0 999px 999px 0; padding: 0.5rem 0.8rem 0.5rem 0.7rem; cursor: pointer; transition: color 0.3s ease, background-color 0.3s ease, opacity 0.6s ease; }
+.dream-journal span { max-width: 0; overflow: hidden; white-space: nowrap; transition: max-width 0.4s ease; }
+.dream-journal:hover span, .dream-journal:focus-visible span { max-width: 8rem; }
+.dream-journal:hover, .dream-journal:focus-visible { color: rgba(235,225,255,0.95); background: rgba(20,14,30,0.7); }
+.stage.is-idle .dream-journal, .stage.is-more .dream-journal { opacity: 0; pointer-events: none; }
+.dream-journal[data-saved="true"] span { max-width: 8rem; }
+@media (max-width: 640px) { .awake-panel { right: 0; bottom: calc(100% + 8px); width: min(240px, calc(100vw - 40px)); } }

@@ -1,0 +1,28 @@
+{
+  "summary": "Round 220 tested with backend pytest (4/4) and Playwright. New Note Alerts: POST /api/notes returns {status:'held'} in under 3s, the background alert sent exactly ONE real email (proxy returned 202 Accepted, no 'Email send failed'/'Email send error' in the logs), and the second post within 10 minutes was throttled (night_notes_meta 'alert'.at did not change). Awake Alarm: setting, display, persistence, clearing, the forced fire, the real clock fire and SLEEP being switched off all work. Dream Journal works: it downloads a real PNG and is only shown in Dreaming. One layout bug: at 390x844 the awake panel goes 12px past the left edge of the screen once an alarm is set.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "AwakeCorner panel (mobile 390x844)", "issue": "With an alarm set, the awake-panel rect is [-12,624,208,804], so it is cut off 12px past the left edge and the 'MUSIC RISES OVER' text and the slider start are clipped. Root cause: .awake-panel sits at right: calc(100% + 12px) of .awake-corner. The timer line 'rise over 10 min · at 07:15' makes the corner wider (it starts at x~223), which pushes the 220px panel off screen. The mobile rule width:min(220px, 100vw - 150px) = 220px does not help. At 1920x800 [1498,580,1718,760] and 844x390 [422,170,642,350] it fits.", "selector": "[data-testid=awake-panel]", "priority": "MEDIUM"}
+    ],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": ["/app/backend/tests/test_round220_note_alerts.py", "/app/test_reports/pytest/round220.xml"],
+  "action_items": [
+    "Fix awake-panel overflow on narrow phones when an alarm is set. Options: on mobile, anchor the panel with bottom: calc(100% + 8px); right: 0 above the corner; or clamp it with max-width: calc(100vw - 24px) and position it against the viewport; or make the timer line not widen the corner (for example position: absolute or wrap the text)."
+  ],
+  "critical_code_review_comments": [
+    "notes.alert_owner writes meta.at before it counts waiting notes or sends the email. A failed send (or a paused proxy) still uses up the 10-minute window, so that alert is lost. This is acceptable for best-effort, but an alert could be skipped.",
+    "alert_owner reads and then writes the meta (find_one then update_one), which is not atomic. Two notes posted at the same moment could send 2 emails. Use find_one_and_update with the filter {key:'alert', at: {$lt: now-600}} (upsert) for an atomic claim. This is minor because of the 5-notes-per-hour limit per IP.",
+    "send_email calls _assert_safe_email outside its try block, so a ValueError would be raised inside the background task. That is only logged by Starlette and does not affect the request. The alert HTML passes the check.",
+    "Awake alarm: alarmCb turns SLEEP off, then setOn(true). The blocked effect does not cancel the rise because both state updates are batched. Verified."
+  ],
+  "updated_files": ["/app/backend/tests/test_round220_note_alerts.py"],
+  "success_rate": {"backend": "100% (4/4)", "frontend": "95% (all flows pass; 1 layout overflow at 390x844)"},
+  "test_credentials": "none needed",
+  "seed_data_creation": "2 TEST_ notes were posted through the API and deleted by note_id afterwards (0 waiting notes remain). The night_notes_meta {key:'alert'} doc was created by the app itself (at=1796180424) and left in place, because it is the throttle state. 1 real alert email went to the owner address. The existing legacy note was not touched.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Verified: awake-alarm-input type=time; the ' · at HH:MM' text appears in the awake-timer line; the value persists in localStorage 'sleep-site-awake-alarm' across reload; awake-alarm-clear removes it. With __alarmNow + __alarmCheck(), awake turns on (rising 9:59) and a running SLEEP (more → sleep-button aria-pressed) turns off. When the alarm fires, the scene also switches to the morning 'good morning' mode (existing wake behaviour). The real clock alarm set 1 minute ahead fired at hh:mm:01, and turning wake off manually did not re-fire it. Dream journal: hidden in the default mode; opacity 0 while more is open (you must close more by clicking more-button, Escape does not close it); click → download eigengrau-dream-YYYY-MM-DD-HH-MM.png (about 1.8MB PNG), label 'kept' then back to 'keep this dream' after about 2.5s, __dreamSaved=1, and it idle-hides (opacity 0). No overlaps between dream-journal, screen-off-corner, corner buttons and the mark at 1920x800, 390x844 and 844x390. The alert throttle window is active until about 10 minutes after 03:00 UTC on 2026-12-02, so a new post within that window will not send an email."
+}

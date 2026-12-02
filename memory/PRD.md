@@ -912,3 +912,12 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 
 ## Round 219 (Dec 2026) - DONE
 - Removed the "stop this mode..." hover tooltip (data-tip) from the top-left morning/wake button; the button still works and keeps its screen-reader label.
+
+## Round 220 (Dec 2026) - DONE (guided-night reorder still WAITING)
+- New Note Alerts: Emergent-managed Resend (mailer.py, EMAIL_FROM_NAME=Eigengrau). A background task emails the owner when a note is held, at most 1 per 10 min (an atomic claim on night_notes_meta key alert).
+- Awake Alarm: the wake panel has "start rising at" (type=time, localStorage sleep-site-awake-alarm). At that minute the rise starts and any running SLEEP timer ends; the page must stay open.
+- Dream Journal: a "keep this dream" tab on the left edge in Dreaming saves the canvas as eigengrau-dream-*.png with a faint caption.
+- iteration_220 passed; the mobile awake panel overflow is fixed (the panel now opens above).
+
+## Round 221 (Dec 2026) - DONE
+- Guided night follows the owner's order: Insomnia (dream) -> Sleep Paralysis -> Exploding Head Syndrome -> Dreaming -> Dawn Chorus, 3 min each (15 min), and rests on Dawn Chorus. Intro text updated; charity panel and ways of ending unchanged.

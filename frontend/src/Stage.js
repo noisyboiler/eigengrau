@@ -10,6 +10,7 @@ import { AwakeCorner, useAwake } from "@/Awake";
 import { NotesChip, NotesDrift, NotesPanel } from "@/NightNotes";
 import { ScreenOffChip, ScreenOffCorner, ScreenOffLayer, useScreenOff } from "@/ScreenOff";
 import { useDoubleTap } from "@/doubleTap";
+import { DreamJournal } from "@/DreamJournal";
 import { startWakeTune, stopWakeTune } from "@/wakeTune";
 import { enterFull, exitFull, fullElement, onFullChange } from "@/fullscreen";
 import { RotateControl, useRotate } from "@/Rotate";
@@ -153,7 +154,7 @@ export const Stage = () => {
   const sleepMode = useSleepModeCountdown(effect.id === "milkyway", sleepMins);
   const nowSleep = effect.id === "milkyway";
   const never = effect.id === "parasomnia";
-  const awake = useAwake(sleep);
+  const awake = useAwake(sleep, () => setSleepOn(false));
   useEffect(() => { if (never) setSleepOn(false); }, [never]);
   const silent = MORNING_MODES.includes(effect.id) || effect.id === "paralysis" || effect.id === "hypnagogic" || effect.id === "exploding" || sleepMode.done;
   const secret = useSecret();
@@ -420,6 +421,7 @@ export const Stage = () => {
       <AboutMark />
       <ScreenOffLayer off={screen.off} />
       <ScreenOffCorner onOff={() => { setMore(false); screen.turnOff(); }} />
+      {effect.id === "dreaming" && <DreamJournal />}
       <div className="corner corner-tc" data-testid="corner-fullscreen">
         <button type="button" className="safety-stop corner-full" data-stopped="false" onClick={toggleFull} aria-pressed={isFull}
           aria-label={isFull ? "Leave full screen" : "Full screen"} data-testid="fullscreen-top-button">

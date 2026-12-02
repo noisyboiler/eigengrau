@@ -4,11 +4,14 @@ import time
 import uuid
 from datetime import datetime, timezone
 
-from fastapi import APIRouter, Depends, HTTPException, Request
+from html import escape
+
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request
 from pydantic import BaseModel, Field
 
 from auth import User, current_user
 from db import db
+from mailer import EMAIL_FROM_NAME, send_email
 
 # Round 211: anonymous one-line night notes that drift through Eigengrau
 notes_router = APIRouter(prefix="/api/notes")
@@ -61,8 +64,33 @@ async def list_notes():
     return [Note(id=d["note_id"], text=d["text"]) for d in docs]
 
 
+ALERT_GAP = 600
+
+
+# Round 220: tell the owner a note is waiting; at most one email every 10 minutes
+async def alert_owner():
+    now = time.time()
+    # claim the 10-minute window atomically so two notes at once send one email
+    await db.night_notes_meta.update_one({"key": "alert"}, {"$setOnInsert": {"at": 0}}, upsert=True)
+    claimed = await db.night_notes_meta.find_one_and_update({"key": "alert", "at": {"$lt": now - ALERT_GAP}}, {"$set": {"at": now}})
+    if not claimed:
+        return
+    waiting = await db.night_notes.find({"approved": False}, {"_id": 0, "text": 1}).sort("created_at", -1).to_list(5)
+    count = await db.night_notes.count_documents({"approved": False})
+    if not count:
+        return
+    items = "".join(f'<li style="margin:0 0 8px">{escape(d["text"])}</li>' for d in waiting)
+    html = ('<table role="presentation" width="100%"><tr><td style="padding:24px;font-family:Georgia,serif;color:#222">'
+            f'<p style="font-size:16px">{count} night note{"s" if count != 1 else ""} waiting for your approval.</p>'
+            f'<ul style="padding-left:18px;font-style:italic">{items}</ul>'
+            '<p>Open the site, sign in, then go to more &rarr; night notes to approve or remove them.</p>'
+            f'<p style="font-size:12px;color:#888">Sent by {escape(EMAIL_FROM_NAME)} to the site owner. '
+            'We never ask for your password or card details by email.</p></td></tr></table>')
+    await send_email(to=OWNER_EMAIL, subject=f"{EMAIL_FROM_NAME}: a night note is waiting", html=html)
+
+
 @notes_router.post("")
-async def add_note(body: NoteIn, request: Request):
+async def add_note(body: NoteIn, request: Request, tasks: BackgroundTasks):
     text = " ".join(body.text.split())
     if len(text) < 2:
         raise HTTPException(422, "write a few words first")
@@ -81,6 +109,7 @@ async def add_note(body: NoteIn, request: Request):
     RATE[ip] = recent + [now]
     note_id = uuid.uuid4().hex
     await db.night_notes.insert_one({"note_id": note_id, "text": text, "approved": False, "created_at": datetime.now(timezone.utc).isoformat()})
+    tasks.add_task(alert_owner)
     return {"status": "held", "id": note_id}
 
 

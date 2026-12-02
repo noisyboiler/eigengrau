@@ -1274,3 +1274,16 @@ Add these seven morning modes to the morning modes list, after good morning and 
 ## Round 219 (user request, verbatim)
 - "remove the "stop this mode..." hover text"
   (Remove the hover tooltip that begins "stop this mode..." wherever it appears; the button itself keeps working as before.)
+
+## Round 220 (user request, verbatim)
+- "New Note Alerts: Email you when a new night note is waiting so approvals never pile up"
+  (Email noisyboiler@googlemail.com when a new night note is waiting for approval. Use Resend, Emergent-managed, no key from the owner.)
+- "Awake Alarm: Let the rising wake start at a chosen clock time, like a soft morning alarm"
+  (The bottom-right "wake" with rising music can be set to begin rising at a chosen clock time; the site must stay open for it to play.)
+- "Dream Journal: Let visitors save a still from their Dreaming visit to keep as a postcard"
+  (Visitors in Dreaming can save the current dreamscape as an image to their device.)
+- "Your Night's Order: Send the order your sleepless nights really take, and the guided night will follow it" — STILL WAITING for the owner's real order of modes; not part of this round yet.
+
+## Round 221 (owner's answer for "Your Night's Order", verbatim)
+- "nsomnia, Sleep Paralysis, Exploding Head Syndrome, Dreaming, Dawn Chorus is fine"
+  The guided night now follows exactly this order: Insomnia → Sleep Paralysis → Exploding Head Syndrome → Dreaming → Dawn Chorus. Keep about 3 minutes per part (about 15 minutes in total) with the same gentle fades, the optional charity panel before it starts, and the same ways of ending it. The journey stops on Dawn Chorus at the end.
