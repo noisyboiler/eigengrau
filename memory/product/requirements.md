@@ -1317,3 +1317,7 @@ Add these seven morning modes to the morning modes list, after good morning and 
 ## Round 226 (user request, verbatim)
 - "sleepless modes font and size must look exactly like morning modes font and size"
   Applies to both the website and the iPhone app: the sleepless modes list (title and mode names) uses exactly the same font, size, weight and spacing as the morning modes list. Change the sleepless list to match the morning list; the morning list stays as it is.
+
+## Round 227 (user request, verbatim)
+- "how do i put this on the app store as "eigengrau"" / "upload to istore as "eigengrau""
+  iPhone app (/app/mobile) only: App Store name "eigengrau"; bundle ID life.eigengrau.app (default chosen to match the website address; owner didn't object). Make sure there is a valid app icon and that background audio (sound while the phone is locked) is enabled for the iOS build. The owner then publishes via Emergent: Publish -> Publish to App store -> Generate new build.

@@ -19,3 +19,14 @@
   - The big "sleep" / "wake" words keep their own line height (1.25 × size) so they never clip
 - **Files modified**: mobile/src/components/ui.tsx, mobile/src/components/Sides.tsx
 - **Web files referenced**: none (app-only change); Round 226 section not found in requirements.md at the time
+
+## Iteration 3 — Round 227: App Store build settings
+- **Commit**: 9240380 (base; changes on top)
+- **Date**: 2026-12-02T04:22:24Z
+- **Changes**:
+  - app.json: name "eigengrau", slug "eigengrau", scheme "eigengrau", ios.bundleIdentifier life.eigengrau.app, ITSAppUsesNonExemptEncryption false
+  - Icon 1024x1024 opaque RGB made from the website's icon-512.png (gold closed eye on #232323), crisp-upscaled; adaptive icon, splash logo (transparent) and favicon to match; splash/adaptive background #232323
+  - Background audio: UIBackgroundModes [audio] + expo-audio enableBackgroundPlayback; microphone permission removed (app never records)
+  - Permissions: location "Lets sun sync follow sunrise and sunset where you are." (when-in-use only; Always/motion/full-accuracy texts removed), photos-add "Lets you save a dream postcard to your photos." (Save Image from keep-this-dream share sheet), Face ID text removed (not used)
+  - Verified: expo config introspect, iOS prebuild in a temp copy (Info.plist, bundle id, 1024 icon), iOS export bundles OK, web preview loads
+- **Files modified**: mobile/app.json, mobile/assets/images/{icon,adaptive-icon,splash-image,favicon}.png
