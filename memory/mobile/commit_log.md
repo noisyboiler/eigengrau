@@ -134,3 +134,17 @@
 - **Checked**: 390x844, 1024x1366, 1366x1024; night + morning; options open/closed; bbox overlap check clean; legal link scrolls into view and opens the panel; spangled from morning -> night
 - **Files modified**: mobile/app/index.tsx, mobile/src/components/{Tingle,SideSwitch}.tsx
 - **Note**: Round 241 not yet in requirements.md at time of work; implemented from the request text
+
+## Iteration 17 — Round 242: "spangle" again; sleepless options open on arrival
+- **Commit**: b113666 (base; changes on top)
+- **Date**: 2026-12-02T13:59:40Z
+- **Changes**: index.tsx optsSide starts as "night" (sleepless options open, never fading, until tapped closed or the side changes). Tingle.tsx: label/testID back to "spangle" / spangle-button.
+- **Checked**: 390x844, 1024x1366, 1366x1024; open on arrival, opacity 1 after 12 s; picking a mode keeps it open; link closes/reopens; morning closes night options; overlap check clean
+- **Files modified**: mobile/app/index.tsx, mobile/src/components/Tingle.tsx
+
+## Iteration 18 — full screen pill reads "fulfill"
+- **Commit**: b113666 (base; changes on top)
+- **Date**: 2026-12-02T14:01:52Z
+- **Changes**: index.tsx: Pill label always "fulfill", icon always maximize; ui.tsx pillActive = soft warm glow (border + shadow) instead of dark red fill (Pill only used here)
+- **Checked**: 390x844, 1024x1366; on/off keeps "fulfill", glow on
+- **Files modified**: mobile/app/index.tsx, mobile/src/components/ui.tsx

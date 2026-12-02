@@ -222,11 +222,12 @@ export const Stage = () => {
   const [notesOpen, setNotesOpen] = useState(false);
   const screen = useScreenOff();
   // Round 237: tapping a side link shows that side's options; tap again (or Esc) to hide
-  const [optsSide, setOptsSide] = useState(null);
+  const [optsSide, setOptsSide] = useState("night"); // Round 242: sleepless options open on arrival
   const opts = optsSide === (morningSide ? "morning" : "night");
   const anyOpen = opts;
   useEffect(() => { setOptsSide((o) => (o === (morningSide ? "morning" : "night") ? o : null)); }, [morningSide]);
   useEffect(() => {
+    window.__optsOpen = anyOpen;
     if (!anyOpen) return;
     const onKey = (e) => { if (e.key === "Escape" && !(window.__modals > 0)) { e.stopImmediatePropagation(); setOptsSide(null); } };
     window.addEventListener("keydown", onKey, true);
@@ -456,19 +457,19 @@ export const Stage = () => {
               onClick={() => tapSide("morning")} aria-label="morning modes: show the morning options" data-testid="morning-switch-button"><span className="ml-label">morning modes</span></button>}
       </div>
       <div className="centre-links" data-testid="centre-links">
-        {/* Round 241: "spangled" goes straight to Eyelid Hallucinations */}
-        <button type="button" className="centre-link spangled-btn" aria-pressed={effect.id === "eyelid"} onClick={() => {
+        {/* Round 242: "spangle" goes straight to Eyelid Hallucinations */}
+        <button type="button" className="centre-link spangle-btn" aria-pressed={effect.id === "eyelid"} onClick={() => {
           setOptsSide(null);
           if (morningSide) goSide("eyelid"); else setIndex(EFFECTS.findIndex((e) => e.id === "eyelid"));
-        }} aria-label="spangled: go to Eyelid Hallucinations" data-testid="spangled-button">spangled</button>
+        }} aria-label="spangle: go to Eyelid Hallucinations" data-testid="spangle-button">spangle</button>
       </div>
       <AboutMark />
       <ScreenOffLayer off={screen.off} />
       <HomeScreenHint />
       <div className="corner corner-tc" data-testid="corner-fullscreen">
         <button type="button" className="safety-stop corner-full" data-stopped="false" onClick={toggleFull} aria-pressed={isFull}
-          aria-label={isFull ? "Leave full screen" : "Full screen"} data-testid="fullscreen-top-button">
-          <span className="ml-label">{isFull ? "exit full screen" : "full screen"}</span>
+          aria-label={isFull ? "fulfill: leave full screen" : "fulfill: full screen"} data-testid="fullscreen-top-button">
+          <span className="ml-label">fulfill</span>
         </button>
       </div>
       {welcome && <div className="welcome-fade" data-testid="welcome-fade" aria-hidden="true" onAnimationEnd={() => setWelcome(false)} />}

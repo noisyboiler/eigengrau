@@ -21,12 +21,12 @@ export const Zoom = ({ k, width, children }: { k: number; width: number; childre
   );
 };
 
-// Round 241: "spangled" (was "spangle"; tingle removed) goes straight to Eyelid Hallucinations
+// Round 242: "spangle" (briefly "spangled" in Round 241) goes straight to Eyelid Hallucinations
 export const SpangleButton = ({ on, onPress }: { on: boolean; onPress: () => void }) => {
   const st = useStyles();
   return (
-    <Press style={[st.btn, on && st.on]} onPress={onPress} testID="spangled-button" hitSlop={8} label="spangled: go to Eyelid Hallucinations">
-      <Text style={[st.text, on && st.textOn]}>spangled</Text>
+    <Press style={[st.btn, on && st.on]} onPress={onPress} testID="spangle-button" hitSlop={8} label="spangle: go to Eyelid Hallucinations">
+      <Text style={[st.text, on && st.textOn]}>spangle</Text>
     </Press>
   );
 };

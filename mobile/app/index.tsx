@@ -69,7 +69,8 @@ export default function Stage() {
   const [wakeFade, setWakeFade] = useState(0);
   const [dreamKept, setDreamKept] = useState(false);
   // Round 237 correction: tapping a side link shows that side's options; tap again to hide
-  const [optsSide, setOptsSide] = useState<Side | null>(null);
+  // Round 242: the sleepless options are already open on arrival, until closed from the link or by going to morning
+  const [optsSide, setOptsSide] = useState<Side | null>("night");
   const [notes, setNotes] = useState<{ id: string; text: string }[]>([]);
   const fresh = useRef<{ id: string; text: string }[]>([]).current;
 
@@ -182,7 +183,7 @@ export default function Stage() {
   const wakeDrift = useDrift(drift && !sleep, 1, { w: 150, h: 70 });
   const colW = Math.min(290, ui.w - 150);
   const sideW = ui.wide ? colW * 2 + 16 : colW;
-  // Round 241: tingle is gone; "spangled" sits alone between the sleep and wake corners
+  // Round 241: tingle is gone; "spangle" sits alone between the sleep and wake corners
   const rowBottom = 56;
   const colBottom = 118;
   const tingleW = Math.min((ui.w - 36) / 2, sideW * TINGLE);
@@ -205,7 +206,7 @@ export default function Stage() {
         {/* Round 241: full screen lives with the options opened from the mode links */}
         {opts && (
         <View style={[st.top, { top: insets.top + 6 }]} pointerEvents="box-none">
-          <Pill label={full ? "exit full screen" : "full screen"} icon={full ? "minimize" : "maximize"} onPress={() => setFull((f) => !f)} testID="fullscreen-top-button" active={full} />
+          <Pill label="fulfill" icon="maximize" onPress={() => setFull((f) => !f)} testID="fullscreen-top-button" active={full} />
         </View>
         )}
         {/* the options opened from a mode link: that side's list and controls at 78%, then charity, visitor count and legal */}

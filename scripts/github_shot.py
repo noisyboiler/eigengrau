@@ -10,6 +10,8 @@ async def main():
         await pg.wait_for_timeout(3500)
         await pg.mouse.click(960, 300)
         await pg.wait_for_timeout(600)
+        await pg.click("[data-testid=sleepless-switch-button]")
+        await pg.wait_for_timeout(600)
         await pg.click("[data-testid=eigengrau-mark]")
         await pg.mouse.move(1919, 1079)
         await pg.wait_for_timeout(4500)

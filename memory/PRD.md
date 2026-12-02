@@ -983,3 +983,6 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 
 ## Round 241 (Dec 2026) - DONE (website)
 - Tingle removed (state, button, CSS). neutral-foot (charity, visitors, legal & privacy) now ends both sides' options. spangle -> "spangled" (spangled-button, .centre-link). Sides start below the top links. Duplicate text removed: noscript no longer repeats the meta description (now "Eigengrau needs JavaScript turned on."), hidden sr-only h1 removed, side list headings hidden (top links say it). NotesDrift hidden while options open. README + docs image + zip refreshed. iteration_230 passed + fixes.
+
+## Round 242 (Dec 2026) - DONE (website)
+- "spangle" label back (spangle-button). Sleepless options open on arrival (optsSide initial "night"); stay open (no idle fade) until SLEEPLESS MODES tap, Esc or switching to morning. Full screen button reads "fulfill" always and glows gently while on. Fix: window.__optsOpen stops SafetyStop's Esc wake/morning while options are open (Esc only closes them). README, docs image, zip refreshed.

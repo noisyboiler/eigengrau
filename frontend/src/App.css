@@ -1116,12 +1116,12 @@ body:has(.about-copy) .kind-line * { pointer-events: none !important; }
 .stage .side .sleep-panel .spn-time { padding-left: 0 !important; padding-right: 0 !important; margin-left: 0 !important; align-self: flex-start; }
 .stage .side-night .sleep-panel { align-items: flex-start; text-align: left; }
 .stage .side-night .sleep-panel .spn-label { align-self: flex-start; margin-left: 0; padding-left: 0; }
-/* Round 239: sleep and wake back in the bottom corners, always on, never fade; spangled at bottom centre */
+/* Round 239: sleep and wake back in the bottom corners, always on, never fade; spangle at bottom centre */
 .stage.is-idle .awake-corner, .stage.is-idle .awake-corner[data-on="true"], .stage.is-idle .now-sleep-link, .stage.is-idle .title-stack { opacity: 1 !important; pointer-events: auto !important; visibility: visible !important; }
 .centre-links { position: fixed; left: 50%; bottom: 84px; transform: translateX(-50%); z-index: 10001; display: flex; gap: 0.6rem; }
 .centre-links .centre-link { position: static; transform: none; left: auto; bottom: auto; }
 @media (max-height: 460px) and (min-width: 600px) { .centre-links { bottom: 60px; } }
-.spangled-btn[aria-pressed="true"] { background: transparent; color: #fff; border-color: rgba(240,178,122,0.8); }
+.spangle-btn[aria-pressed="true"] { background: transparent; color: #fff; border-color: rgba(240,178,122,0.8); }
 .stage.is-idle .hud.hud-bottom { opacity: 1 !important; transform: none !important; pointer-events: none !important; }
 @media (max-width: 640px) { .centre-links { bottom: 108px; gap: 0.45rem; } .centre-links .centre-link { padding: 0.32rem 0.75rem; letter-spacing: 0.16em; } }
 @media (max-width: 640px) {
@@ -1146,3 +1146,6 @@ body:has(.about-copy) .kind-line * { pointer-events: none !important; }
 @media (max-height: 460px) and (min-width: 600px) { .stage .side { top: 68px; } }
 .side .neutral-foot .cf-line { padding-right: 0.2em; overflow: visible; }
 .stage .side.side-night .hud.hud-modes > .ml-label, .stage .side.side-wake .hud.hud-morning > .ml-label { display: none !important; }
+/* Round 242: "fulfill" glows gently while full screen is on */
+.stage .corner-tc .corner-full .ml-label { transition: color 0.4s ease, text-shadow 0.4s ease; }
+.stage .corner-tc .corner-full[aria-pressed="true"] .ml-label { color: #fff !important; text-shadow: 0 0 8px rgba(255,214,170,0.85), 0 0 18px rgba(240,178,122,0.45) !important; }

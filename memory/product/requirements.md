@@ -1416,3 +1416,11 @@ Add these seven morning modes to the morning modes list, after good morning and 
   The "spangle" link now reads "spangled"; it still goes straight to Eyelid Hallucinations. It sits at the bottom centre where tingle and spangle were.
 - "remove duplicated javascript text" (website)
   Owner sees some text appearing twice (likely the no-JavaScript fallback text, e.g. the page description, showing to visitors alongside the real page, or appearing while the page loads). Find any text that visitors can see twice, including any no-JavaScript fallback that shows when it shouldn't, and remove the duplicate. Search engines must still get the title and description.
+
+## Round 242 (user request, verbatim) — website and iPhone app
+- "replace "spangled" with "spangle""
+  The bottom-centre link reads "spangle" again; it still goes straight to Eyelid Hallucinations.
+- "keep sleepless mode option open from first arrive"
+  When a visitor first arrives (page load / app open), the sleepless modes options (the night list and its controls, as shown when "SLEEPLESS MODES" is tapped) are already open, and they stay open until the visitor closes them (tapping "SLEEPLESS MODES" again, Esc) or switches to morning. Everything else works as now.
+- (Round 242 addition, owner, verbatim) "replace "full screen" with "fulfill""
+  The top-centre "full screen" button now reads "fulfill" (website and iPhone app). It still switches full screen on and off exactly as before. While full screen is on it keeps reading "fulfill" (no "exit fulfill") and is gently lit instead; Esc still leaves full screen without waking.

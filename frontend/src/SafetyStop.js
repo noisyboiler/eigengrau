@@ -55,7 +55,7 @@ export const useSafetyStop = (onFirstStart, onWake) => {
     // an open legal panel takes Esc for itself
     // Round 212: in full screen, Esc only leaves full screen (the browser may also exit it before we see the key)
     const onKey = (e) => {
-      if (e.key !== "Escape" || e.repeat || window.__modals > 0 || window.__moreOpen) return;
+      if (e.key !== "Escape" || e.repeat || window.__modals > 0 || window.__moreOpen || window.__optsOpen) return;
       const fs = document.fullscreenElement || document.webkitFullscreenElement;
       if (fs) { (document.exitFullscreen || document.webkitExitFullscreen)?.call(document); return; }
       if (Date.now() - (window.__fsExitAt || 0) < 600) return;
