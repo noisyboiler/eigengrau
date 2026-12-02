@@ -1,0 +1,45 @@
+import { useEffect } from "react";
+import { Download } from "lucide-react";
+
+const BASE = `${process.env.PUBLIC_URL}/app-store-screenshots`;
+const MODES = [["dawn-chorus", "Dawn Chorus"], ["eyelid-hallucinations", "Eyelid Hallucinations"], ["dreaming", "Dreaming"], ["you-made-it", "You Made It"]];
+const DEVICES = [["iphone-6.9", 'iPhone 6.9"', "1320 × 2868"], ["ipad-13", 'iPad 13"', "2064 × 2752"]];
+
+const Shot = ({ mode, name, dev, label, size }) => {
+  const file = `eigengrau-${mode}-${dev}.png`;
+  return (
+    <figure className="ass-shot" data-testid={`shot-${mode}-${dev}`}>
+      <a href={`${BASE}/${file}`} target="_blank" rel="noopener noreferrer" data-testid={`shot-preview-${mode}-${dev}`}>
+        <img src={`${BASE}/${file}`} alt={`${name}, ${label}`} loading="lazy" />
+      </a>
+      <figcaption>
+        <span>{name}<small>{label} · {size} PNG</small></span>
+        <a className="ass-btn" href={`${BASE}/${file}`} download={file} data-testid={`shot-download-${mode}-${dev}`}><Download size={14} /> download</a>
+      </figcaption>
+    </figure>
+  );
+};
+
+export default function AppStoreShots() {
+  useEffect(() => {
+    const m = Object.assign(document.createElement("meta"), { name: "robots", content: "noindex, nofollow" });
+    document.head.appendChild(m);
+    document.title = "eigengrau · App Store screenshots";
+  }, []);
+  return (
+    <main className="ass-page" data-testid="app-store-screenshots-page">
+      <header>
+        <h1>eigengrau · App Store screenshots</h1>
+        <a className="ass-btn" href={`${BASE}/eigengrau-app-store-screenshots.zip`} download data-testid="download-all-button"><Download size={14} /> download all (zip)</a>
+      </header>
+      {DEVICES.map(([dev, label, size]) => (
+        <section key={dev} data-testid={`section-${dev}`}>
+          <h2>{label} portrait · {size}</h2>
+          <div className="ass-grid">
+            {MODES.map(([mode, name]) => <Shot key={mode} mode={mode} name={name} dev={dev} label={label} size={size} />)}
+          </div>
+        </section>
+      ))}
+    </main>
+  );
+}

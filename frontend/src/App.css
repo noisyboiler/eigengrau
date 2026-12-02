@@ -1084,3 +1084,16 @@ body:has(.about-copy) .kind-line * { pointer-events: none !important; }
 .stage.is-tingle .guide-link { display: inline-flex !important; }
 .stage.is-tingle .side { -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 1.6rem), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 1.6rem), transparent); padding-bottom: 1.6rem; }
 .stage.is-tingle .notes-drift { opacity: 0.4; }
+/* Round 234: private App Store screenshots page */
+.ass-page { height: 100vh; overflow-y: auto; background: #16161d; color: #e8e2d8; padding: 48px clamp(16px, 4vw, 64px); }
+.ass-page header { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between; margin-bottom: 40px; }
+.ass-page h1 { font-size: 1.4rem; letter-spacing: 0.12em; font-weight: 400; }
+.ass-page h2 { font-size: 0.75rem; letter-spacing: 0.25em; text-transform: uppercase; opacity: 0.7; margin: 32px 0 16px; }
+.ass-grid { display: grid; max-width: 1400px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 24px; }
+.ass-shot { margin: 0; }
+.ass-shot img { width: 100%; display: block; border-radius: 10px; border: 1px solid rgba(255,255,255,0.08); transition: transform 0.2s ease; }
+.ass-shot a:hover img { transform: translateY(-2px); }
+.ass-shot figcaption { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 10px; font-size: 0.85rem; }
+.ass-shot small { display: block; opacity: 0.55; font-size: 0.7rem; margin-top: 2px; }
+.ass-btn { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; border: 1px solid rgba(232,170,110,0.5); color: #e8aa6e; font-size: 0.8rem; text-decoration: none; white-space: nowrap; transition: background-color 0.2s ease; }
+.ass-btn:hover { background-color: rgba(232,170,110,0.12); }

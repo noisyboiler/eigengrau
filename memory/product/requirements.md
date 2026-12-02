@@ -1360,3 +1360,9 @@ Add these seven morning modes to the morning modes list, after good morning and 
 ## Round 233 (user request, verbatim) — website and iPhone app
 - "change the copy on the top right button from "sleep" to "sleeep modes'" (owner confirmed: "sleepless modes")
   The always-visible top-right button on the morning side (goes back to the night side) now reads "sleepless modes", in the same small spaced capitals as "MORNING MODES" and "SLEEPLESS MODES". It works exactly as before, and keeps its cream pill in daylight so it stays readable.
+
+## Round 234 (owner said "yes" to App Store screenshots of Dawn Chorus, Eyelid Hallucinations, Dreaming and You Made It)
+- Make App Store screenshots of these four modes: Dawn Chorus, Eyelid Hallucinations, Dreaming, You Made It.
+- Sizes Apple accepts: iPhone 6.9" portrait 1320x2868 and iPad 13" portrait 2064x2752 (PNG, no transparency). One of each mode at each size, so 8 images.
+- Clean shots of the artwork: let each mode settle to a good-looking moment (e.g. Dawn Chorus with birds on the wire, You Made It with its line showing). The eigengrau mark may show; other controls hidden.
+- Put them on a simple private download page on the website (not linked from anywhere, e.g. /app-store-screenshots) with a preview and a download button for each image, plus "download all" if easy, so the owner can save them and upload to App Store Connect.
