@@ -934,3 +934,6 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 
 ## Round 226 (Dec 2026) - DONE (website)
 - The sleepless list in the left column now uses the same computed styles as the morning list (title + names: font, size, weight, letter-spacing, line-height, padding, list gaps; li/list-item and inline-flex items; the title is no longer hidden in short landscape). Checked with getComputedStyle at 1440, 390, 360 and 844x390.
+
+## Round 228 (Dec 2026) - DONE (website)
+- On-screen MUTE button removed (top centre now only has full screen). The M key still toggles mute (window.__muted); checked on desktop, phone and sideways phone.

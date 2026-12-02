@@ -1322,3 +1322,7 @@ Add these seven morning modes to the morning modes list, after good morning and 
 - "how do i put this on the app store as "eigengrau"" / "upload to istore as "eigengrau""
   iPhone app (/app/mobile) only: App Store name "eigengrau"; bundle ID life.eigengrau.app (default chosen to match the website address; owner didn't object). Make sure there is a valid app icon and that background audio (sound while the phone is locked) is enabled for the iOS build. The owner then publishes via Emergent: Publish -> Publish to App store -> Generate new build.
 - (Round 227, owner's choice) The iPhone app also runs on iPad: owner chose "iPhone and iPad". Keep iPad support on, and make sure the layout works well on iPad screens (portrait and landscape), since Apple reviewers test on iPad and the owner will need iPad screenshots.
+
+## Round 228 (user request, verbatim)
+- "move the mute button" then "just remove it"
+  Remove the on-screen MUTE button on both the website and the iPhone app. On the website the M key still mutes and unmutes exactly as before. On the app, people use the phone's own volume buttons. Everything else stays where it is.

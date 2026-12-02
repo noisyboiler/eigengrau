@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { BellOff, Maximize, Minimize, Moon, Volume2, VolumeX, Zap } from "lucide-react";
+import { Maximize, Minimize, Moon, Volume2, VolumeX, Zap } from "lucide-react";
 import { ColourBloom } from "@/ColourBloom";
 import { AboutMark, AboutText } from "@/About";
 import { SafetyStop, useSafetyStop } from "@/SafetyStop";
@@ -444,8 +444,6 @@ export const Stage = () => {
           aria-label={isFull ? "Leave full screen" : "Full screen"} data-testid="fullscreen-top-button">
           {isFull ? <Minimize size={13} /> : <Maximize size={13} />}<span>{isFull ? "exit full screen" : "full screen"}</span>
         </button>
-        <AudioToggle on={muted} onClick={() => setMutedState((m) => !m)} testId="mute-button" ariaLabel="Mute all site sound (M)"
-          icon={<BellOff size={14} />} label="mute" />
       </div>
       {welcome && <div className="welcome-fade" data-testid="welcome-fade" aria-hidden="true" onAnimationEnd={() => setWelcome(false)} />}
     </main>

@@ -54,7 +54,6 @@ export default function Stage() {
   const [sleepMins, setSleepMins] = useStored<number>("sleep-site-fade-mins", 60, (v) => v >= 5 && v <= 180);
   const [sleepLeft, setSleepLeft] = useState(0);
   const [dreamAfter, setDreamAfter] = useState(false);
-  const [muted, setMuted] = useState(false);
   const [nsClicks, setNsClicks] = useState(0);
   const [drift, setDrift] = useState(false);
   const [notesOpen, setNotesOpen] = useState(false);
@@ -98,7 +97,6 @@ export default function Stage() {
   useEffect(() => { engine.setMode(soundFor(id, sleep, sleepMode.done)); }, [id, sleep, sleepMode.done]);
   useEffect(() => { engine.setLayer("hum", hum && !silent); }, [hum, silent]);
   useEffect(() => { engine.setLayer("acid", acidOn && !silent); }, [acidOn, silent]);
-  useEffect(() => { engine.setMuted(muted); }, [muted]);
   useEffect(() => { engine.trim = 1 - 0.08 * nsClicks; }, [nsClicks]);
   const dripRef = useRef(drip.s);
   dripRef.current = drip.s;
@@ -182,7 +180,6 @@ export default function Stage() {
         <Scaled>
         <View style={[st.top, { top: insets.top + 6 }]} pointerEvents="box-none">
           <Pill label={full ? "exit full screen" : "full screen"} icon={full ? "minimize" : "maximize"} onPress={() => setFull((f) => !f)} testID="fullscreen-top-button" active={full} />
-          <Pill label="mute" icon="bell-off" onPress={() => setMuted((m) => !m)} testID="mute-button" active={muted} />
         </View>
         {!morningSide ? (
           <>

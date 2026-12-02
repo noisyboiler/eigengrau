@@ -41,3 +41,10 @@
   - Panels (Sheet): max 540 pt wide, centred, same scale; sun place picker max 420 wide
   - iPad orientations already all four (Expo default ~ipad plist); iPhone stays portrait; app.json untouched
 - **Files modified**: mobile/src/hooks/useUiScale.tsx (new), mobile/app/index.tsx, mobile/src/hooks/useDrift.ts, mobile/src/components/{Sides,ui,Controls}.tsx
+
+## Iteration 5 — Round 228: on-screen mute button removed (app only)
+- **Commit**: 0ed776b (base; changes on top)
+- **Date**: 2026-12-02T04:43:01Z
+- **Changes**: removed the top "mute" pill and its muted state from app/index.tsx; "full screen" stays centred at the top; everything else unchanged. engine.setMuted still exists but is no longer called. Website keeps its mute button (not touched).
+- **Checked**: 390x844 night + morning, 1024x1366, 1366x1024 — mode list (phone 18,90), "morning modes" pill and full screen in place; no mute-button in the page
+- **Files modified**: mobile/app/index.tsx
