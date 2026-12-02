@@ -10,10 +10,12 @@ export const fmtLeft = (ms) => {
   return h ? `${h}:${mm}:${ss}` : `${mm}:${ss}`;
 };
 
-export const SleepFade = ({ mins, endsAt, onTick, onWake }) => {
+export const SleepFade = ({ mins, endsAt, onTick, onWake, onDone, dreamAfter }) => {
   const [op, setOp] = useState(0);
   const [night, setNight] = useState(0);
   const opRef = useRef(0);
+  const doneRef = useRef(onDone);
+  doneRef.current = onDone;
   const secs = mins * 60 * (window.__sleepFadeScale || 1);
 
   useEffect(() => {
@@ -44,6 +46,7 @@ export const SleepFade = ({ mins, endsAt, onTick, onWake }) => {
       if (f < 1) return;
       clearInterval(id);
       window.__sleepFadeDone = true;
+      doneRef.current?.();
     };
     tick();
     id = setInterval(tick, 500);
@@ -60,9 +63,11 @@ export const SleepFade = ({ mins, endsAt, onTick, onWake }) => {
     window.__sleepFadeDone = false;
   }, []);
 
+  // Round 217: once asleep, the black slowly thins so Dreaming shows through, still silent
+  const shown = dreamAfter ? 0.45 : op;
   return (
-    <div className="sleep-night" data-testid="sleep-fade-overlay" data-mins={mins}
-      style={{ opacity: op, transition: "opacity 0.5s linear", pointerEvents: op > 0.6 ? "auto" : "none" }} onPointerDown={() => op > 0.6 && onWake()}>
+    <div className="sleep-night" data-testid="sleep-fade-overlay" data-mins={mins} data-dreaming={!!dreamAfter}
+      style={{ opacity: shown, transition: dreamAfter ? "opacity 25s ease-in-out" : "opacity 0.5s linear", pointerEvents: op > 0.6 ? "auto" : "none" }} onPointerDown={() => op > 0.6 && onWake()}>
       <span className="goodnight" data-testid="goodnight-message" style={{ opacity: night }}>goodnight</span>
     </div>
   );

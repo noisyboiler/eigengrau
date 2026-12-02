@@ -936,3 +936,17 @@ body:has(.about-copy) .kind-line * { pointer-events: none !important; }
 /* Round 216: screen off: nothing but black, above everything */
 .screen-off { position: fixed; inset: 0; z-index: 2147483647; background: #000; cursor: none; outline: none; animation: screen-off-in 1.2s ease-out both; }
 @keyframes screen-off-in { from { opacity: 0; } to { opacity: 1; } }
+/* Round 217: quiet screen off button on the middle of the right edge */
+.screen-off-corner { position: fixed; right: 0; top: 50%; transform: translateY(-50%); z-index: 10001; display: inline-flex; align-items: center; gap: 0.45rem;
+  font: inherit; font-size: 0.68rem; letter-spacing: 0.08em; color: rgba(200,190,225,0.5); background: rgba(10,8,16,0.35); border: 1px solid rgba(200,190,225,0.12);
+  border-right: 0; border-radius: 999px 0 0 999px; padding: 0.5rem 0.7rem 0.5rem 0.8rem; cursor: pointer; transition: color 0.3s ease, background-color 0.3s ease, opacity 0.6s ease; }
+.screen-off-corner span { max-width: 0; overflow: hidden; white-space: nowrap; transition: max-width 0.4s ease; }
+.screen-off-corner:hover, .screen-off-corner:focus-visible { color: rgba(235,225,255,0.95); background: rgba(20,14,30,0.7); }
+.screen-off-corner:hover span, .screen-off-corner:focus-visible span { max-width: 6rem; }
+.stage.is-idle .screen-off-corner { opacity: 0; pointer-events: none; }
+.stage.is-bright .screen-off-corner { color: #fde7c8; background: rgba(22,15,10,0.55); }
+.stage.is-sleeping .screen-off-corner { z-index: 8; }
+.notes-waiting { font-style: normal; color: #f3c48a; opacity: 0.85; }
+.notes-manage li > span { flex: 1; }
+.notes-manage li .guide-btn { flex: none; }
+.stage.is-more .screen-off-corner { opacity: 0; pointer-events: none; }

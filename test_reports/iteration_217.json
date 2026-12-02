@@ -1,0 +1,37 @@
+{
+  "summary": "Round 217 tested end-to-end (backend pytest + Playwright). Day Night Tap, Approve Notes First, Dream Sleep Timer and Screen Off corner button all work as specified. 1 minor backend sort issue (legacy notes listed before waiting notes in owner panel) and 2 minor design nits.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "GET /api/notes/manage", "issue": "Sort [('approved',1),('created_at',-1)] puts legacy notes (no 'approved' field = null) BEFORE approved:false notes because Mongo sorts null < false. Waiting notes are therefore not listed first when legacy notes exist (reproduced: the existing 'Awake at 3am...' note shows above the waiting TEST note in the owner panel). Fix: sort in Python by d.get('approved') is not False, or backfill approved:true on legacy docs / use an aggregation with $ifNull."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Owner notes panel (notes-manage)", "issues": ["The approve button for a waiting note sits in the middle of the row with a large gap before remove (buttons are not grouped/right-aligned together), so rows look misaligned compared with approved rows that only have remove"]},
+      {"screen": "More panel open at 1920x800", "issues": ["screen-off-corner (right:0, top:50%, z-index 10001) overlaps the right edge of the open more panel by ~7px (panel right=1880, corner left=1873); elementFromPoint(1877,400) hits the corner. Consider hiding the corner while .is-more, or lowering it below the panel"]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_round217_notes_approval.py", "/app/test_reports/pytest/round217.xml"],
+  "action_items": [
+    "Fix owner manage sort so approved:false notes come first even when legacy notes (no approved field) exist",
+    "Optional: group approve+remove buttons on the right in notes-manage rows",
+    "Optional: hide or lower screen-off-corner while the more panel is open (7px overlap at 1920 width)",
+    "Note: the old /app/backend/tests/test_round211_night_notes.py::test_ok_and_list expects status 'ok' and will now fail by design (status is 'held'); update or retire it"
+  ],
+  "critical_code_review_comments": [
+    "notes.py manage sort: null-vs-false ordering bug (see above)",
+    "doubleTap.js: double-tap is ignored while more is open/modals open/screen off, and on buttons/dialogs/more-panel; works with pointerup so touch and mouse both behave. OK",
+    "SleepFade: once dreamAfter, op stays 1 so pointerEvents remain 'auto' on a 0.45-opacity overlay; a tap wakes (sleep off) and restores gain to 1 while staying in Dreaming. Behaves as intended"
+  ],
+  "updated_files": ["/app/backend/tests/test_round217_notes_approval.py"],
+  "success_rate": {"backend": "83% (5/6; the failing assertion is the minor sort-order issue, all approval/auth behaviour passes)", "frontend": "100%"},
+  "test_credentials": "Owner session seeded in DB (users test-owner / user_sessions test_owner_token) for the test, then deleted. test_session_locked used as non-owner (403).",
+  "seed_data_creation": "Temporary owner user+session and TEST_ notes were all deleted afterwards. The pre-existing legacy note 91a1e270... was not changed.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Verified: (1) dblclick/double-tap on empty canvas toggles eigengrau<->morning (is-morning class, morning-fade shown) at 1920 and 390x844 touch; clicks 500ms apart don't toggle; dblclick on eigengrau-mark, awake-button, fullscreen-top-button, screen-off-corner, inside the more panel, notes dialog and backdrop does not switch; dblclick on safety-stop just toggles it twice (button behaviour). A single click after idle removes is-idle and nothing else. (2) POST /api/notes returns held; hidden from GET until owner approves; 401/403/404 checked; legacy notes still listed; UI notes-ok text matches; a held note does not drift; owner approve/remove in UI works and an approved note then drifts. (3) With __sleepFadeScale=0.005, the SLEEP chip ends after ~18s and switches to dreaming (aria-current true), overlay data-dreaming=true, opacity goes 0.96 -> 0.45 over ~25s, master gain (first createGain hooked) stays 0; a tap removes the overlay and gain goes back to 1. The milkyway countdown, alone or with SLEEP on, stays on milkyway. (4) screen-off-corner sits at the middle of the right edge with no overlap with the corners/mark at 1920x800, 390x844 and 844x390; it idle-hides (opacity 0, pointer-events none), the label expands on hover, it shows a black layer, and a tap brings the screen back. The agent context said 'more top-right/wake top-left'; the actual DOM has the more button at top-right and safety-stop 'morning' at top-left.",
+  "rca of the issue": "Manage sort: MongoDB BSON type order puts null/missing before booleans, so ascending sort on 'approved' gives [missing(legacy), false, true]."
+}

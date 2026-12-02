@@ -34,6 +34,7 @@ class NoteIn(BaseModel):
 class Note(BaseModel):
     id: str
     text: str
+    approved: bool = True
 
 
 def check(text: str):
@@ -55,7 +56,8 @@ def client_ip(request: Request) -> str:
 
 @notes_router.get("", response_model=list[Note])
 async def list_notes():
-    docs = await db.night_notes.find({}, {"_id": 0, "note_id": 1, "text": 1}).sort("created_at", -1).to_list(60)
+    # Round 217: only approved notes drift; notes from before approval existed count as approved
+    docs = await db.night_notes.find({"approved": {"$ne": False}}, {"_id": 0, "note_id": 1, "text": 1}).sort("created_at", -1).to_list(60)
     return [Note(id=d["note_id"], text=d["text"]) for d in docs]
 
 
@@ -78,8 +80,8 @@ async def add_note(body: NoteIn, request: Request):
         return {"status": "blocked", "reason": "that's a lot of notes for one night; try again later"}
     RATE[ip] = recent + [now]
     note_id = uuid.uuid4().hex
-    await db.night_notes.insert_one({"note_id": note_id, "text": text, "created_at": datetime.now(timezone.utc).isoformat()})
-    return {"status": "ok", "id": note_id, "text": text}
+    await db.night_notes.insert_one({"note_id": note_id, "text": text, "approved": False, "created_at": datetime.now(timezone.utc).isoformat()})
+    return {"status": "held", "id": note_id}
 
 
 async def owner(user: User = Depends(current_user)) -> User:
@@ -90,8 +92,17 @@ async def owner(user: User = Depends(current_user)) -> User:
 
 @notes_router.get("/manage", response_model=list[Note])
 async def manage_notes(_: User = Depends(owner)):
-    docs = await db.night_notes.find({}, {"_id": 0, "note_id": 1, "text": 1}).sort("created_at", -1).to_list(1000)
-    return [Note(id=d["note_id"], text=d["text"]) for d in docs]
+    docs = await db.night_notes.find({}, {"_id": 0, "note_id": 1, "text": 1, "approved": 1}).sort("created_at", -1).to_list(1000)
+    notes = [Note(id=d["note_id"], text=d["text"], approved=d.get("approved") is not False) for d in docs]
+    return sorted(notes, key=lambda n: n.approved)
+
+
+@notes_router.post("/{note_id}/approve")
+async def approve_note(note_id: str, _: User = Depends(owner)):
+    res = await db.night_notes.update_one({"note_id": note_id}, {"$set": {"approved": True}})
+    if not res.matched_count:
+        raise HTTPException(404, "note not found")
+    return {"approved": note_id}
 
 
 @notes_router.delete("/{note_id}")

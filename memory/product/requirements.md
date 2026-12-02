@@ -1255,3 +1255,13 @@ Add these seven morning modes to the morning modes list, after good morning and 
 ## Round 216 (user request, verbatim)
 - "give opotion to turn screen off so we can sleep"
   Meaning: a website can't switch the device's screen off, so this is a "screen off" option that turns the whole page completely black (no visuals, no buttons, no eigengrau mark, no night notes) so the light doesn't keep people awake. Sound carries on as it was (MUTE / M still silence it). A tap, click or key press brings the screen back. Default place: inside the "more" menu. Sleep timer, wake rising and other timers keep running while the screen is off.
+
+## Round 217 (user request, verbatim)
+- "Day Night Tap: Let a double-tap anywhere switch gently between the night and morning sides"
+  (This answers Round 206: the gesture is a double-tap / double-click anywhere on the screen, not on a button. Same gentle fade as morning/sleep. A single tap keeps doing what it does now.)
+- "Approve Notes First: Keep new night notes back until you approve them, for extra peace of mind"
+  (New night notes are held until the owner, signed in as noisyboiler@googlemail.com, approves them in the owner notes panel; only approved notes drift. Writers are told kindly that their note will appear once it's been read. Existing notes stay as they are.)
+- "Dream Sleep Timer: Let Dreaming take over automatically when the SLEEP timer finishes, like falling asleep"
+  (When the SLEEP timer ends, the visuals slowly fade into the Dreaming mode. Sound still goes silent at the end of SLEEP, as it does now.)
+- "Screen Off Corner: Give "screen off" its own quiet on-screen button so sleepers find it in one tap"
+  (A small quiet on-screen button; it must not crowd the four corner buttons, the top-centre full screen button or the bottom-centre eigengrau mark. "screen off" inside "more" can stay.)

@@ -8,7 +8,8 @@ import { useMorningSounds } from "@/morningSounds";
 import { KindLine } from "@/KindLine";
 import { AwakeCorner, useAwake } from "@/Awake";
 import { NotesChip, NotesDrift, NotesPanel } from "@/NightNotes";
-import { ScreenOffChip, ScreenOffLayer, useScreenOff } from "@/ScreenOff";
+import { ScreenOffChip, ScreenOffCorner, ScreenOffLayer, useScreenOff } from "@/ScreenOff";
+import { useDoubleTap } from "@/doubleTap";
 import { startWakeTune, stopWakeTune } from "@/wakeTune";
 import { enterFull, exitFull, fullElement, onFullChange } from "@/fullscreen";
 import { RotateControl, useRotate } from "@/Rotate";
@@ -69,6 +70,8 @@ export const Stage = () => {
   const [sleepMins, setSleepMinsRaw] = useState(() => Number(localStorage.getItem("sleep-site-fade-mins")) || 60);
   const setSleepMins = useCallback((m) => { setSleepMinsRaw(m); localStorage.setItem("sleep-site-fade-mins", String(m)); }, []);
   const [sleepLeft, setSleepLeft] = useState(0);
+  const [dreamAfter, setDreamAfter] = useState(false);
+  useEffect(() => { if (!sleepOn) setDreamAfter(false); }, [sleepOn]);
   const sleep = sleepOn && EFFECTS[index].id !== "parasomnia";
   const [dawn, setDawn] = useState(0);
   const wasAsleep = useRef(false);
@@ -160,6 +163,8 @@ export const Stage = () => {
   const morningSide = MORNING_MODES.includes(effect.id);
   const goSide = (id) => { setIndex(EFFECTS.findIndex((e) => e.id === id)); setWakeFade(Date.now()); };
   const safety = useSafetyStop(() => setHum(true), () => { if (!morningSide) goSide("morning"); });
+  // Round 217: a double-tap anywhere (not on a control) switches gently between night and morning
+  useDoubleTap(() => { if (morningSide) goSide("eigengrau"); else safety.toggle(); });
   // the Round 181 wake-up tune is the sound of good morning
   useEffect(() => {
     if (effect.id !== "morning" || safety.stopped) return;
@@ -343,7 +348,8 @@ export const Stage = () => {
       <ColourBloom />
       <canvas ref={fishRef} className="fish-canvas" data-testid="fish-canvas" />
       <DroneShade />
-      {sleep && <SleepFade mins={sleepMins} endsAt={nowSleep ? sleepMode.endsAt : undefined} onTick={setSleepLeft} onWake={() => setSleepOn(false)} />}
+      {sleep && <SleepFade mins={sleepMins} endsAt={nowSleep ? sleepMode.endsAt : undefined} onTick={setSleepLeft} onWake={() => setSleepOn(false)}
+        onDone={() => { if (!nowSleep && !morningSide) { setIndex(EFFECTS.findIndex((e) => e.id === "dreaming")); setDreamAfter(true); } }} dreamAfter={dreamAfter} />}
       {dawn > 0 && !sleep && <DawnGlow key={`dawn-${dawn}`} onDone={endDawn} />}
       <MoonVeil moon={moon} show={!morningSide} />
       <MoonInSky moon={moon} show={effect.id === "eigengrau" && !safety.stopped} />
@@ -413,6 +419,7 @@ export const Stage = () => {
       </div>
       <AboutMark />
       <ScreenOffLayer off={screen.off} />
+      <ScreenOffCorner onOff={() => { setMore(false); screen.turnOff(); }} />
       <div className="corner corner-tc" data-testid="corner-fullscreen">
         <button type="button" className="safety-stop corner-full" data-stopped="false" onClick={toggleFull} aria-pressed={isFull}
           aria-label={isFull ? "Leave full screen" : "Full screen"} data-testid="fullscreen-top-button">

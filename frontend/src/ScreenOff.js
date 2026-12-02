@@ -39,3 +39,10 @@ export const ScreenOffChip = ({ onOff }) => (
   <AudioToggle on={false} onClick={onOff} testId="screen-off-button" ariaLabel="Screen off: turn the page completely black; tap or press any key to bring it back"
     icon={<MonitorOff size={14} />} label="screen off" />
 );
+
+// Round 217: a small quiet on-screen button, middle of the right edge, away from the corners
+export const ScreenOffCorner = ({ onOff }) => (
+  <button type="button" className="screen-off-corner" onClick={onOff} aria-label="Screen off: turn the page completely black" title="screen off" data-testid="screen-off-corner">
+    <MonitorOff size={15} /><span>screen off</span>
+  </button>
+);

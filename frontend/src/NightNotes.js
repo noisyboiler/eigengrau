@@ -60,6 +60,10 @@ const Owner = ({ user }) => {
     if (!user) return;
     api("/notes/manage").then((r) => (r.ok ? r.json() : null)).then(setList).catch(() => {});
   }, [user]);
+  const approve = async (id) => {
+    const r = await api(`/notes/${id}/approve`, { method: "POST" });
+    if (r.ok) setList((l) => l.map((n) => (n.id === id ? { ...n, approved: true } : n)));
+  };
   const remove = async (id) => {
     const r = await api(`/notes/${id}`, { method: "DELETE" });
     if (r.ok) setList((l) => l.filter((n) => n.id !== id));
@@ -68,11 +72,12 @@ const Owner = ({ user }) => {
   if (!list) return null;
   return (
     <div className="notes-manage" data-testid="notes-manage">
-      <h3>look after notes ({list.length})</h3>
+      <h3>look after notes ({list.filter((n) => !n.approved).length} waiting, {list.length} in all)</h3>
       <ul>
         {list.map((n) => (
-          <li key={n.id} data-testid={`notes-manage-item-${n.id}`}>
-            <span>{n.text}</span>
+          <li key={n.id} data-testid={`notes-manage-item-${n.id}`} data-approved={n.approved}>
+            <span>{n.approved ? "" : <em className="notes-waiting">waiting · </em>}{n.text}</span>
+            {!n.approved && <button type="button" className="guide-btn" onClick={() => approve(n.id)} data-testid={`notes-approve-${n.id}`}>approve</button>}
             <button type="button" className="guide-btn" onClick={() => remove(n.id)} data-testid={`notes-remove-${n.id}`}>remove</button>
           </li>
         ))}
@@ -103,7 +108,7 @@ export const NotesPanel = ({ open, onClose, user }) => {
     const d = r && r.ok ? await r.json() : { status: "blocked", reason: "that did not send; please try again" };
     setBusy(false);
     setRes(d);
-    if (d.status === "ok") { window.dispatchEvent(new CustomEvent("notes:new", { detail: { id: d.id, text: d.text } })); setText(""); }
+    if (d.status === "held") setText("");
     if (d.status === "support") setText("");
   };
   return createPortal(
@@ -111,7 +116,7 @@ export const NotesPanel = ({ open, onClose, user }) => {
       <section className="legal-panel notes-panel" role="dialog" aria-modal="true" aria-label="Night notes" onClick={(e) => e.stopPropagation()} data-testid="notes-panel">
         <button type="button" className="legal-close" onClick={onClose} aria-label="Close" data-testid="notes-close-button"><X size={16} /></button>
         <h2>night notes</h2>
-        <p>Leave one line about your night. It is anonymous, and it will drift quietly through Eigengrau for others who are awake too.</p>
+        <p>Leave one line about your night. It is anonymous. Once it has been read, it will drift quietly through Eigengrau for others who are awake too.</p>
         {res?.status === "support" ? (
           <>
             <Support />
@@ -125,7 +130,7 @@ export const NotesPanel = ({ open, onClose, user }) => {
               <span className="notes-count" data-testid="notes-count">{text.length}/140</span>
               <button type="submit" className="guide-btn" disabled={busy || text.trim().length < 2} data-testid="notes-submit">let it drift</button>
             </div>
-            {res?.status === "ok" && <p className="notes-msg" data-testid="notes-ok">Your note is drifting through Eigengrau now.</p>}
+            {res?.status === "held" && <p className="notes-msg" data-testid="notes-ok">Thank you. Your note will drift through Eigengrau once it has been read.</p>}
             {res?.status === "blocked" && <p className="notes-msg notes-err" role="alert" data-testid="notes-error">{res.reason}</p>}
           </form>
         )}
