@@ -1356,3 +1356,7 @@ Add these seven morning modes to the morning modes list, after good morning and 
   - "tingle" is a button at the bottom, centred between "sleep" and "wake". Tapping it shows every option from both sides at once: sleepless modes, morning modes and all the controls. Tapping it again, or Esc, hides them. Never-both rule: outside tingle, only the current side's options show, as now.
   - The options shown by tingle use text at 78% of the current size.
   - "sleep", "wake" and everything else keep their current size. Flashing at or below 3 per second.
+
+## Round 233 (user request, verbatim) — website and iPhone app
+- "change the copy on the top right button from "sleep" to "sleeep modes'" (owner confirmed: "sleepless modes")
+  The always-visible top-right button on the morning side (goes back to the night side) now reads "sleepless modes", in the same small spaced capitals as "MORNING MODES" and "SLEEPLESS MODES". It works exactly as before, and keeps its cream pill in daylight so it stays readable.

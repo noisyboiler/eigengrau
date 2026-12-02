@@ -955,3 +955,6 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 
 ## Round 232 (Dec 2026) - DONE (website)
 - A "tingle" button at bottom centre (between sleep and wake, above the charity line and eigengrau mark) shows every option from both sides at once; the side columns' children render at zoom 0.78. Tap again or Esc closes (Esc does not switch side); no idle fade while open. Outside tingle, never-both stays. iteration_226 passed; the guide chip on the morning side, the soft bottom fade of the columns and dimmer drifting notes behind the lists are fixed.
+
+## Round 233 (Dec 2026) - DONE (website)
+- Morning-side always-visible top-right switch back to night now reads "sleepless modes" (same small spaced caps, cream pill, nowrap). Behaviour unchanged. Verified at 1440x860, 390x844 and 844x390.

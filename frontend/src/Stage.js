@@ -446,10 +446,10 @@ export const Stage = () => {
           {narrow && morningSide && neutral}
         </>}
       </aside>
-      {/* Round 229: the side switch never fades: "morning modes" at night, "sleep" in daylight */}
+      {/* Round 229: the side switch never fades: "morning modes" at night, "sleepless modes" in daylight (Round 233) */}
       <div className="side-switch" data-testid="side-switch">
         {morningSide
-          ? <button type="button" className="safety-stop side-switch-btn" data-stopped="false" onClick={() => goSide("eigengrau")} aria-label="sleep: fade back to the sleepless side" data-testid="morning-sleep-button"><span className="ml-label">sleep</span></button>
+          ? <button type="button" className="safety-stop side-switch-btn" data-stopped="false" onClick={() => goSide("eigengrau")} aria-label="sleepless modes: fade back to the sleepless side" data-testid="morning-sleep-button"><span className="ml-label">sleepless modes</span></button>
           : <SafetyStop stopped={safety.stopped} onToggle={safety.toggle} checked={safety.checked} />}
       </div>
       <button type="button" className="tingle-btn" aria-pressed={tingle} onClick={() => setTingle((t) => !t)}

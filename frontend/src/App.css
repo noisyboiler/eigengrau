@@ -1056,7 +1056,7 @@ body:has(.about-copy) .kind-line * { pointer-events: none !important; }
 .side-switch * { pointer-events: auto !important; }
 .stage .side-switch .safety-stop { position: relative !important; top: auto !important; left: auto !important; transform: none !important; background: none !important; border: 0 !important;
   box-shadow: none; backdrop-filter: none !important; padding: 0.6rem 0 !important; min-height: 2rem; opacity: 1 !important; visibility: visible !important; cursor: pointer; }
-.stage .side-switch .ml-label { padding-left: 0; font-weight: 400; transition: color 0.3s ease; }
+.stage .side-switch .ml-label { padding-left: 0; font-weight: 400; white-space: nowrap; transition: color 0.3s ease; }
 .stage .side-switch .safety-stop:hover .ml-label, .stage .side-switch .safety-stop:focus-visible .ml-label { color: #fff; text-decoration: underline; text-underline-offset: 4px; }
 .stage .side-wake { padding-top: 2.6rem; }
 @media (max-width: 640px) { .side-switch { top: 64px; right: 16px; } .stage .side-wake { padding-top: 2.4rem; } }

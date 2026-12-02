@@ -7,15 +7,15 @@ export const SideSwitch = ({ morning, onPress }: { morning: boolean; onPress: ()
   const st = useStyles();
   return (
     <Press style={st.btn} onPress={onPress} hitSlop={10} testID={morning ? "morning-sleep-button" : "safety-stop-button"}
-      label={morning ? "sleep: fade back to the sleepless side" : "morning modes: fade gently into good morning"}>
+      label={morning ? "sleepless modes: fade back to the sleepless side" : "morning modes: fade gently into good morning"}>
       {morning && (
         <>
           {/* a soft light halo behind the dark letters, readable on bright and dim morning skies alike */}
-          <Text style={[st.text, st.halo, st.haloWide]} aria-hidden>sleep</Text>
-          <Text style={[st.text, st.halo]} aria-hidden>sleep</Text>
+          <Text numberOfLines={1} style={[st.text, st.halo, st.haloWide]} aria-hidden>sleepless modes</Text>
+          <Text numberOfLines={1} style={[st.text, st.halo]} aria-hidden>sleepless modes</Text>
         </>
       )}
-      <Text style={[st.text, morning && st.day]}>{morning ? "sleep" : "morning modes"}</Text>
+      <Text numberOfLines={1} style={[st.text, morning && st.day]}>{morning ? "sleepless modes" : "morning modes"}</Text>
     </Press>
   );
 };

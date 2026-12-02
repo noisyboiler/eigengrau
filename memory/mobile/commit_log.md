@@ -89,3 +89,10 @@
 - **Changes**: new src/components/Tingle.tsx (TINGLE=0.78, Zoom = CSS-zoom-like scale with collapsed layout height, TingleButton). index.tsx: tingle state; bottom-centre button (bottom insets+56, in fading controls layer); while open both columns render (night left, morning right, width min((w-36)/2, sideW*0.78)), controls never fade; picking a mode from the other side's list calls goSide (gentle fade); charity foot only on the current side; dawn note moves into the right column during tingle. Sides take foot prop.
 - **Checked**: 390x844, 1024x1366, 1366x1024; night + morning; open + closed; bounding-box overlap check (none except a pre-existing 8 px sliver between the phone night column edge and the MORNING MODES switch, closed state); taps on modes/chips inside tingle work; side switch via list picks both ways
 - **Files modified**: mobile/app/index.tsx, mobile/src/components/{Tingle,Sides}.tsx
+
+## Iteration 11 — Round 233: morning-side switch reads "sleepless modes"
+- **Commit**: 7fac762 (base; changes on top)
+- **Date**: 2026-12-02T09:15:20Z
+- **Changes**: SideSwitch daylight label "sleep" -> "sleepless modes" (TITLE style, dark letters + stacked light halo kept), single line (numberOfLines 1) for label and halo layers; same goSide behaviour; testID morning-sleep-button unchanged
+- **Checked**: 390x844 (box 233..378 x 54..88), 1024x1366, 1366x1024; tingle closed + open; no overlaps; tap returns to night side
+- **Files modified**: mobile/src/components/SideSwitch.tsx
