@@ -1313,3 +1313,7 @@ Add these seven morning modes to the morning modes list, after good morning and 
 ## Round 224 (user request, verbatim) — build before the iPhone app (Round 225)
 - "when someone presses the button b slowly start playing a massive attack style beat and gradually increase the volume"
   Assumptions (owner can change): "button b" = the B key on the keyboard, like the hidden M and A keys. The beat is original and site-made, in the spirit of Massive Attack / trip-hop (slow and heavy, deep bass, dusty drums, dark atmosphere); it must not copy or use Massive Attack's actual music. It starts very quietly and gradually rises to a safe maximum. Pressing B again fades it out. MUTE / M silence it as usual. It must not break the typed secret words (e.g. "memory", "acid").
+
+## Round 226 (user request, verbatim)
+- "sleepless modes font and size must look exactly like morning modes font and size"
+  Applies to both the website and the iPhone app: the sleepless modes list (title and mode names) uses exactly the same font, size, weight and spacing as the morning modes list. Change the sleepless list to match the morning list; the morning list stays as it is.

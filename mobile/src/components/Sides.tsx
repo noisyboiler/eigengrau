@@ -101,7 +101,7 @@ const useStyles = makeStyles((c) => ({
   list: { gap: 2, paddingVertical: 8, paddingHorizontal: 6, borderRadius: 16, backgroundColor: c.listBg, alignSelf: "stretch" },
   listBright: { backgroundColor: c.brightBg },
   footBox: { backgroundColor: c.brightBg, borderRadius: 16, paddingHorizontal: 12, paddingBottom: 8, alignSelf: "stretch" },
-  label: { fontFamily: fonts.sans, fontSize: 10, letterSpacing: 3, textTransform: "uppercase", color: c.mist, paddingLeft: 10, paddingVertical: 6 },
+  label: { fontFamily: fonts.sans, fontSize: 10, fontWeight: "400", fontStyle: "normal", letterSpacing: 3, lineHeight: 14, textTransform: "uppercase", color: c.mist, paddingLeft: 10, paddingVertical: 6 },
   nhs: { color: c.pearl, opacity: 0.85, fontSize: 13, paddingLeft: 10, paddingVertical: 8, textDecorationLine: "none" },
   chips: { gap: 8, alignItems: "flex-start" },
   chipsRight: { alignItems: "flex-end" },

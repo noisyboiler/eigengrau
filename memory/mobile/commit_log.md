@@ -9,3 +9,13 @@
   - Night notes (+ owner approve/remove with Google sign-in), drip settings, visitor count, guided night, sun/moon sync, drift, screen off, dream journal, kind line, legal, charity
 - **Files modified**: app/_layout.tsx, app/index.tsx, app.json (background audio + location permission), src/theme.ts, src/api.ts, src/data.ts, src/audio/*, src/visual/*, src/hooks/*, src/components/{ui,Sides,Controls,Panels,NotesPanel,Overlays}.tsx, src/dreamJournal.ts, assets/sound/*, tools/visual/*
 - **Web files referenced**: Stage.js, App.js, ModeList.js, effects.js, useCanvasEffect.js, audio.js, SleepFade.js, Awake.js, SafetyStop.js, Guide.js, Rotate.js, drift.js, drip.js, DripPanel.js, auth.js, NightNotes.js, About.js, Legal.js, CharityFooter.js, VisitorCount.js, ScreenOff.js, sunSync.js, moon.js, Dawn.js, KindLine.js, DreamJournal.js, AudioToggle.js, SleepModeCountdown.js, useHiddenTriggers.js, tripHop.js, lullaby.js, ambientBeat.js, App.css
+
+## Iteration 2 — Round 226: sleepless and morning lists share one exact type style
+- **Commit**: 4ce05da (base; changes on top)
+- **Date**: 2026-12-02T04:08Z
+- **Changes**:
+  - Measured both lists in the preview: they already used the same shared `List` + `ModeItem` components (title Mulish 400 10px, 3px spacing, uppercase; names Cormorant Garamond 400 upright 17px)
+  - Fixed weight / style / letter-spacing / line-height on that one shared style (names 22px line height, title 14px), so iOS can't render the two lists differently
+  - The big "sleep" / "wake" words keep their own line height (1.25 × size) so they never clip
+- **Files modified**: mobile/src/components/ui.tsx, mobile/src/components/Sides.tsx
+- **Web files referenced**: none (app-only change); Round 226 section not found in requirements.md at the time

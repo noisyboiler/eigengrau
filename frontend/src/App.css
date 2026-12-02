@@ -1035,3 +1035,10 @@ body:has(.about-copy) .kind-line * { pointer-events: none !important; }
 .stage.is-bright .side .neutral-foot { background: rgba(22,15,10,0.5); border-radius: 0.8rem; padding: 0.5rem 0.7rem; opacity: 0.95; }
 .stage.is-bright .side-wake .ml-heading { color: rgba(40,24,12,0.8); }
 .side-wake .neutral-foot .charity-footer.cf-inline, .side-wake .neutral-foot > * { align-items: flex-end; align-self: flex-end; text-align: right; }
+/* Round 226: the sleepless list matches the morning list exactly (title, names, weight, spacing) */
+.stage .side .hud.hud-modes, .stage .side .hud.hud-morning { gap: 0.6rem !important; }
+.stage .side .hud-modes ul, .stage .side .hud-morning ul { gap: 0.15rem !important; }
+.stage .side .hud-modes .ml-label, .stage .side .hud-modes .ml-item { font-family: inherit; }
+.stage .side .hud-modes li, .stage .side .hud-morning li { display: list-item !important; list-style: none; }
+.stage .side .hud-modes .ml-item, .stage .side .hud-morning .ml-item { display: inline-flex !important; }
+.stage .side .hud-modes .ml-label { display: inline !important; }

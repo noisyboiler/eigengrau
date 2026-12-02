@@ -931,3 +931,6 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 
 ## Round 224 (Dec 2026) - DONE (iPhone app is now Round 225, another builder)
 - B key (600ms guard like M/A, ignored in inputs/dialogs) toggles an original site-made trip-hop beat (tripHop.js): 78 BPM, swung dusty drums, sub bass in A minor, dark saw pad, vinyl crackle, a short delay on the snare. It rises from near silence to a safe 0.55 over about 75s through the master chain (MUTE/M/SLEEP fade apply); B again fades it out over 4s; going to the morning side fades it too. Test hooks: window.__beatOn, __beatScale.
+
+## Round 226 (Dec 2026) - DONE (website)
+- The sleepless list in the left column now uses the same computed styles as the morning list (title + names: font, size, weight, letter-spacing, line-height, padding, list gaps; li/list-item and inline-flex items; the title is no longer hidden in short landscape). Checked with getComputedStyle at 1440, 390, 360 and 844x390.

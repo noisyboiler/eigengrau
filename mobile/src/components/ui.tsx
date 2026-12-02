@@ -47,7 +47,7 @@ export const ModeItem = ({ label, active, onPress, testID, big, color }: { label
   return (
     <Press style={[st.item, active && st.itemOn]} onPress={onPress} testID={testID} label={label}>
       <View style={[st.dot, active && st.dotOn]} />
-      <Text style={[st.itemText, big ? { fontSize: big } : null, color ? { color } : null, active && st.itemTextOn, active && color ? { color: colors.sleepOrangeActive } : null]}>{label}</Text>
+      <Text style={[st.itemText, big ? { fontSize: big, lineHeight: Math.round(big * 1.25) } : null, color ? { color } : null, active && st.itemTextOn, active && color ? { color: colors.sleepOrangeActive } : null]}>{label}</Text>
     </Press>
   );
 };
@@ -112,7 +112,8 @@ const useStyles = makeStyles((c) => ({
   itemOn: { backgroundColor: c.gold, shadowColor: c.gold, shadowOpacity: 0.35, shadowRadius: 9 },
   dot: { width: 6, height: 6, borderRadius: 3, borderWidth: 1, borderColor: "rgba(201,184,255,0.5)" },
   dotOn: { backgroundColor: c.surface, borderColor: c.surface },
-  itemText: { fontFamily: fonts.serifRegular, fontSize: 17, color: "rgba(244,239,255,0.7)", flexShrink: 1 },
+  // Round 226: one list style for both sides, so sleepless and morning modes read exactly alike
+  itemText: { fontFamily: fonts.serifRegular, fontSize: 17, fontWeight: "400", fontStyle: "normal", letterSpacing: 0, lineHeight: 22, color: "rgba(244,239,255,0.7)", flexShrink: 1 },
   itemTextOn: { color: c.surface },
   btn: { alignSelf: "flex-start", paddingVertical: 10, paddingHorizontal: 18, borderRadius: 999, backgroundColor: c.amber, borderWidth: 1, borderColor: c.amber, minHeight: 40, justifyContent: "center" },
   btnSoft: { backgroundColor: "transparent", borderColor: "rgba(253,230,138,0.4)" },
