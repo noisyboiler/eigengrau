@@ -476,8 +476,8 @@ export const Stage = () => {
       <HomeScreenHint />
       <div className="corner corner-tc" data-testid="corner-fullscreen">
         <button type="button" className="safety-stop corner-full" data-stopped="false" onClick={toggleFull} aria-pressed={isFull}
-          aria-label={isFull ? "fulfill: leave full screen" : "fulfill: full screen"} data-testid="fullscreen-top-button">
-          <span className="ml-label">fulfill</span>
+          aria-label={isFull ? "pillfill: leave full screen" : "pillfill: full screen"} data-testid="fullscreen-top-button">
+          <span className="ml-label">pillfill</span>
         </button>
       </div>
       {welcome && <div className="welcome-fade" data-testid="welcome-fade" aria-hidden="true" onAnimationEnd={() => setWelcome(false)} />}

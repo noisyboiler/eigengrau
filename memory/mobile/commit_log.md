@@ -185,3 +185,10 @@
 - **Changes**: index.tsx toMorning(): goSide("morning") from the night side (fade; leaves Milky Way), else leaveMilkyway(); used by the awake corner (when turning on) and the alarm callback (after setSleepOn(false)). Rise unchanged (engine master ramp over the new mode's sound).
 - **Checked**: 390x844: from night -> fade to good morning + rising; from morning -> rise only; sleep stops awake; awake during Milky Way -> morning + rising, sleep panel gone. Alarm path shares the same code (not waited for live).
 - **Files modified**: mobile/app/index.tsx
+
+## Iteration 24 — full screen pill reads "pillfill"
+- **Commit**: 53427c7 (base; changes on top)
+- **Date**: 2026-12-02T16:10:46Z
+- **Changes**: index.tsx Pill label "pillfill" (glow while on unchanged)
+- **Checked**: 390x844, 1024x1366, 1366x1024; fits, no overlap, stays "pillfill" on/off
+- **Files modified**: mobile/app/index.tsx, mobile/src/components/ui.tsx (comment)

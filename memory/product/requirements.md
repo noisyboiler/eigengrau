@@ -1440,3 +1440,7 @@ Add these seven morning modes to the morning modes list, after good morning and 
   - The top-left "SLEEPLESS MODES" link now reads "MODES", and the top-right "MORNING MODES" link also reads "MODES" (same slim white small spaced capitals). Left still opens the night side's modes, right still opens the morning side's. Anywhere else these two labels appear (e.g. list headings in guided night text or the README) follows the same change where it makes sense. Website and iPhone app.
 - (Round 244 addition, owner, verbatim) "awake buttton switch to morning / awake screen"
   Tapping the bottom-right "awake" button now also switches to the morning side (good morning), with the usual gentle fade, and the music still slowly rises over its timer as before. If already on the morning side, it just starts the rise. The wake alarm going off also brings the morning side. "awake" and "sleep" still can never be on together. Website and iPhone app.
+
+## Round 245 (user request, verbatim) — website and iPhone app
+- "replace "fulfill" with ""pillfill""
+  The top-centre full screen button now reads "pillfill" (same slim white small spaced capitals). It still switches full screen on and off exactly as before, glows gently while on, and Esc still leaves full screen without waking. Update the README text and picture if they mention it, and rebuild eigengrau.zip.

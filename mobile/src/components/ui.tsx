@@ -113,7 +113,7 @@ const useStyles = makeStyles((c) => ({
   chipText: { fontFamily: fonts.sansBold, fontSize: 11, letterSpacing: 1.1, textTransform: "uppercase", color: c.mist },
   chipTextOn: { color: c.surface },
   pill: { flexDirection: "row", alignItems: "center", gap: 6, minHeight: 32, paddingVertical: 6, paddingHorizontal: 13, borderRadius: 999, backgroundColor: c.pillBg, borderWidth: 1, borderColor: c.pillBorder, opacity: 0.85 },
-  // full screen on: "fulfill" keeps its words and lights gently
+  // full screen on: "pillfill" keeps its words and lights gently
   pillActive: { opacity: 1, borderColor: "rgba(255,231,163,0.55)", shadowColor: "#ffe7a3", shadowOpacity: 0.45, shadowRadius: 10, shadowOffset: { width: 0, height: 0 } },
   pillText: { fontFamily: fonts.sansBold, fontSize: 12, letterSpacing: 0.4, color: c.pillText },
   item: { flexDirection: "row", alignItems: "center", gap: 9, paddingVertical: 5, paddingLeft: 10, paddingRight: 13, borderRadius: 999, alignSelf: "flex-start", minHeight: 32 },

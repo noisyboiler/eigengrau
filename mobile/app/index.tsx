@@ -224,7 +224,7 @@ export default function Stage() {
         {/* Round 241: full screen lives with the options opened from the mode links */}
         {opts && (
         <View style={[st.top, { top: insets.top + 6 }]} pointerEvents="box-none">
-          <Pill label="fulfill" icon="maximize" onPress={() => setFull((f) => !f)} testID="fullscreen-top-button" active={full} />
+          <Pill label="pillfill" icon="maximize" onPress={() => setFull((f) => !f)} testID="fullscreen-top-button" active={full} />
         </View>
         )}
         {/* the options opened from a mode link: that side's list and controls at 78%, then charity, visitor count and legal */}

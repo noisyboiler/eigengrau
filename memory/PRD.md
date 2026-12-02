@@ -993,3 +993,6 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 
 ## Round 244 (Dec 2026) - DONE (website)
 - Side options show only the mode list + "more..." (MoreMenu per side) holding every chip, alarm, guided night, keep this dream, 303 and charity/visitors/legal. Panel re-reveals itself (MutationObserver) when statuses appear; night column widens on phones/landscape and lays out in 2 columns on short landscape. Choosing Eigengrau shows the about text (showAbout). Labels: "awake" (bottom-right), both side links "MODES". awake (tap or alarm) also fades to good morning; on morning it just starts the rise. README/picture/zip refreshed. iteration_231 passed + fixes. Known: 568x320 (SE landscape) side column too short.
+
+## Round 245 (Dec 2026) - DONE (website)
+- Full screen button reads "pillfill" (was "fulfill"); behaviour, glow and Esc unchanged. README, GitHub picture and zip refreshed.
