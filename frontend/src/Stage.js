@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { BellOff, Moon, Volume2, VolumeX, Zap } from "lucide-react";
+import { BellOff, Maximize, Minimize, Moon, Volume2, VolumeX, Zap } from "lucide-react";
 import { ColourBloom } from "@/ColourBloom";
 import { AboutCorner, AboutText } from "@/About";
 import { SafetyStop, useSafetyStop } from "@/SafetyStop";
@@ -80,7 +80,7 @@ export const Stage = () => {
   acidRef.current = acidUnlocked;
   const [isFull, setIsFull] = useState(false);
   const toggleFull = () => (fullElement() ? exitFull() : enterFull());
-  useEffect(() => onFullChange(setIsFull), []);
+  useEffect(() => onFullChange((f) => { if (!f) window.__fsExitAt = Date.now(); setIsFull(f); }), []);
   const effect = EFFECTS[index];
   // footer height as a CSS variable, so the mode list can stop above it on short screens
   const footRef = useRef(null);
@@ -407,6 +407,12 @@ export const Stage = () => {
         <VisitorCount />
         <LegalLink />
       </MoreMenu>
+      </div>
+      <div className="corner corner-tc" data-testid="corner-fullscreen">
+        <button type="button" className="safety-stop corner-full" data-stopped="false" onClick={toggleFull} aria-pressed={isFull}
+          aria-label={isFull ? "Leave full screen" : "Full screen"} data-testid="fullscreen-top-button">
+          {isFull ? <Minimize size={13} /> : <Maximize size={13} />}<span>{isFull ? "exit full screen" : "full screen"}</span>
+        </button>
       </div>
       <div className="corner corner-tr" data-testid="corner-wake">
         {morningSide

@@ -11,8 +11,7 @@ export const enterFull = async () => {
   } catch {
     return false;
   }
-  // Chrome/Edge: keep Esc for hard stop; hold Esc to leave full screen
-  try { await navigator.keyboard?.lock?.(["Escape"]); window.__escLocked = true; } catch { window.__escLocked = false; }
+  // Round 212: Esc is left to the browser so it simply leaves full screen
   return true;
 };
 

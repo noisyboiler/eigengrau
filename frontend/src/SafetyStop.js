@@ -53,7 +53,14 @@ export const useSafetyStop = (onFirstStart, onWake) => {
   }, [stopped, checked]);
   useEffect(() => {
     // an open legal panel takes Esc for itself
-    const onKey = (e) => { if (e.key === "Escape" && !e.repeat && !(window.__modals > 0) && !window.__moreOpen) toggle(); };
+    // Round 212: in full screen, Esc only leaves full screen (the browser may also exit it before we see the key)
+    const onKey = (e) => {
+      if (e.key !== "Escape" || e.repeat || window.__modals > 0 || window.__moreOpen) return;
+      const fs = document.fullscreenElement || document.webkitFullscreenElement;
+      if (fs) { (document.exitFullscreen || document.webkitExitFullscreen)?.call(document); return; }
+      if (Date.now() - (window.__fsExitAt || 0) < 600) return;
+      toggle();
+    };
     window.addEventListener("keydown", onKey, true);
     return () => window.removeEventListener("keydown", onKey, true);
   }, [toggle]);

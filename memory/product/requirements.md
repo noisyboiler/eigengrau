@@ -1229,3 +1229,13 @@ Add these seven morning modes to the morning modes list, after good morning and 
   - Notes from all visitors drift slowly and faintly through the Eigengrau mode only; no flashing.
   - Notes are shared publicly, so they need protecting: links, email addresses, phone numbers and abusive words are blocked, and the owner (noisyboiler@googlemail.com) has a simple private way to remove any note.
   - If a note mentions wanting to die or self-harm, the writer is gently shown support: Samaritans (call 116 123, free, 24/7) and the NHS 111 / 999 options already on the site. Such notes are not shown publicly.
+
+## Round 212 (user request, verbatim)
+- "put a full screen option" / "cfreate a full screen option"
+  Default (owner didn't pick a place): a small, quiet "full screen" button on screen at the top centre, between the top-left "more" and top-right "wake" corners. It switches full screen on and off, hides and shows with the other on-screen buttons, and doesn't overlap anything on desktop, phones or sideways phones. The four corner buttons stay as they are. The "experience" item inside "more" can stay as well.
+- "let escape exit full screen"
+  Meaning: while full screen is on, pressing Esc exits full screen only (it doesn't also wake / switch to the morning side). When not in full screen, Esc keeps waking as before.
+
+## Round 213 (user request, verbatim)
+- "move "more" to top right"
+  Assumption: "more" and the top-right "wake" swap places, so "more" sits top-right and "wake" (on the morning side, "sleep") sits top-left. The more menu opens from its new corner. Bottom corners and the top-centre full screen button stay as they are.

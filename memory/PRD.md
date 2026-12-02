@@ -885,3 +885,9 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 
 ## Round 211 (Dec 2026) - DONE
 - Night Notes: anonymous 140-char lines (backend/notes.py, collection night_notes). POST blocks links/emails/10+ digit phone numbers/abuse (incl. leetspeak); self-harm phrases return "support" (Samaritans 116 123, NHS 111, 999) and are not stored; 5 notes/hour per IP (last XFF hop). Owner (NOTES_OWNER_EMAIL, Google sign-in) gets /api/notes/manage + DELETE in the notes panel. Writing lives in more -> night notes; NotesDrift shows faint, slow drifting notes on Eigengrau (night side, not sleeping) only. iteration_211 passed; the HARM false positives are fixed afterwards.
+
+## Round 212 (Dec 2026) - DONE
+- Quiet "full screen" button top centre (corner-tc, fullscreen-top-button) between more and wake; idle-hides with the corners; label hides under 330px. Esc in full screen only leaves full screen (keyboard lock removed; a 600ms guard after exiting stops a wake); outside full screen Esc wakes. "experience" in more kept.
+
+## Round 213 (Dec 2026) - DONE
+- Swapped top corners: more is top-right (panel opens from the right), wake / morning sleep is top-left. Done with CSS on .corner-tl/.corner-tr (class names kept).
