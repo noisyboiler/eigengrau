@@ -48,7 +48,7 @@ const Heartbeat = () => {
     beat.start();
     return () => beat.stop();
   }, [o]);
-  return <Animated.View pointerEvents="none" style={[st.beat, { opacity: o }]} testID="pillfill-heartbeat" />;
+  return <Animated.View pointerEvents="none" style={[st.beat, { opacity: o }]} testID="fulfill-heartbeat" />;
 };
 
 // the red-tinted pill used by "morning modes", "night", full screen and mute
@@ -131,7 +131,7 @@ const useStyles = makeStyles((c) => ({
   chipTextOn: { color: c.surface },
   pill: { flexDirection: "row", alignItems: "center", gap: 6, minHeight: 32, paddingVertical: 6, paddingHorizontal: 13, borderRadius: 999, backgroundColor: c.pillBg, borderWidth: 1, borderColor: c.pillBorder, opacity: 0.85 },
   beat: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0, borderRadius: 999, backgroundColor: "#ffe7a3" },
-  // full screen on: "pillfill" keeps its words and lights gently
+  // full screen on: "fulfill" keeps its words and lights gently
   pillActive: { opacity: 1, borderColor: "rgba(255,231,163,0.55)", shadowColor: "#ffe7a3", shadowOpacity: 0.45, shadowRadius: 10, shadowOffset: { width: 0, height: 0 } },
   pillText: { fontFamily: fonts.sansBold, fontSize: 12, letterSpacing: 0.4, color: c.pillText },
   item: { flexDirection: "row", alignItems: "center", gap: 9, paddingVertical: 5, paddingLeft: 10, paddingRight: 13, borderRadius: 999, alignSelf: "flex-start", minHeight: 32 },

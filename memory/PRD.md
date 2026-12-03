@@ -1002,3 +1002,9 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 
 ## Round 247 (Dec 2026) - DONE (website)
 - The playing mode's NHS link (NhsLink in ModeList.js) moved from under the night list into "more..." (first item). Morning modes have no NHS links. Short-landscape more... grid: 3 columns from 800px wide, compact 2 columns below, so everything fits. Zip rebuilt.
+
+## Round 248 (Dec 2026) - DONE (website)
+- spangle link removed (Eyelid stays in the list); full screen reads "fulfill" again with the heartbeat glow (keyframes fulfill-heartbeat). Dead centre-link CSS removed. README, picture, zip refreshed.
+
+## Round 249 (Dec 2026) - DONE (website)
+- Visits/refreshes begin on Eyelid Hallucinations (loadIndex; wasStopped ref no longer resets to index 0 on mount). 20 new generated paintings rel31-rel50.jpg (1152x773) in frontend/public/eyelid/ (50 total, names in eyelid.js NAMES), same rotation. Zip rebuilt.

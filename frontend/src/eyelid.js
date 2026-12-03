@@ -2,7 +2,10 @@
 const NAMES = ["icon", "altarpiece", "fresco", "manuscript", "cathedral", "glass", "mosaic", "procession",
   "madonna", "bishops", "night-angel", "hermit", "angel-choir", "candle-nave", "seraphim", "cloister",
   "archangel", "saints-glass", "ecstasy", "tomb",
-  "elder-saint", "veiled-saint", "pilgrims", "eyed-cherub", "lily-angel", "angel-ring", "rose-window", "lantern-glass", "votive-altar", "candle-procession"];
+  "elder-saint", "veiled-saint", "pilgrims", "eyed-cherub", "lily-angel", "angel-ring", "rose-window", "lantern-glass", "votive-altar", "candle-procession",
+  // Round 249: 20 more, 50 in all
+  "annunciation", "nativity", "scribe-icon", "dove-dome", "monk-library", "iconostasis", "jacobs-ladder", "magi", "francis-birds", "river-baptism",
+  "transfiguration", "chapel-vigil", "abbess", "heavenly-court", "sleeping-apostles", "starry-vault", "triptych", "golden-wheels", "jerome-lion", "choirbook"];
 const IMAGES = NAMES.map((name, i) => ({ name, src: `${process.env.PUBLIC_URL}/eyelid/rel${i + 1}.jpg`, img: null }));
 const ready = (it) => it.img?.complete && it.img.naturalWidth > 0;
 

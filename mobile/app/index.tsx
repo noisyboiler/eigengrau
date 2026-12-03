@@ -24,7 +24,7 @@ import { NotesPanel } from "@/src/components/NotesPanel";
 import { DripPanel, GuideIntro, LegalPanel } from "@/src/components/Panels";
 import { ModeItem, Pill, Press } from "@/src/components/ui";
 import { SideLinks, type Side } from "@/src/components/SideSwitch";
-import { SpangleButton, TINGLE, Zoom } from "@/src/components/Tingle";
+import { TINGLE, Zoom } from "@/src/components/Tingle";
 import { fonts, makeStyles } from "@/src/theme";
 
 const NS_MAX = 8;
@@ -45,7 +45,8 @@ export default function Stage() {
   const safe = useSafeAreaInsets();
   const insets = { top: safe.top / ui.s, bottom: safe.bottom / ui.s };
   const visual = useRef<VisualHandle>(null);
-  const [index, setIndex] = useState(() => idx("eigengrau"));
+  // Round 249: the app opens on Eyelid Hallucinations
+  const [index, setIndex] = useState(() => idx("eyelid"));
   const id = EFFECTS[index].id;
   const [idle, setIdle] = useState(false);
   const [hum, setHum] = useState(true);
@@ -186,11 +187,9 @@ export default function Stage() {
   const sleepDrift = useDrift(drift && !sleep, 0, { w: 110, h: 48 });
   const wakeDrift = useDrift(drift && !sleep, 1, { w: 150, h: 70 });
   const colW = Math.min(290, ui.w - 150);
-  const sideW = ui.wide ? colW * 2 + 16 : colW;
-  // Round 241: tingle is gone; "spangle" sits alone between the sleep and wake corners
-  const rowBottom = 56;
   const colBottom = 118;
-  const tingleW = Math.min((ui.w - 36) / 2, sideW * TINGLE);
+  // the options column now holds only the mode list, so it is one list wide on every screen
+  const tingleW = Math.min((ui.w - 36) / 2, colW * TINGLE);
   // a mode from the other side's list gently switches sides
   const pick = (i: number) => {
     // choosing "Eigengrau" also surfaces the about text, as tapping the eigengrau mark does
@@ -224,7 +223,7 @@ export default function Stage() {
         {/* Round 241: full screen lives with the options opened from the mode links */}
         {opts && (
         <View style={[st.top, { top: insets.top + 6 }]} pointerEvents="box-none">
-          <Pill label="pillfill" icon="maximize" onPress={() => setFull((f) => !f)} testID="fullscreen-top-button" active={full} />
+          <Pill label="fulfill" icon="maximize" onPress={() => setFull((f) => !f)} testID="fullscreen-top-button" active={full} />
         </View>
         )}
         {/* the options opened from a mode link: that side's list and controls at 78%, then charity, visitor count and legal */}
@@ -268,9 +267,6 @@ export default function Stage() {
       <Animated.View style={[st.br, bright && st.brightBox, { bottom: insets.bottom + 40, transform: wakeDrift.getTranslateTransform() }]}>
         <AwakeCorner awake={awake} disabled={sleep} onToggle={() => { if (!awake.on) toMorning(); awake.toggle(); }} />
       </Animated.View>
-      <View style={[st.tingleWrap, { bottom: insets.bottom + rowBottom }]} pointerEvents="box-none">
-        <SpangleButton on={id === "eyelid"} onPress={() => { setOptsSide(null); if (morningSide) goSide("eyelid"); else setIndex(idx("eyelid")); }} />
-      </View>
       <SideLinks open={opts ? here : null} bright={bright} top={insets.top + 54} onTap={tapSide} onLongSleepless={() => { if (!sleep) { setAcidUnlocked(true); setRaving(true); } }} />
       <View style={[st.markWrap, { bottom: insets.bottom + 10 }]} pointerEvents="box-none">
         <Press style={[st.mark, MORNING_MODES.includes(id) || id === "phosphenes" ? st.markBright : null]} onPress={() => setAboutN(Date.now())} onLongPress={() => !morningSide && engine.toggleBeat()}
@@ -312,7 +308,6 @@ const useStyles = makeStyles((c) => ({
   status: { position: "absolute", left: 12, gap: 10, alignItems: "flex-start" },
   statusBright: { backgroundColor: c.brightBg, borderRadius: 14, padding: 10 },
   rising: { fontFamily: fonts.sans, fontSize: 12, letterSpacing: 0.6, color: c.wakeTimerBold, paddingVertical: 4 },
-  tingleWrap: { position: "absolute", left: 0, right: 0, flexDirection: "row", justifyContent: "center", gap: 8 },
   bl: { position: "absolute", left: 14 },
   br: { position: "absolute", right: 14 },
   brightBox: { backgroundColor: c.brightBg, borderRadius: 16, paddingVertical: 4, paddingHorizontal: 6 },

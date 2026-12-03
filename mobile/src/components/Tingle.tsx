@@ -1,7 +1,5 @@
 import { type ReactNode, useState } from "react";
-import { Text, View } from "react-native";
-import { makeStyles } from "@/src/theme";
-import { Press } from "./ui";
+import { View } from "react-native";
 
 // Round 232: options shown from the mode links use text at 78% of their normal size
 export const TINGLE = 0.78;
@@ -20,20 +18,3 @@ export const Zoom = ({ k, width, children }: { k: number; width: number; childre
     </View>
   );
 };
-
-// Round 242: "spangle" (briefly "spangled" in Round 241) goes straight to Eyelid Hallucinations
-export const SpangleButton = ({ on, onPress }: { on: boolean; onPress: () => void }) => {
-  const st = useStyles();
-  return (
-    <Press style={[st.btn, on && st.on]} onPress={onPress} testID="spangle-button" hitSlop={8} label="spangle: go to Eyelid Hallucinations">
-      <Text style={[st.text, on && st.textOn]}>spangle</Text>
-    </Press>
-  );
-};
-
-const useStyles = makeStyles((c) => ({
-  btn: { paddingVertical: 6, paddingHorizontal: 15, borderRadius: 999, borderWidth: 1, borderColor: "rgba(232,137,74,0.35)", backgroundColor: "rgba(14,10,16,0.45)", minHeight: 30, justifyContent: "center" },
-  on: { backgroundColor: "rgba(232,137,74,0.85)", borderColor: "transparent" },
-  text: { fontFamily: "Mulish_400Regular", fontSize: 11.5, letterSpacing: 2.3, color: "rgba(240,178,122,0.9)" },
-  textOn: { color: "#1a0f08" },
-}));

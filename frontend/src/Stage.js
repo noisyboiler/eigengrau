@@ -55,9 +55,8 @@ import { api, useAuth } from "@/auth";
 import { SecretGate } from "@/SecretGate";
 import { useHiddenTriggers } from "@/useHiddenTriggers";
 
-const loadIndex = () => {
-  return EFFECTS.findIndex((e) => e.id === "eigengrau");
-};
+// Round 249: every fresh visit or refresh begins on Eyelid Hallucinations
+const loadIndex = () => EFFECTS.findIndex((e) => e.id === "eyelid");
 
 export const Stage = () => {
   const canvasRef = useRef(null);
@@ -190,7 +189,7 @@ export const Stage = () => {
     m.paused = safety.stopped;
     m.at = Date.now();
   }, [safety.stopped]);
-  const wasStopped = useRef(true);
+  const wasStopped = useRef(false); // Round 249: no reset on mount, so the visit begins on Eyelid Hallucinations
   useEffect(() => {
     if (wasStopped.current && !safety.stopped) setIndex(0);
     wasStopped.current = safety.stopped;
@@ -465,20 +464,13 @@ export const Stage = () => {
           : <button type="button" className="safety-stop side-switch-btn" data-stopped="false" aria-expanded={morningSide && opts}
               onClick={() => tapSide("morning")} aria-label="modes: show the morning modes" data-testid="morning-switch-button"><span className="ml-label">modes</span></button>}
       </div>
-      <div className="centre-links" data-testid="centre-links">
-        {/* Round 242: "spangle" goes straight to Eyelid Hallucinations */}
-        <button type="button" className="centre-link spangle-btn" aria-pressed={effect.id === "eyelid"} onClick={() => {
-          setOptsSide(null);
-          if (morningSide) goSide("eyelid"); else setIndex(EFFECTS.findIndex((e) => e.id === "eyelid"));
-        }} aria-label="spangle: go to Eyelid Hallucinations" data-testid="spangle-button">spangle</button>
-      </div>
       <AboutMark />
       <ScreenOffLayer off={screen.off} />
       <HomeScreenHint />
       <div className="corner corner-tc" data-testid="corner-fullscreen">
         <button type="button" className="safety-stop corner-full" data-stopped="false" onClick={toggleFull} aria-pressed={isFull}
-          aria-label={isFull ? "pillfill: leave full screen" : "pillfill: full screen"} data-testid="fullscreen-top-button">
-          <span className="ml-label">pillfill</span>
+          aria-label={isFull ? "fulfill: leave full screen" : "fulfill: full screen"} data-testid="fullscreen-top-button">
+          <span className="ml-label">fulfill</span>
         </button>
       </div>
       {welcome && <div className="welcome-fade" data-testid="welcome-fade" aria-hidden="true" onAnimationEnd={() => setWelcome(false)} />}

@@ -207,3 +207,19 @@
 - **Checked**: 390x844, 1024x1366, 1366x1024; not under the list; inside the panel for Sleep Paralysis; opens as before
 - **Files modified**: mobile/src/components/Sides.tsx
 - **Note**: Round 247 not yet in requirements.md at time of work
+
+## Iteration 27 — Round 248: spangle removed, "fulfill" again
+- **Commit**: 74a5807 (base; changes on top)
+- **Date**: 2026-12-03T03:32:54Z
+- **Changes**: index.tsx: spangle row removed (rowBottom/tingleWrap gone); Pill label "fulfill" (heartbeat unchanged, testID fulfill-heartbeat); options column width = min((w-36)/2, colW*0.78) on every screen (was double-wide in iPad landscape, left over from list+controls). Tingle.tsx: SpangleButton + styles removed (keeps TINGLE, Zoom).
+- **Checked**: 390x844, 1024x1366, 1366x1024; night + morning; no spangle, Eyelid still in list, overlap check clean, fulfill + heartbeat on
+- **Files modified**: mobile/app/index.tsx, mobile/src/components/{Tingle,ui}.tsx
+
+## Iteration 28 — Round 249: opens on Eyelid Hallucinations; 50 paintings
+- **Commit**: 74a5807 (base; changes on top)
+- **Date**: 2026-12-03T03:46:56Z
+- **Changes**: index.tsx initial index = eyelid (night options still open on arrival; Eigengrau pick still shows about). src/visual/visualHtml.ts regenerated from the website (tools/visual: build.sh visual.js visual.bundle.js && node gen.js; esbuild reinstalled in /tmp/bundler) -> NAMES now 50 (rel1..rel50), timings unchanged (H=6500 shown + j=3500 blend = 10 s, inward drift 1.12->1.26). Only frontend change among bundled files since 4ce05da was eyelid.js NAMES.
+- **Paintings are NOT bundled**: loaded at run time from ${EXPO_PUBLIC_BACKEND_URL}/eyelid/relN.jpg (WebView baseUrl = site, same origin). App size +~0.3 KB. The 20 new JPEGs (~3.5 MB) download on demand, one at a time.
+- **Preview limitation**: the preview server sends Cross-Origin-Resource-Policy: same-origin, so the Expo WEB preview (iframe srcdoc on the .expo subdomain) cannot load any painting (black Eyelid, always so). Verified rotation by serving the generated visual page same-origin locally with Playwright at 20x clock: all 50 shown, all 20 new seen, no repeat in a row.
+- **Live site**: eigengrau.life/eyelid/rel35.jpg returned text/html (new paintings not published yet) -> needs Republish before an App Store build pointing at the live site shows them.
+- **Files modified**: mobile/app/index.tsx, mobile/src/visual/visualHtml.ts

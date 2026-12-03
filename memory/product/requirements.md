@@ -1452,3 +1452,16 @@ Add these seven morning modes to the morning modes list, after good morning and 
 ## Round 247 (user request, verbatim) — website and iPhone app
 - "NHS Inside More: Move each mode's NHS link inside "more..." so the lists show only your modes"
   Each mode's NHS link (e.g. "NHS: insomnia") no longer shows under the modes list; it now sits inside "more..." (for the mode currently playing), on both night and morning sides where a mode has one. It works exactly as before (opens the NHS page). With "more..." closed, each side's options show only the mode names and the "more..." button.
+
+## Round 248 (user request, verbatim) — website and iPhone app
+- "remove spangle"
+  Remove the bottom-centre "spangle" link. Eyelid Hallucinations stays in the sleepless modes list as normal.
+- "change pillfill back to fulfill"
+  The top-centre full screen button reads "fulfill" again (same slim white small spaced capitals). Behaviour unchanged, including the faint heartbeat glow while full screen is on and Esc leaving full screen without waking.
+  Update the README text and GitHub picture, and rebuild eigengrau.zip.
+
+## Round 249 (user request, verbatim) — website, then iPhone app
+- "begin site with eylid hallucinations"
+  Every fresh visit / refresh (and app open) starts on the Eyelid Hallucinations mode instead of Eigengrau. The sleepless modes options are still open on arrival, as now. Choosing Eigengrau from the list still shows the about text.
+- "add 20 more images to eylid hallucinations"
+  Add 20 new original generated paintings to Eyelid Hallucinations (30 → 50 in total), in the same style as the existing 30: detailed religious paintings, full-screen, dulled and darkened, dreamy, no horror-film content. They join the same rotation (10 seconds each, ~3.5-second dreamy blend, slow inward drift, low distant choir). Never the same painting twice in a row. Flashing at or below 3 per second. Use the Emergent universal key for image generation (no key needed from the owner). The iPhone app should show all 50 too.
