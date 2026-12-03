@@ -23,6 +23,7 @@ import { useBirdSounds } from "@/birdSounds";
 import { SleepFade, SleepPanel } from "@/SleepFade";
 import { DawnGlow } from "@/Dawn";
 import { DroneShade } from "@/DroneShade";
+import { SoundHint } from "@/SoundHint";
 import { VisitorCount } from "@/VisitorCount";
 import { LegalLink } from "@/Legal";
 import { GuideControl, GuideStatus, useGuide } from "@/Guide";
@@ -86,6 +87,16 @@ export const Stage = () => {
   acidRef.current = acidUnlocked;
   const [isFull, setIsFull] = useState(false);
   const toggleFull = () => (fullElement() ? exitFull() : enterFull());
+  // Round 255: while "keep" is on, hold a screen wake lock where the browser supports it
+  useEffect(() => {
+    if (!isFull || !navigator.wakeLock) return;
+    let lock = null, gone = false;
+    const take = () => navigator.wakeLock.request("screen").then((l) => { if (gone) l.release(); else { lock = l; window.__wakeLock = true; l.addEventListener("release", () => { window.__wakeLock = false; }); } }).catch(() => {});
+    const onVis = () => { if (document.visibilityState === "visible" && (!lock || lock.released)) take(); };
+    take();
+    document.addEventListener("visibilitychange", onVis);
+    return () => { gone = true; document.removeEventListener("visibilitychange", onVis); lock?.release().catch(() => {}); window.__wakeLock = false; };
+  }, [isFull]);
   useEffect(() => onFullChange((f) => { if (!f) window.__fsExitAt = Date.now(); setIsFull(f); }), []);
   const effect = EFFECTS[index];
   // footer height as a CSS variable, so the mode list can stop above it on short screens
@@ -360,7 +371,7 @@ export const Stage = () => {
     };
   }, []);
 
-  const cls = ["stage", "dark", effect.id === "dream" && "is-dream", effect.id === "hypnagogic" || effect.id === "exploding" ? "is-black" : null, (effect.id === "phosphenes" || MORNING_MODES.includes(effect.id)) && "is-bright", idle && !drift && !anyOpen && "is-idle", anyOpen && "is-opts", moreOpen && "is-more-open", drift && "is-drifting", sleep && "is-sleeping", secret.raving && "is-raving", safety.stopped && "is-stopped", morningSide && "is-morning", isFull && "is-full"].filter(Boolean).join(" ");
+  const cls = ["stage", "dark", effect.id === "eigengrau" && "is-eigengrau", effect.id === "dream" && "is-dream", effect.id === "hypnagogic" || effect.id === "exploding" ? "is-black" : null, (effect.id === "phosphenes" || MORNING_MODES.includes(effect.id)) && "is-bright", idle && !drift && !anyOpen && "is-idle", anyOpen && "is-opts", moreOpen && "is-more-open", drift && "is-drifting", sleep && "is-sleeping", secret.raving && "is-raving", safety.stopped && "is-stopped", morningSide && "is-morning", isFull && "is-full"].filter(Boolean).join(" ");
 
   // charity, visitor count and legal: inside "more..." on either side (Round 244)
   const neutral = (
@@ -384,6 +395,7 @@ export const Stage = () => {
       <ColourBloom />
       <canvas ref={fishRef} className="fish-canvas" data-testid="fish-canvas" />
       <DroneShade />
+      <SoundHint muted={muted} />
       {sleep && <SleepFade mins={sleepMins} endsAt={nowSleep ? sleepMode.endsAt : undefined} onTick={setSleepLeft} onWake={() => setSleepOn(false)}
         onDone={() => { if (!nowSleep && !morningSide) { setIndex(EFFECTS.findIndex((e) => e.id === "dreaming")); setDreamAfter(true); } }} dreamAfter={dreamAfter} />}
       {dawn > 0 && !sleep && <DawnGlow key={`dawn-${dawn}`} onDone={endDawn} />}

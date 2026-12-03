@@ -1216,3 +1216,10 @@ body:has(.about-copy) .kind-line * { pointer-events: none !important; }
   .stage .hud-bottom .wait-pair { bottom: 112px; gap: 0.9rem; }
   .stage .hud-bottom .wait-pair :is(.wait-link, .keep-link) { font-size: 1.35rem; }
 }
+/* Round 255: Eigengrau is not darkened further by the drone shift */
+.stage.is-eigengrau .drone-shade { display: none; }
+/* Round 255: faint sound hint, only while the browser holds the sound back */
+.sound-hint { position: fixed; top: 34px; left: 50%; transform: translateX(-50%); z-index: 10003; pointer-events: none; font-size: 0.6rem; font-weight: 300; letter-spacing: 0.3em; text-transform: uppercase; color: rgba(255,255,255,0.42); white-space: nowrap; opacity: 0; transition: opacity 1.6s ease; }
+.sound-hint[data-show="true"] { opacity: 1; }
+@media (max-width: 640px) { .sound-hint { top: 20px; font-size: 0.55rem; letter-spacing: 0.22em; } }
+.stage.is-morning ~ .sound-hint, .stage.is-morning .sound-hint { text-shadow: 0 1px 2px rgba(60,30,10,0.35); }

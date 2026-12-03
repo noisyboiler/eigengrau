@@ -258,3 +258,11 @@
 - **Changes**: index.tsx: top-centre fulfill Pill removed (Pill import + st.top gone). ModeItem "keep" (big 25 orange, testID keep-button, a11y "keep: fill the whole screen. tap again to return.") right of "wait" in the never-fading row (gap 6), toggles full; ui.tsx ModeItem beat prop renders the Heartbeat (testID keep-heartbeat) while active. Phones (ui.w < 480): the wait+keep row sits at bottom+122, above the sleep/awake corners (no room between them); option column / more panel end at bottom+168. iPad: row at bottom+54 between the corners, columns +118.
 - **Checked**: 390x844, 1024x1366, 1366x1024: no overlap with wait, sleep (incl. grown), awake + rise line, mark, column; a11y; heartbeat 0.03-0.14 while on; never fades
 - **Files modified**: mobile/app/index.tsx, mobile/src/components/ui.tsx
+
+## Iteration 34 — Round 255: wait fade, keep awake, lighter Eigengrau
+- **Commit**: 7daeb09 (base; changes on top)
+- **Date**: 2026-12-03T14:18:06Z
+- **Changes**: engine.ts: hush ramp (cosine-eased) multiplies every layer + drip; setMuted(on, instant) fades out over 4.5 s / in over 4 s from the current level (smooth reversal); instant only when opening with wait already on. index.tsx: initial setMuted(w, true); expo-keep-awake (~58.0.3, yarn) activateKeepAwakeAsync("eigengrau-keep") while full/"keep" is on, deactivate when off. visualHtml.ts rebuilt from the website working copy: Eigengrau grey back to 7 + breathe + rand*9 (pre-Round-162). The app never had the website's DroneShade / --drone brightness, so nothing else darkens Eigengrau (css.txt has no drone rules).
+- **Note**: /tmp/bundler + /tmp/rec are wiped on container restart; recreate (yarn add esbuild in /tmp/bundler; cp visual.js css.txt /tmp/rec) before build.sh + gen.js.
+- **Checked** (390x844 preview): hush 1 -> 0 over ~4.5 s and 0 -> 1 over ~4 s, mid-fade reversal without a jump, reopen with wait on = 0 at once; keep on/off no errors; Eigengrau canvas mean grey 13.6/255 with visible grain
+- **Files modified**: mobile/src/audio/engine.ts, mobile/app/index.tsx, mobile/package.json (+ yarn.lock), mobile/src/visual/visualHtml.ts

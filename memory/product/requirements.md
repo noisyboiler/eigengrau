@@ -1492,3 +1492,13 @@ Add these seven morning modes to the morning modes list, after good morning and 
 ## Round 254 (user request, verbatim) — website and iPhone app
 - "replace the "fulfill" option with a new  "keep" option alongside wait - just to the right"
   The top-centre "fulfill" button is removed. Its job (full screen on/off) moves to a new "keep" option at the bottom, just to the right of "wait", in the same large orange style as wait. Same behaviour as fulfill: switches full screen on and off, the faint heartbeat glow while on, Esc leaves full screen without waking. Website hover text explains it, e.g. "keep: fill the whole screen. tap again to return." (screen readers get the same in the app). Must not clash with wait, awake, the rise timer line or the eigengrau mark on any size, including narrow phones; doesn't fade. Update the README text and GitHub picture, rebuild eigengrau.zip.
+
+## Round 255 (user request, verbatim) — website and iPhone app
+- "Wait Fade: Let "wait" slowly fade the sound out and back in, like holding your breath"
+  Turning "wait" on fades all sound slowly to silence (a few seconds, like a held breath); turning it off fades it slowly back in. The M key does the same.
+- "Gentle Sound Hint: Show a faint "tap anywhere for sound" note that fades once the music begins"
+  Website: if the browser has blocked sound on load, a very faint small "tap anywhere for sound" note shows; it fades away as soon as the music starts. Not shown if sound is already playing or "wait" is on. (App plays on open, so no hint needed there.)
+- "Keep Awake: Let "keep" also stop phones dimming their screen while Eigengrau plays"
+  While "keep" is on, the device's screen is kept from dimming or locking (website: where the browser supports it; app: always). Turning "keep" off lets the screen dim normally again.
+- "Lighter Eigengrau: Bring back Eigengrau's living grey grain so it reads as your first vision of sleep"
+  Owner decision (from the earlier options): bring Eigengrau back to its level before the Round 162 darkening (brightness about 13, visible living grey grain, still very dark), and stop the music's drone darkening shift from darkening Eigengrau further. Other modes unchanged.

@@ -157,7 +157,20 @@ class Engine {
     this.layers.filter((x) => x.name === name).forEach((l) => { l.target = 0; l.kill = true; l.rate = 1; });
   }
 
-  setMuted(on: boolean) { this.muted = on; this.tick(); }
+  // Round 255: "wait" lets all sound out slowly to silence, like a held breath, and breathes it back in
+  hush: Ramp = { from: 1, to: 1, t0: 0, t1: 0 };
+  hushAt(t = now()) {
+    const r = this.hush;
+    const x = rampAt({ from: 0, to: 1, t0: r.t0, t1: r.t1 }, t);
+    return r.from + (r.to - r.from) * (0.5 - 0.5 * Math.cos(Math.PI * x));
+  }
+  // instant: when the app opens with "wait" already on, it starts silent instead of fading out
+  setMuted(on: boolean, instant = false) {
+    const n = now(), to = on ? 0 : 1;
+    this.muted = on;
+    this.hush = instant ? { from: to, to, t0: n, t1: n } : { from: this.hushAt(n), to, t0: n, t1: n + (on ? 4500 : 4000) };
+    this.tick();
+  }
 
   // Round 191 drip: site-made drops at the visitor's cadence, with an optional 5 minute fade to silence
   startDrip(get: () => { sound: string; interval: number; variation: number; volume: number; fade_after: number }, onDone: () => void) {
@@ -175,7 +188,7 @@ class Engine {
       let p = players.find((x) => !x.playing);
       if (!p || players.length < 4) { p = createAudioPlayer(src, { keepAudioSessionActive: true }); players.push(p); } else p.replace(src);
       d.vol = c.volume;
-      p.volume = this.muted ? 0 : c.volume * rampAt(d.bus) * this.out();
+      p.volume = c.volume * rampAt(d.bus) * this.out() * this.hushAt();
       p.seekTo(0).catch(() => {});
       p.play();
       const wait = c.interval * (1 + (Math.random() * 2 - 1) * c.variation * 0.5);
@@ -201,6 +214,7 @@ class Engine {
   private tick() {
     const t = now();
     const out = this.out(t);
+    const hush = this.hushAt(t);
     const dt = 0.1;
     for (const l of [...this.layers]) {
       if (l.level < l.target) l.level = Math.min(l.target, l.level + l.rate * dt);
@@ -209,7 +223,7 @@ class Engine {
       if (l.name === "beat" && !l.kill) v = this.beatLevel();
       if (l === this.mode) v *= this.trim;
       v *= l.direct ? 1 : out;
-      try { l.player.volume = this.muted ? 0 : Math.max(0, Math.min(1, v)); } catch { /* released */ }
+      try { l.player.volume = Math.max(0, Math.min(1, v)) * hush; } catch { /* released */ }
       if (l.kill && l.level <= 0) {
         this.layers = this.layers.filter((x) => x !== l);
         try { l.player.pause(); l.player.remove(); } catch { /* released */ }

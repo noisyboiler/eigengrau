@@ -35,8 +35,8 @@ const eigengrau = {
     const d = img.data;
     const breathe = Math.sin(t * 0.4) * 1.5 + p * 8;
     for (let i = 0; i < d.length; i += 4) {
-      // darker again (Round 162): lower floor and softer grain, same slow breathing, no flashing
-      const v = 3 + breathe * 0.6 + Math.random() * 6;
+      // Round 255: back to the level before the Round 162 darkening: very dark, with visible living grey grain
+      const v = 7 + breathe + Math.random() * 9;
       d[i] = v;
       d[i + 1] = v;
       d[i + 2] = v + 3;

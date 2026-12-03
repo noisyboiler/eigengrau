@@ -69,7 +69,10 @@ export const maybeEcho = (ctx, dest, chance = 0.5) => {
 export const muteHooks = new Set();
 export const setMuted = (on) => {
   const { ctx, mute } = getAudio();
-  mute.gain.setTargetAtTime(on ? 0 : 1, ctx.currentTime, 0.05);
+  // Round 255: wait / M fade slowly, like a held breath (about 4 seconds to silence or back)
+  mute.gain.cancelScheduledValues(ctx.currentTime);
+  mute.gain.setValueAtTime(mute.gain.value, ctx.currentTime);
+  mute.gain.setTargetAtTime(on ? 0 : 1, ctx.currentTime, 1.1);
   window.__muted = on;
   muteHooks.forEach((f) => f(on));
 };

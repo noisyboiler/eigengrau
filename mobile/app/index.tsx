@@ -25,6 +25,7 @@ import { DripPanel, GuideIntro, LegalPanel } from "@/src/components/Panels";
 import { ModeItem, Press } from "@/src/components/ui";
 import { SideLinks, type Side } from "@/src/components/SideSwitch";
 import { storage } from "@/src/utils/storage";
+import { activateKeepAwakeAsync, deactivateKeepAwake } from "expo-keep-awake";
 import { TINGLE, Zoom } from "@/src/components/Tingle";
 import { fonts, makeStyles } from "@/src/theme";
 
@@ -69,6 +70,12 @@ export default function Stage() {
   const [legalOpen, setLegalOpen] = useState(false);
   const [screenOff, setScreenOff] = useState(false);
   const [full, setFull] = useState(false);
+  // Round 255: while "keep" is on, the screen doesn't dim or lock; off lets it dim normally again
+  useEffect(() => {
+    if (!full) return;
+    activateKeepAwakeAsync("eigengrau-keep").catch(() => {});
+    return () => { deactivateKeepAwake("eigengrau-keep").catch(() => {}); };
+  }, [full]);
   const [aboutN, setAboutN] = useState(0);
   // Round 252: the very first time the app is opened, the about text surfaces once by itself; remembered on the device
   useEffect(() => {
@@ -129,7 +136,7 @@ export default function Stage() {
   // sound: native players for the mode, hum, 303, drip; music starts as soon as the app opens (unless "wait" is on),
   // reading "wait" first so a waiting phone never makes a sound; on the web the browser needs a first tap
   useEffect(() => {
-    storage.getItem("eigengrau-wait", false).then((w) => { engine.setMuted(!!w); if (Platform.OS !== "web") engine.start(); });
+    storage.getItem("eigengrau-wait", false).then((w) => { engine.setMuted(!!w, true); if (Platform.OS !== "web") engine.start(); });
   }, []);
   useEffect(() => { engine.setMuted(wait); }, [wait]);
   useEffect(() => { engine.setMode(soundFor(id, sleep, sleepMode.done)); }, [id, sleep, sleepMode.done]);

@@ -1023,3 +1023,6 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 
 ## Round 254 (Dec 2026) - DONE (website)
 - Top-centre "fulfill" removed. "keep" (keep-button) beside wait in .wait-pair at the bottom centre: toggles full screen, orange heartbeat glow while on, Esc leaves full screen only. Phones: wait+keep sit just above the sleep/awake row. README, picture, zip refreshed.
+
+## Round 255 (Dec 2026) - DONE (website)
+- wait/M: mute gain fades with time constant 1.1s (about 4s to silence/back). SoundHint.js: faint "tap anywhere for sound" at top centre while AudioContext is not running and wait is off. keep: screen wake lock while full screen (re-taken on visibility return, released on exit). Eigengrau grain back to pre-Round-162 (v = 7 + breathe + rand*9): brightness 8.0 -> 13.4 desktop, 7.3 -> 12.9 phone; drone shade hidden on Eigengrau (.is-eigengrau). Picture + zip refreshed.
