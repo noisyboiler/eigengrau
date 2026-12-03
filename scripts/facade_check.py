@@ -7,7 +7,7 @@ CHECK = r"""() => {
  const o = {};
  o.neutral = [...document.querySelectorAll('[data-testid=neutral-foot] a, [data-testid=neutral-foot] button')].filter(shown).map(e=>e.innerText.trim().slice(0,20));
  o.text = [...document.querySelectorAll('button, a')].filter(shown).map(e => (e.innerText || e.getAttribute('aria-label') || '').trim().slice(0, 18));
- const sw = [...document.querySelectorAll('[data-testid=fullscreen-top-button], .side-switch .safety-stop, .centre-links button, [data-testid=now-sleep-word], [data-testid=awake-button], [data-testid=eigengrau-mark], [data-testid=wait-button]')];
+ const sw = [...document.querySelectorAll('[data-testid=fullscreen-top-button], .side-switch .safety-stop, .centre-links button, [data-testid=now-sleep-word], [data-testid=awake-button], [data-testid=eigengrau-mark], [data-testid=wait-button], [data-testid=keep-button]')];
  o.cur = sw.map(b => b.dataset.testid + (b.classList.contains('is-current') ? '*' : ''));
  o.overlaps = [];
  for (const a of sw) { const r = a.getBoundingClientRect();

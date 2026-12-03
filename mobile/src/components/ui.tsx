@@ -48,7 +48,7 @@ const Heartbeat = () => {
     beat.start();
     return () => beat.stop();
   }, [o]);
-  return <Animated.View pointerEvents="none" style={[st.beat, { opacity: o }]} testID="fulfill-heartbeat" />;
+  return <Animated.View pointerEvents="none" style={[st.beat, { opacity: o }]} testID="keep-heartbeat" />;
 };
 
 // the red-tinted pill used by "morning modes", "night", full screen and mute
@@ -63,10 +63,11 @@ export const Pill = ({ label, onPress, testID, icon, active }: { label: string; 
   );
 };
 
-export const ModeItem = ({ label, active, onPress, testID, big, color, a11y, glow }: { label: string; active: boolean; onPress: () => void; testID: string; big?: number; color?: string; a11y?: string; glow?: boolean }) => {
+export const ModeItem = ({ label, active, onPress, testID, big, color, a11y, glow, beat }: { label: string; active: boolean; onPress: () => void; testID: string; big?: number; color?: string; a11y?: string; glow?: boolean; beat?: boolean }) => {
   const st = useStyles();
   return (
     <Press style={[st.item, active && st.itemOn]} onPress={onPress} testID={testID} label={a11y ?? label}>
+      {active && beat && <Heartbeat />}
       <View style={[st.dot, active && st.dotOn]} />
       <Text style={[st.itemText, big ? { fontSize: big, lineHeight: Math.round(big * 1.25) } : null, color ? { color } : null, active && st.itemTextOn, active && color ? { color: colors.sleepOrangeActive } : null, active && glow ? st.glow : null]}>{label}</Text>
     </Press>

@@ -1020,3 +1020,6 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 
 ## Round 253 (Dec 2026) - DONE (website)
 - "wait" (wait-button) bottom centre between sleep and awake, same style, fixed just above the eigengrau mark; toggles the shared mute (same state as M), glows while on, title explains it. Audio unlock now listens to pointerdown/touchstart/touchend/mousedown/click/keydown and only removes itself once the AudioContext is really running. README + zip updated.
+
+## Round 254 (Dec 2026) - DONE (website)
+- Top-centre "fulfill" removed. "keep" (keep-button) beside wait in .wait-pair at the bottom centre: toggles full screen, orange heartbeat glow while on, Esc leaves full screen only. Phones: wait+keep sit just above the sleep/awake row. README, picture, zip refreshed.

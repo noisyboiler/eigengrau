@@ -22,7 +22,7 @@ import { AwakeCorner, DawnNote, GuideStatus, SleepPanel } from "@/src/components
 import { AboutText, KindLine, Lift, MoonVeil, NotesDrift, PaintingName, ScreenOff, SleepNight } from "@/src/components/Overlays";
 import { NotesPanel } from "@/src/components/NotesPanel";
 import { DripPanel, GuideIntro, LegalPanel } from "@/src/components/Panels";
-import { ModeItem, Pill, Press } from "@/src/components/ui";
+import { ModeItem, Press } from "@/src/components/ui";
 import { SideLinks, type Side } from "@/src/components/SideSwitch";
 import { storage } from "@/src/utils/storage";
 import { TINGLE, Zoom } from "@/src/components/Tingle";
@@ -203,7 +203,9 @@ export default function Stage() {
   const sleepDrift = useDrift(drift && !sleep, 0, { w: 110, h: 48 });
   const wakeDrift = useDrift(drift && !sleep, 1, { w: 150, h: 70 });
   const colW = Math.min(290, ui.w - 150);
-  const colBottom = 118;
+  // Round 254: "wait" + "keep" sit side by side; on phones there is no room between the corners, so they sit just above them
+  const pairUp = ui.w < 480;
+  const colBottom = pairUp ? 168 : 118;
   // the options column now holds only the mode list, so it is one list wide on every screen
   const tingleW = Math.min((ui.w - 36) / 2, colW * TINGLE);
   // a mode from the other side's list gently switches sides
@@ -236,12 +238,6 @@ export default function Stage() {
 
       <Animated.View style={[StyleSheet.absoluteFill, { opacity: op }]} pointerEvents={hidden ? "none" : "box-none"} testID="controls">
         <Scaled>
-        {/* Round 241: full screen lives with the options opened from the mode links */}
-        {opts && (
-        <View style={[st.top, { top: insets.top + 6 }]} pointerEvents="box-none">
-          <Pill label="fulfill" icon="maximize" onPress={() => setFull((f) => !f)} testID="fullscreen-top-button" active={full} />
-        </View>
-        )}
         {/* the options opened from a mode link: that side's list and controls at 78%, then charity, visitor count and legal */}
         {showNight && (
           <ScrollView style={[st.col, { top: insets.top + 92, bottom: insets.bottom + colBottom, left: 12, width: tingleW }]} contentContainerStyle={st.colInner} showsVerticalScrollIndicator={false} testID="night-column">
@@ -285,9 +281,12 @@ export default function Stage() {
         <AwakeCorner awake={awake} disabled={sleep} onToggle={() => { if (!awake.on) toMorning(); awake.toggle(); }} />
       </Animated.View>
       <SideLinks open={opts ? here : null} bright={bright} top={insets.top + 54} onTap={tapSide} onLongSleepless={() => { if (!sleep) { setAcidUnlocked(true); setRaving(true); } }} />
-      <View style={[st.waitWrap, { bottom: insets.bottom + 54 }]} pointerEvents="box-none">
+      <View style={[st.waitWrap, { bottom: insets.bottom + (pairUp ? 122 : 54) }]} pointerEvents="box-none">
         <ModeItem label="wait" active={wait} big={25} color="#c2510f" glow testID="wait-button"
           a11y="wait: silence all sound. tap again to bring it back." onPress={() => setWait((w) => !w)} />
+        {/* Round 254: "keep" took over from the top-centre full screen button, with its faint heartbeat while on */}
+        <ModeItem label="keep" active={full} big={25} color="#c2510f" beat testID="keep-button"
+          a11y="keep: fill the whole screen. tap again to return." onPress={() => setFull((f) => !f)} />
       </View>
       <View style={[st.markWrap, { bottom: insets.bottom + 10 }]} pointerEvents="box-none">
         <Press style={[st.mark, MORNING_MODES.includes(id) || id === "phosphenes" ? st.markBright : null]} onPress={() => setAboutN(Date.now())} onLongPress={() => !morningSide && engine.toggleBeat()}
@@ -322,7 +321,6 @@ export default function Stage() {
 const useStyles = makeStyles((c) => ({
   root: { flex: 1, backgroundColor: c.surface, overflow: "hidden" },
   black: { backgroundColor: c.black },
-  top: { position: "absolute", left: 0, right: 0, flexDirection: "row", justifyContent: "center", gap: 10 },
   col: { position: "absolute" },
   colInner: { paddingBottom: 12 },
   right: { position: "absolute", right: 12, alignItems: "flex-end", gap: 8 },
@@ -334,7 +332,7 @@ const useStyles = makeStyles((c) => ({
   brightBox: { backgroundColor: c.brightBg, borderRadius: 16, paddingVertical: 4, paddingHorizontal: 6 },
   morePanel: { position: "absolute", borderRadius: 16, backgroundColor: "rgb(16,14,26)", borderWidth: 1, borderColor: "rgba(201,184,255,0.2)", overflow: "hidden" },
   moreInner: { padding: 14 },
-  waitWrap: { position: "absolute", left: 0, right: 0, alignItems: "center" },
+  waitWrap: { position: "absolute", left: 0, right: 0, flexDirection: "row", justifyContent: "center", gap: 6 },
   markWrap: { position: "absolute", left: 0, right: 0, alignItems: "center" },
   mark: { paddingVertical: 10, paddingHorizontal: 16, borderRadius: 999, minHeight: 40, justifyContent: "center" },
   markBright: { backgroundColor: c.brightBg },

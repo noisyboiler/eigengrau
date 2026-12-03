@@ -1,6 +1,6 @@
 # eigengrau
 
-![Eigengrau: the dark opening screen with the about text, the two MODES links, fulfill, sleep, awake and the eigengrau mark](docs/eigengrau.png)
+![Eigengrau: the dark opening screen with the about text, the two MODES links, sleep, wait, keep, awake and the eigengrau mark](docs/eigengrau.png)
 
 Eigengrau is a quiet, atmospheric experience for those who cannot sleep. This is a dreamlike interactive space that turns your strange experiences of sleeplessness into something to explore and not to be afraid of anymore.
 
@@ -18,12 +18,12 @@ good morning · still water · Hypnopompia · Sleep Inertia · Dawn Chorus · Op
 
 ## Main features
 
-- **A minimal screen.** Only the two **MODES** links (top-left for the sleepless side, top-right for the morning side), **fulfill** (full screen), **sleep**, **wait** (silences all sound, like the M key), **awake** and the eigengrau mark show. The sleepless modes are open when you arrive; tap a MODES link to open or close that side's modes. Every other option sits under **more...** below the mode list. Choosing Eigengrau shows the about text.
+- **A minimal screen.** Only the two **MODES** links (top-left for the sleepless side, top-right for the morning side), **sleep**, **wait** (silences all sound, like the M key), **keep** (fills the whole screen; tap again to return), **awake** and the eigengrau mark show. The sleepless modes are open when you arrive; tap a MODES link to open or close that side's modes. Every other option sits under **more...** below the mode list. Choosing Eigengrau shows the about text.
 - **Night and morning sides.** You move between them with a gentle fade. Tap the links, double-tap the screen or use sun sync.
 - **sleep:** the Milky Way sleep mode with a countdown. The SLEEP timer fades the site to silence and dark.
 - **awake:** music rises slowly at a time you set, and the wake alarm can be set from the night side.
 - **guided night:** a gentle journey through the modes that ends at Dawn Chorus.
-- **Calm controls:** HUM, moon sync, sun sync, drift, drip, screen off and morning dream. **fulfill** at the top centre turns full screen on and off.
+- **Calm controls:** HUM, moon sync, sun sync, drift, drip, screen off and morning dream.
 - **Night Notes:** leave a kind, anonymous note. Notes are private until the owner approves them, then they may drift faintly through the dark.
 - **Keys:** M mutes and unmutes. Esc closes panels, leaves full screen or wakes you gently.
 - **Site-made sound and visuals.** Everything is generated in the browser.

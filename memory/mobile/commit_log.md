@@ -251,3 +251,10 @@
 - **Changes**: index.tsx: useStored "eigengrau-wait"; ModeItem "wait" (big 25, orange, testID wait-button, a11y "wait: silence all sound. tap again to bring it back.") centred at bottom+54 in the never-fading layer; engine.setMuted(wait). Engine start on mount now reads "eigengrau-wait" first (setMuted before start) so a waiting phone never blips; native starts with no tap, web still needs a first tap (browser autoplay rule). ui.tsx ModeItem: optional a11y + glow (warm text shadow while active).
 - **Checked**: 390x844, 1024x1366, 1366x1024: no overlap with sleep (incl. grown x8), awake + rise line, mark; a11y label; glow on; never fades; remembered across reopen; off again
 - **Files modified**: mobile/app/index.tsx, mobile/src/components/ui.tsx
+
+## Iteration 33 — Round 254: "fulfill" -> "keep" at the bottom
+- **Commit**: 2398f66 (base; changes on top)
+- **Date**: 2026-12-03T14:05:12Z
+- **Changes**: index.tsx: top-centre fulfill Pill removed (Pill import + st.top gone). ModeItem "keep" (big 25 orange, testID keep-button, a11y "keep: fill the whole screen. tap again to return.") right of "wait" in the never-fading row (gap 6), toggles full; ui.tsx ModeItem beat prop renders the Heartbeat (testID keep-heartbeat) while active. Phones (ui.w < 480): the wait+keep row sits at bottom+122, above the sleep/awake corners (no room between them); option column / more panel end at bottom+168. iPad: row at bottom+54 between the corners, columns +118.
+- **Checked**: 390x844, 1024x1366, 1366x1024: no overlap with wait, sleep (incl. grown), awake + rise line, mark, column; a11y; heartbeat 0.03-0.14 while on; never fades
+- **Files modified**: mobile/app/index.tsx, mobile/src/components/ui.tsx

@@ -405,10 +405,16 @@ export const Stage = () => {
             setNsClicks((c) => Math.min(NS_MAX, c + 1));
           }} />
         </div>
-        {/* Round 253: "wait" mutes all sound, like the M key */}
-        <button type="button" className="ml-item now-sleep-link wait-link" aria-pressed={muted} onClick={() => setMutedState((m) => !m)}
-          title="wait: silence all sound. tap again to bring it back." aria-label={muted ? "wait is on: sound is silenced. Tap to bring it back." : "wait: silence all sound. Tap again to bring it back."}
-          data-testid="wait-button"><span className="ml-dot" /><span className="ns-sleep wait-word">wait</span></button>
+        <div className="wait-pair" data-testid="wait-pair">
+          {/* Round 253: "wait" mutes all sound, like the M key */}
+          <button type="button" className="ml-item now-sleep-link wait-link" aria-pressed={muted} onClick={() => setMutedState((m) => !m)}
+            title="wait: silence all sound. tap again to bring it back." aria-label={muted ? "wait is on: sound is silenced. Tap to bring it back." : "wait: silence all sound. Tap again to bring it back."}
+            data-testid="wait-button"><span className="ml-dot" /><span className="ns-sleep wait-word">wait</span></button>
+          {/* Round 254: "keep" turns full screen on and off (was the top-centre "fulfill") */}
+          <button type="button" className="ml-item now-sleep-link keep-link" aria-pressed={isFull} onClick={toggleFull}
+            title="keep: fill the whole screen. tap again to return." aria-label={isFull ? "keep is on: full screen. Tap again to return." : "keep: fill the whole screen. Tap again to return."}
+            data-testid="keep-button"><span className="ml-dot" /><span className="ns-sleep keep-word">keep</span></button>
+        </div>
         <div className="bottom-right">
           <AwakeCorner awake={awake} disabled={sleep} onToggle={() => { if (!awake.on) { leaveMilkyway(); if (!morningSide) goSide("morning"); } awake.toggle(); }} />
         </div>
@@ -471,12 +477,6 @@ export const Stage = () => {
       <AboutMark />
       <ScreenOffLayer off={screen.off} />
       <HomeScreenHint />
-      <div className="corner corner-tc" data-testid="corner-fullscreen">
-        <button type="button" className="safety-stop corner-full" data-stopped="false" onClick={toggleFull} aria-pressed={isFull}
-          aria-label={isFull ? "fulfill: leave full screen" : "fulfill: full screen"} data-testid="fullscreen-top-button">
-          <span className="ml-label">fulfill</span>
-        </button>
-      </div>
       {welcome && <div className="welcome-fade" data-testid="welcome-fade" aria-hidden="true" onAnimationEnd={() => setWelcome(false)} />}
     </main>
   );

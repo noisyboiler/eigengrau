@@ -1488,3 +1488,7 @@ Add these seven morning modes to the morning modes list, after good morning and 
 - "ensure that music plays on first page load"
   The music should start as soon as the page loads. Website: try to start it immediately on load; browsers may block sound until the visitor first taps, clicks or presses a key, so if blocked, start it on that very first interaction anywhere (as now). iPhone app: start the music as soon as the app opens, no tap needed (respecting "wait"/mute).
 - Still open from the owner (no answer yet): whether to lighten the Eigengrau background (it's at the Round 162 darkness level, plus the music-darkening shift). Don't change it this round.
+
+## Round 254 (user request, verbatim) — website and iPhone app
+- "replace the "fulfill" option with a new  "keep" option alongside wait - just to the right"
+  The top-centre "fulfill" button is removed. Its job (full screen on/off) moves to a new "keep" option at the bottom, just to the right of "wait", in the same large orange style as wait. Same behaviour as fulfill: switches full screen on and off, the faint heartbeat glow while on, Esc leaves full screen without waking. Website hover text explains it, e.g. "keep: fill the whole screen. tap again to return." (screen readers get the same in the app). Must not clash with wait, awake, the rise timer line or the eigengrau mark on any size, including narrow phones; doesn't fade. Update the README text and GitHub picture, rebuild eigengrau.zip.

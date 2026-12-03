@@ -1200,3 +1200,19 @@ body:has(.about-copy) .kind-line * { pointer-events: none !important; }
 .stage .wait-link[aria-pressed="true"] .ns-sleep { color: #f08a3c; text-shadow: 0 0 10px rgba(240,138,60,0.7), 0 0 22px rgba(240,138,60,0.35); }
 .stage.is-morning .wait-link { background: rgba(22,15,10,0.5); border-radius: 999px; padding: 0.1rem 0.8rem 0.2rem; }
 @media (max-width: 380px) { .stage .hud-bottom .wait-link { font-size: 1.3rem; } .stage.is-morning .wait-link { padding: 0.1rem 0.55rem 0.2rem; } }
+/* Round 254: "wait" and "keep" sit together at the bottom centre, keep just to the right of wait */
+.stage .hud-bottom .wait-pair { position: fixed; left: 50%; bottom: 54px; transform: translateX(-50%); display: flex; gap: 1.1rem; align-items: flex-end; z-index: 3; pointer-events: none; }
+.stage .hud-bottom .wait-pair .wait-link, .stage .hud-bottom .wait-pair .keep-link { position: static; transform: none; left: auto; bottom: auto; margin: 0; pointer-events: auto; background: none; border: 0; cursor: pointer; }
+.stage.is-morning .wait-pair :is(.wait-link, .keep-link) { background: rgba(22,15,10,0.5) !important; border-radius: 999px; padding: 0.1rem 0.8rem 0.2rem; }
+.stage .keep-link .ns-sleep { transition: color 0.5s ease; }
+@keyframes keep-heartbeat {
+  0%, 100% { text-shadow: 0 0 6px rgba(240,138,60,0.45), 0 0 14px rgba(240,138,60,0.2); }
+  50% { text-shadow: 0 0 10px rgba(240,138,60,0.8), 0 0 22px rgba(240,138,60,0.4); }
+}
+.stage .keep-link[aria-pressed="true"] .ns-sleep { color: #f08a3c; animation: keep-heartbeat 1.2s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .stage .keep-link[aria-pressed="true"] .ns-sleep { animation: none; text-shadow: 0 0 8px rgba(240,138,60,0.6); } }
+/* phones: the pair sits just above the sleep / awake row */
+@media (max-width: 640px) {
+  .stage .hud-bottom .wait-pair { bottom: 112px; gap: 0.9rem; }
+  .stage .hud-bottom .wait-pair :is(.wait-link, .keep-link) { font-size: 1.35rem; }
+}
