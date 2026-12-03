@@ -18,7 +18,7 @@ good morning · still water · Hypnopompia · Sleep Inertia · Dawn Chorus · Op
 
 ## Main features
 
-- **A minimal screen.** Only the two **MODES** links (top-left for the sleepless side, top-right for the morning side), **fulfill** (full screen), **sleep**, **awake** and the eigengrau mark show. The sleepless modes are open when you arrive; tap a MODES link to open or close that side's modes. Every other option sits under **more...** below the mode list. Choosing Eigengrau shows the about text.
+- **A minimal screen.** Only the two **MODES** links (top-left for the sleepless side, top-right for the morning side), **fulfill** (full screen), **sleep**, **wait** (silences all sound, like the M key), **awake** and the eigengrau mark show. The sleepless modes are open when you arrive; tap a MODES link to open or close that side's modes. Every other option sits under **more...** below the mode list. Choosing Eigengrau shows the about text.
 - **Night and morning sides.** You move between them with a gentle fade. Tap the links, double-tap the screen or use sun sync.
 - **sleep:** the Milky Way sleep mode with a countdown. The SLEEP timer fades the site to silence and dark.
 - **awake:** music rises slowly at a time you set, and the wake alarm can be set from the night side.

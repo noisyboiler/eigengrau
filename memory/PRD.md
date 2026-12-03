@@ -1017,3 +1017,6 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 
 ## Round 252 (Dec 2026) - DONE (website)
 - About text shows by itself once, 1.5s after a visitor's very first arrival (localStorage eigengrau-about-seen set when shown). Mark tap / choosing Eigengrau still show it any time. Small screens: about text on a soft dark card; short landscape puts it to the right of the modes list. Zip rebuilt.
+
+## Round 253 (Dec 2026) - DONE (website)
+- "wait" (wait-button) bottom centre between sleep and awake, same style, fixed just above the eigengrau mark; toggles the shared mute (same state as M), glows while on, title explains it. Audio unlock now listens to pointerdown/touchstart/touchend/mousedown/click/keydown and only removes itself once the AudioContext is really running. README + zip updated.

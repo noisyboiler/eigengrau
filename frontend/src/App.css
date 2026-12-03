@@ -1193,3 +1193,10 @@ body:has(.about-copy) .kind-line * { pointer-events: none !important; }
 @media (max-height: 460px) and (min-width: 600px) { .about-copy { padding-top: 70px; } .about-copy p { max-width: 30rem; font-size: 1rem; } }
 @media (max-height: 460px) and (min-width: 600px) { .about-copy { justify-content: flex-end; padding-right: 40px; padding-left: 0; } .about-copy p { max-width: min(30rem, calc(100vw - 400px)); font-size: 0.95rem; } }
 @media (max-height: 460px) and (min-width: 600px) and (max-width: 799px) { .about-copy p { max-width: calc(100vw - 370px); font-size: 0.82rem; line-height: 1.45; padding: 0.8rem 1rem; } }
+/* Round 253: "wait" sits bottom centre between sleep and awake, just above the eigengrau mark; it glows gently while sound is silenced */
+.stage .hud-bottom .wait-link { position: fixed; left: 50%; bottom: 54px; transform: translateX(-50%); margin: 0; pointer-events: auto; z-index: 3; background: none; border: 0; cursor: pointer; }
+@media (max-width: 640px) { .stage .hud-bottom .wait-link { bottom: 46px; } }
+.stage .wait-link .ns-sleep { transition: text-shadow 0.5s ease, color 0.5s ease; }
+.stage .wait-link[aria-pressed="true"] .ns-sleep { color: #f08a3c; text-shadow: 0 0 10px rgba(240,138,60,0.7), 0 0 22px rgba(240,138,60,0.35); }
+.stage.is-morning .wait-link { background: rgba(22,15,10,0.5); border-radius: 999px; padding: 0.1rem 0.8rem 0.2rem; }
+@media (max-width: 380px) { .stage .hud-bottom .wait-link { font-size: 1.3rem; } .stage.is-morning .wait-link { padding: 0.1rem 0.55rem 0.2rem; } }

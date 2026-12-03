@@ -244,3 +244,10 @@
 - **Changes**: index.tsx: on mount, storage key "eigengrau-about-shown" (AsyncStorage); if unset -> setAboutN(Date.now()) (same 2.5 s in / 20 s / 2.5 s out) and store true. Mark and choosing Eigengrau unchanged. Beside-the-list placement keeps it readable with the options open on arrival. App painting name stays top centre (website's canvas copy still suppressed).
 - **Checked**: 390x844, 1024x1366, 1366x1024: first open shows it beside the list and stores the flag; second open doesn't; mark still shows it
 - **Files modified**: mobile/app/index.tsx
+
+## Iteration 32 — Round 253: "wait" mutes all sound; music on open
+- **Commit**: fc486a0 (base; changes on top)
+- **Date**: 2026-12-03T09:16:39Z
+- **Changes**: index.tsx: useStored "eigengrau-wait"; ModeItem "wait" (big 25, orange, testID wait-button, a11y "wait: silence all sound. tap again to bring it back.") centred at bottom+54 in the never-fading layer; engine.setMuted(wait). Engine start on mount now reads "eigengrau-wait" first (setMuted before start) so a waiting phone never blips; native starts with no tap, web still needs a first tap (browser autoplay rule). ui.tsx ModeItem: optional a11y + glow (warm text shadow while active).
+- **Checked**: 390x844, 1024x1366, 1366x1024: no overlap with sleep (incl. grown x8), awake + rise line, mark; a11y label; glow on; never fades; remembered across reopen; off again
+- **Files modified**: mobile/app/index.tsx, mobile/src/components/ui.tsx

@@ -56,6 +56,8 @@ export default function Stage() {
   const [raving, setRaving] = useState(false);
   const [sleepOn, setSleepOn] = useState(false);
   const [sleepMins, setSleepMins] = useStored<number>("sleep-site-fade-mins", 60, (v) => v >= 5 && v <= 180);
+  // Round 253: "wait" silences all sound, remembered on the device
+  const [wait, setWait] = useStored<boolean>("eigengrau-wait", false);
   const [sleepLeft, setSleepLeft] = useState(0);
   const [dreamAfter, setDreamAfter] = useState(false);
   const [nsClicks, setNsClicks] = useState(0);
@@ -124,8 +126,12 @@ export default function Stage() {
     onDone: () => { if (!nowSleep && !morningSide) { setIndex(idx("dreaming")); setDreamAfter(true); } },
   });
 
-  // sound: native players for the mode, hum, 303, drip; started at once on the phone, on the first tap on the web
-  useEffect(() => { if (Platform.OS !== "web") engine.start(); }, []);
+  // sound: native players for the mode, hum, 303, drip; music starts as soon as the app opens (unless "wait" is on),
+  // reading "wait" first so a waiting phone never makes a sound; on the web the browser needs a first tap
+  useEffect(() => {
+    storage.getItem("eigengrau-wait", false).then((w) => { engine.setMuted(!!w); if (Platform.OS !== "web") engine.start(); });
+  }, []);
+  useEffect(() => { engine.setMuted(wait); }, [wait]);
   useEffect(() => { engine.setMode(soundFor(id, sleep, sleepMode.done)); }, [id, sleep, sleepMode.done]);
   useEffect(() => { engine.setLayer("hum", hum && !silent); }, [hum, silent]);
   useEffect(() => { engine.setLayer("acid", acidOn && !silent); }, [acidOn, silent]);
@@ -279,6 +285,10 @@ export default function Stage() {
         <AwakeCorner awake={awake} disabled={sleep} onToggle={() => { if (!awake.on) toMorning(); awake.toggle(); }} />
       </Animated.View>
       <SideLinks open={opts ? here : null} bright={bright} top={insets.top + 54} onTap={tapSide} onLongSleepless={() => { if (!sleep) { setAcidUnlocked(true); setRaving(true); } }} />
+      <View style={[st.waitWrap, { bottom: insets.bottom + 54 }]} pointerEvents="box-none">
+        <ModeItem label="wait" active={wait} big={25} color="#c2510f" glow testID="wait-button"
+          a11y="wait: silence all sound. tap again to bring it back." onPress={() => setWait((w) => !w)} />
+      </View>
       <View style={[st.markWrap, { bottom: insets.bottom + 10 }]} pointerEvents="box-none">
         <Press style={[st.mark, MORNING_MODES.includes(id) || id === "phosphenes" ? st.markBright : null]} onPress={() => setAboutN(Date.now())} onLongPress={() => !morningSide && engine.toggleBeat()}
           testID="eigengrau-mark" label="eigengrau: show the about text">
@@ -324,6 +334,7 @@ const useStyles = makeStyles((c) => ({
   brightBox: { backgroundColor: c.brightBg, borderRadius: 16, paddingVertical: 4, paddingHorizontal: 6 },
   morePanel: { position: "absolute", borderRadius: 16, backgroundColor: "rgb(16,14,26)", borderWidth: 1, borderColor: "rgba(201,184,255,0.2)", overflow: "hidden" },
   moreInner: { padding: 14 },
+  waitWrap: { position: "absolute", left: 0, right: 0, alignItems: "center" },
   markWrap: { position: "absolute", left: 0, right: 0, alignItems: "center" },
   mark: { paddingVertical: 10, paddingHorizontal: 16, borderRadius: 999, minHeight: 40, justifyContent: "center" },
   markBright: { backgroundColor: c.brightBg },

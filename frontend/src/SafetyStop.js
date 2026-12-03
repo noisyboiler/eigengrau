@@ -17,14 +17,17 @@ export const useSafetyStop = (onFirstStart, onWake) => {
     ctx.resume().catch(() => {});
     if (!started.current) { started.current = true; first.current?.(); }
     if (ctx.state === "running") return;
-    const unlock = (e) => {
+    // Round 253: if the browser blocked sound on load, the first tap, click or key starts it (listeners stay until it is really running)
+    const EVENTS = ["pointerdown", "touchstart", "touchend", "mousedown", "click", "keydown"];
+    const unlock = () => {
       if (audioStop.on) return;
-      ctx.resume().catch(() => {});
-      ["pointerdown", "touchstart", "keydown"].forEach((n) => window.removeEventListener(n, unlock, true));
+      ctx.resume().then(() => {
+        if (ctx.state === "running") EVENTS.forEach((n) => window.removeEventListener(n, unlock, true));
+      }).catch(() => {});
     };
-    if (window.__unlockAudio) ["pointerdown", "touchstart", "keydown"].forEach((n) => window.removeEventListener(n, window.__unlockAudio, true));
+    if (window.__unlockAudio) EVENTS.forEach((n) => window.removeEventListener(n, window.__unlockAudio, true));
     window.__unlockAudio = unlock;
-    ["pointerdown", "touchstart", "keydown"].forEach((n) => window.addEventListener(n, unlock, true));
+    EVENTS.forEach((n) => window.addEventListener(n, unlock, true));
   };
   const stoppedRef = useRef(false);
   stoppedRef.current = stopped;

@@ -405,6 +405,10 @@ export const Stage = () => {
             setNsClicks((c) => Math.min(NS_MAX, c + 1));
           }} />
         </div>
+        {/* Round 253: "wait" mutes all sound, like the M key */}
+        <button type="button" className="ml-item now-sleep-link wait-link" aria-pressed={muted} onClick={() => setMutedState((m) => !m)}
+          title="wait: silence all sound. tap again to bring it back." aria-label={muted ? "wait is on: sound is silenced. Tap to bring it back." : "wait: silence all sound. Tap again to bring it back."}
+          data-testid="wait-button"><span className="ml-dot" /><span className="ns-sleep wait-word">wait</span></button>
         <div className="bottom-right">
           <AwakeCorner awake={awake} disabled={sleep} onToggle={() => { if (!awake.on) { leaveMilkyway(); if (!morningSide) goSide("morning"); } awake.toggle(); }} />
         </div>

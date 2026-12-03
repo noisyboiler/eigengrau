@@ -63,12 +63,12 @@ export const Pill = ({ label, onPress, testID, icon, active }: { label: string; 
   );
 };
 
-export const ModeItem = ({ label, active, onPress, testID, big, color }: { label: string; active: boolean; onPress: () => void; testID: string; big?: number; color?: string }) => {
+export const ModeItem = ({ label, active, onPress, testID, big, color, a11y, glow }: { label: string; active: boolean; onPress: () => void; testID: string; big?: number; color?: string; a11y?: string; glow?: boolean }) => {
   const st = useStyles();
   return (
-    <Press style={[st.item, active && st.itemOn]} onPress={onPress} testID={testID} label={label}>
+    <Press style={[st.item, active && st.itemOn]} onPress={onPress} testID={testID} label={a11y ?? label}>
       <View style={[st.dot, active && st.dotOn]} />
-      <Text style={[st.itemText, big ? { fontSize: big, lineHeight: Math.round(big * 1.25) } : null, color ? { color } : null, active && st.itemTextOn, active && color ? { color: colors.sleepOrangeActive } : null]}>{label}</Text>
+      <Text style={[st.itemText, big ? { fontSize: big, lineHeight: Math.round(big * 1.25) } : null, color ? { color } : null, active && st.itemTextOn, active && color ? { color: colors.sleepOrangeActive } : null, active && glow ? st.glow : null]}>{label}</Text>
     </Press>
   );
 };
@@ -130,6 +130,8 @@ const useStyles = makeStyles((c) => ({
   chipText: { fontFamily: fonts.sansBold, fontSize: 11, letterSpacing: 1.1, textTransform: "uppercase", color: c.mist },
   chipTextOn: { color: c.surface },
   pill: { flexDirection: "row", alignItems: "center", gap: 6, minHeight: 32, paddingVertical: 6, paddingHorizontal: 13, borderRadius: 999, backgroundColor: c.pillBg, borderWidth: 1, borderColor: c.pillBorder, opacity: 0.85 },
+  // "wait" while on: a gentle warm glow round the word
+  glow: { textShadowColor: "rgba(255,150,70,0.75)", textShadowOffset: { width: 0, height: 0 }, textShadowRadius: 14 },
   beat: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0, borderRadius: 999, backgroundColor: "#ffe7a3" },
   // full screen on: "fulfill" keeps its words and lights gently
   pillActive: { opacity: 1, borderColor: "rgba(255,231,163,0.55)", shadowColor: "#ffe7a3", shadowOpacity: 0.45, shadowRadius: 10, shadowOffset: { width: 0, height: 0 } },

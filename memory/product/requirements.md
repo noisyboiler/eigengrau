@@ -1481,3 +1481,10 @@ Add these seven morning modes to the morning modes list, after good morning and 
 ## Round 252 (user request, verbatim) — website and iPhone app
 - "show about message for everone. but just once."
   On a visitor's very first visit (first app open), the about text shows automatically on arrival, the same way it does when the eigengrau mark is tapped (surfaces slowly, stays about 20 seconds, fades). It's remembered on that browser/device, so it never shows automatically again on later visits. Tapping the eigengrau mark or choosing Eigengrau from the list still shows it any time, as now. It must stay readable alongside the sleepless options that are open on arrival.
+
+## Round 253 (user request, verbatim) — website and iPhone app
+- "create a new "wait" button between sleep and awake, in the same style. this button acts as a mute option and the hover text must explain this"
+  A large orange "wait" button sits at the bottom between "sleep" (bottom-left) and "awake" (bottom-right), in exactly the same style. Tapping it mutes all sound; tapping again brings sound back (same as the M key, which keeps working; while muted it shows it's on, e.g. gently lit). Hover text (website) explains it, e.g. "wait: silence all sound. tap again to bring it back." In the app (no hover), screen readers get the same description. It must not clash with the bottom-centre eigengrau mark, sleep, awake or the rise timer line on any screen size; it doesn't fade.
+- "ensure that music plays on first page load"
+  The music should start as soon as the page loads. Website: try to start it immediately on load; browsers may block sound until the visitor first taps, clicks or presses a key, so if blocked, start it on that very first interaction anywhere (as now). iPhone app: start the music as soon as the app opens, no tap needed (respecting "wait"/mute).
+- Still open from the owner (no answer yet): whether to lighten the Eigengrau background (it's at the Round 162 darkness level, plus the music-darkening shift). Don't change it this round.
