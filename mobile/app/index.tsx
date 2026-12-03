@@ -19,7 +19,7 @@ import { Scaled, useUiScale } from "@/src/hooks/useUiScale";
 import { saveDream } from "@/src/dreamJournal";
 import { NightSide, WakeSide } from "@/src/components/Sides";
 import { AwakeCorner, DawnNote, GuideStatus, SleepPanel } from "@/src/components/Controls";
-import { AboutText, KindLine, Lift, MoonVeil, NotesDrift, ScreenOff, SleepNight } from "@/src/components/Overlays";
+import { AboutText, KindLine, Lift, MoonVeil, NotesDrift, PaintingName, ScreenOff, SleepNight } from "@/src/components/Overlays";
 import { NotesPanel } from "@/src/components/NotesPanel";
 import { DripPanel, GuideIntro, LegalPanel } from "@/src/components/Panels";
 import { ModeItem, Pill, Press } from "@/src/components/ui";
@@ -73,6 +73,7 @@ export default function Stage() {
   // Round 242: the sleepless options are already open on arrival, until closed from the link or by going to morning
   const [optsSide, setOptsSide] = useState<Side | null>("night");
   const [moreOpen, setMoreOpen] = useState(false);
+  const [painting, setPainting] = useState<{ n: number; at: number } | null>(null);
   const [notes, setNotes] = useState<{ id: string; text: string }[]>([]);
   const fresh = useRef<{ id: string; text: string }[]>([]).current;
 
@@ -211,7 +212,7 @@ export default function Stage() {
   return (
     <View style={[st.root, id === "hypnagogic" || id === "exploding" ? st.black : null]} onTouchStart={wake} testID="visualiser-stage">
       <StatusBar hidden={full} style="light" />
-      <Visual ref={visual} onMessage={onSnap} />
+      <Visual ref={visual} onMessage={(m) => (m.t === "painting" ? setPainting({ n: m.n, at: Date.now() }) : onSnap(m))} />
       <MoonVeil opacity={moon.on && !morningSide ? 0.45 * (1 - moon.phase.lit) : 0} />
       {showNotes && <NotesDrift notes={notes} fresh={fresh} />}
       {wakeFade > 0 && <Lift key={wakeFade} ms={7000} color="#050508" testID="morning-fade" />}
@@ -250,6 +251,7 @@ export default function Stage() {
 
       {sleep && <SleepNight op={fade.op} night={fade.night} dreamAfter={dreamAfter} onWake={() => setSleepOn(false)} />}
       <Scaled>
+      {id === "eyelid" && !sleep && <PaintingName p={painting} top={insets.top + 64} />}
       <AboutText n={aboutN} beside={showNight ? { left: 12 + tingleW + 14, top: insets.top + 96, small: ui.w < 480 } : undefined} />
       {/* running statuses stay readable and never fade (outside the fading controls) */}
       {!showNight && (guide.active || sleep || nowSleep || awake.on) && (

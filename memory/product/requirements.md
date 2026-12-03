@@ -1465,3 +1465,7 @@ Add these seven morning modes to the morning modes list, after good morning and 
   Every fresh visit / refresh (and app open) starts on the Eyelid Hallucinations mode instead of Eigengrau. The sleepless modes options are still open on arrival, as now. Choosing Eigengrau from the list still shows the about text.
 - "add 20 more images to eylid hallucinations"
   Add 20 new original generated paintings to Eyelid Hallucinations (30 → 50 in total), in the same style as the existing 30: detailed religious paintings, full-screen, dulled and darkened, dreamy, no horror-film content. They join the same rotation (10 seconds each, ~3.5-second dreamy blend, slow inward drift, low distant choir). Never the same painting twice in a row. Flashing at or below 3 per second. Use the Emergent universal key for image generation (no key needed from the owner). The iPhone app should show all 50 too.
+
+## Round 250 (user request, verbatim) — website and iPhone app
+- "Painting Names: Show each painting's name very faintly for a moment as it drifts in"
+  In Eyelid Hallucinations, as each of the 50 paintings blends in, its name (from the NAMES list in /app/frontend/src/eyelid.js) appears very faintly for a few seconds, then fades away before the next painting. Quiet small text, never a flash, clear of the modes list, sleep, awake, fulfill and the eigengrau mark. Everything else about the mode unchanged.

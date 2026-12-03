@@ -5,6 +5,7 @@ import { ABOUT, DEFAULT_LINE } from "@/src/data";
 import { useStored } from "@/src/hooks/useStored";
 import { colors, fonts, makeStyles } from "@/src/theme";
 import { Press } from "./ui";
+import { EYELID_NAMES } from "@/src/visual/visualHtml";
 
 const ND = Platform.OS !== "web";
 const fade = (v: Animated.Value, to: number, ms: number, delay = 0) =>
@@ -49,6 +50,31 @@ export const ScreenOff = ({ off, onWake }: { off: boolean; onWake: () => void })
 
 // About.js: the about text surfaces for about 25 s
 // beside: with the night list open, the text sits to the right of it instead of across the screen
+// Round 250: as each Eyelid painting blends in, its name surfaces very faintly, then fades well before the next one
+export const PaintingName = ({ p, top }: { p: { n: number; at: number } | null; top: number }) => {
+  const st = useStyles();
+  const o = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    if (!p) return;
+    const nd = Platform.OS !== "web";
+    o.setValue(0);
+    const a = Animated.sequence([
+      Animated.timing(o, { toValue: 0.34, duration: 1600, easing: Easing.inOut(Easing.sin), useNativeDriver: nd }),
+      Animated.delay(2400),
+      Animated.timing(o, { toValue: 0, duration: 1800, easing: Easing.inOut(Easing.sin), useNativeDriver: nd }),
+    ]);
+    a.start();
+    return () => a.stop();
+  }, [p, o]);
+  const name = p ? EYELID_NAMES[p.n - 1] : "";
+  if (!name) return null;
+  return (
+    <Animated.View pointerEvents="none" style={[st.painting, { top, opacity: o }]} testID="painting-name">
+      <Text style={st.paintingText} numberOfLines={1}>{name}</Text>
+    </Animated.View>
+  );
+};
+
 export const AboutText = ({ n, beside }: { n: number; beside?: { left: number; top: number; small: boolean } }) => {
   const st = useStyles();
   const o = useRef(new Animated.Value(0)).current;
@@ -135,6 +161,8 @@ const useStyles = makeStyles((c) => ({
   center: { flex: 1, alignItems: "center", justifyContent: "center" },
   goodnight: { fontFamily: fonts.serif, fontSize: 44, color: c.goodnight, textShadowColor: "rgba(201,184,255,0.45)", textShadowRadius: 30 },
   about: { position: "absolute", left: 28, right: 28, top: "22%", alignItems: "center" },
+  painting: { position: "absolute", left: 84, right: 84, alignItems: "center" },
+  paintingText: { fontFamily: fonts.serifItalic, fontSize: 13, letterSpacing: 1.2, color: colors.pearl },
   aboutBeside: { right: 16, alignItems: "flex-start" },
   aboutTextBeside: { textAlign: "left" },
   aboutSmall: { fontSize: 15, lineHeight: 23 },

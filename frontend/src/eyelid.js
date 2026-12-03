@@ -103,6 +103,22 @@ export const eyelid = {
     v.addColorStop(1, "rgba(0,0,0,0.75)");
     ctx.fillStyle = v;
     ctx.fillRect(0, 0, w, h);
+    // Round 250: each painting's name surfaces faintly as it blends in, then fades before the next
+    const out = 1 - ease((into - (idx === 0 ? 3000 : 2500)) / 1800);
+    const nameA = f > 0 && s.nxt !== s.cur ? ease(f) : idx === 0 ? Math.min(ease(into / FADE), out) : out;
+    const label = f > 0 && s.nxt !== s.cur ? s.nxt.name : s.cur.name;
+    if (nameA > 0.01) {
+      ctx.save();
+      ctx.font = `300 ${w <= 640 ? 11 : 12}px Aptos, "Aptos Display", Figtree, "Segoe UI", sans-serif`;
+      if ("letterSpacing" in ctx) ctx.letterSpacing = "0.3em";
+      ctx.textAlign = "right";
+      ctx.textBaseline = "middle";
+      ctx.fillStyle = `rgba(236,226,206,${(0.38 * nameA).toFixed(3)})`;
+      ctx.fillText(label.replace(/-/g, " "), w - (w <= 640 ? 16 : 40), Math.round(h * 0.58));
+      ctx.restore();
+      window.__eyelidLabel = label;
+      window.__eyelidLabelA = nameA;
+    }
   },
 };
 

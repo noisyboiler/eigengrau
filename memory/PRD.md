@@ -1008,3 +1008,6 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 
 ## Round 249 (Dec 2026) - DONE (website)
 - Visits/refreshes begin on Eyelid Hallucinations (loadIndex; wasStopped ref no longer resets to index 0 on mount). 20 new generated paintings rel31-rel50.jpg (1152x773) in frontend/public/eyelid/ (50 total, names in eyelid.js NAMES), same rotation. Zip rebuilt.
+
+## Round 250 (Dec 2026) - DONE (website)
+- Eyelid Hallucinations: each painting's NAMES entry (hyphens as spaces) drawn on the canvas, right-aligned at 58% height, max alpha 0.38, fading in with the blend and out ~2.5-4.3s into the hold. Zip rebuilt.

@@ -223,3 +223,10 @@
 - **Preview limitation**: the preview server sends Cross-Origin-Resource-Policy: same-origin, so the Expo WEB preview (iframe srcdoc on the .expo subdomain) cannot load any painting (black Eyelid, always so). Verified rotation by serving the generated visual page same-origin locally with Playwright at 20x clock: all 50 shown, all 20 new seen, no repeat in a row.
 - **Live site**: eigengrau.life/eyelid/rel35.jpg returned text/html (new paintings not published yet) -> needs Republish before an App Store build pointing at the live site shows them.
 - **Files modified**: mobile/app/index.tsx, mobile/src/visual/visualHtml.ts
+
+## Iteration 29 — Round 250: Eyelid painting names surface faintly
+- **Commit**: 961805a (base; changes on top)
+- **Date**: 2026-12-03T03:54:33Z
+- **Changes**: tools/visual/gen.js now (a) exports EYELID_NAMES parsed from /app/frontend/src/eyelid.js NAMES and (b) adds an app-side WATCH script before the website bundle that wraps CanvasRenderingContext2D.drawImage, notices the first frame a new /eyelid/relN.jpg is drawn (ignores the outgoing one; resets after 1 s without eyelid draws) and posts {t:"painting", n}. visualHtml.ts regenerated (website bundle unchanged). Overlays.tsx PaintingName: serif italic 13, pearl, opacity 0 -> 0.34 (1.6 s) hold 2.4 s -> 0 (1.8 s) = 5.8 s, top centre between the MODES links (top+64, left/right 84), only in eyelid and not while SLEEP. index.tsx: painting state from Visual onMessage.
+- **Checked**: local same-origin harness at 20x clock: names in painting order, every 10 s, ~3.5 s before each is fully in. Preview (posted message): 390x844, 1024x1366, 1366x1024 caption clear of list/links/fulfill/corners/mark; faded by ~6.7 s; hidden in other modes.
+- **Files modified**: mobile/tools/visual/gen.js, mobile/src/visual/visualHtml.ts, mobile/src/components/Overlays.tsx, mobile/app/index.tsx
