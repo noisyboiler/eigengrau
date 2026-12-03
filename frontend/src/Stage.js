@@ -55,8 +55,8 @@ import { api, useAuth } from "@/auth";
 import { SecretGate } from "@/SecretGate";
 import { useHiddenTriggers } from "@/useHiddenTriggers";
 
-// Round 249: every fresh visit or refresh begins on Eyelid Hallucinations
-const loadIndex = () => EFFECTS.findIndex((e) => e.id === "eyelid");
+// Round 251: every fresh visit or refresh begins on Eigengrau again
+const loadIndex = () => EFFECTS.findIndex((e) => e.id === "eigengrau");
 
 export const Stage = () => {
   const canvasRef = useRef(null);
@@ -189,7 +189,7 @@ export const Stage = () => {
     m.paused = safety.stopped;
     m.at = Date.now();
   }, [safety.stopped]);
-  const wasStopped = useRef(false); // Round 249: no reset on mount, so the visit begins on Eyelid Hallucinations
+  const wasStopped = useRef(false);
   useEffect(() => {
     if (wasStopped.current && !safety.stopped) setIndex(0);
     wasStopped.current = safety.stopped;

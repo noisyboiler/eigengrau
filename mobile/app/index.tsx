@@ -24,6 +24,7 @@ import { NotesPanel } from "@/src/components/NotesPanel";
 import { DripPanel, GuideIntro, LegalPanel } from "@/src/components/Panels";
 import { ModeItem, Pill, Press } from "@/src/components/ui";
 import { SideLinks, type Side } from "@/src/components/SideSwitch";
+import { storage } from "@/src/utils/storage";
 import { TINGLE, Zoom } from "@/src/components/Tingle";
 import { fonts, makeStyles } from "@/src/theme";
 
@@ -45,8 +46,8 @@ export default function Stage() {
   const safe = useSafeAreaInsets();
   const insets = { top: safe.top / ui.s, bottom: safe.bottom / ui.s };
   const visual = useRef<VisualHandle>(null);
-  // Round 249: the app opens on Eyelid Hallucinations
-  const [index, setIndex] = useState(() => idx("eyelid"));
+  // Round 251: the app opens on Eigengrau again
+  const [index, setIndex] = useState(() => idx("eigengrau"));
   const id = EFFECTS[index].id;
   const [idle, setIdle] = useState(false);
   const [hum, setHum] = useState(true);
@@ -67,6 +68,14 @@ export default function Stage() {
   const [screenOff, setScreenOff] = useState(false);
   const [full, setFull] = useState(false);
   const [aboutN, setAboutN] = useState(0);
+  // Round 252: the very first time the app is opened, the about text surfaces once by itself; remembered on the device
+  useEffect(() => {
+    storage.getItem("eigengrau-about-shown", false).then((seen) => {
+      if (seen) return;
+      setAboutN(Date.now());
+      storage.setItem("eigengrau-about-shown", true);
+    });
+  }, []);
   const [wakeFade, setWakeFade] = useState(0);
   const [dreamKept, setDreamKept] = useState(false);
   // Round 237 correction: tapping a side link shows that side's options; tap again to hide

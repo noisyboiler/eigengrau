@@ -5,6 +5,7 @@ import { AudioToggle } from "@/AudioToggle";
 
 const SHOW_MS = 2500 + 20000 + 2500;
 
+const SEEN_KEY = "eigengrau-about-seen";
 export const showAbout = () => window.dispatchEvent(new Event("about:show"));
 
 // shared "on" state for every about button
@@ -24,7 +25,9 @@ export const AboutText = () => {
   useEffect(() => {
     const f = () => setN(Date.now());
     window.addEventListener("about:show", f);
-    return () => window.removeEventListener("about:show", f);
+    // Round 252: on a visitor's very first visit the about text shows once by itself
+    const first = !localStorage.getItem(SEEN_KEY) && setTimeout(() => { localStorage.setItem(SEEN_KEY, "1"); f(); }, 1500);
+    return () => { window.removeEventListener("about:show", f); clearTimeout(first); };
   }, []);
   useEffect(() => {
     window.dispatchEvent(new CustomEvent("about:state", { detail: n > 0 }));

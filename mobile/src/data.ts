@@ -3,11 +3,11 @@ export type Mode = { id: string; name: string };
 
 export const EFFECTS: Mode[] = [
   { id: "eigengrau", name: "Eigengrau" },
+  { id: "eyelid", name: "Eyelid Hallucinations" },
   { id: "dream", name: "Insomnia" },
   { id: "afx", name: "AFX" },
   { id: "paralysis", name: "Sleep Paralysis" },
   { id: "hypnagogic", name: "Hypnagogic Hallucinations" },
-  { id: "eyelid", name: "Eyelid Hallucinations" },
   { id: "exploding", name: "Exploding Head Syndrome" },
   { id: "pruritus", name: "Nocturnal Pruritus" },
   { id: "parasomnia", name: "Parasomnia" },

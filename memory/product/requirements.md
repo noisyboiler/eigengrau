@@ -1469,3 +1469,15 @@ Add these seven morning modes to the morning modes list, after good morning and 
 ## Round 250 (user request, verbatim) — website and iPhone app
 - "Painting Names: Show each painting's name very faintly for a moment as it drifts in"
   In Eyelid Hallucinations, as each of the 50 paintings blends in, its name (from the NAMES list in /app/frontend/src/eyelid.js) appears very faintly for a few seconds, then fades away before the next painting. Quiet small text, never a flash, clear of the modes list, sleep, awake, fulfill and the eigengrau mark. Everything else about the mode unchanged.
+
+## Round 251 (user request, verbatim) — website and iPhone app
+- "start site on eigengrau"
+  Every fresh visit / refresh (and app open) starts on Eigengrau again (sleepless options still open on arrival).
+- "move eyelid hallunications as second"
+  In the sleepless modes list, Eyelid Hallucinations moves to second place, right after Eigengrau and before Insomnia. (The dream cycle follows the list order, if it uses it.)
+- "change eyelid caedsance to 23 seconds"
+  Each Eyelid Hallucinations painting now stays 23 seconds (was 10), with the same dreamy blend, slow drift and faint painting name.
+
+## Round 252 (user request, verbatim) — website and iPhone app
+- "show about message for everone. but just once."
+  On a visitor's very first visit (first app open), the about text shows automatically on arrival, the same way it does when the eigengrau mark is tapped (surfaces slowly, stays about 20 seconds, fades). It's remembered on that browser/device, so it never shows automatically again on later visits. Tapping the eigengrau mark or choosing Eigengrau from the list still shows it any time, as now. It must stay readable alongside the sleepless options that are open on arrival.

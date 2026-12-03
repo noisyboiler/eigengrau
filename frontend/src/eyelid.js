@@ -41,8 +41,8 @@ const cover = (ctx, img, w, h, zoom = 1.12) => {
   ctx.drawImage(img, (w - dw) / 2, (h - dh) / 2, dw, dh);
 };
 
-// 10s per painting, with a long melt into the next
-const HOLD = 6500, FADE = 3500;
+// 23s per painting (Round 251), with a long melt into the next
+const HOLD = 19500, FADE = 3500; // Round 251: each painting stays 23s (was 10s)
 // each painting sinks slowly closer across its whole time on screen (fade in, hold, fade out)
 const LIFE = HOLD + FADE * 2;
 const ease = (x) => 0.5 - 0.5 * Math.cos(Math.PI * Math.min(1, Math.max(0, x)));

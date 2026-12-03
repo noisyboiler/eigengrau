@@ -117,6 +117,6 @@ const rbd = {
   },
 };
 
-export const EFFECTS = [eigengrau, dream, afx, paralysis, hypnagogic, eyelid, exploding, pruritus, parasomnia, phosphenes, apnoea, rbd, sleepwalking, dreaming, mayday, milkyway, morning, stillwater, ...NEW_MORNING];
+export const EFFECTS = [eigengrau, eyelid, dream, afx, paralysis, hypnagogic, exploding, pruritus, parasomnia, phosphenes, apnoea, rbd, sleepwalking, dreaming, mayday, milkyway, morning, stillwater, ...NEW_MORNING];
 export const ACID_MODES = ["afx", "mayday"];
 export const MORNING_MODES = ["morning", "stillwater", ...NEW_MORNING.map((e) => e.id)];

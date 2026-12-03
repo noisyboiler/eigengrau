@@ -1011,3 +1011,9 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 
 ## Round 250 (Dec 2026) - DONE (website)
 - Eyelid Hallucinations: each painting's NAMES entry (hyphens as spaces) drawn on the canvas, right-aligned at 58% height, max alpha 0.38, fading in with the blend and out ~2.5-4.3s into the hold. Zip rebuilt.
+
+## Round 251 (Dec 2026) - DONE (website)
+- Visits start on Eigengrau again (sleepless options open). Eyelid Hallucinations moved to 2nd in EFFECTS (list + dream cycle order). Eyelid HOLD 19500 + FADE 3500 = 23s per painting; drift range unchanged (spread over the longer life); name timing unchanged. Zip rebuilt.
+
+## Round 252 (Dec 2026) - DONE (website)
+- About text shows by itself once, 1.5s after a visitor's very first arrival (localStorage eigengrau-about-seen set when shown). Mark tap / choosing Eigengrau still show it any time. Small screens: about text on a soft dark card; short landscape puts it to the right of the modes list. Zip rebuilt.

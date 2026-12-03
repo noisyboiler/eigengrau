@@ -230,3 +230,17 @@
 - **Changes**: tools/visual/gen.js now (a) exports EYELID_NAMES parsed from /app/frontend/src/eyelid.js NAMES and (b) adds an app-side WATCH script before the website bundle that wraps CanvasRenderingContext2D.drawImage, notices the first frame a new /eyelid/relN.jpg is drawn (ignores the outgoing one; resets after 1 s without eyelid draws) and posts {t:"painting", n}. visualHtml.ts regenerated (website bundle unchanged). Overlays.tsx PaintingName: serif italic 13, pearl, opacity 0 -> 0.34 (1.6 s) hold 2.4 s -> 0 (1.8 s) = 5.8 s, top centre between the MODES links (top+64, left/right 84), only in eyelid and not while SLEEP. index.tsx: painting state from Visual onMessage.
 - **Checked**: local same-origin harness at 20x clock: names in painting order, every 10 s, ~3.5 s before each is fully in. Preview (posted message): 390x844, 1024x1366, 1366x1024 caption clear of list/links/fulfill/corners/mark; faded by ~6.7 s; hidden in other modes.
 - **Files modified**: mobile/tools/visual/gen.js, mobile/src/visual/visualHtml.ts, mobile/src/components/Overlays.tsx, mobile/app/index.tsx
+
+## Iteration 30 — Round 251: opens on Eigengrau; Eyelid 2nd; 23 s paintings
+- **Commit**: 1832611 (base; changes on top)
+- **Date**: 2026-12-03T04:34:37Z
+- **Changes**: index.tsx initial idx("eigengrau"). data.ts EFFECTS: eyelid moved right after eigengrau (list + dream cycle follow EFFECTS order; mirrors website effects.js). visualHtml.ts rebuilt from the website's working copy (eyelid.js HOLD 19500 + FADE 3500 = 23 s, LIFE derived so the drift spans the longer life). The website also now paints each name on the canvas (its Round 250, right side ~58% height): gen.js WATCH wraps fillText to skip exactly those names, so only the app's top-centre PaintingName shows.
+- **Checked**: local same-origin harness 20x: names every 23.0 s, website canvas name suppressed. Preview 390x844, 1024x1366, 1366x1024: opens on Eigengrau with options open; order Eigengrau, Eyelid, Insomnia.
+- **Files modified**: mobile/app/index.tsx, mobile/src/data.ts, mobile/tools/visual/gen.js, mobile/src/visual/visualHtml.ts
+
+## Iteration 31 — Round 252: about text once on first open
+- **Commit**: 1832611 (base; changes on top)
+- **Date**: 2026-12-03T04:36:44Z
+- **Changes**: index.tsx: on mount, storage key "eigengrau-about-shown" (AsyncStorage); if unset -> setAboutN(Date.now()) (same 2.5 s in / 20 s / 2.5 s out) and store true. Mark and choosing Eigengrau unchanged. Beside-the-list placement keeps it readable with the options open on arrival. App painting name stays top centre (website's canvas copy still suppressed).
+- **Checked**: 390x844, 1024x1366, 1366x1024: first open shows it beside the list and stores the flag; second open doesn't; mark still shows it
+- **Files modified**: mobile/app/index.tsx
