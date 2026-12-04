@@ -1506,3 +1506,7 @@ Add these seven morning modes to the morning modes list, after good morning and 
 ## Round 256 (user request, verbatim) — website and iPhone app
 - "make the eigengrau background a little lighter with more and much smaller dots"
   Eigengrau only: a little lighter than now (now about 13 brightness; aim for roughly 16–18, still very dark), and its living grain made of many more, much smaller dots (finer and denser, still gently alive). Other modes unchanged. Retake the GitHub picture and rebuild eigengrau.zip. The iPhone app uses the same drawing and must pick up the change.
+
+## Round 257 (user request, verbatim)
+- "App Preview Video: Make a 20-second App Store video gliding from Insomnia into the dawn chorus"
+  A 20-second App Store app preview video: starts in Insomnia and glides gently through to Dawn Chorus (birds arriving, light lifting), using the real site visuals with controls hidden (the eigengrau mark may show). Make it in the sizes Apple accepts for app previews: iPhone portrait 886x1920 and iPad portrait 1200x1600, H.264 .mp4, 30 fps, 15–30 seconds. Include the site's own sound if it can be captured cleanly; otherwise a silent video is fine. No flashing above 3 per second. Add both videos to the private /app-store-screenshots page with a preview and download button each.

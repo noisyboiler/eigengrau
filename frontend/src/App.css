@@ -1078,7 +1078,8 @@ body:has(.about-copy) .kind-line * { pointer-events: none !important; }
 .ass-page h2 { font-size: 0.75rem; letter-spacing: 0.25em; text-transform: uppercase; opacity: 0.7; margin: 32px 0 16px; }
 .ass-grid { display: grid; max-width: 1400px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 24px; }
 .ass-shot { margin: 0; }
-.ass-shot img { width: 100%; display: block; border-radius: 10px; border: 1px solid rgba(255,255,255,0.08); transition: transform 0.2s ease; }
+.ass-shot img, .ass-shot video { width: 100%; display: block; border-radius: 10px; border: 1px solid rgba(255,255,255,0.08); transition: transform 0.2s ease; }
+.ass-shot video { width: auto; max-width: 100%; max-height: 72vh; margin: 0 auto; background: #000; }
 .ass-shot a:hover img { transform: translateY(-2px); }
 .ass-shot figcaption { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 10px; font-size: 0.85rem; }
 .ass-shot small { display: block; opacity: 0.55; font-size: 0.7rem; margin-top: 2px; }

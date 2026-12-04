@@ -21,6 +21,21 @@ const Shot = ({ mode, name, dev, label, size }) => {
   );
 };
 
+const VIDEOS = [["iphone", "iPhone", "886 × 1920"], ["ipad", "iPad", "1200 × 1600"]];
+
+const Preview = ({ dev, label, size }) => {
+  const file = `eigengrau-app-preview-${dev}.mp4`;
+  return (
+    <figure className="ass-shot" data-testid={`video-${dev}`}>
+      <video src={`${BASE}/${file}`} controls playsInline preload="metadata" data-testid={`video-preview-${dev}`} />
+      <figcaption>
+        <span>Insomnia to Dawn Chorus<small>{label} · {size} · 20 s H.264 MP4, 30 fps, with sound</small></span>
+        <a className="ass-btn" href={`${BASE}/${file}`} download={file} target="_blank" rel="noopener" data-testid={`video-download-${dev}`}><Download size={14} /> download</a>
+      </figcaption>
+    </figure>
+  );
+};
+
 export default function AppStoreShots() {
   useEffect(() => {
     document.querySelectorAll('meta[name="robots"]').forEach((m) => m.remove());
@@ -42,6 +57,12 @@ export default function AppStoreShots() {
           </div>
         </section>
       ))}
+      <section data-testid="section-app-previews">
+        <h2>App preview videos</h2>
+        <div className="ass-grid">
+          {VIDEOS.map(([dev, label, size]) => <Preview key={dev} dev={dev} label={label} size={size} />)}
+        </div>
+      </section>
     </main>
   );
 }

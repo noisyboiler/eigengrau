@@ -1029,3 +1029,6 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 
 ## Round 256 (Dec 2026) - DONE (website)
 - Eigengrau only (eigengrauFine in effects.js): 1px grain from a fresh 192px noise tile laid at a random offset each frame, no smoothing; v = 10.5 + breathe + rand*10. Brightness 13.4 -> 17.4 desktop, 12.4 -> 16.8 phone. Insomnia/Apnoea/RBD keep the shared grey. Crops: scripts/out/cmp_1920.png, cmp_390.png. Picture + zip refreshed.
+
+## Round 257 (Dec 2026) - DONE (website)
+- App preview videos: public/app-store-screenshots/eigengrau-app-preview-{iphone,ipad}.mp4 (886x1920 / 1200x1600, H.264 High, 30 fps, 20 s, AAC stereo 48 kHz with the site sound). Made by scripts/app_preview.py (virtual clock frame capture + live Web Audio recording) and scripts/app_preview_encode.sh; checked by scripts/app_preview_check.py. Added an "App preview videos" section to /app-store-screenshots.
