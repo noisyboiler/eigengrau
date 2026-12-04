@@ -266,3 +266,10 @@
 - **Note**: /tmp/bundler + /tmp/rec are wiped on container restart; recreate (yarn add esbuild in /tmp/bundler; cp visual.js css.txt /tmp/rec) before build.sh + gen.js.
 - **Checked** (390x844 preview): hush 1 -> 0 over ~4.5 s and 0 -> 1 over ~4 s, mid-fade reversal without a jump, reopen with wait on = 0 at once; keep on/off no errors; Eigengrau canvas mean grey 13.6/255 with visible grain
 - **Files modified**: mobile/src/audio/engine.ts, mobile/app/index.tsx, mobile/package.json (+ yarn.lock), mobile/src/visual/visualHtml.ts
+
+## Iteration 35 — Round 256: finer, lighter Eigengrau
+- **Commit**: ccafa2b (base; changes on top)
+- **Date**: 2026-12-04T13:08:36Z
+- **Changes**: visualHtml.ts rebuilt from the website's effects.js (eigengrauFine: own 192 px single-pixel grain tile, 10.5 + breathe + rand*10, new random offset every frame; shared grey unchanged for other modes). No app code changes.
+- **Checked** (390x844 preview): Eigengrau mean ~18 -> 17.9, neighbour-pixel diff 3.4 (single-pixel grain), ~90% of pixels change each frame, 60 fps; Insomnia 13.2 / Apnoea 11.1 / RBD 13.0 with coarse grain, 60 fps
+- **Files modified**: mobile/src/visual/visualHtml.ts

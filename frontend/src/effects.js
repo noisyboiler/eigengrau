@@ -117,6 +117,49 @@ const rbd = {
   },
 };
 
-export const EFFECTS = [eigengrau, eyelid, dream, afx, paralysis, hypnagogic, exploding, pruritus, parasomnia, phosphenes, apnoea, rbd, sleepwalking, dreaming, mayday, milkyway, morning, stillwater, ...NEW_MORNING];
+// Round 256: Eigengrau alone gets a lighter, much finer and denser living grain (other modes keep the shared grey)
+const TILE = 192;
+const eigengrauFine = {
+  ...eigengrau,
+  init() {
+    const c = document.createElement("canvas");
+    c.width = TILE;
+    c.height = TILE;
+    return { c, cx: c.getContext("2d"), sparks: [] };
+  },
+  draw(ctx, w, h, t, s, p, k) {
+    const { c, cx } = s;
+    const img = cx.createImageData(TILE, TILE);
+    const d = img.data;
+    const breathe = Math.sin(t * 0.4) * 1.5 + p * 8;
+    for (let i = 0; i < d.length; i += 4) {
+      const v = 10.5 + breathe + Math.random() * 10;
+      d[i] = v;
+      d[i + 1] = v;
+      d[i + 2] = v + 3;
+      d[i + 3] = 255;
+    }
+    cx.putImageData(img, 0, 0);
+    const ox = Math.floor(Math.random() * TILE), oy = Math.floor(Math.random() * TILE);
+    ctx.save();
+    ctx.globalCompositeOperation = "source-over";
+    ctx.imageSmoothingEnabled = false;
+    ctx.translate(-ox, -oy);
+    ctx.fillStyle = ctx.createPattern(c, "repeat");
+    ctx.fillRect(0, 0, w + TILE, h + TILE);
+    ctx.restore();
+    if (Math.random() < 0.12 + p * 0.5) {
+      s.sparks.push({ x: rand(0, w), y: rand(0, h), r: rand(10, 60 + p * 80), life: 1, hue: rand(180, 320) - p * 150 });
+    }
+    ctx.globalCompositeOperation = "lighter";
+    s.sparks = s.sparks.filter((sp) => {
+      sp.life -= 0.012 * k;
+      glow(ctx, sp.x, sp.y, sp.r, `${sp.hue},${50 + p * 40}%,60%`, sp.life * (0.07 + p * 0.05));
+      return sp.life > 0;
+    });
+  },
+};
+
+export const EFFECTS = [eigengrauFine, eyelid, dream, afx, paralysis, hypnagogic, exploding, pruritus, parasomnia, phosphenes, apnoea, rbd, sleepwalking, dreaming, mayday, milkyway, morning, stillwater, ...NEW_MORNING];
 export const ACID_MODES = ["afx", "mayday"];
 export const MORNING_MODES = ["morning", "stillwater", ...NEW_MORNING.map((e) => e.id)];

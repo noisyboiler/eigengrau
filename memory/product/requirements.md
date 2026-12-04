@@ -1502,3 +1502,7 @@ Add these seven morning modes to the morning modes list, after good morning and 
   While "keep" is on, the device's screen is kept from dimming or locking (website: where the browser supports it; app: always). Turning "keep" off lets the screen dim normally again.
 - "Lighter Eigengrau: Bring back Eigengrau's living grey grain so it reads as your first vision of sleep"
   Owner decision (from the earlier options): bring Eigengrau back to its level before the Round 162 darkening (brightness about 13, visible living grey grain, still very dark), and stop the music's drone darkening shift from darkening Eigengrau further. Other modes unchanged.
+
+## Round 256 (user request, verbatim) — website and iPhone app
+- "make the eigengrau background a little lighter with more and much smaller dots"
+  Eigengrau only: a little lighter than now (now about 13 brightness; aim for roughly 16–18, still very dark), and its living grain made of many more, much smaller dots (finer and denser, still gently alive). Other modes unchanged. Retake the GitHub picture and rebuild eigengrau.zip. The iPhone app uses the same drawing and must pick up the change.

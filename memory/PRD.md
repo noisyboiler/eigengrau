@@ -1026,3 +1026,6 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 
 ## Round 255 (Dec 2026) - DONE (website)
 - wait/M: mute gain fades with time constant 1.1s (about 4s to silence/back). SoundHint.js: faint "tap anywhere for sound" at top centre while AudioContext is not running and wait is off. keep: screen wake lock while full screen (re-taken on visibility return, released on exit). Eigengrau grain back to pre-Round-162 (v = 7 + breathe + rand*9): brightness 8.0 -> 13.4 desktop, 7.3 -> 12.9 phone; drone shade hidden on Eigengrau (.is-eigengrau). Picture + zip refreshed.
+
+## Round 256 (Dec 2026) - DONE (website)
+- Eigengrau only (eigengrauFine in effects.js): 1px grain from a fresh 192px noise tile laid at a random offset each frame, no smoothing; v = 10.5 + breathe + rand*10. Brightness 13.4 -> 17.4 desktop, 12.4 -> 16.8 phone. Insomnia/Apnoea/RBD keep the shared grey. Crops: scripts/out/cmp_1920.png, cmp_390.png. Picture + zip refreshed.
