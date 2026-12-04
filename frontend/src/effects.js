@@ -132,8 +132,11 @@ const eigengrauFine = {
     const img = cx.createImageData(TILE, TILE);
     const d = img.data;
     const breathe = Math.sin(t * 0.4) * 1.5 + p * 8;
+    // Round 258: the grain breathes (about 8 s a breath): denser and stronger, then thinner and softer, around the same mean
+    const b = 0.5 + 0.5 * Math.sin((performance.now() / 8000) * Math.PI * 2);
+    const dens = 0.6 + 0.4 * b, amp = 7 + 4 * b;
     for (let i = 0; i < d.length; i += 4) {
-      const v = 10.5 + breathe + Math.random() * 10;
+      const v = 15.5 + breathe + (Math.random() < dens ? (Math.random() * 2 - 1) * amp : 0);
       d[i] = v;
       d[i + 1] = v;
       d[i + 2] = v + 3;

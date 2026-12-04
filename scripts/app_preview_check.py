@@ -16,7 +16,7 @@ for i, v in enumerate(m):
     elif sign <= 0 and v > last + 20: ext.append(i); sign, last = 1, v
     elif (sign >= 0 and v > last) or (sign < 0 and v < last): last = v
 print("big swings", len(ext), "max in any second", max([sum(1 for e in ext if s <= e < s + 30) for s in range(len(m))] or [0]) // 2)
-sheet_frames = [0, 120, 225, 270, 330, 420, 510, 599]
+sheet_frames = [int(x * (len(fr) - 1)) for x in (0, .2, .32, .38, .45, .6, .8, 1)]
 thumbs = [Image.fromarray(fr[i].astype(np.uint8)) for i in sheet_frames]
 subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(), "-y", "-nostdin", "-loglevel", "error", "-i", f, "-vf", "select='" + "+".join(f"eq(n\\,{i})" for i in sheet_frames) + f"',scale={w//4}:{h//4},tile=8x1", "-frames:v", "1", f"/app/scripts/out/sheet_{w}.png"])
 print("sheet", f"/app/scripts/out/sheet_{w}.png")

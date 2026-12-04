@@ -1510,3 +1510,11 @@ Add these seven morning modes to the morning modes list, after good morning and 
 ## Round 257 (user request, verbatim)
 - "App Preview Video: Make a 20-second App Store video gliding from Insomnia into the dawn chorus"
   A 20-second App Store app preview video: starts in Insomnia and glides gently through to Dawn Chorus (birds arriving, light lifting), using the real site visuals with controls hidden (the eigengrau mark may show). Make it in the sizes Apple accepts for app previews: iPhone portrait 886x1920 and iPad portrait 1200x1600, H.264 .mp4, 30 fps, 15–30 seconds. Include the site's own sound if it can be captured cleanly; otherwise a silent video is fine. No flashing above 3 per second. Add both videos to the private /app-store-screenshots page with a preview and download button each.
+
+## Round 258 (user request, verbatim) — website, then iPhone app
+- "Grain Breathing: Let Eigengrau's grain slowly thicken and thin, like breathing in the dark"
+  Eigengrau only: the fine grain slowly grows denser/stronger and then thinner/softer in a slow breathing rhythm (several seconds per breath). Subtle, never a flash, average brightness stays around today's level.
+- "Trailer for Socials: Make a square 15-second version of the video to share on Instagram"
+  A square 1080x1080, 15-second version of the Insomnia → Dawn Chorus preview, H.264 MP4 with the site's sound, no flashing, added to the private /app-store-screenshots page with a preview and download button.
+- "Breath Glow: Let "wait" glow softly in and out with the fade, like a slow breath"
+  When "wait" is turned on, its glow rises softly as the sound fades out; while on, it keeps gently glowing in and out like slow breathing; when turned off, the glow eases away as the sound fades back in. Never a flash.

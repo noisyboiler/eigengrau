@@ -1,5 +1,5 @@
 import { type ReactNode, useEffect, useRef } from "react";
-import { Animated, Easing, KeyboardAvoidingView, Linking, Modal, Platform, Pressable, ScrollView, Text, View, type StyleProp, type ViewStyle } from "react-native";
+import { AccessibilityInfo, Animated, Easing, KeyboardAvoidingView, Linking, Modal, Platform, Pressable, ScrollView, Text, View, type StyleProp, type ViewStyle } from "react-native";
 import { Feather } from "@expo/vector-icons";
 import Slider from "@react-native-community/slider";
 import { colors, fonts, makeStyles } from "@/src/theme";
@@ -65,12 +65,52 @@ export const Pill = ({ label, onPress, testID, icon, active }: { label: string; 
 
 export const ModeItem = ({ label, active, onPress, testID, big, color, a11y, glow, beat }: { label: string; active: boolean; onPress: () => void; testID: string; big?: number; color?: string; a11y?: string; glow?: boolean; beat?: boolean }) => {
   const st = useStyles();
+  const text = <Text style={[st.itemText, big ? { fontSize: big, lineHeight: Math.round(big * 1.25) } : null, color ? { color } : null, active && st.itemTextOn, active && color ? { color: colors.sleepOrangeActive } : null]}>{label}</Text>;
   return (
     <Press style={[st.item, active && st.itemOn]} onPress={onPress} testID={testID} label={a11y ?? label}>
       {active && beat && <Heartbeat />}
       <View style={[st.dot, active && st.dotOn]} />
-      <Text style={[st.itemText, big ? { fontSize: big, lineHeight: Math.round(big * 1.25) } : null, color ? { color } : null, active && st.itemTextOn, active && color ? { color: colors.sleepOrangeActive } : null, active && glow ? st.glow : null]}>{label}</Text>
+      {glow ? (
+        <View>
+          {text}
+          <BreathGlow on={active} label={label} big={big} />
+        </View>
+      ) : text}
     </Press>
+  );
+};
+
+// Round 258: "wait"'s glow rises over 3.5 s as the sound fades out, breathes gently (7 s a breath) while on,
+// and eases away over 3.5 s as the sound returns; steady when the device asks to reduce motion. Never a flash.
+const BreathGlow = ({ on, label, big }: { on: boolean; label: string; big?: number }) => {
+  const st = useStyles();
+  const nd = Platform.OS !== "web";
+  const lift = useRef(new Animated.Value(on ? 1 : 0)).current;
+  const breath = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    Animated.timing(lift, { toValue: on ? 1 : 0, duration: 3500, easing: Easing.inOut(Easing.ease), useNativeDriver: nd }).start();
+  }, [on, lift, nd]);
+  useEffect(() => {
+    let loop: Animated.CompositeAnimation | null = null;
+    const run = (still: boolean) => {
+      loop?.stop();
+      breath.setValue(0);
+      if (still) return;
+      loop = Animated.loop(Animated.sequence([
+        Animated.timing(breath, { toValue: 1, duration: 3500, easing: Easing.inOut(Easing.sin), useNativeDriver: nd }),
+        Animated.timing(breath, { toValue: 0, duration: 3500, easing: Easing.inOut(Easing.sin), useNativeDriver: nd }),
+      ]));
+      loop.start();
+    };
+    AccessibilityInfo.isReduceMotionEnabled().then(run).catch(() => run(false));
+    const sub = AccessibilityInfo.addEventListener("reduceMotionChanged", run);
+    return () => { loop?.stop(); sub.remove(); };
+  }, [breath, nd]);
+  // like the website: the breath dims the glow to just over half and back
+  const opacity = Animated.multiply(lift, breath.interpolate({ inputRange: [0, 1], outputRange: [1, 0.57] }));
+  return (
+    <Animated.Text pointerEvents="none" testID="wait-glow" accessibilityElementsHidden importantForAccessibility="no-hide-descendants"
+      style={[st.itemText, st.glowText, big ? { fontSize: big, lineHeight: Math.round(big * 1.25) } : null, { opacity }]}>{label}</Animated.Text>
   );
 };
 
@@ -131,8 +171,8 @@ const useStyles = makeStyles((c) => ({
   chipText: { fontFamily: fonts.sansBold, fontSize: 11, letterSpacing: 1.1, textTransform: "uppercase", color: c.mist },
   chipTextOn: { color: c.surface },
   pill: { flexDirection: "row", alignItems: "center", gap: 6, minHeight: 32, paddingVertical: 6, paddingHorizontal: 13, borderRadius: 999, backgroundColor: c.pillBg, borderWidth: 1, borderColor: c.pillBorder, opacity: 0.85 },
-  // "wait" while on: a gentle warm glow round the word
-  glow: { textShadowColor: "rgba(255,150,70,0.75)", textShadowOffset: { width: 0, height: 0 }, textShadowRadius: 14 },
+  // "wait"'s breathing glow: a glowing copy of the word laid over it
+  glowText: { position: "absolute", left: 0, top: 0, color: "#f08a3c", textShadowColor: "rgba(240,138,60,0.85)", textShadowOffset: { width: 0, height: 0 }, textShadowRadius: 14 },
   beat: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0, borderRadius: 999, backgroundColor: "#ffe7a3" },
   // full screen on: "fulfill" keeps its words and lights gently
   pillActive: { opacity: 1, borderColor: "rgba(255,231,163,0.55)", shadowColor: "#ffe7a3", shadowOpacity: 0.45, shadowRadius: 10, shadowOffset: { width: 0, height: 0 } },

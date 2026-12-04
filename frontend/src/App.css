@@ -1197,8 +1197,16 @@ body:has(.about-copy) .kind-line * { pointer-events: none !important; }
 /* Round 253: "wait" sits bottom centre between sleep and awake, just above the eigengrau mark; it glows gently while sound is silenced */
 .stage .hud-bottom .wait-link { position: fixed; left: 50%; bottom: 54px; transform: translateX(-50%); margin: 0; pointer-events: auto; z-index: 3; background: none; border: 0; cursor: pointer; }
 @media (max-width: 640px) { .stage .hud-bottom .wait-link { bottom: 46px; } }
-.stage .wait-link .ns-sleep { transition: text-shadow 0.5s ease, color 0.5s ease; }
-.stage .wait-link[aria-pressed="true"] .ns-sleep { color: #f08a3c; text-shadow: 0 0 10px rgba(240,138,60,0.7), 0 0 22px rgba(240,138,60,0.35); }
+/* Round 258: the glow rises and eases away with the 4 s sound fade, and breathes slowly while wait is on */
+@property --wait-on { syntax: "<number>"; inherits: false; initial-value: 0; }
+@property --wait-breath { syntax: "<number>"; inherits: false; initial-value: 0; }
+.stage .wait-link .ns-sleep { --wait-on: 0;
+  text-shadow: 0 0 calc(6px + 4px * var(--wait-on)) rgba(240,138,60,calc(var(--wait-on) * (0.7 - 0.3 * var(--wait-breath)))), 0 0 calc(14px + 8px * var(--wait-on)) rgba(240,138,60,calc(var(--wait-on) * (0.35 - 0.17 * var(--wait-breath))));
+  transition: --wait-on 3.5s ease-in-out, color 3.5s ease-in-out; animation: wait-breath 7s ease-in-out infinite; }
+.stage .wait-link[aria-pressed="true"] .ns-sleep { --wait-on: 1; color: #f08a3c; }
+.stage.is-morning .now-sleep-link.wait-link .ns-sleep { text-shadow: 0 1px 3px rgba(60,25,5,0.55), 0 0 calc(6px + 6px * var(--wait-on)) rgba(240,138,60,calc(var(--wait-on) * (0.8 - 0.3 * var(--wait-breath)))), 0 0 calc(14px + 8px * var(--wait-on)) rgba(240,138,60,calc(var(--wait-on) * (0.45 - 0.17 * var(--wait-breath)))); }
+@keyframes wait-breath { 0%, 100% { --wait-breath: 0; } 50% { --wait-breath: 1; } }
+@media (prefers-reduced-motion: reduce) { .stage .wait-link .ns-sleep { animation: none; } }
 .stage.is-morning .wait-link { background: rgba(22,15,10,0.5); border-radius: 999px; padding: 0.1rem 0.8rem 0.2rem; }
 @media (max-width: 380px) { .stage .hud-bottom .wait-link { font-size: 1.3rem; } .stage.is-morning .wait-link { padding: 0.1rem 0.55rem 0.2rem; } }
 /* Round 254: "wait" and "keep" sit together at the bottom centre, keep just to the right of wait */

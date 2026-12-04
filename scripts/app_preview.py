@@ -2,7 +2,8 @@ import asyncio, os, sys, shutil
 from playwright.async_api import async_playwright
 
 URL = "http://localhost:3000/"
-DEVICES = {"iphone": (443, 960), "ipad": (600, 800)}
+DEVICES = {"iphone": (443, 960), "ipad": (600, 800), "square": (540, 540)}
+SECS = {"square": (7, 10)}
 FPS = 30
 A_SECS, B_SECS = 10, 12.5
 HIDE = """
@@ -62,6 +63,7 @@ async def frames(pg, folder, secs):
 
 
 async def video(b, dev, w, h):
+    a_secs, b_secs = SECS.get(dev, (A_SECS, B_SECS))
     root = f"/tmp/preview/{dev}"
     shutil.rmtree(root, ignore_errors=True)
     ctx, pg = await page_for(b, w, h)
@@ -69,7 +71,7 @@ async def video(b, dev, w, h):
     await pg.add_style_tag(content=HIDE)
     await pg.wait_for_timeout(4000)
     await pg.evaluate(CLOCK)
-    await frames(pg, f"{root}/A", A_SECS)
+    await frames(pg, f"{root}/A", a_secs)
     await ctx.close()
     ctx, pg = await page_for(b, w, h)
     await pg.click("[data-testid=morning-switch-button]", force=True)
@@ -78,7 +80,7 @@ async def video(b, dev, w, h):
     await pg.add_style_tag(content=HIDE)
     await pg.evaluate(CLOCK)
     await pg.evaluate(f"window.__voices = {VOICES}; window.__since = performance.now(); document.querySelector('[data-testid=mode-list-item-chorus]').click()")
-    await frames(pg, f"{root}/B", B_SECS)
+    await frames(pg, f"{root}/B", b_secs)
     await ctx.close()
     print(dev, "frames done")
 

@@ -273,3 +273,10 @@
 - **Changes**: visualHtml.ts rebuilt from the website's effects.js (eigengrauFine: own 192 px single-pixel grain tile, 10.5 + breathe + rand*10, new random offset every frame; shared grey unchanged for other modes). No app code changes.
 - **Checked** (390x844 preview): Eigengrau mean ~18 -> 17.9, neighbour-pixel diff 3.4 (single-pixel grain), ~90% of pixels change each frame, 60 fps; Insomnia 13.2 / Apnoea 11.1 / RBD 13.0 with coarse grain, 60 fps
 - **Files modified**: mobile/src/visual/visualHtml.ts
+
+## Iteration 36 — Round 258 items 1 + 3: grain breathing, wait breath glow
+- **Commit**: 895e232 (base; changes on top)
+- **Date**: 2026-12-04T13:47:10Z
+- **Changes**: visualHtml.ts rebuilt from the website's effects.js (eigengrauFine: 8 s breath, dens 0.6-1.0, amp 7-11 around 15.5). ui.tsx ModeItem glow -> BreathGlow: glowing copy of the word (#f08a3c + text shadow) over the label, opacity = lift (0<->1, 3.5 s ease) x breath (1 <-> 0.57, 7 s loop, native driver); breath stops (steady) when AccessibilityInfo reduce motion is on (listens for changes). Wrapper View only when glow (list names unaffected).
+- **Checked** (390x844 preview): grain strength 3.4 <-> 7.4 over ~8 s, mean 16.8-19.2; glow 0 -> ~0.65 in ~3 s, breathes 0.57-1.0 over 7 s, off -> 0 in ~3.5 s; morning side same
+- **Files modified**: mobile/src/components/ui.tsx, mobile/src/visual/visualHtml.ts
