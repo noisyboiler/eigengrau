@@ -35,9 +35,8 @@ import { pointer, rave } from "@/vessels";
 import { useHum } from "@/useHum";
 import { getAudio, setMuted } from "@/audio";
 import { useMayday } from "@/mayday";
-import { setAmbientLevel, useAmbientBeat } from "@/ambientBeat";
+import { useAmbientBeat } from "@/ambientBeat";
 
-const NS_MAX = 8;
 import { useMemory } from "@/useMemory";
 import { api, useAuth } from "@/auth";
 import { SecretGate } from "@/SecretGate";
@@ -209,8 +208,6 @@ export const Stage = () => {
     window.addEventListener("keydown", onKey);
     return () => { clearTimeout(pending); window.removeEventListener("keydown", onKey); };
   }, []);
-  const [nsClicks, setNsClicks] = useState(0);
-  useEffect(() => { setAmbientLevel(1 - 0.08 * nsClicks); }, [nsClicks]);
   const sync = useSunSync({ stopped: safety.stopped, morningSide, goSide });
   const moon = useMoonSync();
   // Round 237: tapping a side link shows that side's options; tap again (or Esc) to hide
@@ -372,10 +369,11 @@ export const Stage = () => {
 
       <footer className="hud hud-bottom" ref={footRef}>
         <div className="title-stack">
-          <NowSleepLink activeId={effect.id} scale={1 + 0.08 * nsClicks} onSelect={(i) => {
+          {/* Round 270: a second tap turns the countdown off; the button keeps its size */}
+          <NowSleepLink activeId={effect.id} onSelect={(i) => {
             awake.stop(); journey.stop();
-            if (morningSide) goSide(EFFECTS[i].id); else setIndex(i);
-            setNsClicks((c) => Math.min(NS_MAX, c + 1));
+            if (effect.id === "milkyway") leaveMilkyway();
+            else if (morningSide) goSide(EFFECTS[i].id); else setIndex(i);
           }} />
           <SleepLength mins={sleepMins} setMins={setSleepMins} />
         </div>

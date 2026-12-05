@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { placeCoords, sunTimes } from "@/sunSync";
+import { askLocation, placeCoords, sunTimes } from "@/sunSync";
 import { SYNODIC } from "@/moon";
 
 
@@ -35,6 +35,7 @@ const MoonFace = ({ age, lit }) => {
 // Round 260: a small, faint sky arc between the two MODES links; Round 268: it is a sundial
 export const SkyArc = ({ moon }) => {
   const [now, setNow] = useState(() => Date.now() + (window.__sunShift || 0));
+  useEffect(() => { askLocation(() => setNow(Date.now() + (window.__sunShift || 0))); }, []);
   useEffect(() => {
     const id = setInterval(() => setNow(Date.now() + (window.__sunShift || 0)), window.__skyTick || 15000);
     return () => clearInterval(id);

@@ -97,7 +97,7 @@ export const SleepPanel = ({ sleep, live, mins, setMins, leftMs, onToggle }) => 
   );
 };
 
-// Round 267: a small quiet line under "sleep countdowner" showing the countdown length; tap for a 5 min - 3 h slider
+// Round 267: a small quiet line under "sleep countdown" showing the countdown length; tap for a 5 min - 3 h slider
 export const SleepLength = ({ mins, setMins }) => {
   const [open, setOpen] = useState(false);
   const ref = useRef(null);
@@ -122,7 +122,7 @@ export const SleepLength = ({ mins, setMins }) => {
           <Slider className="awake-slider" min={5} max={180} step={5} value={[mins]} onValueChange={([v]) => setMins(v)}
             aria-label="Sleep countdown length" data-testid="sleep-length-popover-slider" />
           <div className="awake-scale"><span>5m</span><span>3h</span></div>
-          <span className="awake-note">tap sleep countdowner to start: the Milky Way, then the sound fades to silence</span>
+          <span className="awake-note">tap sleep countdown to start: the Milky Way, then the sound fades to silence</span>
         </div>
       )}
     </span>

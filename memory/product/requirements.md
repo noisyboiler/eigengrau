@@ -1591,3 +1591,9 @@ Add these seven morning modes to the morning modes list, after good morning and 
   - About text: appears instantly on arrival (no 1.5-second wait), still only on a visitor's first visit as before (Round 252), unless the owner says otherwise.
   - If the browser blocks sound: replace the faint hint with short, clear instructions, e.g. "to hear eigengrau: click or tap anywhere, or press any key". Add a small follow-up line for browsers that keep blocking it, such as "still silent? allow sound for eigengrau.life in your browser's site settings" (with the right wording for Safari: "Allow All Auto-Play"). It fades away as soon as the music starts; never shows while "pause music" is on. Readable but quiet; no clash with the about text or buttons.
   - App: music already starts on open; make the first-open about text appear instantly too.
+
+## Round 270
+- User: "change "sleep countdowner" to "sleep countdown"." (website; mirror wording in app later)
+- BUG (live site, Mac Chrome): "the slider to change the countdown does not work." It won't drag at all. Expected: dragging changes the countdown length (5 min – 3 h). Reproduce first, fix, then re-run same steps.
+- User: "ask permission to have user's location to position the sundial accordinly, if location is not already available to the browser" (fall back to timezone if declined)
+- User (Round 270 addition): "when click a second time on "sleep countdown", now deactivate the countdown and remove the resizing of the button"

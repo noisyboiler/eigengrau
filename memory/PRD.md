@@ -1053,3 +1053,6 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 
 ## Rounds 268-269 (Dec 2026) - DONE (website)
 - 268 sundial (SkyArc.js dial(): sun right->left by day, moon left->right by night, 4 min cross-fade at sunrise/sunset). 269 about instant on first visit (data-instant), SoundHint.js clear instructions + browser-specific follow-up (after 8 s or a tap that does not unlock), shown inside the about card while it is up. Checks: scripts/r268_check.py, r269_check.py.
+
+## Round 270 (Dec 2026) - DONE (website)
+- Slider bug: the mode list (z 9999) covered the sleep panel, so pointerdown closed it; open bottom panels now lift .hud-bottom (z 10003) and the title-stack. "sleep countdown" label; second tap leaves the Milky Way (countdown off); no growing size. Sundial asks for browser location (askLocation in sunSync.js), timezone fallback. Checks: scripts/slider_drag.py, r270_check.py.

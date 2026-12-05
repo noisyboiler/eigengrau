@@ -45,6 +45,14 @@ const tzCoords = (tz) => {
   return [z[2], off * 15];
 };
 const AUTO = tzCoords(HERE_TZ);
+// Round 270: ask the browser for the visitor's location to place the sundial; declined or unavailable falls back to the timezone
+export const askLocation = (done) => {
+  if (!navigator.geolocation) return;
+  navigator.geolocation.getCurrentPosition((p) => {
+    localStorage.setItem(KEY_HERE, JSON.stringify({ lat: +p.coords.latitude.toFixed(2), lng: +p.coords.longitude.toFixed(2), from: "browser" }));
+    done?.();
+  }, () => {}, { maximumAge: 6 * 3600000, timeout: 20000 });
+};
 export const placeCoords = () => { const here = readHere(); return here ? [here.lat, here.lng] : AUTO; };
 const rad = Math.PI / 180;
 

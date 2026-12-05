@@ -1413,3 +1413,6 @@ body:has(.about-copy) .kind-line * { pointer-events: none !important; }
 @media (max-height: 460px) { .sound-hint { left: auto; right: 40px; transform: none; align-items: flex-end; text-align: right; max-width: calc(100vw - 300px); } }
 @media (max-height: 340px) { .sound-hint { right: 16px; max-width: calc(100vw - 230px); } }
 @media (max-height: 420px) { .about-copy .about-sound .sh-more { display: none; } .about-copy .about-sound { margin-top: 0.3rem; padding: 0.25rem 0.6rem; } }
+/* Round 270: an open bottom panel (sleep countdown slider, alarm, rotate pace) lifts the bottom bar above the mode list, so it can be dragged */
+.stage .hud-bottom:has(.sleep-length-panel, .awake-panel, .rotate-pace-menu) { z-index: 10003; }
+.stage .hud-bottom .title-stack:has(.sleep-length-panel) { z-index: 60; }
