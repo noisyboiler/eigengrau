@@ -1,11 +1,11 @@
 import { useEffect, useState } from "react";
-import { Modal, Pressable, ScrollView, Text, View } from "react-native";
+import { Text, View } from "react-native";
 import { CHARITIES, CHARITY_LINES, GUIDE, fmtLeft, nameOf } from "@/src/data";
 import { sunState } from "@/src/hooks/useSky";
 import { useVisitorCount } from "@/src/hooks/useAccount";
 import { storage } from "@/src/utils/storage";
 import { fonts, makeStyles } from "@/src/theme";
-import { Chip, LinkText, ModeItem, P, Press, Range, Sheet } from "./ui";
+import { LinkText, ModeItem, P, Press, Range, Sheet } from "./ui";
 
 // SleepFade.js SleepPanel: the SLEEP countdown; tap the time for its length and start / wake up
 export const SleepPanel = ({ sleep, live, mins, setMins, leftMs, onToggle }: { sleep: boolean; live: boolean; mins: number; setMins: (v: number) => void; leftMs: number; onToggle: () => void }) => {
@@ -66,6 +66,33 @@ export const AwakeCorner = ({ awake, disabled, onToggle = awake.toggle }: { awak
         <View style={st.scale}><Text style={st.sub}>1m</Text><Text style={st.sub}>60m</Text></View>
         <P>start rising at</P>
         <AlarmSetter awake={awake} prefix="awake-alarm" />
+      </Sheet>
+    </View>
+  );
+};
+
+// Round 263/265: "rotate" between wait and keep, with a quiet "2 min each" line that chooses the pace
+export const ROTATE_PACES = [1, 2, 3, 5];
+export const RotateCorner = ({ on, onPress, mins, setMins }: { on: boolean; onPress: () => void; mins: number; setMins: (m: number) => void }) => {
+  const st = useStyles();
+  const [open, setOpen] = useState(false);
+  return (
+    <View style={st.rotate} testID="rotate-corner">
+      <ModeItem label="rotate" active={on} big={25} color="#c2510f" glow testID="rotate-button"
+        a11y="rotate: drift through every mode, from sleep to you made it" onPress={onPress} />
+      <Press onPress={() => setOpen(true)} testID="rotate-pace" label={`rotate pace: ${mins} minutes each mode. tap to change`}>
+        <Text style={st.awakeTimer}><Text style={st.awakeB} testID="rotate-pace-value">{mins}</Text> min each</Text>
+      </Press>
+      <Sheet open={open} onClose={() => setOpen(false)} title="rotate" testID="rotate-pace-panel">
+        <P>each mode plays for</P>
+        <View style={st.paces}>
+          {ROTATE_PACES.map((m) => (
+            <Press key={m} style={[st.pace, m === mins && st.paceOn]} onPress={() => { setMins(m); setOpen(false); }} testID={`rotate-pace-${m}`} label={`${m} minute${m > 1 ? "s" : ""} each`}>
+              <Text style={[st.paceText, m === mins && st.paceTextOn]}>{m} min</Text>
+            </Press>
+          ))}
+        </View>
+        <Text style={st.note}>a change during the journey starts with the next mode</Text>
       </Sheet>
     </View>
   );
@@ -163,6 +190,12 @@ export const NeutralFoot = ({ onLegal, right }: { onLegal: () => void; right?: b
 };
 
 const useStyles = makeStyles((c) => ({
+  rotate: { alignItems: "center" },
+  paces: { flexDirection: "row", gap: 10, flexWrap: "wrap", marginVertical: 8 },
+  pace: { minWidth: 64, minHeight: 44, paddingHorizontal: 14, borderRadius: 999, borderWidth: 1, borderColor: "rgba(201,184,255,0.3)", alignItems: "center", justifyContent: "center" },
+  paceOn: { backgroundColor: "rgba(240,178,122,0.9)", borderColor: "rgba(240,178,122,0.9)" },
+  paceText: { fontFamily: fonts.sans, fontSize: 14, color: c.pearl },
+  paceTextOn: { color: "#1a0f08" },
   aboutLinks: { alignItems: "center", gap: 2, marginTop: 14, paddingVertical: 8, paddingHorizontal: 14, borderRadius: 14, backgroundColor: "rgba(12,10,26,0.82)" },
   tc: { textAlign: "center" },
   spn: { gap: 4, alignSelf: "stretch" },

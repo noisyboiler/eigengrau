@@ -300,3 +300,11 @@
 - Removed files: NotesPanel.tsx, useDrift.ts, useCycles.ts, dreamJournal.ts, 3 morning m4a. Stage (app/index.tsx) rewritten (~240 lines, no fading layer needed any more).
 - **Checked**: 390x844, 1024x1366, 1366x1024, night + morning, list open/closed: no overlaps; morning list = 6 ending You Made It; no more-button; legal opens from about links; rotate starts on sleep, picking stops it; journey order verified; noon sun f≈0.52 up, midnight moon.
 - **Not done / notes**: Google sign-in is no longer reachable in the app (only drip/notes used it); expo-location dependency and its App Store usage string left in place (App Store settings untouched) though nothing requests location now.
+
+## Iteration 39 — Round 265: App Store permissions tidy-up, rotate pace
+- **Commit**: aa8be1c (base; changes on top)
+- **Date**: 2026-12-05T02:55:27Z
+- **app.json (allowed this round only)**: removed NSLocationWhenInUseUsageDescription, NSPhotoLibraryAddUsageDescription, android ACCESS_COARSE_LOCATION, the expo-location plugin; yarn remove expo-location. Kept name eigengrau, slug, bundle ID life.eigengrau.app, icon, UIBackgroundModes audio, supportsTablet true, ITSAppUsesNonExemptEncryption false, WAKE_LOCK + foreground media service (audio / keep awake). expo-sharing / expo-file-system left installed (unused, no permissions).
+- **Rotate pace**: Controls.RotateCorner (rotate ModeItem + quiet "N min each" line -> Sheet with 1/2/3/5 min pills); useStored "eigengrau-rotate-mins" (default 2); useJourney takes mins and reads it when each mode's timer starts (mid-journey change applies from the next mode). Row items align top; option columns end at bottom+196 on phones, +136 on iPad.
+- **Checked**: npx expo export --platform ios --no-bytecode OK (1972 modules; the Hermes bytecode step can't run on this machine's CPU); expo config shows only audio background mode + encryption flag in iOS infoPlist. 390x844 / 1024x1366 / 1366x1024 night + morning: no overlaps; pace sheet opens, choosing 5 shows "5 min each", stored, kept after reopen.
+- **Files modified**: mobile/app.json, mobile/package.json (+yarn.lock), mobile/app/index.tsx, mobile/src/components/Controls.tsx, mobile/src/hooks/useJourney.ts

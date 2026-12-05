@@ -11,7 +11,7 @@ import { HomeScreenHint } from "@/HomeScreenHint";
 import { stopBeat, toggleBeat } from "@/tripHop";
 import { startWakeTune, stopWakeTune } from "@/wakeTune";
 import { enterFull, exitFull, fullElement, onFullChange } from "@/fullscreen";
-import { useJourney } from "@/Journey";
+import { RotatePace, useJourney } from "@/Journey";
 import { DawnNote, useSunSync } from "@/sunSync";
 import { SkyArc } from "@/SkyArc";
 import { MoonVeil, useMoonSync } from "@/moon";
@@ -384,10 +384,13 @@ export const Stage = () => {
             title="wait: silence all sound. tap again to bring it back." aria-label={muted ? "wait is on: sound is silenced. Tap to bring it back." : "wait: silence all sound. Tap again to bring it back."}
             data-testid="wait-button"><span className="ml-dot" /><span className="ns-sleep wait-word">wait</span></button>
           {/* Round 263: "rotate" drifts through every mode, from sleep to You Made It */}
+          <span className="rotate-wrap">
           <button type="button" className="ml-item now-sleep-link rotate-link" aria-pressed={journey.on} onClick={() => { if (!journey.on) { awake.stop(); setSleepOn(false); } journey.toggle(); }}
-            title="rotate: drift through every mode, from sleep to you made it. about 2 minutes each. tap again to stop."
-            aria-label={journey.on ? "rotate is on: drifting through every mode. Tap to stop." : "rotate: drift through every mode, from sleep to you made it, about 2 minutes each."}
+            title={`rotate: drift through every mode, from sleep to you made it. ${journey.mins} min each. tap again to stop.`}
+            aria-label={journey.on ? "rotate is on: drifting through every mode. Tap to stop." : `rotate: drift through every mode, from sleep to you made it, ${journey.mins} minutes each.`}
             data-testid="rotate-button"><span className="ml-dot" /><span className="ns-sleep rotate-word">rotate</span></button>
+            <RotatePace journey={journey} />
+          </span>
           {/* Round 254: "keep" turns full screen on and off (was the top-centre "fulfill") */}
           <button type="button" className="ml-item now-sleep-link keep-link" aria-pressed={isFull} onClick={toggleFull}
             title="keep: fill the whole screen. tap again to return." aria-label={isFull ? "keep is on: full screen. Tap again to return." : "keep: fill the whole screen. Tap again to return."}

@@ -1286,9 +1286,20 @@ body:has(.about-copy) .kind-line * { pointer-events: none !important; }
 }
 /* very short screens (small phones sideways): wait, rotate and keep join the sleep / awake row, leaving room for the about card */
 @media (max-height: 340px) {
-  .stage .hud-bottom .wait-pair { bottom: 46px; }
+  .stage .hud-bottom .wait-pair { bottom: 64px; }
   .about-copy { align-items: flex-end; justify-content: flex-start; padding: 100px 16px 0 0; }
   .about-copy p { max-width: calc(100vw - 230px); font-size: 0.74rem; line-height: 1.38; padding: 0.45rem 0.8rem; }
   .about-copy .about-links { max-width: calc(100vw - 230px); flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 0.2rem 0.9rem; padding: 0.3rem 0.8rem; margin-top: 0.3rem; }
   .about-copy .about-links .cf-line { display: none; }
 }
+/* Round 265: rotate pace, a small quiet line under rotate; the row lifts a little to make room above the eigengrau mark */
+.stage .hud-bottom .wait-pair .rotate-wrap { position: relative; display: inline-flex; pointer-events: auto; }
+.stage .hud-bottom .rotate-pace-wrap { position: absolute; left: 50%; top: calc(100% - 6px); transform: translateX(-50%); white-space: nowrap; }
+.stage .hud-bottom .rotate-pace { font-size: 0.66rem; padding: 0.1rem 0.3rem; line-height: 1.2; }
+.stage.is-bright .hud-bottom .rotate-pace { padding: 0.15rem 0.55rem; }
+.rotate-pace-menu { position: absolute; left: 50%; bottom: calc(100% + 2.6rem); transform: translateX(-50%); display: flex; gap: 0.3rem; padding: 0.35rem; border-radius: 999px;
+  background: rgba(16,12,24,0.88); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); box-shadow: 0 6px 24px rgba(0,0,0,0.4); z-index: 5; }
+.rotate-pace-menu button { font: inherit; font-size: 0.72rem; letter-spacing: 0.04em; color: rgba(240,200,160,0.8); background: none; border: 1px solid transparent; border-radius: 999px; padding: 0.25rem 0.6rem; cursor: pointer; transition: color 0.2s ease, border-color 0.2s ease, background-color 0.2s ease; }
+.rotate-pace-menu button:hover, .rotate-pace-menu button:focus-visible { color: #fff; border-color: rgba(240,138,60,0.5); }
+.rotate-pace-menu button[aria-pressed="true"] { color: #fff; background: rgba(240,138,60,0.35); }
+@media (min-width: 641px) { .stage .hud-bottom .wait-pair { bottom: 74px; } }

@@ -1041,3 +1041,6 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 
 ## Rounds 260-264 (Dec 2026) - DONE (website)
 - 260 SkyArc.js (sun/moon on faint arc, timezone placed, __sunShift/__skyTick hooks). 261 sun+moon sync always on (sunSync.js tzCoords; arrival never switches; moon veil off on Eigengrau; MoonInSky removed). 262 removed drift, drip UI, night notes (frontend + backend notes.py/mailer.py), Kettle, Morning Walk, Open Window, morning more.../morning dream. 263 Journey.js rotate button (milkyway -> night modes -> morning modes -> madeit, 2 min, __journeyMs). 264 night more... removed (More, Guide, Rotate, DreamJournal, ScreenOff, VisitorCount, useAcidSounds deleted); charity + legal links under about text (About.js). Dawn note only at night. Checks: scripts/r264_check.py, journey_check.py, sky_check.py. Backend drip router left (unused). Zip + GitHub picture rebuilt.
+
+## Round 265 (Dec 2026) - DONE (website, Rotate Pace)
+- RotatePace in Journey.js: "N min each" under rotate, menu 1/2/3/5 (default 2, localStorage eigengrau-rotate-mins); current mode keeps its timer, change applies from next mode. Bottom row lifted to 74px (>640 wide) / 64px (<=340 tall). Checks: scripts/r265_check.py, pace_check.py.

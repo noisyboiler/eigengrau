@@ -1551,3 +1551,9 @@ Add these seven morning modes to the morning modes list, after good morning and 
 ## Round 264 (user request, verbatim) — website, then iPhone app
 - "reove the "more" feature" (remove the "more" feature)
   Remove the night side's "more..." button and its panel, as already done for the morning side. Each side's list then ends with its last mode. Options that only lived in "more..." go with it: SLEEP timer chip, dream, HUM, WAKE RISING AT, guided night, keep this dream, the 303, screen off. Exceptions, kept so nothing important is lost: the UK "legal & privacy" notice and the charity spotlight move into the about text panel (shown when the eigengrau mark is tapped, or Eigengrau is chosen), as small quiet links under the about text. The NHS link, sleep, wait, rotate, keep, awake, the MODES links, the sky arc and the eigengrau mark stay. Update the README.
+
+## Round 265 (user request, verbatim)
+- "App Store Tidy-Up: Remove the app's unused location permission so Apple's review goes smoothly" (iPhone app only)
+  Remove the location permission and its usage text from the app's settings, since the app no longer asks for location. Also remove any other permission the app no longer uses (e.g. photo saving, now that "keep this dream" is gone). Keep name, bundle ID, icon, background audio and iPad support unchanged.
+- "Rotate Pace: Let visitors choose a shorter or longer time per mode for the rotate journey" (website and iPhone app)
+  A small quiet line under "rotate" (like "rise over 10 min" under awake), e.g. "2 min each". Tapping it lets visitors choose the time per mode: 1, 2, 3 or 5 minutes. Default 2; remembered. Changing it mid-journey applies from the next mode. Fits on every screen size.

@@ -14,7 +14,7 @@ import { useSleepModeCountdown } from "@/src/hooks/useSleep";
 import { useStored } from "@/src/hooks/useStored";
 import { Scaled, useUiScale } from "@/src/hooks/useUiScale";
 import { NhsLink, NightSide, WakeSide } from "@/src/components/Sides";
-import { AboutLinks, AwakeCorner, SleepPanel } from "@/src/components/Controls";
+import { AboutLinks, AwakeCorner, RotateCorner, SleepPanel } from "@/src/components/Controls";
 import { AboutText, KindLine, Lift, MoonVeil, PaintingName } from "@/src/components/Overlays";
 import { LegalPanel } from "@/src/components/Panels";
 import { ModeItem, Press } from "@/src/components/ui";
@@ -83,7 +83,8 @@ export default function Stage() {
 
   // Round 231: "sleep" (Milky Way) and "awake" (rising music) are never on together; choosing one gently ends the other
   const leaveMilkyway = useCallback(() => setIndex((i) => (EFFECTS[i].id === "milkyway" ? idx("eigengrau") : i)), []);
-  const journey = useJourney({ effectId: id, setIndex, goSide });
+  const [rotateMins, setRotateMins] = useStored<number>("eigengrau-rotate-mins", 2, (v) => [1, 2, 3, 5].includes(v));
+  const journey = useJourney({ effectId: id, setIndex, goSide, mins: rotateMins });
   // "awake" (and its alarm) also brings up the morning side with the usual fade, leaving Milky Way behind
   const toMorning = () => { journey.stop(); if (!morningSide) goSide("morning"); else leaveMilkyway(); };
   const awake = useAwake(false, toMorning);
@@ -126,7 +127,7 @@ export default function Stage() {
   const colW = Math.min(290, ui.w - 150);
   // wait, rotate and keep sit side by side; on phones there is no room between the corners, so they sit just above them
   const pairUp = ui.w < 480;
-  const colBottom = pairUp ? 168 : 118;
+  const colBottom = pairUp ? 196 : 136;
   const colWidth = Math.min((ui.w - 36) / 2, colW * TINGLE);
   const pick = (i: number) => {
     journey.stop();
@@ -195,8 +196,7 @@ export default function Stage() {
           <ModeItem label="wait" active={wait} big={25} color="#c2510f" glow testID="wait-button"
             a11y="wait: silence all sound. tap again to bring it back." onPress={() => setWait((w) => !w)} />
           {/* Round 263: a slow journey through every mode, from sleep to You Made It, about 2 minutes each */}
-          <ModeItem label="rotate" active={journey.on} big={25} color="#c2510f" glow testID="rotate-button"
-            a11y="rotate: drift through every mode, from sleep to you made it" onPress={() => { if (!journey.on) awake.stop(); journey.toggle(); }} />
+          <RotateCorner on={journey.on} mins={rotateMins} setMins={setRotateMins} onPress={() => { if (!journey.on) awake.stop(); journey.toggle(); }} />
           <ModeItem label="keep" active={full} big={25} color="#c2510f" beat testID="keep-button"
             a11y="keep: fill the whole screen. tap again to return." onPress={() => setFull((f) => !f)} />
           </View>
@@ -226,7 +226,7 @@ const useStyles = makeStyles((c) => ({
   br: { position: "absolute", right: 14 },
   brightBox: { backgroundColor: c.brightBg, borderRadius: 16, paddingVertical: 4, paddingHorizontal: 6 },
   row: { position: "absolute", left: 0, right: 0, alignItems: "center" },
-  rowInner: { flexDirection: "row", gap: 4 },
+  rowInner: { flexDirection: "row", gap: 4, alignItems: "flex-start" },
   markWrap: { position: "absolute", left: 0, right: 0, alignItems: "center" },
   mark: { paddingVertical: 10, paddingHorizontal: 16, borderRadius: 999, minHeight: 40, justifyContent: "center" },
   markBright: { backgroundColor: c.brightBg },

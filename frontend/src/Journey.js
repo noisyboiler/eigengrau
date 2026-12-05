@@ -7,8 +7,15 @@ const MORNING = EFFECTS.filter((e) => MORNING_MODES.includes(e.id)).map((e) => e
 export const JOURNEY = ["milkyway", ...NIGHT, ...MORNING];
 const indexOf = (id) => EFFECTS.findIndex((e) => e.id === id);
 
+const PACE_KEY = "eigengrau-rotate-mins";
+export const PACES = [1, 2, 3, 5];
+const readPace = () => { const v = Number(localStorage.getItem(PACE_KEY)); return PACES.includes(v) ? v : 2; };
+
 export const useJourney = ({ effectId, setIndex, goSide }) => {
   const [step, setStep] = useState(null);
+  // Round 265: minutes per mode, remembered; a change mid-journey applies from the next mode
+  const [mins, setMinsRaw] = useState(readPace);
+  const setMins = (v) => { setMinsRaw(v); localStorage.setItem(PACE_KEY, String(v)); };
   const live = useRef({});
   live.current = { effectId, setIndex, goSide };
   const go = (n) => {
@@ -19,12 +26,41 @@ export const useJourney = ({ effectId, setIndex, goSide }) => {
   };
   useEffect(() => {
     if (step === null) return;
-    const t = setTimeout(() => go(step + 1), window.__journeyMs || 120000);
+    const t = setTimeout(() => go(step + 1), window.__journeyMs || mins * 60000);
     return () => clearTimeout(t);
   }, [step]); // eslint-disable-line react-hooks/exhaustive-deps
   // picking a mode by hand (or anything else changing the mode) ends the journey
   useEffect(() => { if (step !== null && effectId !== JOURNEY[step]) setStep(null); }, [effectId, step]);
   useEffect(() => { window.__journey = step; }, [step]);
   const stop = () => setStep(null);
-  return { on: step !== null, step, stop, toggle: () => (step === null ? go(0) : stop()) };
+  return { on: step !== null, step, stop, mins, setMins, toggle: () => (step === null ? go(0) : stop()) };
+};
+
+// Round 265: a small quiet line under rotate, like "rise over 10 min" under awake
+export const RotatePace = ({ journey }) => {
+  const [open, setOpen] = useState(false);
+  const ref = useRef(null);
+  useEffect(() => {
+    if (!open) return;
+    const away = (e) => { if (!ref.current?.contains(e.target)) setOpen(false); };
+    const esc = (e) => { if (e.key === "Escape") { e.stopImmediatePropagation(); setOpen(false); } };
+    document.addEventListener("pointerdown", away);
+    window.addEventListener("keydown", esc, true);
+    return () => { document.removeEventListener("pointerdown", away); window.removeEventListener("keydown", esc, true); };
+  }, [open]);
+  return (
+    <span ref={ref} className="rotate-pace-wrap">
+      <button type="button" className="awake-timer rotate-pace" onClick={() => setOpen((o) => !o)} aria-expanded={open}
+        title="how long rotate stays on each mode" aria-label={`rotate: ${journey.mins} minutes per mode. Tap to change.`} data-testid="rotate-pace">
+        <b data-testid="rotate-pace-value">{journey.mins}</b> min each
+      </button>
+      {open && (
+        <span className="rotate-pace-menu" role="group" aria-label="Minutes per mode" data-testid="rotate-pace-menu">
+          {PACES.map((m) => (
+            <button key={m} type="button" aria-pressed={journey.mins === m} onClick={() => { journey.setMins(m); setOpen(false); }} data-testid={`rotate-pace-${m}`}>{m} min</button>
+          ))}
+        </span>
+      )}
+    </span>
+  );
 };
