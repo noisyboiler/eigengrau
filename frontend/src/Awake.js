@@ -23,7 +23,9 @@ export const useAwake = (blocked, onAlarm) => {
   const [on, setOn] = useState(false);
   // Round 220: a soft alarm: the rise starts by itself at a chosen clock time (the page must stay open)
   const [alarm, setAlarmRaw] = useState(() => localStorage.getItem(ALARM_KEY) || "");
-  const setAlarm = (v) => { setAlarmRaw(v); v ? localStorage.setItem(ALARM_KEY, v) : localStorage.removeItem(ALARM_KEY); };
+  // Round 278: an alarm set in this visit fades the site to nothing until it rises
+  const [armed, setArmed] = useState(false);
+  const setAlarm = (v) => { setAlarmRaw(v); setArmed(!!v); v ? localStorage.setItem(ALARM_KEY, v) : localStorage.removeItem(ALARM_KEY); };
   const alarmCb = useRef(onAlarm);
   alarmCb.current = onAlarm;
   const [mins, setMinsRaw] = useState(loadMins);
@@ -73,7 +75,17 @@ export const useAwake = (blocked, onAlarm) => {
   }, [alarm]);
   const toggle = useCallback(() => setOn((o) => !o), []);
   const stop = useCallback(() => setOn(false), []);
-  return { on, mins, setMins, left, toggle, stop, alarm, setAlarm };
+  // when the alarm rises, the wait is over
+  useEffect(() => { if (on) setArmed(false); }, [on]);
+  const waiting = armed && !!alarm && !on;
+  const wasWaiting = useRef(false);
+  useEffect(() => {
+    if (waiting) rampOut(0, 8);
+    else if (wasWaiting.current && !on) rampOut(1, 3);
+    wasWaiting.current = waiting;
+    window.__alarmWaiting = waiting;
+  }, [waiting]); // eslint-disable-line react-hooks/exhaustive-deps
+  return { on, mins, setMins, left, toggle, stop, alarm, setAlarm, waiting };
 };
 
 export const AwakeCorner = ({ awake }) => {

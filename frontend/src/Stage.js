@@ -68,8 +68,6 @@ export const Stage = () => {
     wasAsleep.current = sleepOn;
   }, [sleepOn]);
   const endDawn = useCallback(() => setDawn(0), []);
-  const acidRef = useRef(false);
-  acidRef.current = acidUnlocked;
   const [isFull, setIsFull] = useState(false);
   const toggleFull = () => (fullElement() ? exitFull() : enterFull());
   // Round 255: while "keep" is on, hold a screen wake lock where the browser supports it
@@ -244,7 +242,7 @@ export const Stage = () => {
   usePruritus(effect.id === "pruritus" && !sleep);
   useApnoea(effect.id === "apnoea" && !sleep);
   useBirdSounds(effect.id === "stillwater" && !safety.stopped);
-  useMorningSounds(effect.id, (morningSide || effect.id === "dreaming") && !safety.stopped);
+  useMorningSounds(effect.id, morningSide && !safety.stopped);
   useRbdThud(effect.id === "rbd" && !sleep);
   useEyelidChoir(effect.id === "eyelid" && !sleep);
   useEffect(() => {
@@ -294,7 +292,6 @@ export const Stage = () => {
   useEffect(() => {
     humFlags.quiet = sleep;
     if (!sleep) return;
-    setAcidOn(false);
     setAcidUnlocked(false);
     secret.calm();
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -316,7 +313,7 @@ export const Stage = () => {
     const onKey = (e) => {
       wake();
       if (e.ctrlKey || e.metaKey || e.altKey || document.querySelector('[role="dialog"]')) return;
-      if (e.code === "Space") { e.preventDefault(); if (!e.repeat && acidRef.current) setAcidOn((a) => !a); }
+      if (e.code === "Space") e.preventDefault();
     };
     const onBlur = () => setTimeout(() => {
       if (document.activeElement?.tagName === "IFRAME") document.activeElement.blur();
@@ -358,12 +355,14 @@ export const Stage = () => {
       <DroneShade />
       <SoundHint muted={muted} />
       {sleep && <SleepFade mins={sleepMins} endsAt={nowSleep ? sleepMode.endsAt : undefined} onTick={setSleepLeft} onWake={() => setSleepOn(false)}
-        onDone={() => { if (!nowSleep && !morningSide) { setIndex(EFFECTS.findIndex((e) => e.id === "dreaming")); setDreamAfter(true); } }} dreamAfter={dreamAfter} />}
+        onDone={() => {}} dreamAfter={dreamAfter} />}
       {dawn > 0 && !sleep && <DawnGlow key={`dawn-${dawn}`} onDone={endDawn} />}
       {/* Round 261: moon sync is always on; Eigengrau keeps its lighter grain */}
       <MoonVeil moon={moon} show={!morningSide && effect.id !== "eigengrau"} />
       <SkyArc moon={moon} />
       <JourneyEnd on={journeyEnded} onDone={() => setJourneyEnded(false)} />
+      {/* Round 278: once an alarm is set, the picture and sound fade down to nothing until it rises */}
+      <div className="alarm-dim" data-on={awake.waiting} data-testid="alarm-dim" aria-hidden="true" />
       {effect.id === "madeit" && <KindLine />}
       {wakeFade > 0 && <div key={wakeFade} className="morning-fade" data-testid="morning-fade" aria-hidden="true" />}
 

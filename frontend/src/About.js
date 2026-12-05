@@ -42,6 +42,18 @@ export const AboutText = ({ muted, modeId }) => {
     let t = setTimeout(close, SHOW_MS);
     return () => clearTimeout(t);
   }, [n, first]);
+  // Round 279: the mode options stay hidden while the about text shows, and fade in as it fades out
+  useEffect(() => {
+    if (!n) return;
+    const b = document.body;
+    b.dataset.about = "on";
+    const ft = setTimeout(() => { b.dataset.about = "fade"; }, SHOW_MS - 2500);
+    return () => {
+      clearTimeout(ft);
+      b.dataset.about = "fade";
+      setTimeout(() => { if (b.dataset.about === "fade") delete b.dataset.about; }, 2600);
+    };
+  }, [n]);
   // Round 276: picking any mode closes it
   const lastMode = useRef(modeId);
   useEffect(() => { if (modeId !== lastMode.current) { lastMode.current = modeId; setN(0); } }, [modeId]);

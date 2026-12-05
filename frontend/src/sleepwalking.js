@@ -1,47 +1,133 @@
 const rand = (a, b) => a + Math.random() * (b - a);
+const IMAGES = [1, 2, 3, 4, 5].map((i) => `/sleepwalk/sw${i}.jpg`);
+const HOLD = 24, BLEND = 5, WALK = 15, REST = 4;
+// where the visitor is pointing (mouse, or the last tap on a phone)
+const ptr = { at: null };
+if (typeof window !== "undefined") {
+  const move = (e) => { ptr.at = { x: e.clientX, y: e.clientY }; };
+  window.addEventListener("pointermove", move, { passive: true });
+  window.addEventListener("pointerdown", move, { passive: true });
+}
 
-// layers of pale night mist and soft drifting lights, all creeping very slowly left to right
-const wisp = (w, h, x) => {
-  const depth = Math.random();
-  return { x: x ?? rand(-0.2 * w, w), y: rand(0.15, 0.9) * h, rx: rand(0.18, 0.45) * w * (0.6 + depth), ry: rand(0.04, 0.12) * h,
-    sp: 0.04 + depth * 0.12, a: rand(0.03, 0.08), ph: rand(0, 10) };
+// Round 278: dark paintings of sleepwalkers drift behind; a dark figure walks slowly towards one of three dark doors.
+// Point (or tap) at the door you think it is heading for. Once it reaches its door it quietly begins again: no reward, just an endless calm wander.
+const doorsFor = (w, h) => {
+  const xs = w < 700 ? [0.46, 0.67, 0.88] : [0.3, 0.5, 0.7];
+  const dh = Math.min(h * 0.34, 300), dw = dh * 0.46;
+  return xs.map((x) => ({ x: x * w, y: h * 0.8 - dh, w: dw, h: dh, glow: 0, open: 0 }));
 };
-const mote = (w, h, x) => ({ x: x ?? rand(0, w), y: rand(0.2, 0.85) * h, r: rand(1.2, 3), sp: rand(0.08, 0.2), ph: rand(0, 10) });
+const newWalk = (s, w, h) => {
+  s.doors = doorsFor(w, h);
+  s.target = Math.floor(Math.random() * 3);
+  s.walk = 0;
+  s.rest = 0;
+  s.fadeIn = 0;
+  s.sx = w * (w < 700 ? 0.67 : 0.5) + rand(-0.04, 0.04) * w;
+};
+
+const figure = (ctx, x, y, sc, step, a) => {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(sc, sc);
+  ctx.globalAlpha = a;
+  const bob = Math.sin(step) * 2;
+  ctx.fillStyle = "#04050a";
+  ctx.strokeStyle = "rgba(160,172,205,0.28)";
+  ctx.lineWidth = 1.4 / sc;
+  ctx.beginPath();
+  ctx.arc(0, -168 + bob, 15, 0, Math.PI * 2);
+  ctx.moveTo(-20, -148 + bob);
+  ctx.quadraticCurveTo(-30, -90, -24 + Math.sin(step) * 5, 0);
+  ctx.lineTo(-6, 0);
+  ctx.lineTo(0, -60);
+  ctx.lineTo(6, 0);
+  ctx.lineTo(24 - Math.sin(step) * 5, 0);
+  ctx.quadraticCurveTo(30, -90, 20, -148 + bob);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+  // arms loosely forward
+  ctx.lineWidth = 9;
+  ctx.lineCap = "round";
+  ctx.strokeStyle = "#04050a";
+  ctx.beginPath();
+  ctx.moveTo(-16, -138 + bob); ctx.lineTo(-11, -104 + bob);
+  ctx.moveTo(16, -138 + bob); ctx.lineTo(11, -104 + bob);
+  ctx.stroke();
+  ctx.restore();
+};
 
 export const sleepwalking = {
   id: "sleepwalking",
   name: "Sleepwalking",
   subtitle: "Somnambulism: drifting slowly through the dark, not quite awake",
   init(w, h) {
-    return { wisps: Array.from({ length: 14 }, () => wisp(w, h)), motes: Array.from({ length: 40 }, () => mote(w, h)) };
+    const imgs = IMAGES.map((src) => { const im = new Image(); im.src = src; return im; });
+    const s = { imgs, cur: Math.floor(Math.random() * imgs.length), clock: 0, last: performance.now() };
+    newWalk(s, w, h);
+    return s;
   },
   draw(ctx, w, h, t, s, p, k) {
+    const now = performance.now(), dt = Math.min(0.1, (now - s.last) / 1000) * (window.__swSpeed || 1);
+    s.last = now;
+    s.clock += dt;
     ctx.globalCompositeOperation = "source-over";
-    ctx.fillStyle = "#07080d";
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = "#05060a";
     ctx.fillRect(0, 0, w, h);
-    s.wisps.forEach((d, i) => {
-      d.x += d.sp * k;
-      if (d.x - d.rx > w) { s.wisps[i] = wisp(w, h, -d.rx); return; }
-      const y = d.y + Math.sin(t * 0.08 + d.ph) * h * 0.02;
-      const g = ctx.createRadialGradient(d.x, y, 0, d.x, y, d.rx);
-      g.addColorStop(0, `rgba(150, 160, 190, ${d.a})`);
-      g.addColorStop(1, "rgba(150, 160, 190, 0)");
-      ctx.save();
-      ctx.translate(d.x, y);
-      ctx.scale(1, d.ry / d.rx);
-      ctx.translate(-d.x, -y);
-      ctx.fillStyle = g;
-      ctx.fillRect(d.x - d.rx, y - d.rx, d.rx * 2, d.rx * 2);
-      ctx.restore();
-    });
-    s.motes.forEach((m, i) => {
-      m.x += m.sp * k;
-      if (m.x > w + 10) { s.motes[i] = mote(w, h, -10); return; }
-      const glowA = 0.18 + 0.12 * Math.sin(t * 0.4 + m.ph);
-      ctx.fillStyle = `rgba(205, 210, 235, ${glowA})`;
+    // the paintings, slowly cross-fading
+    const cover = (im, a) => {
+      if (!im.complete || !im.naturalWidth) return;
+      const r = Math.max(w / im.naturalWidth, h / im.naturalHeight) * (1.04 + 0.02 * Math.sin(t * 0.03));
+      ctx.globalAlpha = a;
+      ctx.drawImage(im, (w - im.naturalWidth * r) / 2, (h - im.naturalHeight * r) / 2, im.naturalWidth * r, im.naturalHeight * r);
+    };
+    const phase = s.clock % (HOLD + BLEND);
+    if (s.clock > 0 && phase < dt) s.cur = (s.cur + 1) % s.imgs.length;
+    const nxt = (s.cur + 1) % s.imgs.length;
+    const mix = phase > HOLD ? (phase - HOLD) / BLEND : 0;
+    cover(s.imgs[s.cur], 0.5 * (1 - mix));
+    if (mix > 0) cover(s.imgs[nxt], 0.5 * mix);
+    ctx.globalAlpha = 1;
+    // the three dark doors
+    const P = ptr.at;
+    const over = P ? s.doors.findIndex((d) => P.x > d.x - d.w / 2 - 12 && P.x < d.x + d.w / 2 + 12 && P.y > d.y - 12 && P.y < d.y + d.h + 12) : -1;
+    s.doors.forEach((d, i) => {
+      d.glow += ((over === i ? 1 : 0) - d.glow) * 0.04 * k;
+      const lx = d.x - d.w / 2;
+      if (d.open > 0) {
+        const g = ctx.createLinearGradient(lx, 0, lx + d.w, 0);
+        g.addColorStop(0, `rgba(150,160,195,${0.22 * d.open})`);
+        g.addColorStop(1, `rgba(150,160,195,${0.05 * d.open})`);
+        ctx.fillStyle = g;
+        ctx.fillRect(lx, d.y, d.w, d.h);
+      }
+      ctx.fillStyle = "rgba(2,3,6,0.92)";
+      ctx.fillRect(lx + d.w * 0.85 * d.open, d.y, d.w * (1 - 0.85 * d.open), d.h);
+      ctx.strokeStyle = `rgba(150,160,195,${0.16 + 0.34 * d.glow})`;
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(lx, d.y, d.w, d.h);
+      ctx.fillStyle = `rgba(150,160,195,${0.22 + 0.3 * d.glow})`;
       ctx.beginPath();
-      ctx.arc(m.x, m.y + Math.sin(t * 0.2 + m.ph) * 6, m.r, 0, Math.PI * 2);
+      ctx.arc(lx + d.w * 0.82, d.y + d.h * 0.55, 2.2, 0, Math.PI * 2);
       ctx.fill();
     });
+    // the dark figure, walking slowly towards its door
+    const d = s.doors[s.target];
+    const f = Math.min(1, s.walk / WALK);
+    const e = f * f * (3 - 2 * f);
+    s.fadeIn = Math.min(1, s.fadeIn + dt / 1.5);
+    if (f < 1) {
+      s.walk += dt;
+    } else {
+      s.rest += dt;
+      d.open = Math.min(0.35, d.open + dt / 2.5);
+    }
+    const x = s.sx + (d.x - s.sx) * e, y = h * 1.02 + (d.y + d.h - h * 1.02) * e;
+    const sc = (Math.min(h, 900) / 520) * (1 - 0.62 * e);
+    const fade = s.fadeIn * (f < 1 ? 1 : Math.max(0, 1 - s.rest / 2.5));
+    figure(ctx, x, y, sc, s.walk * 4.2, fade);
+    window.__sleepwalk = { target: s.target, walk: +f.toFixed(2), over };
+    if (s.rest > REST) newWalk(s, w, h);
   },
 };

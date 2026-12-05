@@ -14,7 +14,6 @@ import { sleepwalking } from "@/sleepwalking";
 import { morning } from "@/morning";
 import { stillwater } from "@/stillwater";
 import { NEW_MORNING } from "@/morningModes";
-import { dreaming } from "@/dreaming";
 
 const rand = (a, b) => a + Math.random() * (b - a);
 
@@ -163,6 +162,6 @@ const eigengrauFine = {
   },
 };
 
-export const EFFECTS = [eigengrauFine, eyelid, dream, afx, paralysis, hypnagogic, exploding, pruritus, parasomnia, phosphenes, apnoea, rbd, sleepwalking, dreaming, mayday, milkyway, morning, stillwater, ...NEW_MORNING];
+export const EFFECTS = [eigengrauFine, eyelid, dream, afx, paralysis, hypnagogic, exploding, pruritus, parasomnia, phosphenes, apnoea, rbd, sleepwalking, mayday, milkyway, morning, stillwater, ...NEW_MORNING];
 export const ACID_MODES = ["afx", "mayday"];
 export const MORNING_MODES = ["morning", "stillwater", ...NEW_MORNING.map((e) => e.id)];

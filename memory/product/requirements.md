@@ -1629,3 +1629,13 @@ Add these seven morning modes to the morning modes list, after good morning and 
 
 ## Round 277 (website)
 - User: "the "about" text should fade out after 13 seconds" (still shows on every visit; a click or tapping a mode can still close it sooner; fade gently, no flashing)
+
+## Round 278 (website)
+- User: "once set alarm, reduce music and effects to nothing" (after the alarm is set, music and visual effects fade down to nothing until the alarm rises)
+- User: "remove "dreaming"" (remove the Dreaming mode from the sleepless list and from rotate through modes)
+- User: "out dark images of people sleepwalking as rotating background to "sleepwalking" mode and let user point mouse at where the dark figure is sleepwalking to. have dark doors as options. once reached, restart."
+  - Sleepwalking mode: dark, original generated images of people sleepwalking rotate as the background. Dark doors appear as choices; the visitor points (mouse, or tap on phones) at the door the dark figure is walking towards. Once reached, it restarts. Keep the 3-flashes-per-second safety rule.
+- Sleepwalking detail (user chose): when the right door is reached, nothing celebratory happens; it quietly restarts, an endless calm wander.
+
+## Round 279 (website, next round)
+- User: "fade in the mode options once the about text is fading out" (mode options are hidden while the about text shows, then fade in as it fades out)

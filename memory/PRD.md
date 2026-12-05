@@ -1074,3 +1074,8 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 
 ## Round 277 (Dec 2026) - DONE (website)
 - About text (every visit and from the mark) shows 13 s then fades over 2.5 s (SHOW_MS 15500, keyframes about-13 / about-13-instant). Check: scripts/r277_check.py.
+
+## Round 278 (Dec 2026) - DONE (website)
+- Alarm set in this visit: picture (alarm-dim z 9) and sound (out gain) fade to nothing over 8 s until it rises; clearing it brings both back. Dreaming removed from the list and rotate (SLEEP timer end no longer switches to it). Sleepwalking rebuilt: 5 generated dark paintings (public/sleepwalk) cross-fade; a dark figure walks to one of 3 dark doors; pointer/tap highlights a door; on arrival it quietly restarts (no reward). Mid-width (641-1200) bottom row labels wrap; centre row higher at 641-940. Check: scripts/r278_check.py.
+
+- Round 279 (Dec 2026): mode options hidden while the about text shows; they fade in (2.5 s) as it fades out or is closed.

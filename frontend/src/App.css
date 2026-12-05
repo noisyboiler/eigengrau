@@ -1341,7 +1341,7 @@ body:has(.about-copy) .kind-line * { pointer-events: none !important; }
 @media (min-width: 641px) and (min-height: 461px) { .stage .hud-bottom .now-sleep-link .ns-sleep, .stage .hud-bottom .rotate-word { white-space: nowrap; } }
 /* Round 267 layout: sleep countdowner stacks on two lines where space is short; on phones and sideways screens the two corners are pinned */
 @media (max-width: 1200px) {
-  .stage .hud-bottom .now-sleep-link .ns-sleep { display: inline-block; white-space: normal; width: min-content; line-height: 0.95; }
+  .stage .hud-bottom .title-stack .now-sleep-link .ns-sleep { display: inline-block; white-space: normal; width: min-content; line-height: 0.95; }
 }
 @media (max-width: 640px), (max-height: 460px) {
   .stage .hud-bottom .title-stack { position: fixed; left: 16px; bottom: 40px; margin: 0; }
@@ -1425,7 +1425,7 @@ body:has(.about-copy) .kind-line * { pointer-events: none !important; }
   .stage .hud-bottom .wait-pair .keep-link .keep-word { width: max-content; max-width: 6.2em; }
 }
 @media (min-width: 1201px) and (max-width: 1460px) {
-  .stage .hud-bottom .now-sleep-link .ns-sleep { display: inline-block; white-space: normal; width: min-content; line-height: 0.95; }
+  .stage .hud-bottom .title-stack .now-sleep-link .ns-sleep { display: inline-block; white-space: normal; width: min-content; line-height: 0.95; }
 }
 @media (max-height: 460px) { .stage .hud-bottom .wait-pair { bottom: 124px; } }
 @media (max-height: 340px) { .stage .hud-bottom .wait-pair { bottom: 118px; } }
@@ -1454,3 +1454,20 @@ body:has(.about-copy) .kind-line * { pointer-events: none !important; }
 .about-copy[data-first="true"] { animation: about-13-instant 15.5s ease-in-out forwards; opacity: 0; filter: none; }
 @keyframes about-13 { 0% { opacity: 0; } 6% { opacity: 1; } 84% { opacity: 1; } 100% { opacity: 0; } }
 @keyframes about-13-instant { 0% { opacity: 1; } 84% { opacity: 1; } 100% { opacity: 0; } }
+/* Round 278: after setting an alarm the picture fades to nothing (the controls stay) until the alarm rises */
+.alarm-dim { position: fixed; inset: 0; z-index: 9; background: #000; opacity: 0; pointer-events: none; transition: opacity 8s ease-in-out; }
+.alarm-dim[data-on="true"] { opacity: 1; }
+/* mid-width screens (tablets, small laptops): the centre row's labels wrap onto two lines */
+@media (min-width: 641px) and (max-width: 1200px) and (min-height: 461px) {
+  .stage .hud-bottom .wait-pair :is(.wait-link .wait-word, .rotate-link .rotate-word, .keep-link .keep-word) { display: inline-block; white-space: normal; width: max-content; max-width: 6.6em; line-height: 0.95; text-align: center; }
+}
+@media (min-width: 641px) and (max-width: 1200px) and (min-height: 461px) {
+  .stage .hud-bottom .wait-pair :is(.wait-link, .rotate-link, .keep-link), .stage .hud-bottom .title-stack .now-sleep-link, .stage .hud-bottom .awake-corner .awake-link { font-size: 1.4rem; }
+  .stage .hud-bottom .wait-pair .wait-link .wait-word { display: inline-block; white-space: normal; width: min-content; line-height: 0.95; text-align: center; }
+  .stage .hud-bottom .awake-corner .awake-word { display: inline-block; white-space: normal; width: min-content; line-height: 0.95; text-align: right; }
+}
+@media (min-width: 641px) and (max-width: 940px) and (min-height: 461px) { .stage .hud-bottom .wait-pair { bottom: 150px; } }
+/* Round 279: the mode options are hidden while the about text shows, then fade in as it fades out */
+body[data-about="on"] .stage .hud:is(.hud-modes, .hud-morning) > * { opacity: 0 !important; pointer-events: none !important; }
+body[data-about="fade"] .stage .hud:is(.hud-modes, .hud-morning) > * { animation: modes-in 2.5s ease-in-out both; }
+@keyframes modes-in { from { opacity: 0; } to { opacity: 1; } }
