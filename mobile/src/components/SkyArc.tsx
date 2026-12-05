@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { View } from "react-native";
 import Svg, { Circle, Path } from "react-native-svg";
 import { makeStyles } from "@/src/theme";
-import { SYNODIC, dialPlace } from "@/src/hooks/useSky";
+import { SYNODIC, askLocation, dialPlace } from "@/src/hooks/useSky";
 
 // moon.js face; `lit` is pushed towards a full disc as it morphs into the sun
 const MoonFace = ({ age, lit }: { age: number; lit: number }) => {
@@ -20,6 +20,7 @@ const MoonFace = ({ age, lit }: { age: number; lit: number }) => {
 export const SkyArc = ({ moon, width, top, bright }: { moon: { age: number; lit: number; name: string }; width: number; top: number; bright: boolean }) => {
   const st = useStyles();
   const [now, setNow] = useState(() => Date.now());
+  useEffect(() => { askLocation(() => setNow(Date.now())); }, []);
   const p = dialPlace(now);
   // a soft change over minutes: tick every 2 s while morphing, once a minute otherwise
   useEffect(() => {

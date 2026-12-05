@@ -206,7 +206,7 @@ export const JourneyEnd = ({ on, onDone }: { on: boolean; onDone: () => void }) 
   if (!shown) return null;
   return (
     <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: "#000", opacity: o }]} pointerEvents={on ? "auto" : "none"} testID="journey-end">
-      <Pressable style={StyleSheet.absoluteFill} onPress={() => { if (!armed) return; engine.rampOut(1, 2); onDone(); }} testID="journey-end-tap" accessibilityLabel="rotate modes has ended. tap to come back" />
+      <Pressable style={StyleSheet.absoluteFill} onPress={() => { if (!armed) return; engine.rampOut(1, 2); onDone(); }} testID="journey-end-tap" accessibilityLabel="rotate through modes has ended. tap to come back" />
     </Animated.View>
   );
 };

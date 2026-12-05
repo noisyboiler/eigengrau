@@ -1,7 +1,7 @@
 import asyncio
 from playwright.async_api import async_playwright
 
-SIZES = [(320, 568), (360, 640), (667, 375), (568, 320), (1920, 800), (1440, 860), (1280, 720), (1024, 768), (390, 844), (360, 740), (430, 932), (844, 390), (740, 360), (667, 375), (568, 320)]
+SIZES = [(320, 568), (360, 640), (667, 375), (568, 320), (1920, 800), (1600, 900), (1366, 768), (1440, 860), (1280, 720), (1024, 768), (390, 844), (360, 740), (430, 932), (844, 390), (740, 360), (667, 375), (568, 320)]
 BOX = """(sel) => { const e = document.querySelector(sel); if (!e || !e.checkVisibility({opacityProperty: true})) return null; const r = e.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom]; }"""
 ITEMS = {"sleep": "[data-testid=mode-list-item-milkyway].now-sleep-link", "wait": "[data-testid=wait-button]", "rotate": "[data-testid=rotate-button]", "keep": "[data-testid=keep-button]",
          "awake": "[data-testid=awake-button]", "mark": "[data-testid=eigengrau-mark]", "arc": "[data-testid=sky-arc]", "nhs": "[data-testid=nhs-mode-link]",

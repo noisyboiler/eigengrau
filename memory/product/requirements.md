@@ -1605,3 +1605,10 @@ Add these seven morning modes to the morning modes list, after good morning and 
 ## Round 272 (iPhone app, /app/mobile)
 - User: "App Rotate Match: Give the iPhone app the same rotate journey, fade-out and sleep countdown fixes"
 - Mirror website Rounds 270–271 in the app: label "sleep countdown"; slider works; second tap turns countdown off; button keeps same size; rotate modes never turns on sleep countdown, starts on Eigengrau, goes mode by mode to You Made It, then the whole app fades out (picture and sound), and a tap brings it back.
+
+## Round 273 (website and iPhone app)
+- User: "App Sundial Location: Let the iPhone app ask for location so the sun and moon match the visitor's sky" (app only; fall back to timezone if declined, like the website. Needs a clear iOS location permission message for App Store review.)
+- User: "replace "rotate modes" with "rotate through modes""
+- User: "replace "pause music" with "pause mode""
+- User: "replace "full screen" with "full screen mode""
+- Renames apply to both the website and the app, including hover text and README.

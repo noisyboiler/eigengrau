@@ -382,20 +382,20 @@ export const Stage = () => {
         <div className="wait-pair" data-testid="wait-pair">
           {/* Round 253: "wait" mutes all sound, like the M key */}
           <button type="button" className="ml-item now-sleep-link wait-link" aria-pressed={muted} onClick={() => setMutedState((m) => !m)}
-            title="pause music: silence all sound. tap again to bring it back." aria-label={muted ? "pause music is on: sound is silenced. Tap to bring it back." : "pause music: silence all sound. Tap again to bring it back."}
-            data-testid="wait-button"><span className="ml-dot" /><span className="ns-sleep wait-word">pause music</span></button>
+            title="pause mode: silence all sound. tap again to bring it back." aria-label={muted ? "pause mode is on: sound is silenced. Tap to bring it back." : "pause mode: silence all sound. Tap again to bring it back."}
+            data-testid="wait-button"><span className="ml-dot" /><span className="ns-sleep wait-word">pause mode</span></button>
           {/* Round 263: "rotate" drifts through every mode, from sleep to You Made It */}
           <span className="rotate-wrap">
           <button type="button" className="ml-item now-sleep-link rotate-link" aria-pressed={journey.on} onClick={() => { if (!journey.on) { awake.stop(); setSleepOn(false); setJourneyEnded(false); } journey.toggle(); }}
-            title={`rotate modes: drift through every mode, one at a time, to you made it, then fade out. ${journey.mins} min each. tap again to stop.`}
-            aria-label={journey.on ? "rotate modes is on: drifting through every mode. Tap to stop." : `rotate modes: drift through every mode, one at a time, to you made it, then fade out. ${journey.mins} minutes each.`}
-            data-testid="rotate-button"><span className="ml-dot" /><span className="ns-sleep rotate-word">rotate modes</span></button>
+            title={`rotate through modes: drift through every mode, one at a time, to you made it, then fade out. ${journey.mins} min each. tap again to stop.`}
+            aria-label={journey.on ? "rotate through modes is on: drifting through every mode. Tap to stop." : `rotate through modes: drift through every mode, one at a time, to you made it, then fade out. ${journey.mins} minutes each.`}
+            data-testid="rotate-button"><span className="ml-dot" /><span className="ns-sleep rotate-word">rotate through modes</span></button>
             <RotatePace journey={journey} />
           </span>
           {/* Round 254: turns full screen on and off; Round 266: reads "full screen" (was "keep") */}
           <button type="button" className="ml-item now-sleep-link keep-link" aria-pressed={isFull} onClick={toggleFull}
-            title="full screen: fill the whole screen. tap again to return." aria-label={isFull ? "full screen is on. Tap again to return." : "full screen: fill the whole screen. Tap again to return."}
-            data-testid="keep-button"><span className="ml-dot" /><span className="ns-sleep keep-word">full screen</span></button>
+            title="full screen mode: fill the whole screen. tap again to return." aria-label={isFull ? "full screen mode is on. Tap again to return." : "full screen mode: fill the whole screen. Tap again to return."}
+            data-testid="keep-button"><span className="ml-dot" /><span className="ns-sleep keep-word">full screen mode</span></button>
         </div>
         <div className="bottom-right">
           <AwakeCorner awake={awake} />

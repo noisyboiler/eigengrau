@@ -103,12 +103,12 @@ export const RotateCorner = ({ on, onPress, mins, setMins, big = 25 }: { on: boo
   const [open, setOpen] = useState(false);
   return (
     <View style={st.rotate} testID="rotate-corner">
-      <ModeItem label="rotate modes" active={on} big={big} color="#c2510f" glow testID="rotate-button"
-        a11y={on ? "rotate modes is on: drifting through every mode. tap to stop." : `rotate modes: drift through every mode, one at a time, to you made it, then fade out. ${mins} minutes each.`} onPress={onPress} />
+      <ModeItem label="rotate through modes" active={on} big={big} color="#c2510f" glow testID="rotate-button"
+        a11y={on ? "rotate through modes is on: drifting through every mode. tap to stop." : `rotate through modes: drift through every mode, one at a time, to you made it, then fade out. ${mins} minutes each.`} onPress={onPress} />
       <Press onPress={() => setOpen(true)} testID="rotate-pace" label={`rotate pace: ${mins} minutes each mode. tap to change`}>
         <Text style={st.awakeTimer}><Text style={st.awakeB} testID="rotate-pace-value">{mins}</Text> min each</Text>
       </Press>
-      <Sheet open={open} onClose={() => setOpen(false)} title="rotate" testID="rotate-pace-panel">
+      <Sheet open={open} onClose={() => setOpen(false)} title="rotate through modes" testID="rotate-pace-panel">
         <P>each mode plays for</P>
         <View style={st.paces}>
           {ROTATE_PACES.map((m) => (

@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from "react";
+import * as Location from "expo-location";
+import { storage } from "@/src/utils/storage";
 
 // sunSync.js (Round 261): sun sync is always on, placed by the device's timezone; no location pop-up
 const ZONES: [string, number, number][] = [
@@ -26,7 +28,31 @@ const tzCoords = (tz: string): [number, number] => {
   const z = near(ZONES.filter((x) => x[0].startsWith(`${region}/`))) || near([...ZONES]);
   return [z[1], off * 15];
 };
-const [LAT, LNG] = tzCoords(HERE_TZ);
+// Round 273 (website Round 270): the sundial is placed by the phone's own location when allowed; declined or unavailable falls back to the timezone
+let [LAT, LNG] = tzCoords(HERE_TZ);
+const KEY_HERE = "eigengrau-sun-here";
+const setHere = (h: { lat: number; lng: number } | null) => { if (h && Number.isFinite(h.lat) && Number.isFinite(h.lng)) { LAT = h.lat; LNG = h.lng; } };
+// asked once, on the first open; later opens refresh the place quietly if it was allowed, and never ask again
+export const askLocation = async (done: () => void) => {
+  const saved = String((await storage.getItem(KEY_HERE, "")) || "").split(",").map(Number);
+  if (saved.length === 2) setHere({ lat: saved[0], lng: saved[1] });
+  done();
+  try {
+    const asked = await storage.getItem("eigengrau-location-asked", false);
+    let perm = await Location.getForegroundPermissionsAsync();
+    if (!perm.granted && !asked && perm.canAskAgain) {
+      await storage.setItem("eigengrau-location-asked", true);
+      perm = await Location.requestForegroundPermissionsAsync();
+    }
+    if (!perm.granted) return;
+    const p = (await Location.getLastKnownPositionAsync({ maxAge: 6 * 3600000 })) || (await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Low }));
+    if (!p) return;
+    const here = { lat: +p.coords.latitude.toFixed(2), lng: +p.coords.longitude.toFixed(2) };
+    await storage.setItem(KEY_HERE, `${here.lat},${here.lng}`);
+    setHere(here);
+    done();
+  } catch { /* no location: the timezone stays */ }
+};
 const rad = Math.PI / 180;
 const DAY = 86400000;
 

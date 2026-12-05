@@ -140,7 +140,9 @@ export default function Stage() {
   const narrow = ui.w < 480;
   // Round 267 addition: "pause music" is longer, so on phones the row scales with the screen width (19 at 390)
   const rowBig = narrow ? Math.min(22, Math.floor(ui.w / 20.5)) : 25;
-  const colBottom = 214;
+  // Round 273: "rotate through modes" and "full screen mode" are longer still; on phones the row wraps onto two lines
+  // (pause mode and rotate through modes, then full screen mode), so the mode lists end a line higher
+  const colBottom = narrow ? 262 : 214;
   const colWidth = Math.min((ui.w - 36) / 2, colW * TINGLE);
   const pick = (i: number) => {
     journey.stop();
@@ -209,14 +211,14 @@ export default function Stage() {
         </View>
         <SideLinks open={opts ? here : null} bright={bright} top={insets.top + 54} onTap={tapSide} onLongSleepless={revealAcid} />
         <View style={[st.row, { bottom: insets.bottom + 138 }]} pointerEvents="box-none">
-          <View style={[st.rowInner, bright && st.brightBox]}>
-          <ModeItem label="pause music" active={wait} big={rowBig} color="#c2510f" glow testID="wait-button"
-            a11y="pause music: silence all sound. tap again to bring it back." onPress={() => setWait((w) => !w)} />
+          <View style={[st.rowInner, narrow && { flexWrap: "wrap", justifyContent: "center", maxWidth: ui.w - 12 }, bright && st.brightBox]}>
+          <ModeItem label="pause mode" active={wait} big={rowBig} color="#c2510f" glow testID="wait-button"
+            a11y="pause mode: silence all sound. tap again to bring it back." onPress={() => setWait((w) => !w)} />
           {/* Round 263: a slow journey through every mode, from sleep to You Made It, about 2 minutes each */}
           <RotateCorner big={rowBig} on={journey.on} mins={rotateMins} setMins={setRotateMins} onPress={() => { if (!journey.on) { awake.stop(); setJourneyEnded(false); } journey.toggle(); }} />
-          {/* Round 266: "keep" now reads "full screen"; same place, glow and keep-awake */}
-          <ModeItem label="full screen" active={full} big={rowBig} color="#c2510f" beat testID="keep-button"
-            a11y="full screen: fill the whole screen. tap again to return." onPress={() => setFull((f) => !f)} />
+          {/* Round 266/273: "keep" now reads "full screen mode"; same place, glow and keep-awake */}
+          <ModeItem label="full screen mode" active={full} big={rowBig} color="#c2510f" beat testID="keep-button"
+            a11y="full screen mode: fill the whole screen. tap again to return." onPress={() => setFull((f) => !f)} />
           </View>
         </View>
         <View style={[st.markWrap, { bottom: insets.bottom + 10 }]} pointerEvents="box-none">

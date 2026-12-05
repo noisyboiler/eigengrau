@@ -352,3 +352,18 @@
 - **Changes**: "sleep countdowner" -> "sleep countdown" (label, sheet title, a11y on/off); second tap leaves Milky Way (countdown off); per-tap trim (nsClicks/NS_MAX) removed so size and volume stay. useJourney: JOURNEY no longer starts with milkyway (starts Eigengrau), stays on You Made It for its pace then onEnd. Overlays.JourneyEnd: black veil + engine.rampOut(0,12) over 12 s above everything; tap (armed after 1.5 s) -> rampOut(1,2) and veil fades 2 s. Wake alarm also lifts the veil. Rotate a11y text updated. Test hooks: globalThis.__journeyMs / __journeyFadeSecs. Location ask (Round 270) not mirrored: app keeps timezone-only (Round 265 removed location permission).
 - **Checked**: label/a11y toggle, button width unchanged across taps, slider drag 60->140 min, rotate path eigengrau..You Made It without Milky Way, veil+sound fade together to 0, tap restores out=1. iOS export OK.
 - **Files modified**: mobile/app/index.tsx, mobile/src/components/Controls.tsx, mobile/src/components/Overlays.tsx, mobile/src/hooks/useJourney.ts
+
+## Iteration — Round 273 (sundial location; renames NOT done)
+- **Commit**: f5988737221ca82903e7589dca51431ec5b6a5a9
+- **Date**: 2026-12-05T17:28:11Z
+- **Note**: requirements.md has no Round 273 section (ends at 272); user skipped the question, so only the location request was built (mirrors website Round 270 askLocation); the "three renames" are unknown and not applied.
+- **Changes**: yarn add expo-location@~58.0.18 (58.0.24). app.json (permissions only): iOS NSLocationWhenInUseUsageDescription "Place the sun and moon over your own sky", Android ACCESS_COARSE_LOCATION. useSky: LAT/LNG mutable; askLocation(done) loads stored "lat,lng" (eigengrau-sun-here), asks once on first open (eigengrau-location-asked), low-accuracy fix rounded to 2 dp, stored; declined/unavailable keeps timezone coords. SkyArc calls it on mount and re-renders.
+- **Checked**: no permission -> timezone (noon UTC sun x 0.50); granted New York -> moon x 0.98 + "sunrise in 0h 13m", stored and reused on reopen. iOS export OK.
+- **Files modified**: mobile/src/hooks/useSky.ts, mobile/src/components/SkyArc.tsx, mobile/app.json, mobile/package.json, mobile/yarn.lock
+
+## Iteration — Round 273 renames
+- **Commit**: f5988737221ca82903e7589dca51431ec5b6a5a9
+- **Date**: 2026-12-05T17:30:14Z
+- **Changes**: "rotate modes" -> "rotate through modes" (label, a11y on/off, pace sheet title, journey-end tap label); "pause music" -> "pause mode" (a11y "pause mode: silence all sound. tap again to bring it back."); "full screen" -> "full screen mode" (a11y "full screen mode: fill the whole screen. tap again to return."). Phones (w<480): bottom row wraps (flexWrap, centered, maxWidth w-12) to pause mode + rotate through modes / full screen mode; mode columns end at bottom+262 (214 elsewhere).
+- **Checked**: 390x844, 375x667, 1024x1366, 1366x1024 night+morning: each label on one line, no overlaps/off-screen. iOS export OK.
+- **Files modified**: mobile/app/index.tsx, mobile/src/components/Controls.tsx, mobile/src/components/Overlays.tsx
