@@ -15,7 +15,7 @@ import { useStored } from "@/src/hooks/useStored";
 import { Scaled, useUiScale } from "@/src/hooks/useUiScale";
 import { NhsLink, NightSide, WakeSide } from "@/src/components/Sides";
 import { AboutLinks, AwakeCorner, RotateCorner, SleepCorner, SleepPanel } from "@/src/components/Controls";
-import { AboutText, JourneyEnd, KindLine, Lift, MoonVeil, PaintingName } from "@/src/components/Overlays";
+import { AboutText, AlarmDim, JourneyEnd, KindLine, Lift, MoonVeil, PaintingName } from "@/src/components/Overlays";
 import { LegalPanel } from "@/src/components/Panels";
 import { ModeItem, Press } from "@/src/components/ui";
 import { SideLinks, type Side } from "@/src/components/SideSwitch";
@@ -95,6 +95,8 @@ export default function Stage() {
   // the wake alarm also lifts "pause", so the music can rise
   const awake = useAwake(false, () => { setWait(false); setJourneyEnded(false); toMorning(); });
   awakeOn.current = awake.on;
+  const awakeWaiting = useRef(false);
+  awakeWaiting.current = awake.waiting;
   // Round 261: sun and moon sync are always on
   useSunSync({ morningSide, goSide });
   const moon = useMoon();
@@ -108,7 +110,7 @@ export default function Stage() {
   // Round 267: when the sleep countdown ends the sound fades to silence, but the player keeps running silently,
   // so iOS keeps the app alive in the background and a wake alarm can still go off on a locked phone
   useEffect(() => { if (sleepMode.done) engine.rampOut(0, 20); }, [sleepMode.done]);
-  useEffect(() => { if (!nowSleep && !awakeOn.current) engine.rampOut(1, 2); }, [nowSleep]);
+  useEffect(() => { if (!nowSleep && !awakeOn.current && !awakeWaiting.current) engine.rampOut(1, 2); }, [nowSleep]);
   useEffect(() => {
     engine.onEvent = (e) => visual.current?.send({ t: e.k === "jolt" ? "jolt" : "flash", strong: !!e.strong });
     return () => { engine.onEvent = null; };
@@ -166,7 +168,10 @@ export default function Stage() {
       {/* Round 261: moon darkening for night modes, but not Eigengrau */}
       <MoonVeil opacity={!morningSide && id !== "eigengrau" ? 0.45 * (1 - moon.lit) : 0} />
       {wakeFade > 0 && <Lift key={wakeFade} ms={7000} color="#050508" testID="morning-fade" />}
-      <Pressable style={StyleSheet.absoluteFill} onPress={onBackTap} testID="stage-tap-layer" accessibilityLabel="double-tap to switch between night and morning" />
+      <AlarmDim on={awake.waiting} />
+      {/* Round 280: in Sleepwalking a tap points at a door, handed to the website's own doors game */}
+      <Pressable style={StyleSheet.absoluteFill} onPress={onBackTap}
+        onPressIn={(e) => { if (id === "sleepwalking") visual.current?.send({ t: "point", x: e.nativeEvent.locationX, y: e.nativeEvent.locationY }); }} testID="stage-tap-layer" accessibilityLabel="double-tap to switch between night and morning" />
       {id === "madeit" && <Scaled><KindLine hidden={aboutN > 0} editable={opts} /></Scaled>}
 
       <Scaled>

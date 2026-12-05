@@ -11,6 +11,9 @@ export const useAwake = (blocked: boolean, onAlarm: () => void) => {
   const [alarm, setAlarm] = useStored<string>("sleep-site-awake-alarm", "");
   const [mins, setMins] = useStored<number>("sleep-site-awake-mins", 10, (v) => v >= 1 && v <= 60);
   const [left, setLeft] = useState(0);
+  // Round 278/280: an alarm set in this visit fades the picture and music to nothing until it rises
+  const [armed, setArmed] = useState(false);
+  const setAlarmArmed = useCallback((v: string) => { setAlarm(v); setArmed(!!v); }, [setAlarm]);
   const alarmCb = useRef(onAlarm);
   alarmCb.current = onAlarm;
   const minsRef = useRef(mins);
@@ -51,5 +54,14 @@ export const useAwake = (blocked: boolean, onAlarm: () => void) => {
   }, [alarm]);
   const toggle = useCallback(() => setOn((o) => !o), []);
   const stop = useCallback(() => setOn(false), []);
-  return { on, mins, setMins, left, toggle, stop, alarm, setAlarm };
+  // when the alarm rises, the wait is over
+  useEffect(() => { if (on) setArmed(false); }, [on]);
+  const waiting = armed && !!alarm && !on;
+  const wasWaiting = useRef(false);
+  useEffect(() => {
+    if (waiting) engine.rampOut(0, 8);
+    else if (wasWaiting.current && !on) engine.rampOut(1, 3);
+    wasWaiting.current = waiting;
+  }, [waiting]); // eslint-disable-line react-hooks/exhaustive-deps
+  return { on, mins, setMins, left, toggle, stop, alarm, setAlarm: setAlarmArmed, waiting };
 };

@@ -375,3 +375,12 @@
 - **Changes**: "pause mode" -> "paused mode" (label + a11y). pick(): any non-Eigengrau mode clears the about text (setAboutN(0)); Eigengrau still shows it; sleep countdown tap also clears it. JourneyEnd: centred line "goodnight. the dark is gentle, and it is yours." (sans 300, 17/15 px, rgba(214,212,226,0.5)), opacity delay 4 s then 6 s ease-in-out, inside the veil so it leaves with the dark on tap; tap label reads the line.
 - **Checked**: Insomnia tap closes about, Eigengrau reopens, sleep closes; line opacity 0 until 4 s, rises to 1 by ~10 s, colour 50% grey; tap removes veil+line. iOS export OK.
 - **Files modified**: mobile/app/index.tsx, mobile/src/components/Overlays.tsx
+
+## Iteration — Round 280 "App Sleepwalking Match" (mirrors website Rounds 278–279)
+- **Commit**: 4be305391d077cef04f728bb87690a58dc777b0d
+- **Date**: 2026-12-05T20:24:40Z
+- **Web reference**: git diff d166b46..4be3053 -- frontend/ (sleepwalking.js doors game + public/sleepwalk/sw1-5.jpg, Awake.js armed/waiting, Stage.js alarm-dim, effects.js no dreaming)
+- **Changes**: visualHtml.ts rebuilt (bundler re-created in /tmp/bundler + /tmp/rec; website sleepwalking doors, no dreaming). tools/visual/visual.js: new "point" message dispatches a pointerdown at (x,y) to the website's own pointer listener. index: stage-tap-layer onPressIn sends point when id === sleepwalking; AlarmDim (black, 8 s ease) under the controls while awake.waiting; sleep-exit ramp skipped while waiting. useAwake: armed (set this session) -> waiting = armed && alarm && !on; rampOut(0,8) on wait, rampOut(1,3) on clear; rise from FLOOR as before. Dreaming removed: data.ts EFFECTS + GUIDE, engine SOUNDS, assets/sound/dreaming.m4a deleted, guide copy. Paintings load from SITE/sleepwalk/swN.jpg (same as Eyelid).
+- **Checked**: night list ends Sleepwalking -> Sleep (no Dreaming); taps register over doors 0/1/2; figure reaches door and restarts with new target (8x speed); sw1-5 requested; alarm set -> dim 0.13/0.66/1.0 and out 0.77/0.4/0.02 at ~1/4/9 s; clear -> dim 0, out 1. iOS export OK.
+- **Known**: website's phone door layout (xs .46/.67/.88, dw 132) overlaps doors and sits partly behind the bottom controls at 390 wide; mirrored as-is.
+- **Files modified**: mobile/app/index.tsx, mobile/src/hooks/useAwake.ts, mobile/src/components/Overlays.tsx, mobile/src/components/Panels.tsx, mobile/src/data.ts, mobile/src/audio/engine.ts, mobile/src/visual/visualHtml.ts, mobile/tools/visual/visual.js, mobile/assets/sound/dreaming.m4a (deleted)

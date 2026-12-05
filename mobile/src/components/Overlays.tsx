@@ -222,3 +222,10 @@ export const JourneyEnd = ({ on, onDone }: { on: boolean; onDone: () => void }) 
     </Animated.View>
   );
 };
+
+// Round 278/280 (website .alarm-dim): once an alarm is set, the picture fades to nothing over 8 s (controls stay) until it rises
+export const AlarmDim = ({ on }: { on: boolean }) => {
+  const o = useRef(new Animated.Value(0)).current;
+  useEffect(() => { Animated.timing(o, { toValue: on ? 1 : 0, duration: 8000, easing: Easing.inOut(Easing.ease), useNativeDriver: ND }).start(); }, [on, o]);
+  return <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: "#000", opacity: o }]} testID="alarm-dim" />;
+};

@@ -14,7 +14,6 @@ export const SOUNDS: Record<string, number> = {
   pruritus: require("../../assets/sound/pruritus.m4a"),
   apnoea: require("../../assets/sound/apnoea.m4a"),
   rbd: require("../../assets/sound/rbd.m4a"),
-  dreaming: require("../../assets/sound/dreaming.m4a"),
   mayday: require("../../assets/sound/mayday.m4a"),
   morning: require("../../assets/sound/morning.m4a"),
   stillwater: require("../../assets/sound/stillwater.m4a"),

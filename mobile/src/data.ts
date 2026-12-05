@@ -15,7 +15,6 @@ export const EFFECTS: Mode[] = [
   { id: "apnoea", name: "Sleep Apnoea" },
   { id: "rbd", name: "RBD" },
   { id: "sleepwalking", name: "Sleepwalking" },
-  { id: "dreaming", name: "Dreaming" },
   { id: "mayday", name: "Mayday" },
   { id: "milkyway", name: "Sleep" },
   { id: "morning", name: "good morning" },
@@ -51,7 +50,6 @@ export const GUIDE = [
   { id: "dream", mins: 3 },
   { id: "paralysis", mins: 3 },
   { id: "exploding", mins: 3 },
-  { id: "dreaming", mins: 3 },
   { id: "chorus", mins: 3 },
 ];
 

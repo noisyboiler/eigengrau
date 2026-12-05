@@ -132,6 +132,13 @@ window.eg = (m) => {
     case "moon": moon(m); break;
     case "pause": paused = !!m.on; break;
     case "snap": snap(); break;
+    // Round 280: a tap in the app (Sleepwalking doors), handed to the website's own pointer listener
+    case "point": {
+      let ev;
+      try { ev = new PointerEvent("pointerdown", { clientX: m.x, clientY: m.y }); } catch { ev = new Event("pointerdown"); ev.clientX = m.x; ev.clientY = m.y; }
+      window.dispatchEvent(ev);
+      break;
+    }
     default: break;
   }
 };

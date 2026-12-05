@@ -11,7 +11,7 @@ export const GuideIntro = ({ open, onClose, onStart }: { open: boolean; onClose:
   const st = useStyles();
   return (
     <Sheet open={open} onClose={onClose} title="guided night" testID="guide-panel">
-      <P>A gentle journey of about {total} minutes, following the path a real sleepless night takes: lying awake, sleep paralysis, the sudden bang of exploding head syndrome, at last dreaming, and then the dawn chorus. Each part fades into the next on its own, and it rests on the dawn chorus at the end. Pick any mode or press morning modes to leave the guide at any time.</P>
+      <P>A gentle journey of about {total} minutes, following the path a real sleepless night takes: lying awake, sleep paralysis, the sudden bang of exploding head syndrome, and then the dawn chorus. Each part fades into the next on its own, and it rests on the dawn chorus at the end. Pick any mode or press morning modes to leave the guide at any time.</P>
       {GUIDE.map((s, i) => <P key={s.id} style={st.step}>{i + 1}. {nameOf(s.id)}</P>)}
       <P style={st.soft}>If you&apos;d like, you can support one of these charities helping people with sleep and mental health. This is completely optional.</P>
       <View style={st.wrap}>
