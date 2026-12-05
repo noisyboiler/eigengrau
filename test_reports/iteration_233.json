@@ -1,0 +1,29 @@
+{
+  "summary": "Round 280 frontend tests with Playwright on the public URL. DOOR LAYOUT PASS at all 9 sizes (320x568, 360x640, 375x667, 390x844, 430x932, 667x375, 844x390, 1920x800, 1024x768). The 3 doors never overlap each other, stay fully on screen, and do not overlap any visible .hud-bottom button/link or mode-list item (21 checked each time). Hovering the centre of each door gives __sleepwalk.over 0,1,2. Clicking/tapping each centre at 360x640 also gives 0,1,2. A tap in the gap between doors 0 and 1 gives 0 (nearest door, via the pad), which is fine. BOTTOM ROW PASS: no .hud-bottom control is clipped at any size. FOOTSTEPS PASS, with one exception. After a click, at speed 1, __swSteps rose 2 to 10 over 6 s, with gaps of 613-814 ms (about 0.75 s). At __swSpeed=4: 3 walk resets, 51 steps while walking, 0 steps across 59 samples taken while walk==1, and steps start again after walk resets. Switching to another mode stops the steps (5, 5, 5). EXCEPTION: with paused mode on (wait-button aria-pressed=true), __swSteps still rose 63 to 68 in 4 s and the figure kept walking. Nothing is heard, because the master mute gain fades to 0, but footstep() does not check mute, so the step counter goes up and audio nodes are still created. ROUND 279 REGRESSION PASS: while data-about=on, list items have effective opacity 0 and can't be clicked. At about 14 s, data-about=fade and opacity is 0.5. At 18 s data-about is removed and opacity is 1. Clicking about-text removes it right away.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "sleepwalking.js footstep()", "issue": "With paused mode on, footstep() still runs: __swSteps goes up (63 to 68 in 4 s) and BufferSource/filter/gain nodes are created about every 0.75 s. Nothing is heard because the master mute gain is 0, but the request says 'No footsteps while paused mode is on', and a counter-based check fails. Fix: add `|| window.__muted` to the early return on line 6 (setMuted sets window.__muted), or subscribe through muteHooks.", "selector": "[data-testid=wait-button]", "priority": "MEDIUM"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Landscape 667x375 (any mode)", "issues": ["The 'paused mode' label overlaps the mode-list items 'Nocturnal Pruritus' and 'Parasomnia'. This is the bottom row against the side list, not the doors, and is probably older than this round, but it looks broken on sideways phones."]},
+      {"screen": "320x568 Sleepwalking", "issues": ["Doors are small (38x83 px). Each one can still be hit, but they are narrow tap targets. The list is cut off after RBD, so the selected 'Sleepwalking' item is not visible."]}
+    ]
+  },
+  "test_report_links": [],
+  "action_items": [
+    "In sleepwalking.js footstep(), return early when window.__muted is true (paused mode), so no footsteps are scheduled or counted while paused",
+    "Optional: on landscape phones (667x375), fix the 'paused mode' label overlapping the mode list"
+  ],
+  "critical_code_review_comments": [
+    "footstep() checks audioStop.on, document.hidden and __alarmWaiting, but not the paused/muted state",
+    "compactBox() calls querySelectorAll and getBoundingClientRect only in newWalk (once every ~19 s), so cost is fine. But if the window is resized mid-walk, the doors are not recalculated until the next walk. In testing, the doors only matched the new size after a speed-up forced a new walk. A resize then shows stale door positions for up to ~19 s."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A", "frontend": "95%"},
+  "seed_data_creation": "none",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Setup: open the site, tap about-text, then pick mode-list-item-sleepwalking. window.__swSpeed=40 forces a new walk, so the doors are recalculated after a resize. Geometry check: doors vs '.hud-bottom button, .hud-bottom a, [data-testid^=mode-list-item]' (visible items only). There is no mode-list-item-insomnia testid; use nth items."
+}

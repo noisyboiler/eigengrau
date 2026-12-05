@@ -93,7 +93,7 @@ export const JourneyEnd = ({ on, onDone }) => {
   // Round 276: one faint closing line as everything fades
   return (
     <div className="journey-end" data-on={on} data-testid="journey-end" aria-hidden={!on} style={{ transitionDuration: on ? `${window.__journeyFadeSecs || 12}s` : "2s" }}>
-      <p className="journey-goodnight" data-testid="journey-goodnight" role={on ? "status" : undefined}>goodnight. the dark is gentle, and it is yours.</p>
+      <p className="journey-goodnight" data-testid="journey-goodnight" role={on ? "status" : undefined}>goodnight</p>
     </div>
   );
 };

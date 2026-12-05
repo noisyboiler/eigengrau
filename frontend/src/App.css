@@ -1471,3 +1471,9 @@ body:has(.about-copy) .kind-line * { pointer-events: none !important; }
 body[data-about="on"] .stage .hud:is(.hud-modes, .hud-morning) > * { opacity: 0 !important; pointer-events: none !important; }
 body[data-about="fade"] .stage .hud:is(.hud-modes, .hud-morning) > * { animation: modes-in 2.5s ease-in-out both; }
 @keyframes modes-in { from { opacity: 0; } to { opacity: 1; } }
+/* Round 280: on phones the centre row's labels stack again (as before Round 278) so the row fits the screen */
+@media (max-width: 640px) {
+  .stage .hud-bottom .wait-pair .now-sleep-link .ns-sleep { display: inline-block; white-space: normal; width: min-content; line-height: 0.95; }
+}
+/* Round 280: on sideways phones the mode list ends above the centre row, so "paused mode" never sits over a mode */
+@media (max-height: 460px) and (min-width: 600px) { .stage .side { bottom: max(7.2rem, 176px); } }

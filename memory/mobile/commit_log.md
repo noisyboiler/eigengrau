@@ -384,3 +384,18 @@
 - **Checked**: night list ends Sleepwalking -> Sleep (no Dreaming); taps register over doors 0/1/2; figure reaches door and restarts with new target (8x speed); sw1-5 requested; alarm set -> dim 0.13/0.66/1.0 and out 0.77/0.4/0.02 at ~1/4/9 s; clear -> dim 0, out 1. iOS export OK.
 - **Known**: website's phone door layout (xs .46/.67/.88, dw 132) overlaps doors and sits partly behind the bottom controls at 390 wide; mirrored as-is.
 - **Files modified**: mobile/app/index.tsx, mobile/src/hooks/useAwake.ts, mobile/src/components/Overlays.tsx, mobile/src/components/Panels.tsx, mobile/src/data.ts, mobile/src/audio/engine.ts, mobile/src/visual/visualHtml.ts, mobile/tools/visual/visual.js, mobile/assets/sound/dreaming.m4a (deleted)
+
+## Iteration — Round 280 follow-up (Sleepwalking doors layout + footsteps)
+- **Commit**: d9f1239884c7145fccdc7924835e7b508a687e8c
+- **Date**: 2026-12-05T20:46:23Z
+- **Web reference**: frontend/src/sleepwalking.js working copy (compactBox/doorsFor, nearest-door hits, footstep), App.css Round 280
+- **Changes**: tools/visual/build.sh aliases @/audio -> tools/visual/appAudio.js (fake Web Audio graph that posts {t:"step", freq, peak, pan}; other audio.js exports re-exported). visual.js "layout" message builds invisible .hud-bottom button / .stage .side .hud-modes stand-ins so the website's compactBox reads the app's row top and open list rect; forces door re-place on change. visualHtml.ts rebuilt. index: rowRef/listRef measureInWindow -> sendLayout (on layout, mode change, list open/close, size); onBackTap ignores double-tap side switch in Sleepwalking; Visual "step" -> engine.step only in sleepwalking, not paused / alarm waiting. engine.step: pool of 3 players, volume = peak * out * hush, skipped when muted / not active (background). tools/visual/steps.py renders assets/sound/step_{0..2}_{0,1}.wav (website footstep, 3 cutoffs x 2 takes).
+- **Checked**: 390x844, 375x667, 360x640: doors apart, bottom < row top, clear of the open list; taps -> doors 0/1/2, gap tap -> nearest; no side switch. 10 steps / 7.5 s; 0 while paused, alarm waiting, RBD. iOS export OK. No pan (expo-audio has none).
+- **Files modified**: mobile/app/index.tsx, mobile/src/audio/engine.ts, mobile/src/visual/visualHtml.ts, mobile/tools/visual/{build.sh,visual.js,appAudio.js,steps.py}, mobile/assets/sound/step_*.wav
+
+## Iteration — closing line "goodnight"
+- **Commit**: d9f1239884c7145fccdc7924835e7b508a687e8c
+- **Date**: 2026-12-05T20:47:24Z
+- **Changes**: JourneyEnd line text -> "goodnight"; tap a11y label -> "goodnight. tap to come back". Timing/look unchanged (4 s delay, 6 s ease, 50% grey).
+- **Checked**: preview opacity 0 to 4 s, ~1 by 10 s; tap clears.
+- **Files modified**: mobile/src/components/Overlays.tsx

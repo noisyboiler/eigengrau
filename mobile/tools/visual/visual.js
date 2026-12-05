@@ -121,6 +121,34 @@ const snap = () => {
   post({ t: "snap", data: c.toDataURL("image/png") });
 };
 
+// Round 280: the website's Sleepwalking doors look for ".hud-bottom" buttons and ".stage .side .hud-modes";
+// the app's own controls live outside this page, so invisible stand-ins mirror their places
+let lastLayout = "";
+const layout = ({ bottom, list }) => {
+  let hb = document.querySelector(".hud-bottom");
+  if (!hb) {
+    hb = document.createElement("div");
+    hb.className = "hud-bottom";
+    hb.style.cssText = "position:absolute;left:0;top:0;width:1px;height:1px;opacity:0;pointer-events:none";
+    hb.innerHTML = '<button tabindex="-1" style="position:absolute;left:0;width:10px;height:10px;padding:0;border:0"></button>';
+    document.body.appendChild(hb);
+    const side = document.createElement("div");
+    side.className = "side";
+    side.style.cssText = "position:absolute;left:0;top:0;width:1px;height:1px;opacity:0;pointer-events:none";
+    side.innerHTML = '<div class="hud-modes" style="position:absolute"></div>';
+    stage.appendChild(side);
+  }
+  hb.firstChild.style.top = `${bottom}px`;
+  hb.firstChild.style.display = bottom ? "block" : "none";
+  const ml = document.querySelector(".stage .side .hud-modes");
+  ml.style.display = list ? "block" : "none";
+  if (list) Object.assign(ml.style, { left: `${list.l}px`, top: `${list.t}px`, width: `${list.r - list.l}px`, height: `${list.b - list.t}px` });
+  const key = JSON.stringify([bottom, list]);
+  // the doors re-place themselves when they next look (as on a screen-size change)
+  if (key !== lastLayout && state && effect.id === "sleepwalking") state.size = "";
+  lastLayout = key;
+};
+
 window.eg = (m) => {
   switch (m.t) {
     case "mode": setMode(m.id); break;
@@ -132,6 +160,8 @@ window.eg = (m) => {
     case "moon": moon(m); break;
     case "pause": paused = !!m.on; break;
     case "snap": snap(); break;
+    // Round 280: where the app's mode list and bottom buttons are, as stand-in elements the website's door layout can read
+    case "layout": layout(m); break;
     // Round 280: a tap in the app (Sleepwalking doors), handed to the website's own pointer listener
     case "point": {
       let ev;

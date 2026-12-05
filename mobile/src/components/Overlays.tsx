@@ -216,8 +216,8 @@ export const JourneyEnd = ({ on, onDone }: { on: boolean; onDone: () => void }) 
   if (!shown) return null;
   return (
     <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: "#000", opacity: o }]} pointerEvents={on ? "auto" : "none"} testID="journey-end">
-      <Pressable style={[StyleSheet.absoluteFill, st.journeyWrap]} onPress={() => { if (!armed) return; engine.rampOut(1, 2); onDone(); }} testID="journey-end-tap" accessibilityLabel="goodnight. the dark is gentle, and it is yours. tap to come back">
-        <Animated.Text style={[st.journeyLine, narrow && st.journeyLineSmall, { opacity: line }]} testID="journey-goodnight" accessibilityLiveRegion="polite">goodnight. the dark is gentle, and it is yours.</Animated.Text>
+      <Pressable style={[StyleSheet.absoluteFill, st.journeyWrap]} onPress={() => { if (!armed) return; engine.rampOut(1, 2); onDone(); }} testID="journey-end-tap" accessibilityLabel="goodnight. tap to come back">
+        <Animated.Text style={[st.journeyLine, narrow && st.journeyLineSmall, { opacity: line }]} testID="journey-goodnight" accessibilityLiveRegion="polite">goodnight</Animated.Text>
       </Pressable>
     </Animated.View>
   );

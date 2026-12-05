@@ -33,6 +33,12 @@ const DRIPS: Record<string, number[]> = {
   cave: [require("../../assets/sound/drip_cave_0.m4a"), require("../../assets/sound/drip_cave_1.m4a"), require("../../assets/sound/drip_cave_2.m4a")],
   rain: [require("../../assets/sound/drip_rain_0.m4a"), require("../../assets/sound/drip_rain_1.m4a"), require("../../assets/sound/drip_rain_2.m4a")],
 };
+// Round 280: Sleepwalking footsteps (tools/visual/steps.py renders the website's footstep), far / middle / near, two takes each
+const STEPS = [
+  [require("../../assets/sound/step_0_0.wav"), require("../../assets/sound/step_0_1.wav")],
+  [require("../../assets/sound/step_1_0.wav"), require("../../assets/sound/step_1_1.wav")],
+  [require("../../assets/sound/step_2_0.wav"), require("../../assets/sound/step_2_1.wav")],
+];
 const LOOP_SECS = 120;
 const TIMELINE = EVENTS as Record<string, { t: number; k: string; strong?: boolean }[]>;
 
@@ -206,6 +212,23 @@ class Engine {
     setTimeout(() => d.players.forEach((p: AudioPlayer) => { try { p.remove(); } catch { /* gone */ } }), 3000);
     this.drip = null;
   }
+
+  // one soft footstep at the website's level (gain peak 0.03-0.08, lowpass 260 + 380 * near); silent while paused or faded out
+  stepPlayers: AudioPlayer[] = [];
+  step(peak: number, freq: number) {
+    const v = peak * this.out() * this.hushAt();
+    if (!this.started || this.muted || v < 0.0005 || AppState.currentState !== "active") return;
+    const near = (freq - 260) / 380;
+    const list = STEPS[near < 0.48 ? 0 : near < 0.83 ? 1 : 2];
+    const src = list[Math.floor(Math.random() * list.length)];
+    let p = this.stepPlayers.find((x) => !x.playing);
+    if (!p && this.stepPlayers.length < 3) { p = createAudioPlayer(src, { keepAudioSessionActive: true }); this.stepPlayers.push(p); } else if (!p) return; else p.replace(src);
+    p.volume = Math.min(1, v);
+    p.seekTo(0).catch(() => {});
+    p.play();
+    this.steps += 1;
+  }
+  steps = 0;
 
   private tick() {
     const t = now();

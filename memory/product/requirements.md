@@ -1644,3 +1644,4 @@ Add these seven morning modes to the morning modes list, after good morning and 
 - User: "Footstep Sounds: Add soft, distant footsteps that follow the Sleepwalking figure toward its door" (website; app too once built)
 - User: "Your Goodnight Words: Replace the closing line with words from your own sleepless nights" (waiting for the user's words)
 - User: "App Sleepwalking Match: Give the iPhone app the Sleepwalking doors, quiet alarm and Dreaming removal" (app mirrors website Rounds 278-279 Sleepwalking, alarm fade-to-nothing, Dreaming removed incl. from rotate and sleep countdown)
+- Goodnight words (user): "goodnight line is simply "gppdmight"" → read as a typo for "goodnight". Closing line becomes just: "goodnight" (website and app).
