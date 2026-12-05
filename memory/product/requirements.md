@@ -1653,3 +1653,6 @@ Add these seven morning modes to the morning modes list, after good morning and 
 ## Round 282 (website, next round)
 - User: "create a javascript free option for SEO"
 - A version of the site that works with JavaScript turned off, so search engines (and visitors without JavaScript) can read it. Pending user's choice on what it covers.
+- Round 281 decision (user): remove the hidden "memory" secret entirely, along with Google sign-in and the 50p Stripe donation. Update legal & privacy so it no longer mentions Google sign-in or payments.
+- Round 282 decision (default, user skipped): the JavaScript-free page contains the about text, each mode with a short description, NHS and charity links, and legal & privacy. The normal site stays as it is for visitors with JavaScript.
+- Round 282 wording goal (user): reach sleepless people searching for their experience, and make NHS and charity support links easy to find.

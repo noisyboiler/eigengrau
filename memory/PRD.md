@@ -1081,3 +1081,6 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 - Round 279 (Dec 2026): mode options hidden while the about text shows; they fade in (2.5 s) as it fades out or is closed.
 - Round 280 (Dec 2026): Sleepwalking footsteps (Web Audio, quiet, follow the walk, silent when paused/alarm waiting); phone/sideways door layout fits free space above bottom buttons; phone centre row stacks again; sideways mode list ends above centre row. Goodnight words still pending from user.
 - Round 281 (Dec 2026): legal & privacy rewritten: voluntary sleep health portal, no donations, no advertising; removed donations and stale visitor-count bullets; settings list updated. Open question: hidden "memory" secret still has Donate 50p Stripe gate.
+- Round 281 decision (Dec 2026): removed memory secret, Google sign-in, Stripe 50p donation (frontend + backend auth/payments/drip routers); legal updated.
+- Round 282 (Dec 2026): JavaScript-free SEO page inside #root in index.html (about, plain-words mode descriptions with NHS links, support charities near top, legal); hidden with JS via html.js class.
+- Backlog: iPhone app still calls /api/auth (remove sign-in there in its round).

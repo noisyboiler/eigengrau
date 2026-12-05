@@ -1,0 +1,22 @@
+{
+  "summary": "Rounds 281/282 verified. Backend: /api/ 200; /api/auth/me, /api/auth/session (GET/POST), /api/auth/logout, /api/payments/checkout, /api/payments/status/x, /api/stripe/webhook, /api/drip (GET/POST) all 404; presence routes still work (34/34 pytest pass after updating 3 stale tests that expected /api/auth/me to exist). Frontend JS ON: visualiser-stage + about-text load, nojs-page not in DOM (React replaces #root), typing 'memory' does nothing (no dialog, no 'Donate 50p', no memory testid), 'acid' shows rave-overlay which clears after ~8s, legal panel has 'voluntary sleep health portal', 'no donations or payments', 'no advertising', 'no accounts or sign-in' and no Google sign-in/Stripe/donate/50p text; it closes cleanly. Sleepwalking mode runs (door scene shows, item active, NHS: sleepwalking link); rotate-button, sleep countdown (sleep-length) and set alarm (awake-button) are present; no page errors. JS OFF (1920x800 and 390x844): nojs-page visible, h1 correct, about text, Help and support box comes right after the intro (y=482 desktop, header at y=749 on phone), NHS sleep link + 4 charities, 12 Sleepless modes Eigengrau..Sleepwalking (11 NHS links, Eigengrau has none), 6 Morning modes ending You Made It, Legal & privacy; no 'Dreaming', 'Stripe' or Google sign-in text; 0px horizontal overflow; readable serif layout with good contrast.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {"ui_bugs": [], "integration_issues": [], "design_issues": []},
+  "test_report_links": ["/app/backend/tests/test_round281_auth_payments_removed.py", "/app/backend/tests/test_round262_notes_removed.py", "/app/backend/tests/test_round78_snake_removed.py", "/app/test_reports/pytest/pytest_results.xml"],
+  "action_items": [
+    "Optional clean-up: /app/memory/test_credentials.md still lists Google sessions, donated/unlocked users, Stripe test card and the Night Notes owner. Update it to say there is no auth.",
+    "Optional clean-up: backend/.env still has STRIPE_* keys and requirements.txt still has emergentintegrations, though nothing uses them now. Remove them if the user agrees (and drop the matching user/session/payment seed docs in Mongo if any are left)."
+  ],
+  "critical_code_review_comments": [
+    "index.html: the nojs block sits inside #root and is hidden by the html.js class, so React overwrites it when JS runs. This is correct, and crawlers see the full text.",
+    "SecretLink.js useSecret still keeps an 'open' state (10s) that nothing reads now that the memory dialog is gone. It is harmless dead state.",
+    "The nojs copy is duplicated by hand from About/ModeList/CharityFooter/Legal (the comment says so), so it can drift out of step with them."
+  ],
+  "updated_files": ["/app/backend/tests/test_round281_auth_payments_removed.py (new)", "/app/backend/tests/test_round262_notes_removed.py (auth test now expects 404)", "/app/backend/tests/test_round78_snake_removed.py (removed unlocked/401 auth tests, added 404 check)"],
+  "success_rate": {"backend": "100%", "frontend": "100%"},
+  "seed_data_creation": "None (only presence ping ids prefixed TEST_, which expire via TTL)",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "test_credentials": "None needed. /app/memory/test_credentials.md is stale (refers to removed auth).",
+  "context_for_next_testing_agent": "Auth/payments/drip are gone; backend is only root/status/presence. JS-off test: browser.new_context(java_script_enabled=False). For mode switching: click about-text first, then mode-list-item-<id>. Sleep countdown testid is sleep-length; set alarm is awake-button."
+}

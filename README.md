@@ -18,6 +18,7 @@ good morning · still water · Hypnopompia · Sleep Inertia · Dawn Chorus · Yo
 
 ## Main features
 
+- **Works without JavaScript.** With JavaScript turned off (and for search engines), the page shows a plain, readable version: the about text, every mode described in everyday words people search for (can't sleep, woke up and couldn't move, loud bang in my head...), each with its NHS advice link, the support charities near the top, and legal & privacy. With JavaScript on, the normal site replaces it.
 - **A minimal screen.** Only the two **MODES** links (top-left for the sleepless side, top-right for the morning side), **sleep countdown**, **paused mode** (silences all sound, like the M key), **rotate through modes**, **full screen mode** (fills the whole screen; tap again to return), **set alarm** and the eigengrau mark show. The sleepless modes are open when you arrive; tap a MODES link to open or close that side's modes. Each side's list ends with its last mode (the morning list with You Made It); there is no "more..." menu. Choosing Eigengrau or tapping the eigengrau mark shows the about text, with the charity spotlight and legal & privacy as small links under it (legal & privacy describes Eigengrau as a voluntary sleep health portal: free, with no donations and no advertising). The playing mode's NHS link always shows under the left MODES link.
 - **Sleepwalking.** Dark paintings of sleepwalkers drift behind a dark figure walking slowly towards one of three dark doors; point (or tap) at the door it is heading for. Soft, distant footsteps follow it and stop as it fades through. When it gets there it quietly begins again, an endless calm wander. On phones the doors sit spaced apart, clear of the mode list and above the bottom buttons.
 - **Night and morning sides.** You move between them with a gentle fade. Tap the links or double-tap the screen. Every visit starts on Eigengrau; after that the sides follow your real sunrise and sunset (worked out from your timezone, no location needed), and a choice you make by hand holds until the next sunrise or sunset.
@@ -66,7 +67,6 @@ Put these in a `.env` file in each folder. This list gives the names only: never
 - `MONGO_URL`: MongoDB connection string
 - `DB_NAME`: database name
 - `CORS_ORIGINS`: website addresses allowed to call the server
-- `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_PUBLISHABLE_KEY`, `STRIPE_ACCOUNT_ID`, `STRIPE_MODE`: donations
 - `TIGRIS_ENDPOINT`, `TIGRIS_ACCESS_KEY_ID`, `TIGRIS_SECRET_ACCESS_KEY`, `TIGRIS_BUCKET`: file storage
 
 **frontend/.env**
@@ -76,4 +76,4 @@ Put these in a `.env` file in each folder. This list gives the names only: never
 **mobile/.env**
 - `EXPO_PUBLIC_BACKEND_URL`: address of the backend server
 
-Sign-in uses Emergent-managed Google login. On another host, it may need to be swapped for that host's own service.
+There are no accounts, sign-in or payments.

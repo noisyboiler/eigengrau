@@ -25,3 +25,4 @@
 - Nov 2026: defers to assistant's design advice when asked (chose 'one quiet menu' to reduce clutter)
 - Dec 2026: finds morning hard to imagine ('i can only see sleeplessness'); asked assistant to imagine morning modes
 - Dec 2026: shared their real night order: Insomnia, Sleep Paralysis, Exploding Head Syndrome, Dreaming, Dawn Chorus
+- Dec 2026: SEO goal now matters: reach more sleepless people AND make NHS/charity support links easy to find (user chose both).

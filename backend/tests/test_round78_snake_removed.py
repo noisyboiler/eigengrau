@@ -14,10 +14,6 @@ def test_root_ok():
     r = requests.get(f"{BASE_URL}/api/")
     assert r.status_code == 200 and r.json()["message"] == "Hello World"
 
-def test_auth_me_unlocked():
-    r = requests.get(f"{BASE_URL}/api/auth/me", headers={"Authorization": "Bearer test_session_unlocked"})
-    assert r.status_code == 200
-    assert r.json().get("unlocked") is True
-
-def test_auth_me_anon_401():
-    assert requests.get(f"{BASE_URL}/api/auth/me").status_code == 401
+# Auth removed in Round 281
+def test_auth_me_removed_404():
+    assert requests.get(f"{BASE_URL}/api/auth/me").status_code == 404

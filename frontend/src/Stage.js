@@ -37,9 +37,6 @@ import { getAudio, setMuted } from "@/audio";
 import { useMayday } from "@/mayday";
 import { useAmbientBeat } from "@/ambientBeat";
 
-import { useMemory } from "@/useMemory";
-import { api, useAuth } from "@/auth";
-import { SecretGate } from "@/SecretGate";
 import { useHiddenTriggers } from "@/useHiddenTriggers";
 
 // Round 251: every fresh visit or refresh begins on Eigengrau again
@@ -191,7 +188,7 @@ export const Stage = () => {
   useEffect(() => () => stopBeat(0.5), []);
   useEffect(() => { setMuted(muted); }, [muted]);
   useEffect(() => {
-    // M toggles mute, A surfaces the about text; wait briefly so typing a word like "memory" or "acid" doesn't trigger them
+    // M toggles mute, A surfaces the about text; wait briefly so typing a word like "acid" doesn't trigger them
     let pending;
     const onKey = (e) => {
       if (e.ctrlKey || e.metaKey || e.altKey || e.repeat || e.key.length !== 1) return;
@@ -252,41 +249,13 @@ export const Stage = () => {
       if (st) st.style.transform = "";
     }
   }, [safety.stopped, effect.id]);
-  const memory = useMemory(canvasRef, fishRef);
-  const auth = useAuth();
-  const [gate, setGate] = useState(null);
-  const unlocked = !!auth.user?.unlocked;
   useHiddenTriggers({
     onAcid: () => {
       if (sleep) return;
       setAcidUnlocked(true);
       secret.reveal();
     },
-    onMemory: () => (unlocked ? memory.record() : setGate("locked")),
   });
-
-  useEffect(() => {
-    const { pathname, search } = window.location;
-    if (!pathname.startsWith("/payment/")) return;
-    const sessionId = new URLSearchParams(search).get("session_id");
-    window.history.replaceState(null, "", "/");
-    if (!pathname.includes("success") || !sessionId) { setGate("locked"); return; }
-    setGate("checking");
-    let tries = 0, stop = false;
-    const poll = async () => {
-      if (stop) return;
-      const r = await api(`/payments/status/${sessionId}`).catch(() => null);
-      if (r && r.status === 404) { setGate("failed"); return; }
-      const d = r && r.ok ? await r.json() : null;
-      if (d?.payment_status === "paid") { await auth.refresh(); setGate("thanks"); return; }
-      if (d && ["expired", "failed"].includes(d.payment_status)) { setGate("failed"); return; }
-      if (++tries < 15) setTimeout(poll, 2000);
-      else setGate("failed");
-    };
-    poll();
-    return () => { stop = true; };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
 
   useEffect(() => { rave.on = secret.raving; }, [secret.raving]);
   useEffect(() => {
@@ -346,10 +315,6 @@ export const Stage = () => {
       <div className="grain" />
       <div key={effect.id} className="effect-flash" data-testid="effect-flash" data-effect={effect.id} />
       {secret.raving && <div key={`rave-${secret.hits}`} className="rave-layer" data-testid="rave-overlay"><div className="rave-flash" data-testid="rave-flash" /></div>}
-      {memory.recording && (
-        <div className="memory-indicator" data-testid="memory-indicator"><span className="rec-dot" /> {memory.left}</div>
-      )}
-      <SecretGate state={gate} user={auth.user} onOpenChange={(o) => !o && setGate(null)} />
       <ColourBloom />
       <canvas ref={fishRef} className="fish-canvas" data-testid="fish-canvas" />
       <DroneShade />

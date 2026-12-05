@@ -1,11 +1,11 @@
 import { useEffect, useRef } from "react";
 
-const WORDS = ["acid", "memory"];
+const WORDS = ["acid"];
 
-export const useHiddenTriggers = ({ onAcid, onMemory }) => {
+export const useHiddenTriggers = ({ onAcid }) => {
   const typed = useRef("");
   const handlers = useRef({});
-  handlers.current = { acid: onAcid, memory: onMemory };
+  handlers.current = { acid: onAcid };
 
   useEffect(() => {
     const onKey = (e) => {

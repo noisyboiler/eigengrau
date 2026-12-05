@@ -399,3 +399,11 @@
 - **Changes**: JourneyEnd line text -> "goodnight"; tap a11y label -> "goodnight. tap to come back". Timing/look unchanged (4 s delay, 6 s ease, 50% grey).
 - **Checked**: preview opacity 0 to 4 s, ~1 by 10 s; tap clears.
 - **Files modified**: mobile/src/components/Overlays.tsx
+
+## Iteration — Round 281 (no sign-in / payments / memory; legal text)
+- **Commit**: 42e2179dc03459e0d4817e7f9e273ce767a46d83
+- **Date**: 2026-12-05T21:26:26Z
+- **Web reference**: frontend/src/Legal.js (Round 281), Stage.js / useHiddenTriggers.js (memory, auth, payments removed)
+- **Changes**: deleted src/hooks/useAuth.ts (Google sign-in, /auth/*) and src/hooks/useAccount.ts (/drip, /presence/ping visitor count); api.ts now only exports SITE (no API calls left); Controls: NeutralFoot + visitor count removed; Panels.tsx rewritten to LegalPanel only (dead GuideIntro/DripPanel gone). App never had the "memory" secret UI or a Stripe call; the acid secret stays (website keeps it). Legal text: voluntary sleep health portal, free, no donations/payments/advertising; no accounts/sign-in; settings list (sleep countdown, alarm + rise, rotate pace, paused mode, sun/moon location or timezone) kept on phone; paintings loaded from eigengrau.life (IP); no analytics/tracking/cookies of its own; UK GDPR/ICO.
+- **Checked**: no /api/ requests on open and modes; legal panel renders; iOS export OK.
+- **Files modified**: mobile/src/api.ts, mobile/src/components/Panels.tsx, mobile/src/components/Controls.tsx, deleted mobile/src/hooks/useAuth.ts + useAccount.ts

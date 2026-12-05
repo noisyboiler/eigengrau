@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import { Text, View } from "react-native";
 import { CHARITIES, CHARITY_LINES, GUIDE, fmtLeft, nameOf } from "@/src/data";
 import { sunState } from "@/src/hooks/useSky";
-import { useVisitorCount } from "@/src/hooks/useAccount";
 import { storage } from "@/src/utils/storage";
 import { fonts, makeStyles } from "@/src/theme";
 import { LinkText, ModeItem, P, Press, Range, Sheet } from "./ui";
@@ -195,20 +194,6 @@ export const AboutLinks = ({ onLegal }: { onLegal: () => void }) => {
     <View style={st.aboutLinks} testID="about-links">
       <LinkText label={name} url={href} testID={id} />
       <Text style={[st.cfLine, st.tc]} testID="charity-spotlight-line">{CHARITY_LINES[id]}</Text>
-      <Text style={st.legal} onPress={onLegal} testID="legal-link">legal &amp; privacy</Text>
-    </View>
-  );
-};
-
-export const NeutralFoot = ({ onLegal, right }: { onLegal: () => void; right?: boolean }) => {
-  const st = useStyles();
-  const count = useVisitorCount();
-  const [name, href, id] = spot;
-  return (
-    <View style={[st.foot, right && st.footRight]} testID="neutral-foot">
-      <LinkText label={name} url={href} testID={id} />
-      <Text style={[st.cfLine, right && st.tr]} testID="charity-spotlight-line">{CHARITY_LINES[id]}</Text>
-      {!!count && <View style={st.vc} testID="visitor-count"><View style={st.vcDot} /><Text style={st.vcText}><Text style={st.vcNum} testID="visitor-count-number">{count}</Text> sleepless {count === 1 ? "soul" : "souls"} here now</Text></View>}
       <Text style={st.legal} onPress={onLegal} testID="legal-link">legal &amp; privacy</Text>
     </View>
   );

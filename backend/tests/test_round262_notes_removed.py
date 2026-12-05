@@ -33,10 +33,10 @@ def test_status_list():
     assert isinstance(r.json(), list)
 
 
-# Auth me unauthenticated
-def test_auth_me_unauth():
+# Auth removed in Round 281
+def test_auth_me_removed():
     r = requests.get(f"{BASE_URL}/api/auth/me", timeout=20)
-    assert r.status_code in (401, 403)
+    assert r.status_code == 404
 
 
 # Drip router (UI removed in Round 262) - report state
