@@ -1645,3 +1645,11 @@ Add these seven morning modes to the morning modes list, after good morning and 
 - User: "Your Goodnight Words: Replace the closing line with words from your own sleepless nights" (waiting for the user's words)
 - User: "App Sleepwalking Match: Give the iPhone app the Sleepwalking doors, quiet alarm and Dreaming removal" (app mirrors website Rounds 278-279 Sleepwalking, alarm fade-to-nothing, Dreaming removed incl. from rotate and sleep countdown)
 - Goodnight words (user): "goodnight line is simply "gppdmight"" → read as a typo for "goodnight". Closing line becomes just: "goodnight" (website and app).
+
+## Round 281 (website, then iPhone app)
+- User: "update ligal and privacy because there are no donations, no advertising and this is a voluntary sleep health portal"
+- Update the legal & privacy text: no donations taken, no advertising, and Eigengrau is a voluntary sleep health portal. Remove any wording about donations or ads. Keep the analytics, health/safety and UK GDPR wording accurate to what the site really does.
+
+## Round 282 (website, next round)
+- User: "create a javascript free option for SEO"
+- A version of the site that works with JavaScript turned off, so search engines (and visitors without JavaScript) can read it. Pending user's choice on what it covers.

@@ -1080,3 +1080,4 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 
 - Round 279 (Dec 2026): mode options hidden while the about text shows; they fade in (2.5 s) as it fades out or is closed.
 - Round 280 (Dec 2026): Sleepwalking footsteps (Web Audio, quiet, follow the walk, silent when paused/alarm waiting); phone/sideways door layout fits free space above bottom buttons; phone centre row stacks again; sideways mode list ends above centre row. Goodnight words still pending from user.
+- Round 281 (Dec 2026): legal & privacy rewritten: voluntary sleep health portal, no donations, no advertising; removed donations and stale visitor-count bullets; settings list updated. Open question: hidden "memory" secret still has Donate 50p Stripe gate.
