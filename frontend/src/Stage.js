@@ -11,7 +11,7 @@ import { HomeScreenHint } from "@/HomeScreenHint";
 import { stopBeat, toggleBeat } from "@/tripHop";
 import { startWakeTune, stopWakeTune } from "@/wakeTune";
 import { enterFull, exitFull, fullElement, onFullChange } from "@/fullscreen";
-import { RotatePace, useJourney } from "@/Journey";
+import { JourneyEnd, RotatePace, useJourney } from "@/Journey";
 import { DawnNote, useSunSync } from "@/sunSync";
 import { SkyArc } from "@/SkyArc";
 import { MoonVeil, useMoonSync } from "@/moon";
@@ -227,7 +227,8 @@ export const Stage = () => {
     setOptsSide(side);
     if (side === "night") goSide("eigengrau"); else safety.toggle();
   };
-  const journey = useJourney({ effectId: effect.id, setIndex, goSide });
+  const [journeyEnded, setJourneyEnded] = useState(false);
+  const journey = useJourney({ effectId: effect.id, setIndex, goSide, onEnd: () => setJourneyEnded(true) });
   const [welcome, setWelcome] = useState(true);
   const stoppedRef = useRef(false);
   stoppedRef.current = safety.stopped;
@@ -362,6 +363,7 @@ export const Stage = () => {
       {/* Round 261: moon sync is always on; Eigengrau keeps its lighter grain */}
       <MoonVeil moon={moon} show={!morningSide && effect.id !== "eigengrau"} />
       <SkyArc moon={moon} />
+      <JourneyEnd on={journeyEnded} onDone={() => setJourneyEnded(false)} />
       {effect.id === "madeit" && <KindLine />}
       {wakeFade > 0 && <div key={wakeFade} className="morning-fade" data-testid="morning-fade" aria-hidden="true" />}
 
@@ -384,9 +386,9 @@ export const Stage = () => {
             data-testid="wait-button"><span className="ml-dot" /><span className="ns-sleep wait-word">pause music</span></button>
           {/* Round 263: "rotate" drifts through every mode, from sleep to You Made It */}
           <span className="rotate-wrap">
-          <button type="button" className="ml-item now-sleep-link rotate-link" aria-pressed={journey.on} onClick={() => { if (!journey.on) { awake.stop(); setSleepOn(false); } journey.toggle(); }}
-            title={`rotate modes: drift through every mode, from sleep to you made it. ${journey.mins} min each. tap again to stop.`}
-            aria-label={journey.on ? "rotate modes is on: drifting through every mode. Tap to stop." : `rotate modes: drift through every mode, from sleep to you made it, ${journey.mins} minutes each.`}
+          <button type="button" className="ml-item now-sleep-link rotate-link" aria-pressed={journey.on} onClick={() => { if (!journey.on) { awake.stop(); setSleepOn(false); setJourneyEnded(false); } journey.toggle(); }}
+            title={`rotate modes: drift through every mode, one at a time, to you made it, then fade out. ${journey.mins} min each. tap again to stop.`}
+            aria-label={journey.on ? "rotate modes is on: drifting through every mode. Tap to stop." : `rotate modes: drift through every mode, one at a time, to you made it, then fade out. ${journey.mins} minutes each.`}
             data-testid="rotate-button"><span className="ml-dot" /><span className="ns-sleep rotate-word">rotate modes</span></button>
             <RotatePace journey={journey} />
           </span>

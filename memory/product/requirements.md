@@ -1597,3 +1597,7 @@ Add these seven morning modes to the morning modes list, after good morning and 
 - BUG (live site, Mac Chrome): "the slider to change the countdown does not work." It won't drag at all. Expected: dragging changes the countdown length (5 min – 3 h). Reproduce first, fix, then re-run same steps.
 - User: "ask permission to have user's location to position the sundial accordinly, if location is not already available to the browser" (fall back to timezone if declined)
 - User (Round 270 addition): "when click a second time on "sleep countdown", now deactivate the countdown and remove the resizing of the button"
+
+## Round 271
+- BUG/change (user's words): ""rotate modes" is activating the "sleep countdown", and it should not. it should go through each mode one at a time until "you made it", and then fade out the entire site"
+- Expected: rotate modes does not start or turn on sleep countdown (or its Milky Way sleep step); it goes through each mode one at a time, ends on You Made It, then the whole site (visuals and sound) fades out. Reproduce first, fix, re-run.

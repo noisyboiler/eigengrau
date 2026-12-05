@@ -24,7 +24,7 @@ good morning · still water · Hypnopompia · Sleep Inertia · Dawn Chorus · Yo
 - **Music and about at once.** The music starts as the page loads wherever the browser allows, and a first visit shows the about text straight away. If the browser holds the sound back, a short note says "to hear eigengrau: click or tap anywhere, or press any key", with a follow-up on allowing sound in the site settings (Safari: "Allow All Auto-Play"; Chrome: Sound "Allow") if it stays silent.
 - **sleep countdown:** the Milky Way sleep mode with a countdown; the sound fades to silence at the end. The small line under it shows the length (5 min to 3 h, default 60 min) and opens a slider. Tap sleep countdown again to turn it off.
 - **set alarm:** choose or clear a wake time (the small "alarm off" / "alarm 07:15" line). At that time the music starts very quietly, rises gently over the rise length ("rise over 10 min") and the morning side comes up. The page has to stay open.
-- **rotate modes:** a slow journey through every mode, about 2 minutes each with gentle fades: sleep (Milky Way), every sleepless mode, then every morning mode, resting on You Made It. Tap it again or pick a mode to stop.
+- **rotate modes:** a slow journey through every mode, one at a time with gentle fades (2 min each by default): every sleepless mode, then every morning mode, ending on You Made It, after which the whole site, picture and sound, fades out. A tap or key brings it back. It never starts the sleep countdown. Tap it again or pick a mode to stop.
 - **Keys:** M mutes and unmutes. Esc closes panels, leaves full screen or wakes you gently.
 - **Site-made sound and visuals.** Everything is generated in the browser.
 - **An iPhone app** built from the same experience (`mobile/`).

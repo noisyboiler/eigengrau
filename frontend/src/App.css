@@ -1416,3 +1416,6 @@ body:has(.about-copy) .kind-line * { pointer-events: none !important; }
 /* Round 270: an open bottom panel (sleep countdown slider, alarm, rotate pace) lifts the bottom bar above the mode list, so it can be dragged */
 .stage .hud-bottom:has(.sleep-length-panel, .awake-panel, .rotate-pace-menu) { z-index: 10003; }
 .stage .hud-bottom .title-stack:has(.sleep-length-panel) { z-index: 60; }
+/* Round 271: the end of rotate modes fades the whole site (above everything) to black */
+.journey-end { position: fixed; inset: 0; z-index: 20000; background: #000; opacity: 0; pointer-events: none; transition-property: opacity; transition-timing-function: ease-in-out; }
+.journey-end[data-on="true"] { opacity: 1; pointer-events: auto; cursor: none; }

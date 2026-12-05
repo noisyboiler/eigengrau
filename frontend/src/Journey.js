@@ -1,32 +1,35 @@
 import { useEffect, useRef, useState } from "react";
 import { EFFECTS, ACID_MODES, MORNING_MODES } from "@/effects";
+import { getAudio } from "@/audio";
 
-// Round 263: sleep (Milky Way), then every sleepless mode, then every morning mode, resting on You Made It
+// Round 263 / 271: every sleepless mode, then every morning mode, ending on You Made It (never the sleep countdown's Milky Way)
 const NIGHT = EFFECTS.filter((e) => e.id !== "milkyway" && !ACID_MODES.includes(e.id) && !MORNING_MODES.includes(e.id)).map((e) => e.id);
 const MORNING = EFFECTS.filter((e) => MORNING_MODES.includes(e.id)).map((e) => e.id);
-export const JOURNEY = ["milkyway", ...NIGHT, ...MORNING];
+export const JOURNEY = [...NIGHT, ...MORNING];
 const indexOf = (id) => EFFECTS.findIndex((e) => e.id === id);
 
 const PACE_KEY = "eigengrau-rotate-mins";
 export const PACES = [1, 2, 3, 5];
 const readPace = () => { const v = Number(localStorage.getItem(PACE_KEY)); return PACES.includes(v) ? v : 2; };
 
-export const useJourney = ({ effectId, setIndex, goSide }) => {
+export const useJourney = ({ effectId, setIndex, goSide, onEnd }) => {
   const [step, setStep] = useState(null);
   // Round 265: minutes per mode, remembered; a change mid-journey applies from the next mode
   const [mins, setMinsRaw] = useState(readPace);
   const setMins = (v) => { setMinsRaw(v); localStorage.setItem(PACE_KEY, String(v)); };
   const live = useRef({});
-  live.current = { effectId, setIndex, goSide };
+  live.current = { effectId, setIndex, goSide, onEnd };
   const go = (n) => {
     const id = JOURNEY[n], { effectId: now, setIndex: set, goSide: cross } = live.current;
     // the night -> morning crossing uses the gentle morning fade; other steps the usual mode fade
     if (MORNING_MODES.includes(id) && !MORNING_MODES.includes(now)) cross(id); else set(indexOf(id));
-    setStep(n === JOURNEY.length - 1 ? null : n);
+    setStep(n);
   };
   useEffect(() => {
     if (step === null) return;
-    const t = setTimeout(() => go(step + 1), window.__journeyMs || mins * 60000);
+    // after You Made It has had its time, the whole site fades out
+    const last = step === JOURNEY.length - 1;
+    const t = setTimeout(() => (last ? (setStep(null), live.current.onEnd?.()) : go(step + 1)), window.__journeyMs || mins * 60000);
     return () => clearTimeout(t);
   }, [step]); // eslint-disable-line react-hooks/exhaustive-deps
   // picking a mode by hand (or anything else changing the mode) ends the journey
@@ -63,4 +66,29 @@ export const RotatePace = ({ journey }) => {
       )}
     </span>
   );
+};
+
+// Round 271: the end of rotate modes: visuals and sound fade out together; a tap or key brings the site back
+export const JourneyEnd = ({ on, onDone }) => {
+  useEffect(() => {
+    if (!on) return;
+    const { ctx, out } = getAudio();
+    const secs = window.__journeyFadeSecs || 12;
+    out.gain.cancelScheduledValues(ctx.currentTime);
+    out.gain.setValueAtTime(out.gain.value, ctx.currentTime);
+    out.gain.linearRampToValueAtTime(0, ctx.currentTime + secs);
+    let armed = false;
+    const arm = setTimeout(() => { armed = true; }, 1500);
+    const back = () => {
+      if (!armed) return;
+      const t = ctx.currentTime;
+      out.gain.cancelScheduledValues(t);
+      out.gain.setValueAtTime(out.gain.value, t);
+      out.gain.linearRampToValueAtTime(1, t + 2);
+      onDone();
+    };
+    ["pointerdown", "keydown"].forEach((e) => window.addEventListener(e, back));
+    return () => { clearTimeout(arm); ["pointerdown", "keydown"].forEach((e) => window.removeEventListener(e, back)); };
+  }, [on]); // eslint-disable-line react-hooks/exhaustive-deps
+  return <div className="journey-end" data-on={on} data-testid="journey-end" aria-hidden="true" style={{ transitionDuration: on ? `${window.__journeyFadeSecs || 12}s` : "2s" }} />;
 };

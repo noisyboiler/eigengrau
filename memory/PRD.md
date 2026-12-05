@@ -1056,3 +1056,6 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 
 ## Round 270 (Dec 2026) - DONE (website)
 - Slider bug: the mode list (z 9999) covered the sleep panel, so pointerdown closed it; open bottom panels now lift .hud-bottom (z 10003) and the title-stack. "sleep countdown" label; second tap leaves the Milky Way (countdown off); no growing size. Sundial asks for browser location (askLocation in sunSync.js), timezone fallback. Checks: scripts/slider_drag.py, r270_check.py.
+
+## Round 271 (Dec 2026) - DONE (website)
+- Rotate modes no longer starts with the Milky Way (sleep countdown): JOURNEY = night modes + morning modes; after You Made It (one pace length) JourneyEnd fades picture (black overlay z 20000) and sound (out gain) over 12 s; tap/key brings it back. Check: scripts/r271_check.py.
