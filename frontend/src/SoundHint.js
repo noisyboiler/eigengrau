@@ -37,8 +37,9 @@ export const useSoundBlocked = () => {
 // Round 255 / 269: short, clear instructions while the browser is holding the sound back (inside the about card while it shows)
 export const SoundHint = ({ muted }) => {
   const { blocked, stubborn } = useSoundBlocked();
-  const [about, setAbout] = useState(false);
+  const [about, setAbout] = useState(!!window.__aboutOn);
   useEffect(() => {
+    setAbout(!!window.__aboutOn);
     const f = (e) => setAbout(!!e.detail);
     window.addEventListener("about:state", f);
     return () => window.removeEventListener("about:state", f);

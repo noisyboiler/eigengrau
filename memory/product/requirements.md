@@ -1612,3 +1612,7 @@ Add these seven morning modes to the morning modes list, after good morning and 
 - User: "replace "pause music" with "pause mode""
 - User: "replace "full screen" with "full screen mode""
 - Renames apply to both the website and the app, including hover text and README.
+
+## Round 274 (website) BUG
+- User: "the first visit to the site should always show the "about" text and it does not. only when click on "eigengrau". it should be automatically shown. when the user clicks on it, it can be removed."
+- Seen on live site and preview. Actual: about text only appears after clicking "eigengrau". Expected: it shows automatically on arrival on a first visit; clicking the about text removes it. Reproduce in a fresh browser profile first, fix, re-run same steps.

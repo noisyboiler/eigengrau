@@ -1062,3 +1062,6 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 
 ## Round 273 (Dec 2026) - DONE (website renames)
 - "pause mode", "rotate through modes", "full screen mode" (labels, hover text, aria, README). At most two lines on tight screens; sleep countdown two-line up to 1340 wide; bottom row a little higher on sideways; compact about card on 421-460 tall sideways and <=340 tall.
+
+## Round 274 (Dec 2026) - DONE (website)
+- First-visit about: shown at once on mount with no visibility gating (a hidden-reporting page never showed it); stays until clicked so a prerendered page still has it waiting. SoundHint reads window.__aboutOn so the separate note never shows beside the about card. First-visit about stays until clicked; clicking any about text closes it. Check: scripts/r274_check.py.

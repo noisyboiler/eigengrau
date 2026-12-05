@@ -25,26 +25,29 @@ const useAboutOn = () => {
 // the one about text, opened by any about button or the A key
 export const AboutText = ({ muted }) => {
   const [n, setN] = useState(0);
-  const [instant, setInstant] = useState(false);
+  const [first, setFirst] = useState(false);
   useEffect(() => {
-    const f = () => { setInstant(false); setN(Date.now()); };
+    const f = () => { setFirst(false); setN(Date.now()); };
     window.addEventListener("about:show", f);
-    // Round 252: on a visitor's very first visit the about text shows once by itself
-    // Round 269: and it appears instantly
-    if (!localStorage.getItem(SEEN_KEY)) { localStorage.setItem(SEEN_KEY, "1"); setInstant(true); setN(Date.now()); }
+    // Round 252 / 269 / 274: a first visit shows the about text by itself, at once, and it stays until it is clicked
+    // (so a page Chrome prepared in the background, or a tab that is not in front yet, still has it waiting)
+    if (!localStorage.getItem(SEEN_KEY)) { localStorage.setItem(SEEN_KEY, "1"); setFirst(true); setN(Date.now()); }
     return () => window.removeEventListener("about:show", f);
   }, []);
   useEffect(() => {
+    window.__aboutOn = n > 0;
     window.dispatchEvent(new CustomEvent("about:state", { detail: n > 0 }));
-    if (!n) return;
+    if (!n || first) return;
     // stays while the legal & privacy panel is open
     const close = () => (window.__modals > 0 ? (t = setTimeout(close, 1000)) : setN(0));
     let t = setTimeout(close, SHOW_MS);
     return () => clearTimeout(t);
-  }, [n]);
+  }, [n, first]);
+  // clicking the about text removes it (its links still work)
+  const dismiss = (e) => { if (!e.target.closest("a, button")) setN(0); };
   return n > 0 && createPortal(
-    <div key={n} className="about-copy" data-instant={instant} role="status" data-testid="about-copy">
-      <p>
+    <div key={n} className="about-copy" data-instant={first} data-first={first} role="status" data-testid="about-copy">
+      <p onClick={dismiss} title="tap to close" data-testid="about-text">
         Eigengrau is a quiet, atmospheric experience for those who cannot sleep. This is a dreamlike interactive space that turns your strange experiences of sleeplessness into something to explore and not to be afraid of anymore.
       </p>
       {/* Round 264: the charity spotlight and legal & privacy live here now, small and quiet */}
