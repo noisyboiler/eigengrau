@@ -1424,7 +1424,7 @@ body:has(.about-copy) .kind-line * { pointer-events: none !important; }
   .stage .hud-bottom .wait-pair .rotate-link .rotate-word { width: max-content; max-width: 7.6em; }
   .stage .hud-bottom .wait-pair .keep-link .keep-word { width: max-content; max-width: 6.2em; }
 }
-@media (min-width: 1201px) and (max-width: 1340px) {
+@media (min-width: 1201px) and (max-width: 1460px) {
   .stage .hud-bottom .now-sleep-link .ns-sleep { display: inline-block; white-space: normal; width: min-content; line-height: 0.95; }
 }
 @media (max-height: 460px) { .stage .hud-bottom .wait-pair { bottom: 124px; } }

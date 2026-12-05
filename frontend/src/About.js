@@ -8,7 +8,6 @@ import { AboutSoundLine } from "@/SoundHint";
 
 const SHOW_MS = 2500 + 20000 + 2500;
 
-const SEEN_KEY = "eigengrau-about-seen";
 export const showAbout = () => window.dispatchEvent(new Event("about:show"));
 
 // shared "on" state for every about button
@@ -29,9 +28,9 @@ export const AboutText = ({ muted }) => {
   useEffect(() => {
     const f = () => { setFirst(false); setN(Date.now()); };
     window.addEventListener("about:show", f);
-    // Round 252 / 269 / 274: a first visit shows the about text by itself, at once, and it stays until it is clicked
-    // (so a page Chrome prepared in the background, or a tab that is not in front yet, still has it waiting)
-    if (!localStorage.getItem(SEEN_KEY)) { localStorage.setItem(SEEN_KEY, "1"); setFirst(true); setN(Date.now()); }
+    // Round 275: every visit shows the about text by itself, at once, and it stays until it is clicked
+    setFirst(true);
+    setN(Date.now());
     return () => window.removeEventListener("about:show", f);
   }, []);
   useEffect(() => {

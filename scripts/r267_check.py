@@ -33,6 +33,7 @@ async def main():
             await pg.add_init_script("localStorage.setItem('eigengrau-about-seen','1')")
             await pg.goto("http://localhost:3000/", wait_until="networkidle")
             await pg.wait_for_timeout(2000)
+            if await pg.locator("[data-testid=about-text]").count(): await pg.click("[data-testid=about-text]"); await pg.wait_for_timeout(400)
             more = await pg.evaluate("document.querySelectorAll('[data-testid=more-button]').length")
             last_n = await pg.evaluate("[...document.querySelectorAll('[data-testid=mode-list] li')].pop()?.innerText")
             await pg.click("[data-testid=mode-list-item-dream]")

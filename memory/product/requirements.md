@@ -1616,3 +1616,8 @@ Add these seven morning modes to the morning modes list, after good morning and 
 ## Round 274 (website) BUG
 - User: "the first visit to the site should always show the "about" text and it does not. only when click on "eigengrau". it should be automatically shown. when the user clicks on it, it can be removed."
 - Seen on live site and preview. Actual: about text only appears after clicking "eigengrau". Expected: it shows automatically on arrival on a first visit; clicking the about text removes it. Reproduce in a fresh browser profile first, fix, re-run same steps.
+
+## Round 275 (website)
+- User: "replace "pause mode" with "paued mode"" (read as "paused mode", likely a typo; label, hover text, screen-reader text, README)
+- User (Round 275 addition): "always whow the about text when visit the site" → show the about text automatically on every visit, not only the first; clicking it still removes it.
+- iPhone app: user chose to keep the about text on first open only (do not change the app).

@@ -1065,3 +1065,6 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 
 ## Round 274 (Dec 2026) - DONE (website)
 - First-visit about: shown at once on mount with no visibility gating (a hidden-reporting page never showed it); stays until clicked so a prerendered page still has it waiting. SoundHint reads window.__aboutOn so the separate note never shows beside the about card. First-visit about stays until clicked; clicking any about text closes it. Check: scripts/r274_check.py.
+
+## Round 275 (Dec 2026) - DONE (website)
+- "paused mode" (label, hover, aria, README). About text shows on every visit, at once, until clicked (no seen flag). Sleep countdown two-line up to 1460 wide.

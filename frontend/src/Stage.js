@@ -382,8 +382,8 @@ export const Stage = () => {
         <div className="wait-pair" data-testid="wait-pair">
           {/* Round 253: "wait" mutes all sound, like the M key */}
           <button type="button" className="ml-item now-sleep-link wait-link" aria-pressed={muted} onClick={() => setMutedState((m) => !m)}
-            title="pause mode: silence all sound. tap again to bring it back." aria-label={muted ? "pause mode is on: sound is silenced. Tap to bring it back." : "pause mode: silence all sound. Tap again to bring it back."}
-            data-testid="wait-button"><span className="ml-dot" /><span className="ns-sleep wait-word">pause mode</span></button>
+            title="paused mode: silence all sound. tap again to bring it back." aria-label={muted ? "paused mode is on: sound is silenced. Tap to bring it back." : "paused mode: silence all sound. Tap again to bring it back."}
+            data-testid="wait-button"><span className="ml-dot" /><span className="ns-sleep wait-word">paused mode</span></button>
           {/* Round 263: "rotate" drifts through every mode, from sleep to You Made It */}
           <span className="rotate-wrap">
           <button type="button" className="ml-item now-sleep-link rotate-link" aria-pressed={journey.on} onClick={() => { if (!journey.on) { awake.stop(); setSleepOn(false); setJourneyEnded(false); } journey.toggle(); }}
