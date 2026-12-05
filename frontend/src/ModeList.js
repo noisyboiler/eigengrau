@@ -48,7 +48,8 @@ export const ModeList = ({ activeId, showAcid, onSelect }) => {
 );
 };
 
-// Round 247: the playing mode's NHS link now lives inside "more..."
+// Round 259: the playing mode's NHS link is always on screen, under the top-left MODES link
+export const hasNhs = (id) => !!NHS[id];
 export const NhsLink = ({ activeId }) => (NHS[activeId] ? (
   <a className="help-link nhs-mode-link" href={NHS[activeId][1]} target="_blank" rel="noopener noreferrer" data-testid="nhs-mode-link">
     NHS: {NHS[activeId][0]} <ArrowUpRight size={12} />

@@ -89,46 +89,6 @@ const BUILD = {
     timer = setTimeout(sing, 1000);
     return { nodes: [], stop: () => { clearTimeout(timer); window.__chorusVoices = 0; } };
   },
-  openwindow(ctx, bus) {
-    const breeze = noise(ctx, bus, "bandpass", 700, 0.025, 0.5);
-    const l1 = lfo(ctx, breeze.g.gain, 0.07, 0.018);
-    const l2 = lfo(ctx, breeze.f.frequency, 0.05, 250);
-    const traffic = noise(ctx, bus, "lowpass", 140, 0.03);
-    const l3 = lfo(ctx, traffic.g.gain, 0.03, 0.02);
-    return { nodes: [breeze.s, traffic.s, l1, l2, l3] };
-  },
-  kettle(ctx, bus) {
-    const rumble = noise(ctx, bus, "lowpass", 220, 0);
-    const hiss = noise(ctx, bus, "bandpass", 2500, 0, 0.6);
-    let timer;
-    const cycle = () => {
-      const t = ctx.currentTime;
-      [rumble.g.gain, hiss.g.gain].forEach((g) => { g.cancelScheduledValues(t); g.setValueAtTime(0, t); });
-      rumble.g.gain.linearRampToValueAtTime(0.05, t + 38);
-      hiss.g.gain.linearRampToValueAtTime(0.012, t + 38);
-      rumble.g.gain.setTargetAtTime(0, t + 40, 0.4);
-      hiss.g.gain.setTargetAtTime(0, t + 40, 0.6);
-      tap(ctx, bus, t + 40, 2800, 0.03, 0.25, "highpass");
-      tap(ctx, bus, t + 46, 900, 0.05, 0.08);
-      timer = setTimeout(cycle, 60000);
-    };
-    timer = setTimeout(cycle, 5000);
-    return { nodes: [rumble.s, hiss.s], stop: () => clearTimeout(timer) };
-  },
-  walk(ctx, bus) {
-    const wind = noise(ctx, bus, "lowpass", 500, 0.012);
-    const l = lfo(ctx, wind.g.gain, 0.06, 0.008);
-    let n = 0;
-    const id = setInterval(() => {
-      if (!live(ctx)) return;
-      n++;
-      const t = ctx.currentTime;
-      tap(ctx, bus, t, rand(1800, 2600), 0.12, 0.2);
-      tap(ctx, bus, t + 0.03, 4500, 0.08, 0.06, "highpass");
-      if (n % 3 === 0) tap(ctx, bus, t + 0.3, 600, 0.6, 0.03, "lowpass");
-    }, 900);
-    return { nodes: [wind.s, l], stop: () => clearInterval(id) };
-  },
   // Round 215: a new soft dream music each visit: random root and scale, slow bell-like tones over a low drone
   dreaming(ctx, bus) {
     const root = 110 * 2 ** (Math.floor(rand(0, 12)) / 12);

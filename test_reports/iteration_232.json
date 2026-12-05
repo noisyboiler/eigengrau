@@ -1,0 +1,34 @@
+{
+  "summary": "Rounds 260-264 tested on the public URL: backend with pytest, frontend with Playwright. Everything requested passes. Arrival: Eigengrau with the sleepless list open (night, and also at midday via __sunShift); no more-button on either side. Night list ends with Dreaming (13 items). Morning list is exactly good morning, still water, Hypnopompia, Sleep Inertia, Dawn Chorus, You Made It. sky-arc: opacity 1 after 6.5s idle; data-body moon at night and sun at day (f=0.5 at midday). Sun sync: 15s before sunrise it moves to morning and the arc becomes the sun; 15s before sunset on the morning side it moves to eigengrau and the moon. A manual MODES switch back to night holds. moon-veil is 0 on Eigengrau and about 0.36 on Insomnia. Rotate sits between wait and keep, has a title, and glows (rotate-glow animation). With __journeyMs=1500 the full order was milkyway, eigengrau, eyelid, dream, paralysis, hypnagogic, exploding, pruritus, parasomnia, phosphenes, apnoea, rbd, sleepwalking, dreaming, morning, stillwater, hypnopompia, inertia, chorus, madeit, then aria-pressed=false, resting on madeit. These all stop it: tapping rotate again, picking a night mode, picking a morning mode, awake (which goes to morning) and sleep. About: tapping the eigengrau mark shows about-links (charity link, target _blank, plus legal-link). The legal panel opens, about stays for 27s+ while it is open, and Esc closes the legal panel. Choosing Eigengrau from the list shows about. wait mutes (wait-breath animation, window.__muted true), M toggles mute, keep enters full screen. NHS link shows for Insomnia. No removed features are left in the DOM or text (more, drift, drip, night notes, 303, guided night, keep this dream, Morning Walk/Kettle/Open Window). At 1920x800, 390x844, 844x390 and 568x320, every bottom control and both MODES buttons pass the elementFromPoint click check, and the arc never clashes with MODES, NHS or the controls. No page errors; the only console errors are the expected 401s from /api/auth/me.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "/api/drip", "issue": "drip_router (backend/drip.py) is still mounted in server.py, but the Drip UI was removed in Round 262 and the frontend no longer references it. It is now dead code. Remove it if 'remove drip' was meant to include the backend (tests/test_drip_mode.py would then need removing too)."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "568x320 (small landscape)", "issues": ["The side-night / side-wake scroll window is only 32px tall, so about 1 item shows (only 'Eigengrau' or 'good morning'). It scrolls and works, but there is about 80px free above the bottom controls that could be used. At 844x390 the night list shows 9 of 13 items and scrolls."]},
+      {"screen": "Daytime on Eigengrau side", "issues": ["The dawn-countdown says e.g. 'sunrise in 19h 59m' at midday. It is correct, but it reads oddly during the day. Consider hiding it or showing 'sunset in ...' while the sun is up."]},
+      {"screen": "About on mobile", "issues": ["At 390x844 / 844x390 / 568x320 the about text box covers part of the open mode list or morning list while it shows. It is temporary (about 25s) and pre-existing behaviour, noted for awareness only."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_round262_notes_removed.py", "/app/test_reports/pytest/pytest_r262.xml"],
+  "action_items": [
+    "Optional: remove backend drip_router/drip.py if the Drip removal should include the backend",
+    "Optional: give the side scroll window more height at 568x320",
+    "Optional: rethink the 'sunrise in Xh' note during daytime"
+  ],
+  "critical_code_review_comments": [
+    "Stage.js still has dead state from the removed features (sleepMins/setSleepMins, dreamAfter, SleepPanel/SleepFade wiring, hum flags). Consider trimming it.",
+    "Journey.js stops whenever effectId != JOURNEY[step]. This works, but it relies on the goSide/setIndex render ordering. Fine as is."
+  ],
+  "updated_files": ["/app/backend/tests/test_round262_notes_removed.py"],
+  "success_rate": {"backend": "100% (6/6)", "frontend": "100% of requested checks"},
+  "seed_data_creation": "None",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Effect id: [data-testid=effect-flash] data-effect. The Insomnia mode id is 'dream' (mode-list-item-dream). Test hooks: window.__journeyMs, __sunShift, __sunTick, __skyTick (set via init script); window.__sun gives rise/set/nextRise. The about-copy element is a full-screen portal, so measure '.about-copy p' and [data-testid=about-links] for overlap. nav.hud-modes is not clipped itself; the aside .side is the scroll container (with a mask)."
+}

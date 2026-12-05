@@ -280,3 +280,23 @@
 - **Changes**: visualHtml.ts rebuilt from the website's effects.js (eigengrauFine: 8 s breath, dens 0.6-1.0, amp 7-11 around 15.5). ui.tsx ModeItem glow -> BreathGlow: glowing copy of the word (#f08a3c + text shadow) over the label, opacity = lift (0<->1, 3.5 s ease) x breath (1 <-> 0.57, 7 s loop, native driver); breath stops (steady) when AccessibilityInfo reduce motion is on (listens for changes). Wrapper View only when glow (list names unaffected).
 - **Checked** (390x844 preview): grain strength 3.4 <-> 7.4 over ~8 s, mean 16.8-19.2; glow 0 -> ~0.65 in ~3 s, breathes 0.57-1.0 over 7 s, off -> 0 in ~3.5 s; morning side same
 - **Files modified**: mobile/src/components/ui.tsx, mobile/src/visual/visualHtml.ts
+
+## Iteration 37 — Round 259: NHS link always on screen
+- **Commit**: 01b9e7e (base; changes on top)
+- **Date**: 2026-12-04T18:44:40Z
+- **Changes**: Sides.tsx: NhsLink exported with size prop; removed from both "more..." panels; rendered right under each side's mode list (size 17 inside the 78% column, ~13 visual). index.tsx: status stack (never fades, top-left at top+96) now also shows when the playing mode has an NHS entry, with NhsLink (14) first and running statuses below it; hidden while the night list is open (then the link is under the list).
+- **Checked**: 390x844, 1024x1366, 1366x1024, Sleep Paralysis: list open -> under the list above "more...", list closed -> under the top-left MODES, visible 0.85 after idle, not in more panel, no overlaps; with SLEEP running the countdown sits below it
+- **Files modified**: mobile/src/components/Sides.tsx, mobile/app/index.tsx
+
+## Iteration 38 — Rounds 260–264 mirrored from the website
+- **Commit**: 01b9e7e (base; changes on top)
+- **Date**: 2026-12-05T02:50:20Z
+- **260 sky arc**: new src/components/SkyArc.tsx (react-native-svg 15.16.0 via yarn): dotted quadratic arc (white 0.13, 0.35 on bright) at top+40, width w-168, height 22, between the MODES links; sun 10 px warm dot by day, moon 12 px SVG phase face by night (lag = age/SYNODIC days), placed by arcPlace (port of SkyArc.js), 0.3 opacity below horizon; re-placed every 60 s; pointerEvents none; a11y label like the website.
+- **261**: useSky.ts rewritten: timezone-derived coords (tzCoords port, no expo-location / no pop-up), sunState(now), arcPlace, always-on useSunSync (first tick only records; flips side at the next sunrise/sunset, manual MODES switch holds), useMoon (phase only). Arrival on Eigengrau with night options open. MoonVeil = 0.45*(1-lit) for night modes except Eigengrau. Big Eigengrau moon message no longer sent. SunSyncControl removed; DawnNote() uses new sunState, shown under the night list.
+- **262**: EFFECTS/MORNING_MODES drop openwindow/kettle/walk (+ their m4a files and engine requires; sound assets 16 -> 14 MB). Drift, drip, night notes (NotesDrift, NotesPanel, notes fetch), morning "more..." and morning dream removed. visualHtml.ts rebuilt from the website (Dreaming glimpses without notes / removed modes).
+- **263**: src/hooks/useJourney.ts (port of Journey.js): milkyway -> 13 sleepless -> 6 morning, 2 min each, morning crossing via goSide fade, rests on madeit; stops on pick / sleep / awake / tapping again / any mode change. "rotate" ModeItem (glow) between wait and keep, a11y "rotate: drift through every mode, from sleep to you made it".
+- **264**: night "more..." gone with SLEEP timer chip + SleepNight/sleep fade, dream rotate, hum (off, as website), wake rising at chip, guided night, keep this dream, 303 layer, screen off, visitor count. Controls.AboutLinks (charity spotlight + legal & privacy) as children of AboutText (box-none, unmounts after its 25 s so nothing invisible stays tappable). Milky Way countdown + NHS + rising status remain in the status stack / under the list. AFX/Mayday unlock still by long-pressing the left MODES link.
+- Bottom row wait/rotate/keep share one brightBox on bright skies (readability).
+- Removed files: NotesPanel.tsx, useDrift.ts, useCycles.ts, dreamJournal.ts, 3 morning m4a. Stage (app/index.tsx) rewritten (~240 lines, no fading layer needed any more).
+- **Checked**: 390x844, 1024x1366, 1366x1024, night + morning, list open/closed: no overlaps; morning list = 6 ending You Made It; no more-button; legal opens from about links; rotate starts on sleep, picking stops it; journey order verified; noon sun f≈0.52 up, midnight moon.
+- **Not done / notes**: Google sign-in is no longer reachable in the app (only drip/notes used it); expo-location dependency and its App Store usage string left in place (App Store settings untouched) though nothing requests location now.

@@ -1035,3 +1035,9 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 
 ## Round 258 (Dec 2026) - DONE (website)
 - Eigengrau grain breathes (8 s): density 0.6-1, strength +-7..11 around mean 15.5 (effects.js). Wait glow: registered --wait-on (3.5 s transition) x --wait-breath (7 s loop) in App.css. Square 1080x1080 15 s trailer eigengrau-trailer-square.mp4 (A=7 B=10 X=2 NAME=trailer app_preview_encode.sh square) on /app-store-screenshots. Checks: scripts/grain_breath_check.py.
+
+## Round 259 (Dec 2026) - DONE (website)
+- NHS link for the playing night mode always on screen under the top-left MODES link (beside it on sideways phones), never fades; removed from more...; list moves down (.stage.has-nhs .side). Check: scripts/nhs_check.py. Zip rebuilt.
+
+## Rounds 260-264 (Dec 2026) - DONE (website)
+- 260 SkyArc.js (sun/moon on faint arc, timezone placed, __sunShift/__skyTick hooks). 261 sun+moon sync always on (sunSync.js tzCoords; arrival never switches; moon veil off on Eigengrau; MoonInSky removed). 262 removed drift, drip UI, night notes (frontend + backend notes.py/mailer.py), Kettle, Morning Walk, Open Window, morning more.../morning dream. 263 Journey.js rotate button (milkyway -> night modes -> morning modes -> madeit, 2 min, __journeyMs). 264 night more... removed (More, Guide, Rotate, DreamJournal, ScreenOff, VisitorCount, useAcidSounds deleted); charity + legal links under about text (About.js). Dawn note only at night. Checks: scripts/r264_check.py, journey_check.py, sky_check.py. Backend drip router left (unused). Zip + GitHub picture rebuilt.

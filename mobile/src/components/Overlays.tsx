@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import { Animated, Easing, Platform, Pressable, StyleSheet, Text, TextInput, View, useWindowDimensions } from "react-native";
 import { Feather } from "@expo/vector-icons";
 import { ABOUT, DEFAULT_LINE } from "@/src/data";
@@ -75,18 +75,24 @@ export const PaintingName = ({ p, top }: { p: { n: number; at: number } | null; 
   );
 };
 
-export const AboutText = ({ n, beside }: { n: number; beside?: { left: number; top: number; small: boolean } }) => {
+// Round 264: small quiet links (charity spotlight, legal & privacy) sit under the about text, tappable while it shows
+export const AboutText = ({ n, beside, children }: { n: number; beside?: { left: number; top: number; small: boolean }; children?: ReactNode }) => {
   const st = useStyles();
   const o = useRef(new Animated.Value(0)).current;
+  const [shown, setShown] = useState(false);
   useEffect(() => {
     if (!n) return;
     o.setValue(0);
-    Animated.sequence([fade(o, 1, 2500), Animated.delay(20000), fade(o, 0, 2500)]).start();
+    setShown(true);
+    const a = Animated.sequence([fade(o, 1, 2500), Animated.delay(20000), fade(o, 0, 2500)]);
+    a.start(({ finished }) => { if (finished) setShown(false); });
+    return () => a.stop();
   }, [n, o]);
-  if (!n) return null;
+  if (!n || !shown) return null;
   return (
-    <Animated.View pointerEvents="none" style={[st.about, beside && [st.aboutBeside, { left: beside.left, top: beside.top }], { opacity: o }]} testID="about-copy">
-      <Text style={[st.aboutText, beside && st.aboutTextBeside, beside?.small && st.aboutSmall]}>{ABOUT}</Text>
+    <Animated.View pointerEvents="box-none" style={[st.about, beside && [st.aboutBeside, { left: beside.left, top: beside.top }], { opacity: o }]} testID="about-copy">
+      <Text pointerEvents="none" style={[st.aboutText, beside && st.aboutTextBeside, beside?.small && st.aboutSmall]}>{ABOUT}</Text>
+      {children}
     </Animated.View>
   );
 };

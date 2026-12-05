@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Modal, Pressable, ScrollView, Text, View } from "react-native";
 import { CHARITIES, CHARITY_LINES, GUIDE, fmtLeft, nameOf } from "@/src/data";
-import { hhmm, sunState, ZONES } from "@/src/hooks/useSky";
+import { sunState } from "@/src/hooks/useSky";
 import { useVisitorCount } from "@/src/hooks/useAccount";
 import { storage } from "@/src/utils/storage";
 import { fonts, makeStyles } from "@/src/theme";
@@ -106,39 +106,14 @@ export const AlarmChip = ({ awake }: { awake: Awake }) => {
 };
 
 // sunSync.js: sun sync with its place picker
-export const SunSyncControl = ({ sync }: { sync: { on: boolean; toggle: () => void; zone: string; setZone: (z: string) => void; note: string } }) => {
-  const st = useStyles();
-  const [pick, setPick] = useState(false);
-  const s = sunState(sync.zone);
-  const zoneName = sync.zone === "here" ? "my location" : ZONES.find((z) => z[0] === sync.zone)?.[1] || "United Kingdom";
-  return (
-    <View style={st.sun} testID="sun-sync">
-      <Chip on={sync.on} onPress={sync.toggle} icon="sunrise" label="sun sync" testID="sun-sync-button" />
-      {sync.on && <Text style={st.zone} onPress={() => setPick(true)} testID="sun-zone-select">{zoneName} · sunrise {hhmm(s.rise, sync.zone)} · sunset {hhmm(s.set, sync.zone)}</Text>}
-      {!!sync.note && <Text style={st.sub} testID="sun-location-note">{sync.note}</Text>}
-      <Modal visible={pick} transparent animationType="fade" onRequestClose={() => setPick(false)}>
-        <Pressable style={st.pickBack} onPress={() => setPick(false)} testID="sun-zone-backdrop">
-          <View style={st.pickPanel}>
-            <ScrollView>
-              {[["here", "my location"] as [string, string], ...ZONES.map((z) => [z[0], z[1]] as [string, string])].map(([id, name]) => (
-                <Text key={id} style={[st.pickItem, sync.zone === id && st.pickOn]} onPress={() => { sync.setZone(id); setPick(false); }} testID={`sun-zone-${id}`}>{name}</Text>
-              ))}
-            </ScrollView>
-          </View>
-        </Pressable>
-      </Modal>
-    </View>
-  );
-};
-
-export const DawnNote = ({ on, zone }: { on: boolean; zone: string }) => {
+// sunSync.js DawnNote: "sunrise in 2h 14m" on the sleepless side, only while it is night (by day the sun is on the sky arc)
+export const DawnNote = () => {
   const st = useStyles();
   const [now, setNow] = useState(Date.now());
   useEffect(() => { const id = setInterval(() => setNow(Date.now()), 5000); return () => clearInterval(id); }, []);
-  if (!on) return null;
-  const next = sunState(zone, now).nextRise;
-  if (!next) return null;
-  const mins = Math.max(1, Math.round((next - now) / 60000));
+  const s = sunState(now);
+  if (!s.nextRise || s.day) return null;
+  const mins = Math.max(1, Math.round((s.nextRise - now) / 60000));
   return <Text style={st.dawn} testID="dawn-countdown">sunrise in {Math.floor(mins / 60)}h {mins % 60}m</Text>;
 };
 
@@ -160,6 +135,19 @@ storage.getItem("eigengrau-charity-visit", 0).then((n) => {
   storage.setItem("eigengrau-charity-visit", v);
   spot = CHARITIES[v % CHARITIES.length];
 });
+// Round 264: the charity spotlight and legal & privacy, small and quiet under the about text
+export const AboutLinks = ({ onLegal }: { onLegal: () => void }) => {
+  const st = useStyles();
+  const [name, href, id] = spot;
+  return (
+    <View style={st.aboutLinks} testID="about-links">
+      <LinkText label={name} url={href} testID={id} />
+      <Text style={[st.cfLine, st.tc]} testID="charity-spotlight-line">{CHARITY_LINES[id]}</Text>
+      <Text style={st.legal} onPress={onLegal} testID="legal-link">legal &amp; privacy</Text>
+    </View>
+  );
+};
+
 export const NeutralFoot = ({ onLegal, right }: { onLegal: () => void; right?: boolean }) => {
   const st = useStyles();
   const count = useVisitorCount();
@@ -175,6 +163,8 @@ export const NeutralFoot = ({ onLegal, right }: { onLegal: () => void; right?: b
 };
 
 const useStyles = makeStyles((c) => ({
+  aboutLinks: { alignItems: "center", gap: 2, marginTop: 14, paddingVertical: 8, paddingHorizontal: 14, borderRadius: 14, backgroundColor: "rgba(12,10,26,0.82)" },
+  tc: { textAlign: "center" },
   spn: { gap: 4, alignSelf: "stretch" },
   spnLabel: { fontFamily: fonts.sans, fontSize: 10, letterSpacing: 3, textTransform: "uppercase", color: c.mist },
   spnTime: { fontFamily: fonts.sans, fontSize: 38, color: "rgba(244,239,255,0.55)", letterSpacing: -0.5, fontVariant: ["tabular-nums"] },

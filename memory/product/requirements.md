@@ -1518,3 +1518,36 @@ Add these seven morning modes to the morning modes list, after good morning and 
   A square 1080x1080, 15-second version of the Insomnia → Dawn Chorus preview, H.264 MP4 with the site's sound, no flashing, added to the private /app-store-screenshots page with a preview and download button.
 - "Breath Glow: Let "wait" glow softly in and out with the fade, like a slow breath"
   When "wait" is turned on, its glow rises softly as the sound fades out; while on, it keeps gently glowing in and out like slow breathing; when turned off, the glow eases away as the sound fades back in. Never a flash.
+
+## Round 259 (user request, verbatim) — website and iPhone app
+- "don't hide the NHS links as they are really important"
+  Undo Round 247's hiding: the NHS link for the mode that's playing (e.g. "NHS: insomnia") is always on screen whenever that mode has one — not inside "more...", and visible even when the modes list is closed. It sits quietly on the night side (e.g. just under the modes list / under the top-left MODES link), small but clearly readable, never fades, opens the NHS page in a new tab as before, and must not clash with the list, sleep, wait, keep, awake or the eigengrau mark on any size. Remove it from inside "more..." so it doesn't show twice.
+
+## Round 260 (user request, verbatim) — website, then iPhone app
+- "across the 2 modes buttons, have an animation of the moon or sun that tracks a users location and timezone. not too big."
+  A small, quiet sky arc spanning the top of the screen between the left and right "MODES" links. Along it, a small sun (daytime) or moon (night-time) sits where it really is in the visitor's sky right now, moving slowly through the day: rises at the left end at sunrise/moonrise, peaks in the middle, sets at the right end. The moon shows its real phase (as moon sync already works out). Uses the visitor's timezone by default (no location pop-up on arrival); if they've chosen "my location" in sun sync, it uses that for exact times. Not too big, faint, never a flash, never fades; must not clash with the two MODES links, the NHS link, painting names, or the about text. Same on night and morning sides.
+
+## Round 261 (user request, verbatim) — website and iPhone app
+- "sun sync and moons sync shouldd be automatic so we can remove those options"
+  Sun sync and moon sync are always on; remove their on/off options (and the place picker) from "more...". Location comes automatically from the visitor's timezone (no pop-up). Manual switching with the MODES links still works and holds until the next sunrise/sunset. Open questions to the owner before building: what visitors see on arrival during daylight, and whether moon darkening applies to Eigengrau.
+  Defaults taken (owner didn't answer): (1) every arrival starts on Eigengrau with the sleepless options open, even in daylight; the automatic sky takes over at the next sunrise or sunset. (2) Moon darkening does NOT apply to Eigengrau, which keeps its lighter living grain; other night modes darken with the moon as before.
+
+## Round 262 (user request, verbatim) — website and iPhone app
+- "reov drift and drip" (remove drift and drip)
+  Remove the "drift" and "drip" options from "more..." and everything they show (drift's stop button, the drip panel and sounds). Nothing else changes. Saved drip settings in accounts can simply be left unused.
+- "remove m,orning walk and kettle"
+  Remove the Morning Walk and Kettle morning modes everywhere: the morning modes list, morning dream cycling, Dreaming's glimpses, and the README. Seven morning modes remain. Nothing else changes.
+- (Round 262 addition, owner, verbatim) "remove night notes"
+  Remove night notes completely from what visitors see: the "night notes" option in "more...", the writing panel, the drifting notes in Eigengrau, notes inside Dreaming's glimpses, the owner approval panel, and the new-note email alerts. Notes already stored can simply be left unused in the database. Update the README.
+- (Round 262 addition, owner, verbatim) "remove "more" from the sunrise options. the final item should be "you made it""
+  On the morning side, remove the "more..." button and its panel. The morning list ends with "You Made It" as its last item. Morning dream (which only lived in morning "more...") goes too; sun sync is already being removed. The charity, visitor count and legal & privacy links stay reachable from the night side's "more...". Night side's "more..." unchanged.
+- (Round 262 addition, owner, verbatim) "remove "open window""
+  Remove the Open Window morning mode everywhere (morning list, Dreaming's glimpses, README). Six morning modes remain, ending with You Made It.
+
+## Round 263 (user request, verbatim) — website, then iPhone app
+- "add a "rotate" option bewteen "wait" and "keep" that rotates through all modes starting with sleep and ends with "you made it:"
+  A large orange "rotate" button between "wait" and "keep", same style. Tapping it starts a slow journey through every mode: first the "sleep" (Milky Way) mode, then every sleepless mode in list order, then every morning mode in list order, ending on You Made It, where it rests and rotate switches off. Default about 2 minutes per mode, with the usual gentle fades between modes and the night→morning crossing. While on it glows gently. Tapping rotate again, picking a mode by hand, or using sleep/awake/guided night stops it. Hover text explains it (e.g. "rotate: drift through every mode, from sleep to you made it"). Must fit with sleep, wait, keep, awake and the eigengrau mark on every size. Flashing at or below 3 per second.
+
+## Round 264 (user request, verbatim) — website, then iPhone app
+- "reove the "more" feature" (remove the "more" feature)
+  Remove the night side's "more..." button and its panel, as already done for the morning side. Each side's list then ends with its last mode. Options that only lived in "more..." go with it: SLEEP timer chip, dream, HUM, WAKE RISING AT, guided night, keep this dream, the 303, screen off. Exceptions, kept so nothing important is lost: the UK "legal & privacy" notice and the charity spotlight move into the about text panel (shown when the eigengrau mark is tapped, or Eigengrau is chosen), as small quiet links under the about text. The NHS link, sleep, wait, rotate, keep, awake, the MODES links, the sky arc and the eigengrau mark stay. Update the README.

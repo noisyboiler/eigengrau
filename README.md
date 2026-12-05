@@ -14,24 +14,23 @@ Eigengrau · Insomnia · Sleep Paralysis · Hypnagogic Hallucinations · Eyelid 
 
 ## Morning modes
 
-good morning · still water · Hypnopompia · Sleep Inertia · Dawn Chorus · Open Window · Kettle · Morning Walk · You Made It
+good morning · still water · Hypnopompia · Sleep Inertia · Dawn Chorus · You Made It
 
 ## Main features
 
-- **A minimal screen.** Only the two **MODES** links (top-left for the sleepless side, top-right for the morning side), **sleep**, **wait** (silences all sound, like the M key), **keep** (fills the whole screen; tap again to return), **awake** and the eigengrau mark show. The sleepless modes are open when you arrive; tap a MODES link to open or close that side's modes. Every other option sits under **more...** below the mode list. Choosing Eigengrau shows the about text.
-- **Night and morning sides.** You move between them with a gentle fade. Tap the links, double-tap the screen or use sun sync.
-- **sleep:** the Milky Way sleep mode with a countdown. The SLEEP timer fades the site to silence and dark.
-- **awake:** music rises slowly at a time you set, and the wake alarm can be set from the night side.
-- **guided night:** a gentle journey through the modes that ends at Dawn Chorus.
-- **Calm controls:** HUM, moon sync, sun sync, drift, drip, screen off and morning dream.
-- **Night Notes:** leave a kind, anonymous note. Notes are private until the owner approves them, then they may drift faintly through the dark.
+- **A minimal screen.** Only the two **MODES** links (top-left for the sleepless side, top-right for the morning side), **sleep**, **wait** (silences all sound, like the M key), **rotate**, **keep** (fills the whole screen; tap again to return), **awake** and the eigengrau mark show. The sleepless modes are open when you arrive; tap a MODES link to open or close that side's modes. Each side's list ends with its last mode (the morning list with You Made It); there is no "more..." menu. Choosing Eigengrau or tapping the eigengrau mark shows the about text, with the charity spotlight and legal & privacy as small links under it. The playing mode's NHS link always shows under the left MODES link.
+- **Night and morning sides.** You move between them with a gentle fade. Tap the links or double-tap the screen. Every visit starts on Eigengrau; after that the sides follow your real sunrise and sunset (worked out from your timezone, no location needed), and a choice you make by hand holds until the next sunrise or sunset.
+- **Sky arc.** A small, faint arc across the top shows the real sun by day or the moon, in its real phase, by night. Night modes other than Eigengrau grow a little darker towards new moon.
+- **sleep:** the Milky Way sleep mode, with a countdown that fades the site to silence and dark.
+- **awake:** the morning side comes up and the music rises slowly over the time you set.
+- **rotate:** a slow journey through every mode, about 2 minutes each with gentle fades: sleep (Milky Way), every sleepless mode, then every morning mode, resting on You Made It. Tap it again or pick a mode to stop.
 - **Keys:** M mutes and unmutes. Esc closes panels, leaves full screen or wakes you gently.
 - **Site-made sound and visuals.** Everything is generated in the browser.
 - **An iPhone app** built from the same experience (`mobile/`).
 
 ## Charities
 
-Eigengrau shines a quiet spotlight on charities that help with sleep and mental health. The spotlight sits under **more...** below each side's mode list, with the visitor count and legal & privacy:
+Eigengrau shines a quiet spotlight on charities that help with sleep and mental health. One charity is shown per visit, as a small link under the about text, next to legal & privacy:
 
 - [The Sleep Charity](https://thesleepcharity.org.uk/)
 - [Mind](https://www.mind.org.uk/)
@@ -67,8 +66,6 @@ Put these in a `.env` file in each folder. This list gives the names only: never
 - `CORS_ORIGINS`: website addresses allowed to call the server
 - `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_PUBLISHABLE_KEY`, `STRIPE_ACCOUNT_ID`, `STRIPE_MODE`: donations
 - `TIGRIS_ENDPOINT`, `TIGRIS_ACCESS_KEY_ID`, `TIGRIS_SECRET_ACCESS_KEY`, `TIGRIS_BUCKET`: file storage
-- `NOTES_OWNER_EMAIL`: who approves Night Notes
-- `EMERGENT_EMAIL_KEY`, `EMAIL_FROM_NAME`: the owner's note alert emails
 
 **frontend/.env**
 - `REACT_APP_BACKEND_URL`: address of the backend server
@@ -77,4 +74,4 @@ Put these in a `.env` file in each folder. This list gives the names only: never
 **mobile/.env**
 - `EXPO_PUBLIC_BACKEND_URL`: address of the backend server
 
-Sign-in uses Emergent-managed Google login, and the note alerts use an Emergent email key. On another host, these two may need to be swapped for that host's own services.
+Sign-in uses Emergent-managed Google login. On another host, it may need to be swapped for that host's own service.

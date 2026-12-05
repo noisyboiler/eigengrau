@@ -32,9 +32,6 @@ backend/.env
 - STRIPE_WEBHOOK_SECRET     Stripe webhook signing secret
 - STRIPE_PUBLISHABLE_KEY, STRIPE_ACCOUNT_ID, STRIPE_MODE   Stripe account details
 - TIGRIS_ENDPOINT, TIGRIS_ACCESS_KEY_ID, TIGRIS_SECRET_ACCESS_KEY, TIGRIS_BUCKET   file storage
-- NOTES_OWNER_EMAIL         email of the owner who approves Night Notes
-- EMERGENT_EMAIL_KEY        key for the email service that sends owner note alerts
-- EMAIL_FROM_NAME           sender name on those emails
 
 frontend/.env
 - REACT_APP_BACKEND_URL     address of the backend server (without /api)

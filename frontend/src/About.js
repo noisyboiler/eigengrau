@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { Info } from "lucide-react";
 import { AudioToggle } from "@/AudioToggle";
+import { CharityFooter } from "@/CharityFooter";
+import { LegalLink } from "@/Legal";
 
 const SHOW_MS = 2500 + 20000 + 2500;
 
@@ -32,7 +34,9 @@ export const AboutText = () => {
   useEffect(() => {
     window.dispatchEvent(new CustomEvent("about:state", { detail: n > 0 }));
     if (!n) return;
-    const t = setTimeout(() => setN(0), SHOW_MS);
+    // stays while the legal & privacy panel is open
+    const close = () => (window.__modals > 0 ? (t = setTimeout(close, 1000)) : setN(0));
+    let t = setTimeout(close, SHOW_MS);
     return () => clearTimeout(t);
   }, [n]);
   return n > 0 && createPortal(
@@ -40,6 +44,11 @@ export const AboutText = () => {
       <p>
         Eigengrau is a quiet, atmospheric experience for those who cannot sleep. This is a dreamlike interactive space that turns your strange experiences of sleeplessness into something to explore and not to be afraid of anymore.
       </p>
+      {/* Round 264: the charity spotlight and legal & privacy live here now, small and quiet */}
+      <div className="about-links" data-testid="about-links">
+        <CharityFooter inline />
+        <LegalLink />
+      </div>
     </div>,
     document.body,
   );

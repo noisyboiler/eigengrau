@@ -23,13 +23,11 @@ export const EFFECTS: Mode[] = [
   { id: "hypnopompia", name: "Hypnopompia" },
   { id: "inertia", name: "Sleep Inertia" },
   { id: "chorus", name: "Dawn Chorus" },
-  { id: "openwindow", name: "Open Window" },
-  { id: "kettle", name: "Kettle" },
-  { id: "walk", name: "Morning Walk" },
   { id: "madeit", name: "You Made It" },
 ];
 export const ACID_MODES = ["afx", "mayday"];
-export const MORNING_MODES = ["morning", "stillwater", "hypnopompia", "inertia", "chorus", "openwindow", "kettle", "walk", "madeit"];
+// Round 262: Morning Walk, Kettle and Open Window are gone; the list ends on You Made It
+export const MORNING_MODES = ["morning", "stillwater", "hypnopompia", "inertia", "chorus", "madeit"];
 export const idx = (id: string) => EFFECTS.findIndex((e) => e.id === id);
 export const nameOf = (id: string) => EFFECTS.find((e) => e.id === id)?.name || id;
 
