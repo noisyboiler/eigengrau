@@ -1059,3 +1059,6 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 
 ## Round 271 (Dec 2026) - DONE (website)
 - Rotate modes no longer starts with the Milky Way (sleep countdown): JOURNEY = night modes + morning modes; after You Made It (one pace length) JourneyEnd fades picture (black overlay z 20000) and sound (out gain) over 12 s; tap/key brings it back. Check: scripts/r271_check.py.
+
+## Round 273 (Dec 2026) - DONE (website renames)
+- "pause mode", "rotate through modes", "full screen mode" (labels, hover text, aria, README). At most two lines on tight screens; sleep countdown two-line up to 1340 wide; bottom row a little higher on sideways; compact about card on 421-460 tall sideways and <=340 tall.
