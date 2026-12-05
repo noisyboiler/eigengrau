@@ -167,6 +167,10 @@ export const KindLine = ({ hidden, editable = true }: { hidden: boolean; editabl
 const useStyles = makeStyles((c) => ({
   night: { backgroundColor: "#000", zIndex: 9 },
   center: { flex: 1, alignItems: "center", justifyContent: "center" },
+  // Journey.js .journey-goodnight: light, centred, soft half-transparent grey
+  journeyWrap: { alignItems: "center", justifyContent: "center", paddingHorizontal: 32 },
+  journeyLine: { fontFamily: fonts.sans, fontWeight: "300", fontSize: 17, letterSpacing: 1, textAlign: "center", color: "rgba(214,212,226,0.5)" },
+  journeyLineSmall: { fontSize: 15 },
   goodnight: { fontFamily: fonts.serif, fontSize: 44, color: c.goodnight, textShadowColor: "rgba(201,184,255,0.45)", textShadowRadius: 30 },
   about: { position: "absolute", left: 28, right: 28, top: "22%", alignItems: "center" },
   painting: { position: "absolute", left: 84, right: 84, alignItems: "center" },
@@ -189,6 +193,10 @@ const useStyles = makeStyles((c) => ({
 // (the sound comes back with the tap; a wake alarm instead lifts the veil and rises the music its own way)
 export const JourneyEnd = ({ on, onDone }: { on: boolean; onDone: () => void }) => {
   const o = useRef(new Animated.Value(0)).current;
+  // Round 276: one faint closing line, 4 s into the fade, easing in over 6 s; it leaves with the dark
+  const line = useRef(new Animated.Value(0)).current;
+  const st = useStyles();
+  const narrow = useWindowDimensions().width <= 640;
   const [armed, setArmed] = useState(false);
   const [shown, setShown] = useState(false);
   useEffect(() => {
@@ -197,6 +205,8 @@ export const JourneyEnd = ({ on, onDone }: { on: boolean; onDone: () => void }) 
       const secs = ((globalThis as any).__journeyFadeSecs as number) || 12;
       engine.rampOut(0, secs);
       fade(o, 1, secs * 1000).start();
+      line.setValue(0);
+      Animated.sequence([Animated.delay(4000), Animated.timing(line, { toValue: 1, duration: 6000, easing: Easing.inOut(Easing.ease), useNativeDriver: ND })]).start();
       const t = setTimeout(() => setArmed(true), 1500);
       return () => clearTimeout(t);
     }
@@ -206,7 +216,9 @@ export const JourneyEnd = ({ on, onDone }: { on: boolean; onDone: () => void }) 
   if (!shown) return null;
   return (
     <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: "#000", opacity: o }]} pointerEvents={on ? "auto" : "none"} testID="journey-end">
-      <Pressable style={StyleSheet.absoluteFill} onPress={() => { if (!armed) return; engine.rampOut(1, 2); onDone(); }} testID="journey-end-tap" accessibilityLabel="rotate through modes has ended. tap to come back" />
+      <Pressable style={[StyleSheet.absoluteFill, st.journeyWrap]} onPress={() => { if (!armed) return; engine.rampOut(1, 2); onDone(); }} testID="journey-end-tap" accessibilityLabel="goodnight. the dark is gentle, and it is yours. tap to come back">
+        <Animated.Text style={[st.journeyLine, narrow && st.journeyLineSmall, { opacity: line }]} testID="journey-goodnight" accessibilityLiveRegion="polite">goodnight. the dark is gentle, and it is yours.</Animated.Text>
+      </Pressable>
     </Animated.View>
   );
 };

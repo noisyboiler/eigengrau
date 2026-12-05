@@ -367,3 +367,11 @@
 - **Changes**: "rotate modes" -> "rotate through modes" (label, a11y on/off, pace sheet title, journey-end tap label); "pause music" -> "pause mode" (a11y "pause mode: silence all sound. tap again to bring it back."); "full screen" -> "full screen mode" (a11y "full screen mode: fill the whole screen. tap again to return."). Phones (w<480): bottom row wraps (flexWrap, centered, maxWidth w-12) to pause mode + rotate through modes / full screen mode; mode columns end at bottom+262 (214 elsewhere).
 - **Checked**: 390x844, 375x667, 1024x1366, 1366x1024 night+morning: each label on one line, no overlaps/off-screen. iOS export OK.
 - **Files modified**: mobile/app/index.tsx, mobile/src/components/Controls.tsx, mobile/src/components/Overlays.tsx
+
+## Iteration — Round 276
+- **Commit**: 453fc209fd0528c3cb7a930191ee0f74ff2f4b3f
+- **Date**: 2026-12-05T18:42:11Z
+- **Web reference**: frontend/src/Journey.js JourneyEnd goodnight line, App.css .journey-goodnight
+- **Changes**: "pause mode" -> "paused mode" (label + a11y). pick(): any non-Eigengrau mode clears the about text (setAboutN(0)); Eigengrau still shows it; sleep countdown tap also clears it. JourneyEnd: centred line "goodnight. the dark is gentle, and it is yours." (sans 300, 17/15 px, rgba(214,212,226,0.5)), opacity delay 4 s then 6 s ease-in-out, inside the veil so it leaves with the dark on tap; tap label reads the line.
+- **Checked**: Insomnia tap closes about, Eigengrau reopens, sleep closes; line opacity 0 until 4 s, rises to 1 by ~10 s, colour 50% grey; tap removes veil+line. iOS export OK.
+- **Files modified**: mobile/app/index.tsx, mobile/src/components/Overlays.tsx

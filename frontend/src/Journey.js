@@ -90,5 +90,10 @@ export const JourneyEnd = ({ on, onDone }) => {
     ["pointerdown", "keydown"].forEach((e) => window.addEventListener(e, back));
     return () => { clearTimeout(arm); ["pointerdown", "keydown"].forEach((e) => window.removeEventListener(e, back)); };
   }, [on]); // eslint-disable-line react-hooks/exhaustive-deps
-  return <div className="journey-end" data-on={on} data-testid="journey-end" aria-hidden="true" style={{ transitionDuration: on ? `${window.__journeyFadeSecs || 12}s` : "2s" }} />;
+  // Round 276: one faint closing line as everything fades
+  return (
+    <div className="journey-end" data-on={on} data-testid="journey-end" aria-hidden={!on} style={{ transitionDuration: on ? `${window.__journeyFadeSecs || 12}s` : "2s" }}>
+      <p className="journey-goodnight" data-testid="journey-goodnight" role={on ? "status" : undefined}>goodnight. the dark is gentle, and it is yours.</p>
+    </div>
+  );
 };

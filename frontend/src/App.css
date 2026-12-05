@@ -1444,3 +1444,8 @@ body:has(.about-copy) .kind-line * { pointer-events: none !important; }
 /* Round 274: the first-visit about text is there at once and stays until it is clicked; clicking any about text closes it */
 .about-copy[data-first="true"] { animation: none; opacity: 1; filter: none; }
 .about-copy p { pointer-events: auto; cursor: pointer; }
+/* Round 276: the closing line after You Made It, faint and slow */
+.journey-end { display: flex; align-items: center; justify-content: center; }
+.journey-goodnight { margin: 0; padding: 0 2rem; text-align: center; font-weight: 300; font-size: 1.05rem; letter-spacing: 0.06em; color: rgba(214,212,226,0.5); opacity: 0; transition: opacity 6s ease-in-out; }
+.journey-end[data-on="true"] .journey-goodnight { opacity: 1; transition-delay: 4s; }
+@media (max-width: 640px) { .journey-goodnight { font-size: 0.92rem; } }

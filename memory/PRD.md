@@ -1068,3 +1068,6 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 
 ## Round 275 (Dec 2026) - DONE (website)
 - "paused mode" (label, hover, aria, README). About text shows on every visit, at once, until clicked (no seen flag). Sleep countdown two-line up to 1460 wide.
+
+## Round 276 (Dec 2026) - DONE (website)
+- Picking any mode closes the about text (modeId prop); a tap on the about text over a list item closes it and picks that mode (elementsFromPoint). Goodnight line in JourneyEnd fades in 4 s into the final fade. Check: scripts/r276_check.py.

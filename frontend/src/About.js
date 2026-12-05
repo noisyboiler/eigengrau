@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Info } from "lucide-react";
 import { AudioToggle } from "@/AudioToggle";
@@ -22,7 +22,7 @@ const useAboutOn = () => {
 };
 
 // the one about text, opened by any about button or the A key
-export const AboutText = ({ muted }) => {
+export const AboutText = ({ muted, modeId }) => {
   const [n, setN] = useState(0);
   const [first, setFirst] = useState(false);
   useEffect(() => {
@@ -42,8 +42,17 @@ export const AboutText = ({ muted }) => {
     let t = setTimeout(close, SHOW_MS);
     return () => clearTimeout(t);
   }, [n, first]);
-  // clicking the about text removes it (its links still work)
-  const dismiss = (e) => { if (!e.target.closest("a, button")) setN(0); };
+  // Round 276: picking any mode closes it
+  const lastMode = useRef(modeId);
+  useEffect(() => { if (modeId !== lastMode.current) { lastMode.current = modeId; setN(0); } }, [modeId]);
+  // clicking the about text removes it (its links still work); a tap over a mode in the list picks that mode too
+  const dismiss = (e) => {
+    if (e.target.closest("a, button")) return;
+    const card = e.currentTarget;
+    const under = document.elementsFromPoint(e.clientX, e.clientY).find((el) => !card.contains(el) && el.closest(".ml-item"));
+    setN(0);
+    under?.closest(".ml-item").click();
+  };
   return n > 0 && createPortal(
     <div key={n} className="about-copy" data-instant={first} data-first={first} role="status" data-testid="about-copy">
       <p onClick={dismiss} title="tap to close" data-testid="about-text">

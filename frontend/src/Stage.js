@@ -367,7 +367,7 @@ export const Stage = () => {
       {effect.id === "madeit" && <KindLine />}
       {wakeFade > 0 && <div key={wakeFade} className="morning-fade" data-testid="morning-fade" aria-hidden="true" />}
 
-      <AboutText muted={muted} />
+      <AboutText muted={muted} modeId={effect.id} />
 
       <footer className="hud hud-bottom" ref={footRef}>
         <div className="title-stack">

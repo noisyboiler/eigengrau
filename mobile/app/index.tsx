@@ -146,8 +146,9 @@ export default function Stage() {
   const colWidth = Math.min((ui.w - 36) / 2, colW * TINGLE);
   const pick = (i: number) => {
     journey.stop();
-    // choosing "Eigengrau" also surfaces the about text, as tapping the eigengrau mark does
-    if (EFFECTS[i].id === "eigengrau") showAbout();
+    // choosing "Eigengrau" also surfaces the about text, as tapping the eigengrau mark does;
+    // Round 276: any other mode closes it, so small phones are never blocked
+    if (EFFECTS[i].id === "eigengrau") showAbout(); else { setAboutFirst(false); setAboutN(0); }
     if (MORNING_MODES.includes(EFFECTS[i].id) !== morningSide) goSide(EFFECTS[i].id); else setIndex(i);
   };
   const revealAcid = () => { setAcidUnlocked(true); setRaving(true); };
@@ -204,7 +205,7 @@ export default function Stage() {
         <View style={[st.bl, bright && st.brightBox, { bottom: insets.bottom + 54 }]}>
           {/* Round 272: "sleep countdown" with its countdown length; a second tap turns it off, and the button keeps its size */}
           <SleepCorner on={nowSleep} mins={sleepMins} setMins={setSleepMins}
-            onPress={() => { awake.stop(); journey.stop(); if (nowSleep) leaveMilkyway(); else if (morningSide) goSide("milkyway"); else setIndex(idx("milkyway")); }} />
+            onPress={() => { awake.stop(); journey.stop(); setAboutN(0); if (nowSleep) leaveMilkyway(); else if (morningSide) goSide("milkyway"); else setIndex(idx("milkyway")); }} />
         </View>
         <View style={[st.br, bright && st.brightBox, { bottom: insets.bottom + 40 }]}>
           <AwakeCorner awake={awake} />
@@ -212,8 +213,8 @@ export default function Stage() {
         <SideLinks open={opts ? here : null} bright={bright} top={insets.top + 54} onTap={tapSide} onLongSleepless={revealAcid} />
         <View style={[st.row, { bottom: insets.bottom + 138 }]} pointerEvents="box-none">
           <View style={[st.rowInner, narrow && { flexWrap: "wrap", justifyContent: "center", maxWidth: ui.w - 12 }, bright && st.brightBox]}>
-          <ModeItem label="pause mode" active={wait} big={rowBig} color="#c2510f" glow testID="wait-button"
-            a11y="pause mode: silence all sound. tap again to bring it back." onPress={() => setWait((w) => !w)} />
+          <ModeItem label="paused mode" active={wait} big={rowBig} color="#c2510f" glow testID="wait-button"
+            a11y="paused mode: silence all sound. tap again to bring it back." onPress={() => setWait((w) => !w)} />
           {/* Round 263: a slow journey through every mode, from sleep to You Made It, about 2 minutes each */}
           <RotateCorner big={rowBig} on={journey.on} mins={rotateMins} setMins={setRotateMins} onPress={() => { if (!journey.on) { awake.stop(); setJourneyEnded(false); } journey.toggle(); }} />
           {/* Round 266/273: "keep" now reads "full screen mode"; same place, glow and keep-awake */}

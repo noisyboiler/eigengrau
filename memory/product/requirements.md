@@ -1621,3 +1621,8 @@ Add these seven morning modes to the morning modes list, after good morning and 
 - User: "replace "pause mode" with "paued mode"" (read as "paused mode", likely a typo; label, hover text, screen-reader text, README)
 - User (Round 275 addition): "always whow the about text when visit the site" → show the about text automatically on every visit, not only the first; clicking it still removes it.
 - iPhone app: user chose to keep the about text on first open only (do not change the app).
+
+## Round 276 (website and iPhone app)
+- User: "Tap Mode Closes: Let tapping any mode close the about text, so small phones are never blocked" (website, and app too)
+- User: "App Name Match: Give the iPhone app the "paused mode" name to match the website" (app)
+- User: "Final Goodnight Line: Show one faint closing line as everything fades out after You Made It" (website and app; one quiet line in Eigengrau's voice, no flashing)
