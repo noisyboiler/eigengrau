@@ -14,7 +14,7 @@ import { useSleepModeCountdown } from "@/src/hooks/useSleep";
 import { useStored } from "@/src/hooks/useStored";
 import { Scaled, useUiScale } from "@/src/hooks/useUiScale";
 import { NhsLink, NightSide, WakeSide } from "@/src/components/Sides";
-import { AboutLinks, AwakeCorner, RotateCorner, SleepPanel } from "@/src/components/Controls";
+import { AboutLinks, AwakeCorner, RotateCorner, SleepCorner, SleepPanel } from "@/src/components/Controls";
 import { AboutText, KindLine, Lift, MoonVeil, PaintingName } from "@/src/components/Overlays";
 import { LegalPanel } from "@/src/components/Panels";
 import { ModeItem, Press } from "@/src/components/ui";
@@ -26,7 +26,7 @@ import { fonts, makeStyles } from "@/src/theme";
 
 const NS_MAX = 8;
 const AMBIENT = ["eigengrau", "dream", "afx", "parasomnia", "phosphenes", "sleepwalking", "milkyway"];
-const soundFor = (id: string, done: boolean) => (done ? null : AMBIENT.includes(id) ? "eigengrau" : id);
+const soundFor = (id: string) => (AMBIENT.includes(id) ? "eigengrau" : id);
 
 export default function Stage() {
   const st = useStyles();
@@ -47,6 +47,9 @@ export default function Stage() {
   const [legalOpen, setLegalOpen] = useState(false);
   const [full, setFull] = useState(false);
   const [aboutN, setAboutN] = useState(0);
+  // Round 269: the first-open about text appears at once, above the opening fade; later showings fade in as before
+  const [aboutFirst, setAboutFirst] = useState(false);
+  const showAbout = () => { setAboutFirst(false); setAboutN(Date.now()); };
   const [wakeFade, setWakeFade] = useState(0);
   const [optsSide, setOptsSide] = useState<Side | null>("night");
   const [painting, setPainting] = useState<{ n: number; at: number } | null>(null);
@@ -61,6 +64,7 @@ export default function Stage() {
   useEffect(() => {
     storage.getItem("eigengrau-about-shown", false).then((seen) => {
       if (seen) return;
+      setAboutFirst(true);
       setAboutN(Date.now());
       storage.setItem("eigengrau-about-shown", true);
     });
@@ -86,8 +90,11 @@ export default function Stage() {
   const [rotateMins, setRotateMins] = useStored<number>("eigengrau-rotate-mins", 2, (v) => [1, 2, 3, 5].includes(v));
   const journey = useJourney({ effectId: id, setIndex, goSide, mins: rotateMins });
   // "awake" (and its alarm) also brings up the morning side with the usual fade, leaving Milky Way behind
+  const awakeOn = useRef(false);
   const toMorning = () => { journey.stop(); if (!morningSide) goSide("morning"); else leaveMilkyway(); };
-  const awake = useAwake(false, toMorning);
+  // the wake alarm also lifts "pause", so the music can rise
+  const awake = useAwake(false, () => { setWait(false); toMorning(); });
+  awakeOn.current = awake.on;
   // Round 261: sun and moon sync are always on
   useSunSync({ morningSide, goSide });
   const moon = useMoon();
@@ -97,7 +104,11 @@ export default function Stage() {
     storage.getItem("eigengrau-wait", false).then((w) => { engine.setMuted(!!w, true); if (Platform.OS !== "web") engine.start(); });
   }, []);
   useEffect(() => { engine.setMuted(wait); }, [wait]);
-  useEffect(() => { engine.setMode(soundFor(id, sleepMode.done)); }, [id, sleepMode.done]);
+  useEffect(() => { engine.setMode(soundFor(id)); }, [id]);
+  // Round 267: when the sleep countdown ends the sound fades to silence, but the player keeps running silently,
+  // so iOS keeps the app alive in the background and a wake alarm can still go off on a locked phone
+  useEffect(() => { if (sleepMode.done) engine.rampOut(0, 20); }, [sleepMode.done]);
+  useEffect(() => { if (!nowSleep && !awakeOn.current) engine.rampOut(1, 2); }, [nowSleep]);
   useEffect(() => { engine.trim = 1 - 0.08 * nsClicks; }, [nsClicks]);
   useEffect(() => {
     engine.onEvent = (e) => visual.current?.send({ t: e.k === "jolt" ? "jolt" : "flash", strong: !!e.strong });
@@ -125,19 +136,27 @@ export default function Stage() {
   const showNight = opts && !morningSide;
   const showWake = opts && morningSide;
   const colW = Math.min(290, ui.w - 150);
-  // wait, rotate and keep sit side by side; on phones there is no room between the corners, so they sit just above them
-  const pairUp = ui.w < 480;
-  const colBottom = pairUp ? 196 : 136;
+  // Round 267: pause / rotate modes / full screen sit side by side just above the corners on every screen
+  // (the longer labels leave no room between them); on phones the three words are a touch smaller to fit one line
+  const narrow = ui.w < 480;
+  // Round 267 addition: "pause music" is longer, so on phones the row scales with the screen width (19 at 390)
+  const rowBig = narrow ? Math.min(22, Math.floor(ui.w / 20.5)) : 25;
+  const colBottom = 214;
   const colWidth = Math.min((ui.w - 36) / 2, colW * TINGLE);
   const pick = (i: number) => {
     journey.stop();
     // choosing "Eigengrau" also surfaces the about text, as tapping the eigengrau mark does
-    if (EFFECTS[i].id === "eigengrau") setAboutN(Date.now());
+    if (EFFECTS[i].id === "eigengrau") showAbout();
     if (MORNING_MODES.includes(EFFECTS[i].id) !== morningSide) goSide(EFFECTS[i].id); else setIndex(i);
   };
   const revealAcid = () => { setAcidUnlocked(true); setRaving(true); };
   const col = (right: boolean) => [st.col, { top: insets.top + 92, bottom: insets.bottom + colBottom, width: colWidth }, right ? { right: 12 } : { left: 12 }];
 
+  const about = (
+    <AboutText n={aboutN} instant={aboutFirst} beside={showNight ? { left: 12 + colWidth + 14, top: insets.top + 96, small: ui.w < 480 } : undefined}>
+      <AboutLinks onLegal={() => setLegalOpen(true)} />
+    </AboutText>
+  );
   return (
     <View style={[st.root, id === "hypnagogic" || id === "exploding" ? st.black : null]} onTouchStart={unlock} testID="visualiser-stage">
       <StatusBar hidden={full} style="light" />
@@ -172,9 +191,7 @@ export default function Stage() {
         {/* Round 260: the real sun or moon on a faint arc between the two MODES links */}
         <SkyArc moon={moon} width={ui.w - 168} top={insets.top + 40} bright={bright} />
         {id === "eyelid" && <PaintingName p={painting} top={insets.top + 64} />}
-        <AboutText n={aboutN} beside={showNight ? { left: 12 + colWidth + 14, top: insets.top + 96, small: ui.w < 480 } : undefined}>
-          <AboutLinks onLegal={() => setLegalOpen(true)} />
-        </AboutText>
+        {!aboutFirst && about}
         {/* the NHS link and running statuses stay readable and never fade */}
         {!showNight && (!!NHS[id] || nowSleep || awake.on) && (
           <View style={[st.status, bright && st.statusBright, { top: insets.top + 96, width: Math.min(260, ui.w - 180) }]} pointerEvents="box-none" testID="status-stack">
@@ -183,32 +200,35 @@ export default function Stage() {
             {awake.on && <Text style={st.rising} testID="awake-status">rising · {fmtLeft(awake.left)}</Text>}
           </View>
         )}
-        <View style={[st.bl, bright && st.brightBox, { bottom: insets.bottom + 46 }]}>
-          <ModeItem label="sleep" active={nowSleep} big={25 * (1 + 0.08 * nsClicks)} color="#c2510f" testID="mode-list-item-milkyway"
+        <View style={[st.bl, bright && st.brightBox, { bottom: insets.bottom + 54 }]}>
+          {/* Round 267: "sleep countdowner" with its countdown length; each tap still makes the music a little quieter */}
+          <SleepCorner on={nowSleep} mins={sleepMins} setMins={setSleepMins}
             onPress={() => { awake.stop(); journey.stop(); if (morningSide) goSide("milkyway"); else setIndex(idx("milkyway")); setNsClicks((c) => Math.min(NS_MAX, c + 1)); }} />
         </View>
         <View style={[st.br, bright && st.brightBox, { bottom: insets.bottom + 40 }]}>
-          <AwakeCorner awake={awake} disabled={false} onToggle={() => { if (!awake.on) toMorning(); awake.toggle(); }} />
+          <AwakeCorner awake={awake} />
         </View>
         <SideLinks open={opts ? here : null} bright={bright} top={insets.top + 54} onTap={tapSide} onLongSleepless={revealAcid} />
-        <View style={[st.row, { bottom: insets.bottom + (pairUp ? 122 : 54) }]} pointerEvents="box-none">
+        <View style={[st.row, { bottom: insets.bottom + 138 }]} pointerEvents="box-none">
           <View style={[st.rowInner, bright && st.brightBox]}>
-          <ModeItem label="wait" active={wait} big={25} color="#c2510f" glow testID="wait-button"
-            a11y="wait: silence all sound. tap again to bring it back." onPress={() => setWait((w) => !w)} />
+          <ModeItem label="pause music" active={wait} big={rowBig} color="#c2510f" glow testID="wait-button"
+            a11y="pause music: silence all sound. tap again to bring it back." onPress={() => setWait((w) => !w)} />
           {/* Round 263: a slow journey through every mode, from sleep to You Made It, about 2 minutes each */}
-          <RotateCorner on={journey.on} mins={rotateMins} setMins={setRotateMins} onPress={() => { if (!journey.on) awake.stop(); journey.toggle(); }} />
-          <ModeItem label="keep" active={full} big={25} color="#c2510f" beat testID="keep-button"
-            a11y="keep: fill the whole screen. tap again to return." onPress={() => setFull((f) => !f)} />
+          <RotateCorner big={rowBig} on={journey.on} mins={rotateMins} setMins={setRotateMins} onPress={() => { if (!journey.on) awake.stop(); journey.toggle(); }} />
+          {/* Round 266: "keep" now reads "full screen"; same place, glow and keep-awake */}
+          <ModeItem label="full screen" active={full} big={rowBig} color="#c2510f" beat testID="keep-button"
+            a11y="full screen: fill the whole screen. tap again to return." onPress={() => setFull((f) => !f)} />
           </View>
         </View>
         <View style={[st.markWrap, { bottom: insets.bottom + 10 }]} pointerEvents="box-none">
-          <Press style={[st.mark, bright ? st.markBright : null]} onPress={() => setAboutN(Date.now())} onLongPress={() => !morningSide && engine.toggleBeat()}
+          <Press style={[st.mark, bright ? st.markBright : null]} onPress={showAbout} onLongPress={() => !morningSide && engine.toggleBeat()}
             testID="eigengrau-mark" label="eigengrau: show the about text">
             <Text style={[st.markText, aboutN > 0 && st.markOn]}>eigengrau</Text>
           </Press>
         </View>
       </Scaled>
       <Lift ms={7000} delay={600} testID="welcome-fade" />
+      {aboutFirst && <Scaled>{about}</Scaled>}
       <LegalPanel open={legalOpen} onClose={() => setLegalOpen(false)} />
     </View>
   );
@@ -226,7 +246,7 @@ const useStyles = makeStyles((c) => ({
   br: { position: "absolute", right: 14 },
   brightBox: { backgroundColor: c.brightBg, borderRadius: 16, paddingVertical: 4, paddingHorizontal: 6 },
   row: { position: "absolute", left: 0, right: 0, alignItems: "center" },
-  rowInner: { flexDirection: "row", gap: 4, alignItems: "flex-start" },
+  rowInner: { flexDirection: "row", gap: 0, alignItems: "flex-start" },
   markWrap: { position: "absolute", left: 0, right: 0, alignItems: "center" },
   mark: { paddingVertical: 10, paddingHorizontal: 16, borderRadius: 999, minHeight: 40, justifyContent: "center" },
   markBright: { backgroundColor: c.brightBg },

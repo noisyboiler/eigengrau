@@ -52,14 +52,31 @@ export const sunState = (now = Date.now()) => {
   return { day, nextRise: next };
 };
 
-// SkyArc.js: where a body is along its arc, 0 = rising (left), 1 = setting (right); outside its window it waits at the nearer end
-export const arcPlace = (now: number, lag = 0) => {
-  const w = ([-2, -1, 0, 1].map((d) => sunTimes(now + d * DAY, LAT, LNG)).filter(Boolean) as number[][]).map(([r, s]) => [r + lag, s + lag]);
-  const up = w.find(([r, s]) => now >= r && now < s);
-  if (up) return { f: (now - up[0]) / (up[1] - up[0]), up: true };
-  const nextRise = Math.min(...w.map(([r]) => r).filter((r) => r > now));
-  const lastSet = Math.max(...w.map(([, s]) => s).filter((s) => s <= now));
-  return { f: nextRise - now < now - lastSet ? 0 : 1, up: false };
+// Round 268 sundial: the sun runs right (sunrise) -> over the top -> left (sunset); the moon runs left (sunset) -> right (sunrise).
+// x is 0 (left, sleepless MODES) .. 1 (right, morning MODES); sun is 0 (moon) .. 1 (sun), easing over MORPH around each sunrise/sunset
+export const MORPH = 8 * 60000;
+const ease = (t: number) => t * t * (3 - 2 * t);
+const events = (now: number) => {
+  const ev: [number, boolean][] = [];
+  [-2, -1, 0, 1, 2].forEach((d) => {
+    const t = sunTimes(now + d * DAY, LAT, LNG);
+    if (t && t[1] - t[0] < DAY * 0.999) ev.push([t[0], true], [t[1], false]);
+  });
+  if (ev.length < 4) {
+    // polar day or night: fall back to a 06:00 sunrise and 18:00 sunset on the local clock
+    const mid = new Date(now); mid.setHours(0, 0, 0, 0);
+    [-1, 0, 1].forEach((d) => ev.push([mid.getTime() + d * DAY + 6 * 3600000, true], [mid.getTime() + d * DAY + 18 * 3600000, false]));
+  }
+  return ev.sort((x, y) => x[0] - y[0]);
+};
+export const dialPlace = (now = Date.now()) => {
+  const ev = events(now);
+  const i = ev.findIndex(([t]) => t > now);
+  const [last, rose] = ev[i - 1], [next] = ev[i];
+  const f = (now - last) / (next - last);
+  const near = Math.min(now - last, next - now) / (MORPH / 2);
+  const sun = ease(rose ? Math.min(1, 0.5 + 0.5 * near) : Math.max(0, 0.5 - 0.5 * near));
+  return { day: rose, f, x: rose ? 1 - f : f, y: 4 * f * (1 - f), sun, morphing: near < 1 };
 };
 
 // arrival stays where it is; the sky only switches sides at the next sunrise or sunset (a manual switch holds until then)

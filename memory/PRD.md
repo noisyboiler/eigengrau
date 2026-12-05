@@ -1044,3 +1044,12 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 
 ## Round 265 (Dec 2026) - DONE (website, Rotate Pace)
 - RotatePace in Journey.js: "N min each" under rotate, menu 1/2/3/5 (default 2, localStorage eigengrau-rotate-mins); current mode keeps its timer, change applies from next mode. Bottom row lifted to 74px (>640 wide) / 64px (<=340 tall). Checks: scripts/r265_check.py, pace_check.py.
+
+## Round 266 (Dec 2026) - DONE (website)
+- keep button reads "full screen" (same testid keep-button, same behaviour); stacks onto two lines on phones/sideways; tighter row on sideways/very short screens; compact about card on short portrait phones. README + picture + zip updated.
+
+## Round 267 (Dec 2026) - DONE (website)
+- Labels: pause music (wait-button), rotate modes, sleep countdowner (+ SleepLength line/slider 5-180, key sleep-site-fade-mins), set alarm (awake-button opens alarm panel; awake-alarm-line "alarm off/HH:MM"; tap-to-rise removed; stop the rise in panel). Pinned corners on phones/sideways, two-line labels where tight, sideways/short about card. Checks: scripts/r267_check.py, r267_behave.py.
+
+## Rounds 268-269 (Dec 2026) - DONE (website)
+- 268 sundial (SkyArc.js dial(): sun right->left by day, moon left->right by night, 4 min cross-fade at sunrise/sunset). 269 about instant on first visit (data-instant), SoundHint.js clear instructions + browser-specific follow-up (after 8 s or a tap that does not unlock), shown inside the about card while it is up. Checks: scripts/r268_check.py, r269_check.py.

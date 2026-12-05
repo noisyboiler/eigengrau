@@ -4,6 +4,7 @@ import { Info } from "lucide-react";
 import { AudioToggle } from "@/AudioToggle";
 import { CharityFooter } from "@/CharityFooter";
 import { LegalLink } from "@/Legal";
+import { AboutSoundLine } from "@/SoundHint";
 
 const SHOW_MS = 2500 + 20000 + 2500;
 
@@ -22,14 +23,16 @@ const useAboutOn = () => {
 };
 
 // the one about text, opened by any about button or the A key
-export const AboutText = () => {
+export const AboutText = ({ muted }) => {
   const [n, setN] = useState(0);
+  const [instant, setInstant] = useState(false);
   useEffect(() => {
-    const f = () => setN(Date.now());
+    const f = () => { setInstant(false); setN(Date.now()); };
     window.addEventListener("about:show", f);
     // Round 252: on a visitor's very first visit the about text shows once by itself
-    const first = !localStorage.getItem(SEEN_KEY) && setTimeout(() => { localStorage.setItem(SEEN_KEY, "1"); f(); }, 1500);
-    return () => { window.removeEventListener("about:show", f); clearTimeout(first); };
+    // Round 269: and it appears instantly
+    if (!localStorage.getItem(SEEN_KEY)) { localStorage.setItem(SEEN_KEY, "1"); setInstant(true); setN(Date.now()); }
+    return () => window.removeEventListener("about:show", f);
   }, []);
   useEffect(() => {
     window.dispatchEvent(new CustomEvent("about:state", { detail: n > 0 }));
@@ -40,11 +43,12 @@ export const AboutText = () => {
     return () => clearTimeout(t);
   }, [n]);
   return n > 0 && createPortal(
-    <div key={n} className="about-copy" role="status" data-testid="about-copy">
+    <div key={n} className="about-copy" data-instant={instant} role="status" data-testid="about-copy">
       <p>
         Eigengrau is a quiet, atmospheric experience for those who cannot sleep. This is a dreamlike interactive space that turns your strange experiences of sleeplessness into something to explore and not to be afraid of anymore.
       </p>
       {/* Round 264: the charity spotlight and legal & privacy live here now, small and quiet */}
+      <AboutSoundLine muted={muted} />
       <div className="about-links" data-testid="about-links">
         <CharityFooter inline />
         <LegalLink />

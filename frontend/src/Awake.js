@@ -76,7 +76,7 @@ export const useAwake = (blocked, onAlarm) => {
   return { on, mins, setMins, left, toggle, stop, alarm, setAlarm };
 };
 
-export const AwakeCorner = ({ awake, disabled, onToggle = awake.toggle }) => {
+export const AwakeCorner = ({ awake }) => {
   const [open, setOpen] = useState(false);
   const ref = useRef(null);
   useEffect(() => {
@@ -87,26 +87,38 @@ export const AwakeCorner = ({ awake, disabled, onToggle = awake.toggle }) => {
   }, [open]);
   return (
     <div ref={ref} className="awake-corner" data-on={awake.on} data-testid="awake-corner">
-      <button type="button" className="ml-item now-sleep-link awake-link" onClick={onToggle} disabled={disabled} aria-pressed={awake.on} data-active={awake.on}
-        title="wake: the music slowly rises from quiet to its normal level" data-testid="awake-button">
-        <span className="ml-dot" /><span className="ns-sleep awake-word">awake</span>
+      {/* Round 267: "set alarm" opens the wake time setting (the old tap-to-rise-now is gone) */}
+      <button type="button" className="ml-item now-sleep-link awake-link" onClick={() => setOpen((o) => (o === "alarm" ? false : "alarm"))} aria-pressed={awake.on} data-active={awake.on} aria-expanded={open === "alarm"}
+        title="set alarm: choose a time; the music starts very quietly, rises gently and the morning comes up" data-testid="awake-button">
+        <span className="ml-dot" /><span className="ns-sleep awake-word">set alarm</span>
       </button>
-      <button type="button" className="awake-timer" onClick={() => setOpen((o) => !o)} aria-expanded={open} data-testid="awake-timer">
-        {awake.on ? <>rising · <b data-testid="awake-countdown">{fmtLeft(awake.left)}</b></>
-          : <>rise over <b data-testid="awake-mins-value">{awake.mins}</b> min{awake.alarm && <> · at <b data-testid="awake-alarm-value">{awake.alarm}</b></>}</>}
-      </button>
-      {open && (
+      <span className="awake-lines">
+        <button type="button" className="awake-timer" onClick={() => { setOpen((o) => (o === "rise" ? false : "rise")); }} aria-expanded={open === "rise"} data-testid="awake-timer">
+          {awake.on ? <>rising · <b data-testid="awake-countdown">{fmtLeft(awake.left)}</b></> : <>rise over <b data-testid="awake-mins-value">{awake.mins}</b> min</>}
+        </button>
+        {/* Round 267: the alarm has its own quiet line */}
+        <button type="button" className="awake-timer awake-alarm-line" onClick={() => { setOpen((o) => (o === "alarm" ? false : "alarm")); }} aria-expanded={open === "alarm"}
+          title="alarm: the music starts very quietly at this time and rises gently" data-testid="awake-alarm-line">
+          {awake.alarm ? <>alarm <b data-testid="awake-alarm-value">{awake.alarm}</b></> : "alarm off"}
+        </button>
+      </span>
+      {open === "rise" && (
         <div className="awake-panel" data-testid="awake-panel">
           <span className="awake-sub">music rises over <b>{awake.mins}</b> min</span>
           <Slider className="awake-slider" min={1} max={60} step={1} value={[awake.mins]} onValueChange={([v]) => awake.setMins(v)}
             aria-label="How slowly the music rises" data-testid="awake-slider" />
           <div className="awake-scale"><span>1m</span><span>60m</span></div>
+        </div>
+      )}
+      {open === "alarm" && (
+        <div className="awake-panel" data-testid="awake-alarm-panel">
           <label className="awake-alarm">
-            <span className="awake-sub">start rising at</span>
+            <span className="awake-sub">wake me at</span>
             <input type="time" value={awake.alarm} onChange={(e) => awake.setAlarm(e.target.value)} aria-label="Clock time the music starts rising" data-testid="awake-alarm-input" />
           </label>
-          {awake.alarm && <button type="button" className="awake-clear" onClick={() => awake.setAlarm("")} data-testid="awake-alarm-clear">no alarm</button>}
-          <span className="awake-note">{awake.alarm ? "keep this page open; a running SLEEP timer will end and the music rises" : "set a time for a soft morning alarm"}</span>
+          {awake.alarm && <button type="button" className="awake-clear" onClick={() => awake.setAlarm("")} data-testid="awake-alarm-clear">turn the alarm off</button>}
+          {awake.on && <button type="button" className="awake-clear" onClick={awake.stop} data-testid="awake-stop-rise">stop the rise</button>}
+          <span className="awake-note" data-testid="awake-alarm-note">the music starts very quietly, rises over {awake.mins} min and the morning comes up. please leave this page open, it can only wake you while it's open.</span>
         </div>
       )}
     </div>

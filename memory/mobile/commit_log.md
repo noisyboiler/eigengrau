@@ -308,3 +308,39 @@
 - **Rotate pace**: Controls.RotateCorner (rotate ModeItem + quiet "N min each" line -> Sheet with 1/2/3/5 min pills); useStored "eigengrau-rotate-mins" (default 2); useJourney takes mins and reads it when each mode's timer starts (mid-journey change applies from the next mode). Row items align top; option columns end at bottom+196 on phones, +136 on iPad.
 - **Checked**: npx expo export --platform ios --no-bytecode OK (1972 modules; the Hermes bytecode step can't run on this machine's CPU); expo config shows only audio background mode + encryption flag in iOS infoPlist. 390x844 / 1024x1366 / 1366x1024 night + morning: no overlaps; pace sheet opens, choosing 5 shows "5 min each", stored, kept after reopen.
 - **Files modified**: mobile/app.json, mobile/package.json (+yarn.lock), mobile/app/index.tsx, mobile/src/components/Controls.tsx, mobile/src/hooks/useJourney.ts
+
+## Iteration 40 — Round 266: "keep" reads "full screen"
+- **Commit**: 571b047 (base; changes on top)
+- **Date**: 2026-12-05T13:44:09Z
+- **Changes**: index.tsx keep ModeItem label "full screen", a11y "full screen: fill the whole screen. tap again to return." (testID keep-button, heartbeat + keep-awake unchanged)
+- **Checked**: 390x844 (row 36-354 px, one line), 1024x1366, 1366x1024; night + morning; no overlaps
+- **Files modified**: mobile/app/index.tsx
+
+## Iteration 41 — Round 267: pause, rotate modes, sleep countdowner, awake alarm line
+- **Commit**: 571b047 (base; changes on top)
+- **Date**: 2026-12-05T13:52:40Z
+- **Changes**: "wait" -> "pause" (a11y "pause: silence all sound. tap again to bring it back."), "rotate" -> "rotate modes". Controls.SleepCorner: "sleep countdowner" (testID mode-list-item-milkyway) + quiet "N min" line -> Sheet slider 5-180 step 5 (sleep-site-fade-mins, default 60); no longer grows per tap (trim still quieter per tap). AwakeCorner: second quiet line "alarm off" / "alarm HH:MM" (awake-alarm-line) opens the wake sheet (alarm setter already there, stored sleep-site-awake-alarm). Alarm callback also lifts pause. Countdown end now = engine.rampOut(0, 20) with the player kept running silently (setMode no longer null), restored with rampOut(1, 2) on leaving Milky Way unless awake is rising — keeps iOS background audio session alive so the alarm can fire while locked.
+- **Layout**: pause/rotate modes/full screen row always above the corners (bottom+138; 22 px on phones, 25 elsewhere), sleep corner bottom+54 (clear of the mark), option columns end at bottom+214.
+- **Checked**: 390x844, 1024x1366, 1366x1024 night/morning/sleep running: no overlaps or off-screen; sleep sheet + stored 90; alarm 1 min ahead with pause on fired: pause lifted, morning fade, out 0.034 rising; simulated countdown end out 0 with layer alive, leaving Milky Way -> 1. iOS export --no-bytecode OK.
+- **Files modified**: mobile/app/index.tsx, mobile/src/components/Controls.tsx
+
+## Iteration — Round 267 addition (pause music, set alarm)
+- **Commit**: 571b04768495011ced7dea99732011ad18aeb07c
+- **Date**: 2026-12-05T14:10:52Z
+- **Changes**: "pause" -> "pause music" (a11y "pause music: silence all sound. tap again to bring it back."). AwakeCorner: label "set alarm" (testID awake-button), tap opens the alarm sheet (title "set alarm"); old tap-to-rise-now removed (onToggle/disabled props gone). Lines under it: "alarm off"/"alarm HH:MM" then "rise over N min" (or "rising · mm:ss"). Sheet gains "stop rising" while an alarm rise runs. Active glow when an alarm is set or rising. Phone row font = min(22, floor(w/20.5)) and row gap 0 so the three words fit at 390.
+- **Checked**: 390x844, 1024x1366, 1366x1024: no overlaps/off-screen; sheet opens and sets/clears; iOS export OK.
+- **Files modified**: mobile/app/index.tsx, mobile/src/components/Controls.tsx
+
+## Iteration — Round 268 (sky arc sundial)
+- **Commit**: 571b04768495011ced7dea99732011ad18aeb07c
+- **Date**: 2026-12-05T14:15:44Z
+- **Changes**: useSky: arcPlace replaced by dialPlace(now) (sunrise/sunset events from device timezone, polar fallback 06/18 local): day x = 1-f (right at sunrise -> left at sunset), night x = f (left at sunset -> right at sunrise), y = 4f(1-f); sun 0..1 eased over an 8-min window centred on each sunrise/sunset. SkyArc: moon (real phase, lit swelling to a full disc) cross-fades into the warm sun disc (size 12->10, glow grows), ticks every 2 s while morphing, else 60 s; testID sky-sun when sun>=0.5 else sky-moon.
+- **Checked**: simulated (Date.now override) sunrise/noon/sunset/midnight at 390x844, 1024x1366, 1366x1024: sunrise x=1.00, noon 0.50 top, sunset 0.00, midnight moon 0.51, 06:00 moon 0.89; morph layers blend; no clash with MODES links (>=7 px gap) or NHS. iOS export OK.
+- **Files modified**: mobile/src/hooks/useSky.ts, mobile/src/components/SkyArc.tsx
+
+## Iteration — Round 269 (instant first-open about text)
+- **Commit**: 571b04768495011ced7dea99732011ad18aeb07c
+- **Date**: 2026-12-05T14:17:44Z
+- **Changes**: AboutText gains `instant` (starts at opacity 1, no 2.5 s fade-in). index: aboutFirst state set with the first-open storage check; that showing renders in its own Scaled above the 7 s welcome-fade Lift; later showings (mark tap / choosing Eigengrau via showAbout) fade in as before. Music: engine.start() runs straight after the stored-pause read; only the usual ~2 s layer swell, no delay.
+- **Checked**: cleared storage -> about-copy opacity 1 above the welcome fade; second open none; mark tap fades in.
+- **Files modified**: mobile/app/index.tsx, mobile/src/components/Overlays.tsx

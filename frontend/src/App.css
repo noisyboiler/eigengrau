@@ -1303,3 +1303,113 @@ body:has(.about-copy) .kind-line * { pointer-events: none !important; }
 .rotate-pace-menu button:hover, .rotate-pace-menu button:focus-visible { color: #fff; border-color: rgba(240,138,60,0.5); }
 .rotate-pace-menu button[aria-pressed="true"] { color: #fff; background: rgba(240,138,60,0.35); }
 @media (min-width: 641px) { .stage .hud-bottom .wait-pair { bottom: 74px; } }
+/* Round 266: "full screen" stacks onto two short lines wherever the bottom row is tight */
+@media (max-width: 640px), (max-height: 460px) {
+  .stage .hud-bottom .wait-pair .keep-link .keep-word { display: inline-block; white-space: normal; width: min-content; line-height: 0.95; text-align: center; }
+}
+@media (min-width: 641px) and (min-height: 461px) { .stage .hud-bottom .wait-pair .keep-link .keep-word { white-space: nowrap; } }
+/* short portrait phones: a more compact about card so it ends above wait, rotate and full screen */
+@media (max-width: 640px) and (max-height: 700px) and (min-height: 341px) {
+  .about-copy { padding-top: 104px; }
+  .about-copy p { font-size: 0.8rem; line-height: 1.42; padding: 0.6rem 0.85rem; }
+  .about-copy .about-links { flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 0.2rem 0.9rem; padding: 0.35rem 0.8rem; margin-top: 0.35rem; }
+  .about-copy .about-links .cf-line { display: none; }
+}
+@media (max-height: 460px) and (min-width: 600px) {
+  .stage .hud-bottom .wait-pair { gap: 0.7rem; }
+  .stage .hud-bottom .wait-pair :is(.wait-link, .keep-link, .rotate-link) { font-size: 1.3rem; }
+}
+@media (max-height: 340px) {
+  .stage .hud-bottom .wait-pair { gap: 0.7rem; }
+  .stage .hud-bottom .wait-pair :is(.wait-link, .keep-link, .rotate-link) { font-size: 1.2rem; }
+}
+@media (max-width: 640px) and (max-height: 700px) and (min-height: 341px) { .about-copy { padding-top: 126px; } }
+@media (max-width: 360px) and (min-height: 341px) { .stage .hud-bottom .wait-pair { bottom: 120px; } }
+/* Round 267: sleep countdowner (with its length line) and the awake alarm line */
+.stage .hud-bottom .title-stack { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 0.1rem; }
+.stage .hud-bottom .sleep-length-wrap { position: relative; padding-left: 1.3rem; pointer-events: auto; }
+.stage .hud-bottom .sleep-length-wrap .sleep-length-panel { left: 0; right: auto; bottom: calc(100% + 3.2rem); }
+.awake-lines { display: flex; gap: 0.6rem; align-items: baseline; justify-content: flex-end; flex-wrap: wrap; }
+.awake-lines .awake-timer { white-space: nowrap; }
+.stage.is-bright .hud-bottom .sleep-length { padding: 0.15rem 0.55rem; }
+.stage .awake-alarm-line b { color: #f08a3c; }
+@media (max-width: 640px), (max-height: 460px) {
+  .stage .hud-bottom .now-sleep-link .ns-sleep { display: inline-block; white-space: normal; width: min-content; line-height: 0.95; }
+  .stage .hud-bottom .wait-pair .rotate-link .rotate-word { display: inline-block; white-space: normal; width: min-content; line-height: 0.95; text-align: center; }
+  .awake-lines { flex-direction: column; align-items: flex-end; gap: 0; }
+}
+@media (min-width: 641px) and (min-height: 461px) { .stage .hud-bottom .now-sleep-link .ns-sleep, .stage .hud-bottom .rotate-word { white-space: nowrap; } }
+/* Round 267 layout: sleep countdowner stacks on two lines where space is short; on phones and sideways screens the two corners are pinned */
+@media (max-width: 1200px) {
+  .stage .hud-bottom .now-sleep-link .ns-sleep { display: inline-block; white-space: normal; width: min-content; line-height: 0.95; }
+}
+@media (max-width: 640px), (max-height: 460px) {
+  .stage .hud-bottom .title-stack { position: fixed; left: 16px; bottom: 40px; margin: 0; }
+  .stage .hud-bottom .bottom-right { position: fixed; right: 16px; bottom: 40px; width: auto; margin: 0; }
+  .stage .hud-bottom .title-stack .now-sleep-link { margin-bottom: 0; }
+}
+@media (max-width: 640px) and (min-height: 461px) { .stage .hud-bottom .wait-pair, .stage .hud-bottom .wait-pair:is(*) { bottom: 150px; } }
+@media (max-height: 460px) {
+  .stage .hud-bottom .title-stack .now-sleep-link, .stage .hud-bottom .awake-corner .awake-link { font-size: 1.3rem; }
+  .stage .hud-bottom .title-stack, .stage .hud-bottom .bottom-right { bottom: 30px; }
+}
+@media (max-height: 460px) and (min-width: 600px) { .stage .hud-bottom .title-stack { left: 40px; } .stage .hud-bottom .bottom-right { right: 40px; } }
+@media (max-width: 640px) and (min-height: 461px) { .stage .hud-bottom .title-stack .now-sleep-link { font-size: 1.25rem; } }
+@media (max-height: 460px) { .stage .hud-bottom .wait-pair { bottom: 100px; } }
+@media (max-height: 460px) { .stage .hud-bottom .wait-pair { bottom: 114px; } }
+@media (max-width: 360px) and (min-height: 461px) {
+  .stage .hud-bottom .wait-pair { gap: 0.55rem; }
+  .stage .hud-bottom .wait-pair :is(.wait-link, .keep-link, .rotate-link) { font-size: 1.15rem; }
+  .stage .hud-bottom .title-stack .now-sleep-link, .stage .hud-bottom .awake-corner .awake-link { font-size: 1.1rem; }
+  .stage.is-morning .hud-bottom :is(.now-sleep-link, .awake-button, .wait-pair .wait-link, .wait-pair .keep-link, .wait-pair .rotate-link) { padding-left: 0.5rem !important; padding-right: 0.5rem !important; }
+}
+/* Round 267 addition: "pause music" and "set alarm" stack on two lines where space is short */
+@media (max-width: 640px), (max-height: 460px) {
+  .stage .hud-bottom .wait-pair .wait-link .wait-word, .stage .hud-bottom .awake-corner .awake-word { display: inline-block; white-space: normal; width: min-content; line-height: 0.95; text-align: center; }
+  .stage .hud-bottom .awake-corner .awake-word { text-align: right; }
+}
+@media (min-width: 641px) and (min-height: 461px) { .stage .hud-bottom :is(.wait-word, .awake-word) { white-space: nowrap; } }
+/* short sideways screens: the about card sits higher and wider so it ends above the bottom controls */
+@media (max-height: 420px) and (min-width: 600px) {
+  .about-copy { padding-top: 50px; }
+  .about-copy p { max-width: calc(100vw - 250px); font-size: 0.76rem; line-height: 1.38; }
+  .about-copy .about-links { max-width: calc(100vw - 250px); }
+}
+@media (max-height: 340px) {
+  .about-copy { padding-top: 50px; }
+  .about-copy p { font-size: 0.72rem; }
+}
+@media (max-height: 420px) and (min-width: 600px) { .about-copy { padding-top: 64px; } }
+@media (max-height: 340px) {
+  .stage .side-switch { top: 28px; }
+  .stage .side-switch-left { flex-direction: row; align-items: center; gap: 1.2rem; }
+  .stage .side, .stage.has-nhs .side { top: 68px; }
+  .sky-arc { top: 18px; left: 340px; right: 130px; height: 24px; }
+  .stage .hud-bottom .wait-pair { bottom: 100px; }
+  .about-copy { padding-top: 64px; }
+  .about-copy p { font-size: 0.7rem; line-height: 1.32; padding: 0.4rem 0.7rem; }
+}
+@media (max-height: 340px) { .stage .hud-bottom .title-stack .now-sleep-link, .stage .hud-bottom .awake-corner .awake-link { font-size: 1.12rem; } .stage .hud-bottom .title-stack, .stage .hud-bottom .bottom-right { bottom: 26px; } }
+/* Round 268: sundial. Both bodies sit on the arc and cross-fade at sunrise / sunset */
+.sky-body { transition: left 15s linear, top 15s linear, opacity 20s linear; }
+.sky-sun, .sky-moon { opacity: 0; }
+/* Round 269: clear sound instructions; on first arrival the about text is there at once */
+.about-copy[data-instant="true"] { animation-name: about-instant; }
+@keyframes about-instant { 0% { opacity: 1; filter: none; } 90% { opacity: 1; filter: none; } 100% { opacity: 0; filter: blur(6px); } }
+.sound-hint { display: flex; flex-direction: column; align-items: center; gap: 0.3rem; max-width: min(36rem, calc(100vw - 32px)); white-space: normal; text-align: center;
+  font-size: 0.78rem; font-weight: 400; letter-spacing: 0.02em; text-transform: none; color: rgba(255,255,255,0.82); text-shadow: 0 1px 3px rgba(0,0,0,0.85);
+  opacity: 0; transition: opacity 1.2s ease; }
+.sound-hint[data-show="true"] { opacity: 1; }
+.sound-hint .sh-more, .about-sound .sh-more { font-size: 0.68rem; color: rgba(255,255,255,0.6); line-height: 1.4; }
+.about-copy .about-sound { display: flex; flex-direction: column; align-items: center; gap: 0.2rem; max-width: 34rem; margin-top: 0.8rem; text-align: center;
+  font-size: 0.8rem; color: rgba(255,255,255,0.88); background: rgba(12,10,26,0.7); border-radius: 0.8rem; padding: 0.45rem 0.9rem; }
+@media (max-width: 640px) and (min-height: 461px) { .sound-hint { top: auto; bottom: 250px; left: 50%; } }
+@media (max-height: 460px) { .sound-hint { top: 64px; } }
+@media (max-width: 640px), (max-height: 460px) { .about-copy .about-sound { font-size: 0.72rem; margin-top: 0.4rem; padding: 0.35rem 0.7rem; } .about-copy .about-sound .sh-more { font-size: 0.62rem; } }
+@media (max-height: 420px) and (min-width: 600px) { .about-copy .about-sound { max-width: calc(100vw - 250px); } }
+@media (max-height: 340px) { .about-copy .about-sound { max-width: calc(100vw - 230px); } }
+/* phones and sideways screens: the hint sits in the right-hand column, clear of the mode list */
+@media (max-width: 640px) and (min-height: 461px) { .sound-hint { left: auto; right: 16px; transform: none; align-items: flex-end; text-align: right; max-width: calc(100vw - 200px); } }
+@media (max-height: 460px) { .sound-hint { left: auto; right: 40px; transform: none; align-items: flex-end; text-align: right; max-width: calc(100vw - 300px); } }
+@media (max-height: 340px) { .sound-hint { right: 16px; max-width: calc(100vw - 230px); } }
+@media (max-height: 420px) { .about-copy .about-sound .sh-more { display: none; } .about-copy .about-sound { margin-top: 0.3rem; padding: 0.25rem 0.6rem; } }

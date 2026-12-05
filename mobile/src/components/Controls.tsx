@@ -47,38 +47,62 @@ const shift = (alarm: string, dm: number) => {
   return `${String(Math.floor(t / 60)).padStart(2, "0")}:${String(t % 60).padStart(2, "0")}`;
 };
 
-// Awake.js: "wake", bottom right; the music rises over a set time, optionally at a clock time
-export const AwakeCorner = ({ awake, disabled, onToggle = awake.toggle }: { awake: Awake; disabled: boolean; onToggle?: () => void }) => {
+// Round 267 addition: bottom-right "set alarm" opens the wake time setting (set or clear); the old tap-to-rise-now is gone
+export const AwakeCorner = ({ awake }: { awake: Awake }) => {
   const st = useStyles();
   const [open, setOpen] = useState(false);
   return (
     <View style={st.awake} testID="awake-corner">
-      <View style={disabled ? { opacity: 0.35 } : null} pointerEvents={disabled ? "none" : "auto"}>
-        <ModeItem label="awake" active={awake.on} onPress={onToggle} testID="awake-button" big={25} color="#c2510f" />
-      </View>
-      <Press onPress={() => setOpen(true)} testID="awake-timer" label="wake timer">
-        <Text style={st.awakeTimer}>{awake.on ? <>rising · <Text style={st.awakeB} testID="awake-countdown">{fmtLeft(awake.left)}</Text></>
-          : <>rise over <Text style={st.awakeB} testID="awake-mins-value">{awake.mins}</Text> min{awake.alarm ? <> · at <Text style={st.awakeB} testID="awake-alarm-value">{awake.alarm}</Text></> : null}</>}</Text>
+      <ModeItem label="set alarm" active={awake.on || !!awake.alarm} onPress={() => setOpen(true)} testID="awake-button" big={25} color="#c2510f"
+        a11y={awake.alarm ? `set alarm: alarm at ${awake.alarm}. tap to change or clear` : "set alarm: no alarm set. tap to set a wake time"} />
+      <Press onPress={() => setOpen(true)} testID="awake-alarm-line" label={awake.alarm ? `alarm at ${awake.alarm}. tap to change or clear` : "alarm off. tap to set a wake time"}>
+        <Text style={[st.awakeTimer, st.alarmLine]}>{awake.alarm ? <>alarm <Text style={st.awakeB} testID="awake-alarm-value">{awake.alarm}</Text></> : "alarm off"}</Text>
       </Press>
-      <Sheet open={open} onClose={() => setOpen(false)} title="wake" testID="awake-panel">
+      <Press onPress={() => setOpen(true)} testID="awake-timer" label={`rise over ${awake.mins} minutes. tap to change`}>
+        <Text style={[st.awakeTimer, st.alarmLine]}>{awake.on ? <>rising · <Text style={st.awakeB} testID="awake-countdown">{fmtLeft(awake.left)}</Text></>
+          : <>rise over <Text style={st.awakeB} testID="awake-mins-value">{awake.mins}</Text> min</>}</Text>
+      </Press>
+      <Sheet open={open} onClose={() => setOpen(false)} title="set alarm" testID="awake-panel">
         <P>music rises over <Text style={st.b}>{awake.mins}</Text> min</P>
         <Range testID="awake-slider" value={awake.mins} min={1} max={60} step={1} onChange={awake.setMins} />
         <View style={st.scale}><Text style={st.sub}>1m</Text><Text style={st.sub}>60m</Text></View>
         <P>start rising at</P>
         <AlarmSetter awake={awake} prefix="awake-alarm" />
+        {awake.on && awake.stop ? <Text style={st.clear} onPress={awake.stop} testID="awake-stop-rising">stop rising</Text> : null}
       </Sheet>
     </View>
   );
 };
 
+// Round 267: "sleep countdowner" bottom-left, with a quiet line for the countdown length (5 min to 3 hours, default 60)
+export const SleepCorner = ({ on, onPress, mins, setMins }: { on: boolean; onPress: () => void; mins: number; setMins: (m: number) => void }) => {
+  const st = useStyles();
+  const [open, setOpen] = useState(false);
+  return (
+    <View style={st.sleepCorner} testID="sleep-corner">
+      <ModeItem label="sleep countdowner" active={on} big={25} color="#c2510f" testID="mode-list-item-milkyway"
+        a11y="sleep countdowner: the Milky Way sleep mode, then the sound fades to silence" onPress={onPress} />
+      <Press onPress={() => setOpen(true)} testID="sleep-mins-line" label={`countdown ${mins} minutes. tap to change`}>
+        <Text style={st.awakeTimer}><Text style={st.awakeB} testID="sleep-mins-value">{fmtMins(mins)}</Text></Text>
+      </Press>
+      <Sheet open={open} onClose={() => setOpen(false)} title="sleep countdowner" testID="sleep-mins-panel">
+        <P>the sound fades to silence after <Text style={st.b}>{fmtMins(mins)}</Text></P>
+        <Range testID="sleep-mins-slider" value={mins} min={5} max={180} step={5} onChange={setMins} />
+        <View style={st.scale}><Text style={st.sub}>5m</Text><Text style={st.sub}>3h</Text></View>
+      </Sheet>
+    </View>
+  );
+};
+const fmtMins = (m: number) => `${m} min`;
+
 // Round 263/265: "rotate" between wait and keep, with a quiet "2 min each" line that chooses the pace
 export const ROTATE_PACES = [1, 2, 3, 5];
-export const RotateCorner = ({ on, onPress, mins, setMins }: { on: boolean; onPress: () => void; mins: number; setMins: (m: number) => void }) => {
+export const RotateCorner = ({ on, onPress, mins, setMins, big = 25 }: { on: boolean; onPress: () => void; mins: number; setMins: (m: number) => void; big?: number }) => {
   const st = useStyles();
   const [open, setOpen] = useState(false);
   return (
     <View style={st.rotate} testID="rotate-corner">
-      <ModeItem label="rotate" active={on} big={25} color="#c2510f" glow testID="rotate-button"
+      <ModeItem label="rotate modes" active={on} big={big} color="#c2510f" glow testID="rotate-button"
         a11y="rotate: drift through every mode, from sleep to you made it" onPress={onPress} />
       <Press onPress={() => setOpen(true)} testID="rotate-pace" label={`rotate pace: ${mins} minutes each mode. tap to change`}>
         <Text style={st.awakeTimer}><Text style={st.awakeB} testID="rotate-pace-value">{mins}</Text> min each</Text>
@@ -109,7 +133,7 @@ const AlarmSetter = ({ awake, prefix }: { awake: Awake; prefix: string }) => {
         <Stepper label={awake.alarm ? awake.alarm.slice(3) : "--"} onMinus={() => awake.setAlarm(shift(awake.alarm, -5))} onPlus={() => awake.setAlarm(shift(awake.alarm, 5))} testID={`${prefix}-minute`} />
       </View>
       {awake.alarm ? <Text style={st.clear} onPress={() => awake.setAlarm("")} testID={`${prefix}-clear`}>no alarm</Text> : null}
-      <Text style={st.note}>{awake.alarm ? "leave Eigengrau playing (the phone can be locked); a running SLEEP timer will end and the music rises" : "set a time for a soft morning alarm"}</Text>
+      <Text style={st.note}>{awake.alarm ? "at this time the music starts very quietly, rises over the rise time and the morning side appears. leave eigengrau open and playing (the phone can be locked)" : "set a time for a soft morning alarm"}</Text>
     </>
   );
 };
@@ -191,6 +215,8 @@ export const NeutralFoot = ({ onLegal, right }: { onLegal: () => void; right?: b
 
 const useStyles = makeStyles((c) => ({
   rotate: { alignItems: "center" },
+  sleepCorner: { alignItems: "flex-start", gap: 2 },
+  alarmLine: { paddingTop: 0 },
   paces: { flexDirection: "row", gap: 10, flexWrap: "wrap", marginVertical: 8 },
   pace: { minWidth: 64, minHeight: 44, paddingHorizontal: 14, borderRadius: 999, borderWidth: 1, borderColor: "rgba(201,184,255,0.3)", alignItems: "center", justifyContent: "center" },
   paceOn: { backgroundColor: "rgba(240,178,122,0.9)", borderColor: "rgba(240,178,122,0.9)" },

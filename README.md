@@ -1,6 +1,6 @@
 # eigengrau
 
-![Eigengrau: the dark opening screen with the about text, the two MODES links, sleep, wait, keep, awake and the eigengrau mark](docs/eigengrau.png)
+![Eigengrau: the dark opening screen with the about text, the two MODES links, sleep countdowner, pause music, rotate modes, full screen, set alarm and the eigengrau mark](docs/eigengrau.png)
 
 Eigengrau is a quiet, atmospheric experience for those who cannot sleep. This is a dreamlike interactive space that turns your strange experiences of sleeplessness into something to explore and not to be afraid of anymore.
 
@@ -18,12 +18,13 @@ good morning · still water · Hypnopompia · Sleep Inertia · Dawn Chorus · Yo
 
 ## Main features
 
-- **A minimal screen.** Only the two **MODES** links (top-left for the sleepless side, top-right for the morning side), **sleep**, **wait** (silences all sound, like the M key), **rotate**, **keep** (fills the whole screen; tap again to return), **awake** and the eigengrau mark show. The sleepless modes are open when you arrive; tap a MODES link to open or close that side's modes. Each side's list ends with its last mode (the morning list with You Made It); there is no "more..." menu. Choosing Eigengrau or tapping the eigengrau mark shows the about text, with the charity spotlight and legal & privacy as small links under it. The playing mode's NHS link always shows under the left MODES link.
+- **A minimal screen.** Only the two **MODES** links (top-left for the sleepless side, top-right for the morning side), **sleep countdowner**, **pause music** (silences all sound, like the M key), **rotate modes**, **full screen** (fills the whole screen; tap again to return), **set alarm** and the eigengrau mark show. The sleepless modes are open when you arrive; tap a MODES link to open or close that side's modes. Each side's list ends with its last mode (the morning list with You Made It); there is no "more..." menu. Choosing Eigengrau or tapping the eigengrau mark shows the about text, with the charity spotlight and legal & privacy as small links under it. The playing mode's NHS link always shows under the left MODES link.
 - **Night and morning sides.** You move between them with a gentle fade. Tap the links or double-tap the screen. Every visit starts on Eigengrau; after that the sides follow your real sunrise and sunset (worked out from your timezone, no location needed), and a choice you make by hand holds until the next sunrise or sunset.
-- **Sky arc.** A small, faint arc across the top shows the real sun by day or the moon, in its real phase, by night. Night modes other than Eigengrau grow a little darker towards new moon.
-- **sleep:** the Milky Way sleep mode, with a countdown that fades the site to silence and dark.
-- **awake:** the morning side comes up and the music rises slowly over the time you set.
-- **rotate:** a slow journey through every mode, about 2 minutes each with gentle fades: sleep (Milky Way), every sleepless mode, then every morning mode, resting on You Made It. Tap it again or pick a mode to stop.
+- **Sundial.** A small, faint arc between the two MODES links. By day the sun travels from the right-hand (morning) link at sunrise, over the top, to the left-hand (sleepless) link at sunset; by night the moon, in its real phase, travels back from left to right. At sunrise and sunset the two cross-fade gently over a few minutes. It follows your timezone. Night modes other than Eigengrau grow a little darker towards new moon.
+- **Music and about at once.** The music starts as the page loads wherever the browser allows, and a first visit shows the about text straight away. If the browser holds the sound back, a short note says "to hear eigengrau: click or tap anywhere, or press any key", with a follow-up on allowing sound in the site settings (Safari: "Allow All Auto-Play"; Chrome: Sound "Allow") if it stays silent.
+- **sleep countdowner:** the Milky Way sleep mode with a countdown; the sound fades to silence at the end. The small line under it shows the length (5 min to 3 h, default 60 min) and opens a slider.
+- **set alarm:** choose or clear a wake time (the small "alarm off" / "alarm 07:15" line). At that time the music starts very quietly, rises gently over the rise length ("rise over 10 min") and the morning side comes up. The page has to stay open.
+- **rotate modes:** a slow journey through every mode, about 2 minutes each with gentle fades: sleep (Milky Way), every sleepless mode, then every morning mode, resting on You Made It. Tap it again or pick a mode to stop.
 - **Keys:** M mutes and unmutes. Esc closes panels, leaves full screen or wakes you gently.
 - **Site-made sound and visuals.** Everything is generated in the browser.
 - **An iPhone app** built from the same experience (`mobile/`).

@@ -16,7 +16,7 @@ import { DawnNote, useSunSync } from "@/sunSync";
 import { SkyArc } from "@/SkyArc";
 import { MoonVeil, useMoonSync } from "@/moon";
 import { useBirdSounds } from "@/birdSounds";
-import { SleepFade, SleepPanel } from "@/SleepFade";
+import { SleepFade, SleepLength, SleepPanel } from "@/SleepFade";
 import { DawnGlow } from "@/Dawn";
 import { DroneShade } from "@/DroneShade";
 import { SoundHint } from "@/SoundHint";
@@ -368,7 +368,7 @@ export const Stage = () => {
       {effect.id === "madeit" && <KindLine />}
       {wakeFade > 0 && <div key={wakeFade} className="morning-fade" data-testid="morning-fade" aria-hidden="true" />}
 
-      <AboutText />
+      <AboutText muted={muted} />
 
       <footer className="hud hud-bottom" ref={footRef}>
         <div className="title-stack">
@@ -377,27 +377,28 @@ export const Stage = () => {
             if (morningSide) goSide(EFFECTS[i].id); else setIndex(i);
             setNsClicks((c) => Math.min(NS_MAX, c + 1));
           }} />
+          <SleepLength mins={sleepMins} setMins={setSleepMins} />
         </div>
         <div className="wait-pair" data-testid="wait-pair">
           {/* Round 253: "wait" mutes all sound, like the M key */}
           <button type="button" className="ml-item now-sleep-link wait-link" aria-pressed={muted} onClick={() => setMutedState((m) => !m)}
-            title="wait: silence all sound. tap again to bring it back." aria-label={muted ? "wait is on: sound is silenced. Tap to bring it back." : "wait: silence all sound. Tap again to bring it back."}
-            data-testid="wait-button"><span className="ml-dot" /><span className="ns-sleep wait-word">wait</span></button>
+            title="pause music: silence all sound. tap again to bring it back." aria-label={muted ? "pause music is on: sound is silenced. Tap to bring it back." : "pause music: silence all sound. Tap again to bring it back."}
+            data-testid="wait-button"><span className="ml-dot" /><span className="ns-sleep wait-word">pause music</span></button>
           {/* Round 263: "rotate" drifts through every mode, from sleep to You Made It */}
           <span className="rotate-wrap">
           <button type="button" className="ml-item now-sleep-link rotate-link" aria-pressed={journey.on} onClick={() => { if (!journey.on) { awake.stop(); setSleepOn(false); } journey.toggle(); }}
-            title={`rotate: drift through every mode, from sleep to you made it. ${journey.mins} min each. tap again to stop.`}
-            aria-label={journey.on ? "rotate is on: drifting through every mode. Tap to stop." : `rotate: drift through every mode, from sleep to you made it, ${journey.mins} minutes each.`}
-            data-testid="rotate-button"><span className="ml-dot" /><span className="ns-sleep rotate-word">rotate</span></button>
+            title={`rotate modes: drift through every mode, from sleep to you made it. ${journey.mins} min each. tap again to stop.`}
+            aria-label={journey.on ? "rotate modes is on: drifting through every mode. Tap to stop." : `rotate modes: drift through every mode, from sleep to you made it, ${journey.mins} minutes each.`}
+            data-testid="rotate-button"><span className="ml-dot" /><span className="ns-sleep rotate-word">rotate modes</span></button>
             <RotatePace journey={journey} />
           </span>
-          {/* Round 254: "keep" turns full screen on and off (was the top-centre "fulfill") */}
+          {/* Round 254: turns full screen on and off; Round 266: reads "full screen" (was "keep") */}
           <button type="button" className="ml-item now-sleep-link keep-link" aria-pressed={isFull} onClick={toggleFull}
-            title="keep: fill the whole screen. tap again to return." aria-label={isFull ? "keep is on: full screen. Tap again to return." : "keep: fill the whole screen. Tap again to return."}
-            data-testid="keep-button"><span className="ml-dot" /><span className="ns-sleep keep-word">keep</span></button>
+            title="full screen: fill the whole screen. tap again to return." aria-label={isFull ? "full screen is on. Tap again to return." : "full screen: fill the whole screen. Tap again to return."}
+            data-testid="keep-button"><span className="ml-dot" /><span className="ns-sleep keep-word">full screen</span></button>
         </div>
         <div className="bottom-right">
-          <AwakeCorner awake={awake} disabled={sleep} onToggle={() => { if (!awake.on) { journey.stop(); leaveMilkyway(); if (!morningSide) goSide("morning"); } awake.toggle(); }} />
+          <AwakeCorner awake={awake} />
         </div>
       </footer>
       {/* Round 223: no more menu: sleep options down the left, wake options down the right */}

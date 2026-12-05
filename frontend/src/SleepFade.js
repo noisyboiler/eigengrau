@@ -96,3 +96,35 @@ export const SleepPanel = ({ sleep, live, mins, setMins, leftMs, onToggle }) => 
   </aside>
   );
 };
+
+// Round 267: a small quiet line under "sleep countdowner" showing the countdown length; tap for a 5 min - 3 h slider
+export const SleepLength = ({ mins, setMins }) => {
+  const [open, setOpen] = useState(false);
+  const ref = useRef(null);
+  useEffect(() => {
+    if (!open) return;
+    const away = (e) => { if (!ref.current?.contains(e.target)) setOpen(false); };
+    const esc = (e) => { if (e.key === "Escape") { e.stopImmediatePropagation(); setOpen(false); } };
+    document.addEventListener("pointerdown", away);
+    window.addEventListener("keydown", esc, true);
+    return () => { document.removeEventListener("pointerdown", away); window.removeEventListener("keydown", esc, true); };
+  }, [open]);
+  const label = mins <= 60 ? `${mins} min` : mins % 60 ? `${Math.floor(mins / 60)} h ${mins % 60} min` : `${mins / 60} h`;
+  return (
+    <span ref={ref} className="sleep-length-wrap">
+      <button type="button" className="awake-timer sleep-length" onClick={() => setOpen((o) => !o)} aria-expanded={open}
+        title="how long the sleep countdown lasts" aria-label={`sleep countdown: ${label}. Tap to change.`} data-testid="sleep-length">
+        <b data-testid="sleep-length-line-value">{label}</b>
+      </button>
+      {open && (
+        <div className="awake-panel sleep-length-panel" data-testid="sleep-length-panel">
+          <span className="awake-sub">countdown <b>{label}</b></span>
+          <Slider className="awake-slider" min={5} max={180} step={5} value={[mins]} onValueChange={([v]) => setMins(v)}
+            aria-label="Sleep countdown length" data-testid="sleep-length-popover-slider" />
+          <div className="awake-scale"><span>5m</span><span>3h</span></div>
+          <span className="awake-note">tap sleep countdowner to start: the Milky Way, then the sound fades to silence</span>
+        </div>
+      )}
+    </span>
+  );
+};

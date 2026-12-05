@@ -1557,3 +1557,37 @@ Add these seven morning modes to the morning modes list, after good morning and 
   Remove the location permission and its usage text from the app's settings, since the app no longer asks for location. Also remove any other permission the app no longer uses (e.g. photo saving, now that "keep this dream" is gone). Keep name, bundle ID, icon, background audio and iPad support unchanged.
 - "Rotate Pace: Let visitors choose a shorter or longer time per mode for the rotate journey" (website and iPhone app)
   A small quiet line under "rotate" (like "rise over 10 min" under awake), e.g. "2 min each". Tapping it lets visitors choose the time per mode: 1, 2, 3 or 5 minutes. Default 2; remembered. Changing it mid-journey applies from the next mode. Fits on every screen size.
+
+## Round 266 (user request, verbatim) — website and iPhone app
+- "replace "keep" with "full screen""
+  The large orange "keep" button now reads "full screen". Same place (just right of rotate) and same behaviour: full screen on/off, faint heartbeat glow while on, keeps the screen from dimming while on, Esc leaves full screen without waking. Hover text / screen-reader text: "full screen: fill the whole screen. tap again to return." Must still fit on every size (the label is longer). Update the README and GitHub picture, rebuild eigengrau.zip.
+
+## Round 267 (user request, verbatim) — website and iPhone app
+- "replace "wait" with pause"
+  The "wait" button now reads "pause"; same behaviour (slow fade to silence and back, breathing glow, M key). Hover/screen-reader text: "pause: silence all sound. tap again to bring it back."
+- "repalce "rotate" with "rotate modes""
+  The "rotate" button now reads "rotate modes"; same behaviour and pace line. Hover text updated to match.
+- "replace "sleep" with "sleep countdowner" and show slider to vary the length"
+  The bottom-left "sleep" now reads "sleep countdowner". Under it, a small quiet line shows the countdown length (e.g. "60 min"); tapping it shows a slider to set the length (5 minutes to 3 hours, default 60), remembered. Starting it works as now (Milky Way sleep mode, countdown, sound fades to silence at the end).
+- "set an alarm on the wake button to allow a user to gently wake up to the music"
+  The bottom-right "awake" gets an alarm: a small quiet line under it (with "rise over 10 min") such as "alarm off" / "alarm 07:15"; tapping it lets the visitor set or clear a wake time. At that time the music starts very quietly and rises gently over the rise time, and the morning side appears (good morning). Remembered. Website: the page must stay open, say so gently in the setting. App: should still go off with the phone locked if at all possible (background audio); report honestly what works.
+  Everything must fit on every screen size with the longer labels; nothing overlaps. Update the README and GitHub picture; rebuild eigengrau.zip.
+- (Round 267 addition, owner, verbatim) "change "pause" to "pauise music" and change "awake" to "set alarm""
+  - "pause" now reads "pause music" (owner's typo corrected); same behaviour. Hover/screen-reader text: "pause music: silence all sound. tap again to bring it back."
+  - The bottom-right "awake" now reads "set alarm". Tapping it opens the alarm time setting (set or clear a wake time); the line under it shows "alarm off" / "alarm 07:15", and "rise over 10 min" stays as the rise length. When the alarm time comes, the music rises gently and the morning side appears, as above. The old tap-to-rise-now action is replaced; visitors can still cross to morning with the right MODES link. Must fit on every size.
+
+## Round 268 (user request, verbatim) — website and iPhone app
+- "change "pause" to "pause music"" — already done in Round 267.
+- "when daytime, the arced sundial should go from "awake" modes to "sleep" modes. vice versa at nighttieit should orph between a moon and a sun"
+  The sky arc between the two MODES links becomes a sundial that runs between the two sides:
+  - Daytime: the sun travels along the arc from the morning ("awake") MODES link on the right at sunrise, over the top, to the sleepless MODES link on the left at sunset.
+  - Night-time: the moon travels the other way, from the left (sleep side) at sunset to the right (awake side) at sunrise, in its real phase.
+  - At sunrise and sunset it morphs gently between moon and sun (a slow, soft change of shape and light over a few minutes), never a flash.
+  Position follows the real time of day in the visitor's timezone. Small and faint as now; no clash with the MODES links, NHS link or "sunrise in…" note.
+
+## Round 269 (user request, verbatim) — website (and app where it applies)
+- "start music imediatly if the user's browser allows. and show the about text instantly as well. id cannot start music, add instructions on how to start the music."
+  - Music: start the instant the page loads wherever the browser allows (keep trying on load; no delay).
+  - About text: appears instantly on arrival (no 1.5-second wait), still only on a visitor's first visit as before (Round 252), unless the owner says otherwise.
+  - If the browser blocks sound: replace the faint hint with short, clear instructions, e.g. "to hear eigengrau: click or tap anywhere, or press any key". Add a small follow-up line for browsers that keep blocking it, such as "still silent? allow sound for eigengrau.life in your browser's site settings" (with the right wording for Safari: "Allow All Auto-Play"). It fades away as soon as the music starts; never shows while "pause music" is on. Readable but quiet; no clash with the about text or buttons.
+  - App: music already starts on open; make the first-open about text appear instantly too.
