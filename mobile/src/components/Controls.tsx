@@ -74,21 +74,22 @@ export const AwakeCorner = ({ awake }: { awake: Awake }) => {
   );
 };
 
-// Round 267: "sleep countdowner" bottom-left, with a quiet line for the countdown length (5 min to 3 hours, default 60)
+// Round 267/272: "sleep countdown" bottom-left, with a quiet line for the countdown length (5 min to 3 hours, default 60)
 export const SleepCorner = ({ on, onPress, mins, setMins }: { on: boolean; onPress: () => void; mins: number; setMins: (m: number) => void }) => {
   const st = useStyles();
   const [open, setOpen] = useState(false);
   return (
     <View style={st.sleepCorner} testID="sleep-corner">
-      <ModeItem label="sleep countdowner" active={on} big={25} color="#c2510f" testID="mode-list-item-milkyway"
-        a11y="sleep countdowner: the Milky Way sleep mode, then the sound fades to silence" onPress={onPress} />
+      <ModeItem label="sleep countdown" active={on} big={25} color="#c2510f" testID="mode-list-item-milkyway"
+        a11y={on ? "sleep countdown is on. tap to turn it off" : "sleep countdown: the Milky Way sleep mode, then the sound fades to silence"} onPress={onPress} />
       <Press onPress={() => setOpen(true)} testID="sleep-mins-line" label={`countdown ${mins} minutes. tap to change`}>
         <Text style={st.awakeTimer}><Text style={st.awakeB} testID="sleep-mins-value">{fmtMins(mins)}</Text></Text>
       </Press>
-      <Sheet open={open} onClose={() => setOpen(false)} title="sleep countdowner" testID="sleep-mins-panel">
+      <Sheet open={open} onClose={() => setOpen(false)} title="sleep countdown" testID="sleep-mins-panel">
         <P>the sound fades to silence after <Text style={st.b}>{fmtMins(mins)}</Text></P>
         <Range testID="sleep-mins-slider" value={mins} min={5} max={180} step={5} onChange={setMins} />
         <View style={st.scale}><Text style={st.sub}>5m</Text><Text style={st.sub}>3h</Text></View>
+        <Text style={st.note}>tap sleep countdown to start: the Milky Way, then the sound fades to silence. tap it again to turn it off</Text>
       </Sheet>
     </View>
   );
@@ -103,7 +104,7 @@ export const RotateCorner = ({ on, onPress, mins, setMins, big = 25 }: { on: boo
   return (
     <View style={st.rotate} testID="rotate-corner">
       <ModeItem label="rotate modes" active={on} big={big} color="#c2510f" glow testID="rotate-button"
-        a11y="rotate: drift through every mode, from sleep to you made it" onPress={onPress} />
+        a11y={on ? "rotate modes is on: drifting through every mode. tap to stop." : `rotate modes: drift through every mode, one at a time, to you made it, then fade out. ${mins} minutes each.`} onPress={onPress} />
       <Press onPress={() => setOpen(true)} testID="rotate-pace" label={`rotate pace: ${mins} minutes each mode. tap to change`}>
         <Text style={st.awakeTimer}><Text style={st.awakeB} testID="rotate-pace-value">{mins}</Text> min each</Text>
       </Press>

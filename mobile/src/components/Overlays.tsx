@@ -5,6 +5,7 @@ import { ABOUT, DEFAULT_LINE } from "@/src/data";
 import { useStored } from "@/src/hooks/useStored";
 import { colors, fonts, makeStyles } from "@/src/theme";
 import { Press } from "./ui";
+import { engine } from "@/src/audio/engine";
 import { EYELID_NAMES } from "@/src/visual/visualHtml";
 
 const ND = Platform.OS !== "web";
@@ -183,3 +184,29 @@ const useStyles = makeStyles((c) => ({
   kindBtn: { flexDirection: "row", alignItems: "center", gap: 6, paddingVertical: 9, paddingHorizontal: 14, borderRadius: 999, backgroundColor: "rgba(30,16,10,0.55)", borderWidth: 1, borderColor: c.inputBorder, minHeight: 38 },
   kindBtnText: { fontFamily: fonts.sans, fontSize: 12.5, color: c.inputText },
 }));
+
+// Round 271/272: the end of rotate modes: picture and sound fade out together over 12 s; a tap brings the app back
+// (the sound comes back with the tap; a wake alarm instead lifts the veil and rises the music its own way)
+export const JourneyEnd = ({ on, onDone }: { on: boolean; onDone: () => void }) => {
+  const o = useRef(new Animated.Value(0)).current;
+  const [armed, setArmed] = useState(false);
+  const [shown, setShown] = useState(false);
+  useEffect(() => {
+    if (on) {
+      setShown(true); setArmed(false);
+      const secs = ((globalThis as any).__journeyFadeSecs as number) || 12;
+      engine.rampOut(0, secs);
+      fade(o, 1, secs * 1000).start();
+      const t = setTimeout(() => setArmed(true), 1500);
+      return () => clearTimeout(t);
+    }
+    if (!shown) return;
+    fade(o, 0, 2000).start(({ finished }) => { if (finished) setShown(false); });
+  }, [on]); // eslint-disable-line react-hooks/exhaustive-deps
+  if (!shown) return null;
+  return (
+    <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: "#000", opacity: o }]} pointerEvents={on ? "auto" : "none"} testID="journey-end">
+      <Pressable style={StyleSheet.absoluteFill} onPress={() => { if (!armed) return; engine.rampOut(1, 2); onDone(); }} testID="journey-end-tap" accessibilityLabel="rotate modes has ended. tap to come back" />
+    </Animated.View>
+  );
+};

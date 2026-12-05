@@ -15,7 +15,7 @@ import { useStored } from "@/src/hooks/useStored";
 import { Scaled, useUiScale } from "@/src/hooks/useUiScale";
 import { NhsLink, NightSide, WakeSide } from "@/src/components/Sides";
 import { AboutLinks, AwakeCorner, RotateCorner, SleepCorner, SleepPanel } from "@/src/components/Controls";
-import { AboutText, KindLine, Lift, MoonVeil, PaintingName } from "@/src/components/Overlays";
+import { AboutText, JourneyEnd, KindLine, Lift, MoonVeil, PaintingName } from "@/src/components/Overlays";
 import { LegalPanel } from "@/src/components/Panels";
 import { ModeItem, Press } from "@/src/components/ui";
 import { SideLinks, type Side } from "@/src/components/SideSwitch";
@@ -24,7 +24,6 @@ import { TINGLE, Zoom } from "@/src/components/Tingle";
 import { storage } from "@/src/utils/storage";
 import { fonts, makeStyles } from "@/src/theme";
 
-const NS_MAX = 8;
 const AMBIENT = ["eigengrau", "dream", "afx", "parasomnia", "phosphenes", "sleepwalking", "milkyway"];
 const soundFor = (id: string) => (AMBIENT.includes(id) ? "eigengrau" : id);
 
@@ -43,7 +42,6 @@ export default function Stage() {
   const [sleepMins, setSleepMins] = useStored<number>("sleep-site-fade-mins", 60, (v) => v >= 5 && v <= 180);
   // Round 253: "wait" silences all sound, remembered on the device
   const [wait, setWait] = useStored<boolean>("eigengrau-wait", false);
-  const [nsClicks, setNsClicks] = useState(0);
   const [legalOpen, setLegalOpen] = useState(false);
   const [full, setFull] = useState(false);
   const [aboutN, setAboutN] = useState(0);
@@ -88,12 +86,14 @@ export default function Stage() {
   // Round 231: "sleep" (Milky Way) and "awake" (rising music) are never on together; choosing one gently ends the other
   const leaveMilkyway = useCallback(() => setIndex((i) => (EFFECTS[i].id === "milkyway" ? idx("eigengrau") : i)), []);
   const [rotateMins, setRotateMins] = useStored<number>("eigengrau-rotate-mins", 2, (v) => [1, 2, 3, 5].includes(v));
-  const journey = useJourney({ effectId: id, setIndex, goSide, mins: rotateMins });
+  // Round 272: after You Made It, the whole app fades out (picture and sound); a tap brings it back
+  const [journeyEnded, setJourneyEnded] = useState(false);
+  const journey = useJourney({ effectId: id, setIndex, goSide, mins: rotateMins, onEnd: () => setJourneyEnded(true) });
   // "awake" (and its alarm) also brings up the morning side with the usual fade, leaving Milky Way behind
   const awakeOn = useRef(false);
   const toMorning = () => { journey.stop(); if (!morningSide) goSide("morning"); else leaveMilkyway(); };
   // the wake alarm also lifts "pause", so the music can rise
-  const awake = useAwake(false, () => { setWait(false); toMorning(); });
+  const awake = useAwake(false, () => { setWait(false); setJourneyEnded(false); toMorning(); });
   awakeOn.current = awake.on;
   // Round 261: sun and moon sync are always on
   useSunSync({ morningSide, goSide });
@@ -109,7 +109,6 @@ export default function Stage() {
   // so iOS keeps the app alive in the background and a wake alarm can still go off on a locked phone
   useEffect(() => { if (sleepMode.done) engine.rampOut(0, 20); }, [sleepMode.done]);
   useEffect(() => { if (!nowSleep && !awakeOn.current) engine.rampOut(1, 2); }, [nowSleep]);
-  useEffect(() => { engine.trim = 1 - 0.08 * nsClicks; }, [nsClicks]);
   useEffect(() => {
     engine.onEvent = (e) => visual.current?.send({ t: e.k === "jolt" ? "jolt" : "flash", strong: !!e.strong });
     return () => { engine.onEvent = null; };
@@ -201,9 +200,9 @@ export default function Stage() {
           </View>
         )}
         <View style={[st.bl, bright && st.brightBox, { bottom: insets.bottom + 54 }]}>
-          {/* Round 267: "sleep countdowner" with its countdown length; each tap still makes the music a little quieter */}
+          {/* Round 272: "sleep countdown" with its countdown length; a second tap turns it off, and the button keeps its size */}
           <SleepCorner on={nowSleep} mins={sleepMins} setMins={setSleepMins}
-            onPress={() => { awake.stop(); journey.stop(); if (morningSide) goSide("milkyway"); else setIndex(idx("milkyway")); setNsClicks((c) => Math.min(NS_MAX, c + 1)); }} />
+            onPress={() => { awake.stop(); journey.stop(); if (nowSleep) leaveMilkyway(); else if (morningSide) goSide("milkyway"); else setIndex(idx("milkyway")); }} />
         </View>
         <View style={[st.br, bright && st.brightBox, { bottom: insets.bottom + 40 }]}>
           <AwakeCorner awake={awake} />
@@ -214,7 +213,7 @@ export default function Stage() {
           <ModeItem label="pause music" active={wait} big={rowBig} color="#c2510f" glow testID="wait-button"
             a11y="pause music: silence all sound. tap again to bring it back." onPress={() => setWait((w) => !w)} />
           {/* Round 263: a slow journey through every mode, from sleep to You Made It, about 2 minutes each */}
-          <RotateCorner big={rowBig} on={journey.on} mins={rotateMins} setMins={setRotateMins} onPress={() => { if (!journey.on) awake.stop(); journey.toggle(); }} />
+          <RotateCorner big={rowBig} on={journey.on} mins={rotateMins} setMins={setRotateMins} onPress={() => { if (!journey.on) { awake.stop(); setJourneyEnded(false); } journey.toggle(); }} />
           {/* Round 266: "keep" now reads "full screen"; same place, glow and keep-awake */}
           <ModeItem label="full screen" active={full} big={rowBig} color="#c2510f" beat testID="keep-button"
             a11y="full screen: fill the whole screen. tap again to return." onPress={() => setFull((f) => !f)} />
@@ -229,6 +228,7 @@ export default function Stage() {
       </Scaled>
       <Lift ms={7000} delay={600} testID="welcome-fade" />
       {aboutFirst && <Scaled>{about}</Scaled>}
+      <JourneyEnd on={journeyEnded} onDone={() => setJourneyEnded(false)} />
       <LegalPanel open={legalOpen} onClose={() => setLegalOpen(false)} />
     </View>
   );

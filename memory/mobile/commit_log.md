@@ -344,3 +344,11 @@
 - **Changes**: AboutText gains `instant` (starts at opacity 1, no 2.5 s fade-in). index: aboutFirst state set with the first-open storage check; that showing renders in its own Scaled above the 7 s welcome-fade Lift; later showings (mark tap / choosing Eigengrau via showAbout) fade in as before. Music: engine.start() runs straight after the stored-pause read; only the usual ~2 s layer swell, no delay.
 - **Checked**: cleared storage -> about-copy opacity 1 above the welcome fade; second open none; mark tap fades in.
 - **Files modified**: mobile/app/index.tsx, mobile/src/components/Overlays.tsx
+
+## Iteration — Round 272 (app mirrors website Rounds 270–271)
+- **Commit**: 699cbc54b812f4fa6f5420b66765ebe69a2ef27c
+- **Date**: 2026-12-05T17:20:12Z
+- **Web reference**: git diff 7be0525..699cbc5 -- frontend/ (Journey.js JourneyEnd/onEnd, Stage.js NowSleepLink toggle, ModeList.js label)
+- **Changes**: "sleep countdowner" -> "sleep countdown" (label, sheet title, a11y on/off); second tap leaves Milky Way (countdown off); per-tap trim (nsClicks/NS_MAX) removed so size and volume stay. useJourney: JOURNEY no longer starts with milkyway (starts Eigengrau), stays on You Made It for its pace then onEnd. Overlays.JourneyEnd: black veil + engine.rampOut(0,12) over 12 s above everything; tap (armed after 1.5 s) -> rampOut(1,2) and veil fades 2 s. Wake alarm also lifts the veil. Rotate a11y text updated. Test hooks: globalThis.__journeyMs / __journeyFadeSecs. Location ask (Round 270) not mirrored: app keeps timezone-only (Round 265 removed location permission).
+- **Checked**: label/a11y toggle, button width unchanged across taps, slider drag 60->140 min, rotate path eigengrau..You Made It without Milky Way, veil+sound fade together to 0, tap restores out=1. iOS export OK.
+- **Files modified**: mobile/app/index.tsx, mobile/src/components/Controls.tsx, mobile/src/components/Overlays.tsx, mobile/src/hooks/useJourney.ts

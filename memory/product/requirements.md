@@ -1601,3 +1601,7 @@ Add these seven morning modes to the morning modes list, after good morning and 
 ## Round 271
 - BUG/change (user's words): ""rotate modes" is activating the "sleep countdown", and it should not. it should go through each mode one at a time until "you made it", and then fade out the entire site"
 - Expected: rotate modes does not start or turn on sleep countdown (or its Milky Way sleep step); it goes through each mode one at a time, ends on You Made It, then the whole site (visuals and sound) fades out. Reproduce first, fix, re-run.
+
+## Round 272 (iPhone app, /app/mobile)
+- User: "App Rotate Match: Give the iPhone app the same rotate journey, fade-out and sleep countdown fixes"
+- Mirror website Rounds 270–271 in the app: label "sleep countdown"; slider works; second tap turns countdown off; button keeps same size; rotate modes never turns on sleep countdown, starts on Eigengrau, goes mode by mode to You Made It, then the whole app fades out (picture and sound), and a tap brings it back.
