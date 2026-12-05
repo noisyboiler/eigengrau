@@ -1626,3 +1626,6 @@ Add these seven morning modes to the morning modes list, after good morning and 
 - User: "Tap Mode Closes: Let tapping any mode close the about text, so small phones are never blocked" (website, and app too)
 - User: "App Name Match: Give the iPhone app the "paused mode" name to match the website" (app)
 - User: "Final Goodnight Line: Show one faint closing line as everything fades out after You Made It" (website and app; one quiet line in Eigengrau's voice, no flashing)
+
+## Round 277 (website)
+- User: "the "about" text should fade out after 13 seconds" (still shows on every visit; a click or tapping a mode can still close it sooner; fade gently, no flashing)

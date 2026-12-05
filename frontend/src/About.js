@@ -6,7 +6,7 @@ import { CharityFooter } from "@/CharityFooter";
 import { LegalLink } from "@/Legal";
 import { AboutSoundLine } from "@/SoundHint";
 
-const SHOW_MS = 2500 + 20000 + 2500;
+const SHOW_MS = 15500; // Round 277: on screen for 13 s, then a gentle 2.5 s fade
 
 export const showAbout = () => window.dispatchEvent(new Event("about:show"));
 
@@ -36,7 +36,7 @@ export const AboutText = ({ muted, modeId }) => {
   useEffect(() => {
     window.__aboutOn = n > 0;
     window.dispatchEvent(new CustomEvent("about:state", { detail: n > 0 }));
-    if (!n || first) return;
+    if (!n) return;
     // stays while the legal & privacy panel is open
     const close = () => (window.__modals > 0 ? (t = setTimeout(close, 1000)) : setN(0));
     let t = setTimeout(close, SHOW_MS);

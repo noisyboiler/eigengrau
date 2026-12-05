@@ -1071,3 +1071,6 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 
 ## Round 276 (Dec 2026) - DONE (website)
 - Picking any mode closes the about text (modeId prop); a tap on the about text over a list item closes it and picks that mode (elementsFromPoint). Goodnight line in JourneyEnd fades in 4 s into the final fade. Check: scripts/r276_check.py.
+
+## Round 277 (Dec 2026) - DONE (website)
+- About text (every visit and from the mark) shows 13 s then fades over 2.5 s (SHOW_MS 15500, keyframes about-13 / about-13-instant). Check: scripts/r277_check.py.
