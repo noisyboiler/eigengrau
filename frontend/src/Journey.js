@@ -14,6 +14,7 @@ const readPace = () => { const v = Number(localStorage.getItem(PACE_KEY)); retur
 
 export const useJourney = ({ effectId, setIndex, goSide, onEnd }) => {
   const [step, setStep] = useState(null);
+  const [due, setDue] = useState(0);
   // Round 265: minutes per mode, remembered; a change mid-journey applies from the next mode
   const [mins, setMinsRaw] = useState(readPace);
   const setMins = (v) => { setMinsRaw(v); localStorage.setItem(PACE_KEY, String(v)); };
@@ -29,14 +30,16 @@ export const useJourney = ({ effectId, setIndex, goSide, onEnd }) => {
     if (step === null) return;
     // after You Made It has had its time, the whole site fades out
     const last = step === JOURNEY.length - 1;
-    const t = setTimeout(() => (last ? (setStep(null), live.current.onEnd?.()) : go(step + 1)), window.__journeyMs || mins * 60000);
+    const ms = window.__journeyMs || mins * 60000;
+    setDue(Date.now() + ms);
+    const t = setTimeout(() => (last ? (setStep(null), live.current.onEnd?.()) : go(step + 1)), ms);
     return () => clearTimeout(t);
   }, [step]); // eslint-disable-line react-hooks/exhaustive-deps
   // picking a mode by hand (or anything else changing the mode) ends the journey
   useEffect(() => { if (step !== null && effectId !== JOURNEY[step]) setStep(null); }, [effectId, step]);
   useEffect(() => { window.__journey = step; }, [step]);
   const stop = () => setStep(null);
-  return { on: step !== null, step, stop, mins, setMins, toggle: () => (step === null ? go(0) : stop()) };
+  return { on: step !== null, step, due, stop, mins, setMins, toggle: () => (step === null ? go(0) : stop()) };
 };
 
 // Round 265: a small quiet line under rotate, like "rise over 10 min" under awake
@@ -95,5 +98,25 @@ export const JourneyEnd = ({ on, onDone }) => {
     <div className="journey-end" data-on={on} data-testid="journey-end" aria-hidden={!on} style={{ transitionDuration: on ? `${window.__journeyFadeSecs || 12}s` : "2s" }}>
       <p className="journey-goodnight" data-testid="journey-goodnight" role={on ? "status" : undefined}>goodnight</p>
     </div>
+  );
+};
+
+const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
+// Round 297: a small, quiet timer while cycle runs: time left until the next mode (or, on You Made It, until the fade)
+export const CycleTimer = ({ journey, hidden }) => {
+  const [, tick] = useState(0);
+  useEffect(() => {
+    if (!journey.on) return;
+    const id = setInterval(() => tick((n) => n + 1), 1000);
+    return () => clearInterval(id);
+  }, [journey.on]);
+  if (!journey.on || !journey.due) return null;
+  const left = Math.max(0, Math.ceil((journey.due - Date.now()) / 1000));
+  const text = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`;
+  const last = journey.step === JOURNEY.length - 1;
+  return (
+    <span className="cycle-timer" data-hidden={hidden} data-testid="cycle-timer" role="timer"
+      aria-label={`${last ? "cycle fades out" : "next mode"} in ${plural(Math.floor(left / 60), "minute")} ${plural(left % 60, "second")}`}
+      title={last ? "time left before cycle fades out" : "time left until the next mode"}>{text}</span>
   );
 };

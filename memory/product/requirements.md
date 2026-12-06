@@ -1725,3 +1725,7 @@ Add these seven morning modes to the morning modes list, after good morning and 
 ## Round 296 (website, then iPhone app for the moon)
 - User: "Full Moon Glow: Let the moon glow a little brighter on full-moon nights, matching the real sky" (sundial moon; website and app; gentle, no flashing)
 - User: "Morning Search Pages: Give each wakened mode its own plain page so morning searchers find Eigengrau too" (website; like the 11 sleepless mode pages: searched-for words, help and support box near the top, link into the mode, listed in sitemap and the JavaScript-free page)
+
+## Round 297 (website)
+- User: "show small timer when on cycle mode"
+- While cycle is running, show a small, quiet timer (default: time left until the next mode, e.g. "1:42"). Small, faint, fits the calm style, never covers labels/lists/sundial; hides when cycle stops or during the final fade-out.

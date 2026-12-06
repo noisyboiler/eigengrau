@@ -11,7 +11,7 @@ import { HomeScreenHint } from "@/HomeScreenHint";
 import { stopBeat, toggleBeat } from "@/tripHop";
 import { startWakeTune, stopWakeTune } from "@/wakeTune";
 import { enterFull, exitFull, fullElement, onFullChange } from "@/fullscreen";
-import { JourneyEnd, RotatePace, useJourney } from "@/Journey";
+import { CycleTimer, JourneyEnd, RotatePace, useJourney } from "@/Journey";
 import { DawnNote, useSunSync } from "@/sunSync";
 import { SkyArc } from "@/SkyArc";
 import { MoonVeil, useMoonSync } from "@/moon";
@@ -362,6 +362,7 @@ export const Stage = () => {
         <button type="button" className="modal-link" aria-expanded={modalOpen} onClick={() => setModalOpen((o) => !o)}
           aria-label={modalOpen ? "options: hide the options" : "options: countdown, pause, cycle, expand, alarm"}
           data-testid="modal-options-link"><span className="ml-label">options</span></button>
+        <CycleTimer journey={journey} hidden={modalOpen} />
         <div className="modal-sheet" data-testid="modal-options-panel">
         <div className="title-stack">
           {/* Round 270: a second tap turns the countdown off; the button keeps its size */}

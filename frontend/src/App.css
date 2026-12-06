@@ -1543,3 +1543,11 @@ body[data-about="fade"] .stage .hud:is(.hud-modes, .hud-morning) > * { animation
 .sky-arc { z-index: 10003; }
 @media (max-width: 640px) { .sky-arc .sky-hit { width: 24px; height: 24px; margin: -12px 0 0 -12px; } }
 .sky-arc .sky-time { background: rgba(12,12,18,0.88); border: 1px solid rgba(255,255,255,0.08); }
+/* Round 297: the cycle timer, small and faint just above "options" */
+.stage .hud-bottom .cycle-timer { position: fixed; left: 50%; bottom: 88px; transform: translateX(-50%); z-index: 10002; pointer-events: none;
+  font-family: "JetBrains Mono", monospace; font-size: 0.72rem; letter-spacing: 0.2em; font-variant-numeric: tabular-nums; color: rgba(255,255,255,0.5);
+  text-shadow: 0 1px 3px rgba(0,0,0,0.7); transition: opacity 0.6s ease; }
+.stage .hud-bottom .cycle-timer[data-hidden="true"] { opacity: 0; }
+.stage.is-bright .hud-bottom .cycle-timer { color: rgba(40,24,12,0.55); text-shadow: none; }
+@keyframes cycle-timer-in { from { opacity: 0; } to { opacity: 1; } }
+@media (max-width: 640px) { .stage .hud-bottom .cycle-timer { bottom: 66px; font-size: 0.66rem; } }
