@@ -1,0 +1,37 @@
+{
+  "summary": "Frontend-only test of the Round 294 sundial changes (wider arc, time to sunrise/sunset, moon phase name, night trail, dawn colour), run on the public URL. I stepped the time with window.__sunShift (and __skyTick=150) through 24h in 10-minute steps, then checked layout and the hover pill at 7 sizes, in Eigengrau and in Insomnia (which has an NHS link), at midday, deep night and both arc ends. Almost everything works. One real bug: on phones (portrait) the sun or moon cannot be hovered or tapped near the ends of the arc because the sleepless/wakened buttons sit on top of it. I also found and fixed a bug in the test scripts: fit_check.py never checked whether the arc overlapped the labels.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "SkyArc hit target vs top switch buttons (phones)", "issue": "At 390x844 and 320x568 the switch buttons (sleepless 16-85 x 64-96, wakened 314-374 x 64-96) reach below their .ml-label and cover the bottom of the arc, which now starts at about x=50 and sits at top 44 to 64. When the sun or moon is in roughly the first or last 15% of its path, elementFromPoint at the 30px sky-hit centre returns sleepless-switch-button or morning-switch-button. Hovering shows no pill, and a tap opens the sleepless/wakened switch instead of showing the time. Reproduced 4 out of 4 times at shifts of +18.6h and +2.8h. Desktop and landscape sizes are fine.", "selector": "[data-testid=sky-time-target]", "priority": "MEDIUM"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Phones in a mode with an NHS link (390x844, 320x568), plus desktop when the sun is at the left end", "issues": ["The hover pill drops 34px below the arc and covers part of the NHS link (for example pill 87-204 x 80-123 vs NHS link 16-117 x 96-118). It does not block clicks (pointer-events none) and only lasts while hovering or about 3.5s after a tap, but the text overlaps."]},
+      {"screen": "Desktop arc", "issues": ["The arc is not symmetric: 131px from the left edge, 121px from the right (each side is measured from its own label). Fine, just noting it."]}
+    ]
+  },
+  "test_report_links": ["/app/tests/r294_scan.py", "/app/tests/r294_layout.py", "/app/tests/r294_ends.py", "/app/tests/r294_debug.py", "/app/scripts/fit_check.py"],
+  "verified_working": [
+    "Wider arc: .sky-arc-line never overlaps the sleepless/wakened .ml-label or the NHS link and stays inside the viewport at 1920x800, 1024x768, 390x844, 320x568, 844x390, 667x375 and 568x320, in both Eigengrau and Insomnia. Edge distances (left/right): desktop 131/121px, phones 50/46px, 844 and 667 landscape 131/121px (251/121 in Insomnia, where the NHS link sits beside the arc), 568x320 99/90px (219/90 in Insomnia).",
+    "Pill: shows HH:MM. sky-time-togo matches 'sunset in Xh Ym' by day and 'sunrise in Xh Ym' at night (or 'Nm' when under an hour). At night sky-time-moon shows 'waning crescent', a valid phase name; it is absent by day. The pill stayed inside the viewport in every case, including at the arc ends. It disappears on mouse leave. A touch tap shows it; it is still there at 2.9s and gone at 4.1s.",
+    "Trail: sky-trail is present at every night sample and absent at every day sample. Its end x equals 100*data-x, and the de Casteljau sub-curve matches the arc maths.",
+    "Dawn colour: data-warm is 0 through the night, rises 0.01 to 0.24, 0.46, 0.68, 0.90 over the roughly 90 minutes before sunrise, is 1.00 by day, and falls 0.84 to 0.51 to 0.18 over the final hour before sunset. The --arc-stroke variable goes from rgba(255,255,255,0.130) to rgba(255,196,120,0.330). The computed transition is 'stroke 20s linear'. The moon to sun switch at sunrise and the sun to moon switch at sunset are both continuous.",
+    "Regression: scripts/fit_check.py passes at all 14 sizes (night, options panel, morning) after the arc-detection fix. Hovering the sundial and then clicking the sleepless and wakened links works on desktop."
+  ],
+  "action_items": [
+    "Stop the top switch buttons swallowing hover/tap at the arc ends on phones. Options: clip each button's hit area to the label height, raise .sky-hit above the buttons with a z-index, or keep the arc ends clear of the button boxes (useArcBounds measures only .ml-label, not the whole button).",
+    "Optional: keep the pill off the NHS link on phones, for example by showing it above the arc or nudging it when it would overlap that link."
+  ],
+  "critical_code_review_comments": [
+    "useArcBounds measures the .ml-label spans, but the clickable buttons are taller, which causes the hit-target conflict above.",
+    "`.stage.is-bright .sky-arc-line path:not(.sky-trail)` overrides --arc-stroke, so the arc never shows the warm colour in bright stages. Probably intended, but worth confirming.",
+    "useArcBounds re-measures every second with setInterval. It is cheap because setB keeps the same object when nothing changed, but a ResizeObserver would be cleaner."
+  ],
+  "updated_files": ["/app/scripts/fit_check.py (TOP helper: allow SVG elements; e.offsetParent is undefined for SVG, so the arc returned null and the arc/label overlap was never checked)", "/app/tests/r294_*.py (new)"],
+  "success_rate": {"backend": "N/A", "frontend": "~95% (1 medium bug: hit target at arc ends on phones; 1 minor visual overlap)"},
+  "seed_data_creation": "none",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Use window.__sunShift (ms) plus window.__skyTick=150 to step time quickly in one page. Note that .sky-hit has a 15s left/top transition, so inject a style with transition:none before measuring hover positions. tests/r294_debug.py reproduces the arc-end hit bug through elementFromPoint at the target centre. On this run the moon was a waning crescent and the visitor-timezone fallback gave sunset at about 15:53 and sunrise at about 07:52 (local clock shown in the pill)."
+}

@@ -2,7 +2,7 @@
 import asyncio
 from playwright.async_api import async_playwright
 SIZES=[(320,568),(360,640),(375,667),(390,844),(430,932),(568,320),(667,375),(844,390),(932,430),(768,1024),(1024,768),(1280,800),(1440,900),(1920,800)]
-TOP="""(()=>{const g=s=>{const e=document.querySelector(s);if(!e||!e.offsetParent)return null;const r=e.getBoundingClientRect();return r.width?r:null};
+TOP="""(()=>{const g=s=>{const e=document.querySelector(s);if(!e||!(e.offsetParent||e instanceof SVGElement))return null;const r=e.getBoundingClientRect();return r.width?r:null};
 const L=g('[data-testid=sleepless-switch-button] .ml-label'),R=g('[data-testid=morning-switch-button] .ml-label'),A=g('[data-testid=sky-arc] .sky-arc-line'),N=g('[data-testid=nhs-mode-link]');
 const ov=(a,b)=>a&&b&&a.left<b.right-1&&b.left<a.right-1&&a.top<b.bottom-1&&b.top<a.bottom-1;const bad=[];
 if(ov(L,A))bad.push('L/arc');if(ov(R,A))bad.push('R/arc');if(ov(L,R))bad.push('L/R');if(ov(L,N))bad.push('L/nhs');if(ov(R,N))bad.push('R/nhs');

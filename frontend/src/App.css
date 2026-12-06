@@ -1529,3 +1529,17 @@ body[data-about="fade"] .stage .hud:is(.hud-modes, .hud-morning) > * { animation
 @keyframes sky-time-in { from { opacity: 0; } to { opacity: 1; } }
 .stage.is-bright .sky-arc .sky-time { color: #2a1a0c; background: rgba(255,244,226,0.78); text-shadow: none; }
 .stage .hud-bottom .modal-sheet .sleep-length-wrap { padding-left: 0 !important; padding-right: 0 !important; }
+/* Round 294: a wider sundial; its arc warms towards dawn; the night so far glows behind the moon; the hover pill shows time to sunrise/sunset and the moon's name */
+.sky-arc-line path { stroke: var(--arc-stroke, rgba(255,255,255,0.13)); transition: stroke 20s linear; }
+.sky-arc-line path.sky-trail { stroke: rgba(222,228,250,0.42); stroke-width: 1.6; stroke-dasharray: none; filter: drop-shadow(0 0 3px rgba(210,220,255,0.55)); transition: opacity 20s linear; }
+.stage.is-bright .sky-arc-line path:not(.sky-trail) { stroke: rgba(255,255,255,0.35); }
+@media (max-width: 640px) { .sky-arc { top: 44px; height: 20px; } }
+.sky-arc .sky-time { display: flex; flex-direction: column; align-items: center; gap: 0.1rem; text-align: center; border-radius: 12px; padding: 0.3rem 0.65rem; }
+.sky-arc .sky-time-togo, .sky-arc .sky-time-moon { font-size: 0.62rem; letter-spacing: 0.12em; opacity: 0.78; }
+.sky-arc .sky-time-moon { font-style: italic; letter-spacing: 0.06em; }
+/* Round 294: clock first, then time to sunrise/sunset, on one line; the sun/moon stays hoverable above the top links on phones */
+.sky-arc .sky-time-clock { white-space: nowrap; }
+.sky-arc .sky-time-togo { font-size: inherit; letter-spacing: 0.12em; opacity: 0.8; }
+.sky-arc { z-index: 10003; }
+@media (max-width: 640px) { .sky-arc .sky-hit { width: 24px; height: 24px; margin: -12px 0 0 -12px; } }
+.sky-arc .sky-time { background: rgba(12,12,18,0.88); border: 1px solid rgba(255,255,255,0.08); }

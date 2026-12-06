@@ -1709,3 +1709,11 @@ Add these seven morning modes to the morning modes list, after good morning and 
 ## Round 293 (website and iPhone app)
 - User: "chane "eigengrau is a quiet" to "eigengrau is a peaceful""
 - About text now begins "Eigengrau is a peaceful, atmospheric experience..." everywhere it appears: about card, JavaScript-free page, mode search pages, share description if used, README, app.
+
+## Round 294 (website) - sundial improvements, user picked 1,2,3,4,5
+- 1 Wider arc: now the top labels ("sleepless", "wakened") are short, widen the sun/moon path; stay clear of labels and NHS link at all sizes.
+- 2 Time to dawn: hover (tap on phones) shows the clock time plus time left, e.g. "sunrise in 3h 12m" at night, "sunset in ..." by day.
+- 3 Moon's name: hovering the moon also shows its phase name, e.g. "waning crescent".
+- 4 The night so far: a faint glowing trail behind the moon showing how much of the night has passed.
+- 5 Dawn colour: the arc warms from grey to soft amber as sunrise nears, and cools again at dusk. Slow, no flashing.
+- Hover order (user chose): clock time first, then the time to sunrise/sunset.

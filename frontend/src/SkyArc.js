@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { askLocation, placeCoords, sunTimes } from "@/sunSync";
 import { SYNODIC } from "@/moon";
 
@@ -15,10 +15,48 @@ const MORPH = 4 * 60000;
 export const dial = (now) => {
   const w = windows(now);
   const up = w.find(([r, s]) => now >= r && now < s);
-  if (up) return { day: true, x: 1 - (now - up[0]) / (up[1] - up[0]), edge: Math.min(now - up[0], up[1] - now) };
+  if (up) return { day: true, x: 1 - (now - up[0]) / (up[1] - up[0]), edge: Math.min(now - up[0], up[1] - now), rise: up[0], set: up[1] };
   const set = Math.max(...w.map(([, s]) => s).filter((s) => s <= now));
   const rise = Math.min(...w.map(([r]) => r).filter((r) => r > now));
-  return { day: false, x: (now - set) / (rise - set), edge: Math.min(now - set, rise - now) };
+  return { day: false, x: (now - set) / (rise - set), edge: Math.min(now - set, rise - now), rise, set };
+};
+
+// Round 294: "3h 12m"
+const span = (ms) => { const m = Math.max(0, Math.round(ms / 60000)); return m >= 60 ? `${Math.floor(m / 60)}h ${m % 60}m` : `${m}m`; };
+const clamp01 = (v) => Math.max(0, Math.min(1, v));
+// Round 294: the arc warms from grey to soft amber in the 90 minutes before sunrise, stays warm by day, and cools over the last hour before sunset
+const warmth = (d, now) => d.day ? clamp01((d.set - now) / (60 * 60000)) : clamp01(1 - (d.rise - now) / (90 * 60000));
+const arcStroke = (w) => `rgba(255, ${Math.round(255 - 59 * w)}, ${Math.round(255 - 135 * w)}, ${(0.13 + 0.2 * w).toFixed(3)})`;
+// Round 294: the arc reaches as wide as the top labels and the NHS link allow
+const BLOCKERS = ["[data-testid=sleepless-switch-button] .ml-label", "[data-testid=morning-switch-button] .ml-label", "[data-testid=nhs-mode-link]"];
+const useArcBounds = (ref) => {
+  const [b, setB] = useState(null);
+  useEffect(() => {
+    const measure = () => {
+      const arc = ref.current;
+      if (!arc) return;
+      const a = arc.getBoundingClientRect(), W = window.innerWidth;
+      let l = 0, r = 0;
+      for (const sel of BLOCKERS) {
+        const e = document.querySelector(sel);
+        const q = e && e.offsetParent ? e.getBoundingClientRect() : null;
+        if (!q || !q.width) continue;
+        const left = q.left + q.width / 2 < W / 2;
+        const beside = q.top < a.bottom + 4 && q.bottom > a.top - 4;
+        if (!beside && sel.includes("nhs")) continue;
+        // beside the arc: stop just short of it; below the arc: rise from above its middle
+        const edge = beside ? (left ? q.right + 14 : W - q.left + 14) : (left ? q.left + q.width / 2 : W - q.left - q.width / 2);
+        if (left) l = Math.max(l, edge); else r = Math.max(r, edge);
+      }
+      l = Math.round(Math.max(l, 24)); r = Math.round(Math.max(r, 24));
+      setB((o) => (o && o.l === l && o.r === r ? o : { l, r }));
+    };
+    measure();
+    const id = setInterval(measure, 1000);
+    window.addEventListener("resize", measure);
+    return () => { clearInterval(id); window.removeEventListener("resize", measure); };
+  }, [ref]);
+  return b;
 };
 
 const MoonFace = ({ age, lit }) => {
@@ -47,27 +85,41 @@ export const SkyArc = ({ moon }) => {
     const t = setTimeout(() => setTip(false), 3500);
     return () => clearTimeout(t);
   }, [tip]);
+  const ref = useRef(null);
+  const bounds = useArcBounds(ref);
   const d = dial(now);
   // at sunrise and sunset the two bodies cross-fade over a few minutes at the arc's end
   const near = Math.max(0, Math.min(1, d.edge / MORPH));
   const sunOp = d.day ? 0.5 + 0.5 * near : 0.5 - 0.5 * near;
   const g = 4 * d.x * (1 - d.x);
   const pos = { left: `${d.x * 100}%`, top: `calc((1 - ${g}) * 100%)` };
-  const time = new Date(Date.now()).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+  const time = new Date(now).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+  const toGo = d.day ? `sunset in ${span(d.set - now)}` : `sunrise in ${span(d.rise - now)}`;
+  const w = warmth(d, now);
+  const t = d.x;
+  const trail = `M 0 10 Q ${(50 * t).toFixed(2)} ${(10 - 20 * t).toFixed(2)} ${(100 * t).toFixed(2)} ${(10 * (1 - 4 * t * (1 - t))).toFixed(2)}`;
   const label = d.day ? "sundial: the sun, travelling from sunrise on the right to sunset on the left" : `sundial: the ${moon.phase.name}, travelling from sunset on the left to sunrise on the right`;
   return (
-    <div className="sky-arc" data-testid="sky-arc" data-body={d.day ? "sun" : "moon"} data-x={d.x.toFixed(3)} role="img" aria-label={label} >
+    <div ref={ref} className="sky-arc" data-testid="sky-arc" data-body={d.day ? "sun" : "moon"} data-x={d.x.toFixed(3)} data-warm={w.toFixed(2)} role="img" aria-label={label}
+      style={bounds ? { left: bounds.l, right: bounds.r, "--arc-stroke": arcStroke(w) } : { "--arc-stroke": arcStroke(w) }}>
       <svg className="sky-arc-line" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true">
         <path d="M 0 10 Q 50 -10 100 10" vectorEffect="non-scaling-stroke" />
+        {/* Round 294: the night so far, a faint glowing trail behind the moon */}
+        {!d.day && <path className="sky-trail" d={trail} vectorEffect="non-scaling-stroke" data-testid="sky-trail" style={{ opacity: 1 - sunOp }} />}
       </svg>
       <span className="sky-body sky-sun" data-testid="sky-sun" style={{ ...pos, opacity: 0.85 * sunOp }} />
       <span className="sky-body sky-moon" data-testid="sky-moon" style={{ ...pos, opacity: 0.7 * (1 - sunOp) }}>
         <MoonFace age={moon.phase.age} lit={moon.phase.lit} />
       </span>
-      <button type="button" className="sky-hit" style={pos} aria-label={`the time is ${time}`} data-testid="sky-time-target"
+      <button type="button" className="sky-hit" style={pos} aria-label={`the time is ${time}, ${toGo}${d.day ? "" : `, ${moon.phase.name}`}`} data-testid="sky-time-target"
         onPointerEnter={(e) => e.pointerType === "mouse" && setTip("hover")} onPointerLeave={(e) => e.pointerType === "mouse" && setTip(false)}
         onFocus={() => setTip("hover")} onBlur={() => setTip(false)} onClick={() => setTip("tap")} />
-      {tip && <span className="sky-time" style={pos} data-testid="sky-time" role="status">{time}</span>}
+      {tip && (
+        <span className="sky-time" style={{ ...pos, transform: `translateX(${-d.x * 100}%)` }} data-testid="sky-time" role="status">
+          <span className="sky-time-clock">{time} <span className="sky-time-togo" data-testid="sky-time-togo">· {toGo}</span></span>
+          {!d.day && <span className="sky-time-moon" data-testid="sky-time-moon">{moon.phase.name}</span>}
+        </span>
+      )}
     </div>
   );
 };
