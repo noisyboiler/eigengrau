@@ -102,7 +102,17 @@ export const dialPlace = (now = Date.now()) => {
   const f = (now - last) / (next - last);
   const near = Math.min(now - last, next - now) / (MORPH / 2);
   const sun = ease(rose ? Math.min(1, 0.5 + 0.5 * near) : Math.max(0, 0.5 - 0.5 * near));
-  return { day: rose, f, x: rose ? 1 - f : f, y: 4 * f * (1 - f), sun, morphing: near < 1 };
+  // Round 295: rise / set are the sunrise and sunset either side of now (for "sunrise in …" / "sunset in …" and the dawn colour)
+  return { day: rose, f, x: rose ? 1 - f : f, y: 4 * f * (1 - f), sun, morphing: near < 1, rise: rose ? last : next, set: rose ? next : last };
+};
+// Round 295 (website sunSync.noonAltitude): today's noon sun height here, in degrees, for the arc's seasonal height
+export const noonAltitude = (now = Date.now(), lat = LAT) => {
+  const n = Math.floor(now / DAY) - 10957 + 0.0008;
+  const M = (357.5291 + 0.98560028 * n) % 360;
+  const C = 1.9148 * Math.sin(M * rad) + 0.02 * Math.sin(2 * M * rad) + 0.0003 * Math.sin(3 * M * rad);
+  const L = (M + C + 180 + 102.9372) % 360;
+  const dec = Math.asin(Math.sin(L * rad) * Math.sin(23.44 * rad)) / rad;
+  return 90 - Math.abs(lat - dec);
 };
 
 // arrival stays where it is; the sky only switches sides at the next sunrise or sunset (a manual switch holds until then)

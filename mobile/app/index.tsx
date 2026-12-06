@@ -49,6 +49,7 @@ export default function Stage() {
   const [aboutFirst, setAboutFirst] = useState(false);
   // Round 287: the options panel and the about text never overlap: opening one closes the other
   const [optsOpen, setOptsOpen] = useState(false);
+  const [arcEnds, setArcEnds] = useState({ l: 70, r: 64 });
   const showAbout = () => { setOptsOpen(false); setAboutFirst(false); setAboutN(Date.now()); };
   useEffect(() => { if (optsOpen) { setAboutFirst(false); setAboutN(0); } }, [optsOpen]);
   const [wakeFade, setWakeFade] = useState(0);
@@ -201,10 +202,6 @@ export default function Stage() {
           </ScrollView>
         )}
 
-        {/* Round 260: the real sun or moon on a faint arc between the two MODES links */}
-        {/* Round 283/289: the arc's ends stay clear of "sleepless modes" / "awake modes": it sits a little higher, so the sun or moon
-            at sunrise/sunset passes just above the labels' line rather than into them */}
-        <SkyArc moon={moon} width={ui.w - 280} top={insets.top + 22} bright={bright} />
         {id === "eyelid" && <PaintingName p={painting} top={insets.top + 64} />}
         {!aboutFirst && about}
         {/* the NHS link and running statuses stay readable and never fade */}
@@ -235,7 +232,12 @@ export default function Stage() {
         <View style={[st.markWrap, { bottom: insets.bottom + 54 }]} pointerEvents="box-none">
           <OptionsLink open={optsOpen} glow={nowSleep || !!awake.alarm} bright={bright} onPress={() => setOptsOpen((o) => !o)} />
         </View>
-        <SideLinks open={opts ? here : null} bright={bright} top={insets.top + 54} onTap={tapSide} onLongSleepless={revealAcid} />
+        <SideLinks open={opts ? here : null} bright={bright} top={insets.top + 54} onTap={tapSide} onLongSleepless={revealAcid}
+          onEnds={(k, d) => setArcEnds((e) => (Math.abs(e[k] - d) < 1 ? e : { ...e, [k]: d }))} />
+        {/* Round 260/268: the real sun or moon on a faint sundial arc. Round 295 (website Round 294): it sits just above the top
+            labels' line and reaches to above their middles (the NHS link is always below it); drawn after the links so a tap near
+            the arc's ends reaches the sun or moon */}
+        <SkyArc moon={moon} left={Math.max(24, arcEnds.l)} right={Math.max(24, arcEnds.r)} top={insets.top + 22} bright={bright} />
         <View style={[st.markWrap, { bottom: insets.bottom + 10 }]} pointerEvents="box-none">
           <Press style={[st.mark, bright ? st.markBright : null]} onPress={showAbout} onLongPress={() => !morningSide && engine.toggleBeat()}
             testID="eigengrau-mark" label="eigengrau: show the about text">

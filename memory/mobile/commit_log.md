@@ -471,3 +471,11 @@
 - **Changes**: data.ts ABOUT "quiet, atmospheric" -> "peaceful, atmospheric" (the only copy; screen readers read the same Text).
 - **Checked**: about text in preview; iOS export OK.
 - **Files modified**: mobile/src/data.ts
+
+## Iteration — Round 295 "App Sundial Match" (mirrors website Rounds 294-295)
+- **Commit**: 2e136ab3085b6cbc04ddceb291c98ff2f9a0a006
+- **Date**: 2026-12-06T13:33:55Z
+- **Web reference**: frontend/src/SkyArc.js (working copy), sunSync.js noonAltitude, App.css .sky-* Round 294/295
+- **Changes**: SkyArc rewritten: left/right margins (index arcEnds from SideLinks onEnds = 16 + label text width / 2, min 24) so the arc reaches to above the label middles (labels sit below the arc's line, as the website's "below the arc" rule; NHS link is always below, top+96); rendered after SideLinks so the 34 px sky-time-target wins taps near the ends. Tap: "HH:MM · sunrise in Xh Ym" (sunset by day) + moon phase name at night; 350 ms in, 3.15 s hold, 0.7 s fade; tooltip anchored at x (translate -x*width) so it stays on screen. Night trail: subcurve from left end to the moon (glow path + 1.6 px line), opacity 1 - sun. Dawn colour: arcStroke(warm), warm 0->1 over the 90 min before sunrise, 1->0 over the hour before sunset (minute ticks, no flash); bright skies keep the white stroke. Seasonal height: hf = clamp(0.4 + 0.6 sin(noon altitude)) from noonAltitude(LAT) (location if allowed, else timezone). useSky: dialPlace returns rise/set; noonAltitude added. Kept the app's own 8 min moon<->sun morph.
+- **Checked**: 390x844, 360x640, 1024x1366, 1366x1024 at sunrise/noon/sunset/midnight/45 min before dawn: no clash with labels/NHS; arc 56..339 at 390 (was ~140..250); trail at night only; stroke grey 0.13 -> amber 0.33. Seasons at 390 noon: Dec 12/22, Mar 16, Jun 20, Sep 17 px. Taps at both ends show the tip, links untouched; gone after ~4 s. iOS export OK.
+- **Files modified**: mobile/src/components/SkyArc.tsx, mobile/src/components/SideSwitch.tsx, mobile/src/hooks/useSky.ts, mobile/app/index.tsx

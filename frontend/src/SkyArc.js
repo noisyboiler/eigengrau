@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { askLocation, placeCoords, sunTimes } from "@/sunSync";
+import { askLocation, noonAltitude, placeCoords, sunTimes } from "@/sunSync";
 import { SYNODIC } from "@/moon";
 
 
@@ -91,19 +91,22 @@ export const SkyArc = ({ moon }) => {
   // at sunrise and sunset the two bodies cross-fade over a few minutes at the arc's end
   const near = Math.max(0, Math.min(1, d.edge / MORPH));
   const sunOp = d.day ? 0.5 + 0.5 * near : 0.5 - 0.5 * near;
-  const g = 4 * d.x * (1 - d.x);
+  // Round 295: the arc sits higher in summer and lower in winter, from today's real noon sun height here
+  const alt = Math.max(0, noonAltitude(now, placeCoords()[0]));
+  const f = Math.max(0.4, Math.min(1, 0.4 + 0.6 * Math.sin((alt * Math.PI) / 180)));
+  const g = f * 4 * d.x * (1 - d.x);
   const pos = { left: `${d.x * 100}%`, top: `calc((1 - ${g}) * 100%)` };
   const time = new Date(now).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
   const toGo = d.day ? `sunset in ${span(d.set - now)}` : `sunrise in ${span(d.rise - now)}`;
   const w = warmth(d, now);
   const t = d.x;
-  const trail = `M 0 10 Q ${(50 * t).toFixed(2)} ${(10 - 20 * t).toFixed(2)} ${(100 * t).toFixed(2)} ${(10 * (1 - 4 * t * (1 - t))).toFixed(2)}`;
+  const trail = `M 0 10 Q ${(50 * t).toFixed(2)} ${(10 - 20 * f * t).toFixed(2)} ${(100 * t).toFixed(2)} ${(10 - 40 * f * t * (1 - t)).toFixed(2)}`;
   const label = d.day ? "sundial: the sun, travelling from sunrise on the right to sunset on the left" : `sundial: the ${moon.phase.name}, travelling from sunset on the left to sunrise on the right`;
   return (
-    <div ref={ref} className="sky-arc" data-testid="sky-arc" data-body={d.day ? "sun" : "moon"} data-x={d.x.toFixed(3)} data-warm={w.toFixed(2)} role="img" aria-label={label}
+    <div ref={ref} className="sky-arc" data-testid="sky-arc" data-body={d.day ? "sun" : "moon"} data-x={d.x.toFixed(3)} data-warm={w.toFixed(2)} data-height={f.toFixed(2)} role="img" aria-label={label}
       style={bounds ? { left: bounds.l, right: bounds.r, "--arc-stroke": arcStroke(w) } : { "--arc-stroke": arcStroke(w) }}>
       <svg className="sky-arc-line" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true">
-        <path d="M 0 10 Q 50 -10 100 10" vectorEffect="non-scaling-stroke" />
+        <path d={`M 0 10 Q 50 ${(10 - 20 * f).toFixed(2)} 100 10`} vectorEffect="non-scaling-stroke" />
         {/* Round 294: the night so far, a faint glowing trail behind the moon */}
         {!d.day && <path className="sky-trail" d={trail} vectorEffect="non-scaling-stroke" data-testid="sky-trail" style={{ opacity: 1 - sunOp }} />}
       </svg>

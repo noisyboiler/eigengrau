@@ -1717,3 +1717,7 @@ Add these seven morning modes to the morning modes list, after good morning and 
 - 4 The night so far: a faint glowing trail behind the moon showing how much of the night has passed.
 - 5 Dawn colour: the arc warms from grey to soft amber as sunrise nears, and cools again at dusk. Slow, no flashing.
 - Hover order (user chose): clock time first, then the time to sunrise/sunset.
+
+## Round 295 (website, then iPhone app)
+- User: "Seasonal Sun Height: Let the arc sit higher in summer and lower in winter, like the real sun" (website and app; based on visitor's location/date; must stay clear of labels and NHS link at all sizes)
+- User: "App Sundial Match: Give the iPhone app the wider arc, dawn colour, night trail and tap-for-time" (app mirrors website Round 294: wider arc, tap shows "clock · sunrise/sunset in …" plus moon phase name at night, night trail, dawn amber colour; plus seasonal height)

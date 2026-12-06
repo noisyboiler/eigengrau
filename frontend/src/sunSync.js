@@ -72,6 +72,16 @@ export const sunTimes = (day, lat, lng) => {
   return [transit - w, transit + w].map((j) => (j - 2440587.5) * 86400000);
 };
 
+// Round 295: the sun's highest altitude today (degrees) at the visitor's place
+export const noonAltitude = (now, lat) => {
+  const n = Math.floor(now / 86400000) - 10957 + 0.0008;
+  const M = (357.5291 + 0.98560028 * n) % 360;
+  const C = 1.9148 * Math.sin(M * rad) + 0.02 * Math.sin(2 * M * rad) + 0.0003 * Math.sin(3 * M * rad);
+  const L = (M + C + 180 + 102.9372) % 360;
+  const dec = Math.asin(Math.sin(L * rad) * Math.sin(23.44 * rad)) / rad;
+  return 90 - Math.abs(lat - dec);
+};
+
 export const sunState = (now = Date.now()) => {
   const [lat, lng] = placeCoords();
   const days = [-1, 0, 1, 2].map((d) => sunTimes(now + d * 86400000, lat, lng)).filter(Boolean);

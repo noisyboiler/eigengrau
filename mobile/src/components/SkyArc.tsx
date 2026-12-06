@@ -1,8 +1,8 @@
-import { useEffect, useState } from "react";
-import { View } from "react-native";
+import { useEffect, useRef, useState } from "react";
+import { Animated, Pressable, Text, View } from "react-native";
 import Svg, { Circle, Path } from "react-native-svg";
-import { makeStyles } from "@/src/theme";
-import { SYNODIC, askLocation, dialPlace } from "@/src/hooks/useSky";
+import { fonts, makeStyles } from "@/src/theme";
+import { SYNODIC, askLocation, dialPlace, noonAltitude } from "@/src/hooks/useSky";
 
 // moon.js face; `lit` is pushed towards a full disc as it morphs into the sun
 const MoonFace = ({ age, lit }: { age: number; lit: number }) => {
@@ -16,10 +16,19 @@ const MoonFace = ({ age, lit }: { age: number; lit: number }) => {
   );
 };
 
-// Round 268: the sky arc is a sundial between the two MODES links, placed by the real time in the device's timezone
-export const SkyArc = ({ moon, width, top, bright }: { moon: { age: number; lit: number; name: string }; width: number; top: number; bright: boolean }) => {
+// SkyArc.js (Round 294): "3h 12m"; the arc warms grey -> soft amber over the 90 min before sunrise, cools over the hour before sunset
+const span = (ms: number) => { const m = Math.max(0, Math.round(ms / 60000)); return m >= 60 ? `${Math.floor(m / 60)}h ${m % 60}m` : `${m}m`; };
+const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
+const arcStroke = (w: number) => `rgba(255,${Math.round(255 - 59 * w)},${Math.round(255 - 135 * w)},${(0.13 + 0.2 * w).toFixed(3)})`;
+const pad = (n: number) => String(n).padStart(2, "0");
+const clock = (t: number) => { const d = new Date(t); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+
+type Moon = { age: number; lit: number; name: string };
+// Round 268 sundial; Round 295 (website Rounds 294-295): wide arc between the labels, tap for the time, night trail, dawn colour, seasonal height
+export const SkyArc = ({ moon, left, right, top, bright }: { moon: Moon; left: number; right: number; top: number; bright: boolean }) => {
   const st = useStyles();
   const [now, setNow] = useState(() => Date.now());
+  const [W, setW] = useState(0);
   useEffect(() => { askLocation(() => setNow(Date.now())); }, []);
   const p = dialPlace(now);
   // a soft change over minutes: tick every 2 s while morphing, once a minute otherwise
@@ -28,25 +37,81 @@ export const SkyArc = ({ moon, width, top, bright }: { moon: { age: number; lit:
     return () => clearTimeout(id);
   }, [now, p.morphing]);
   const H = 22, sun = p.sun, size = 12 - 2 * sun;
+  // higher in summer, lower in winter, from today's real noon sun height (location if allowed, else the timezone)
+  const hf = Math.max(0.4, Math.min(1, 0.4 + 0.6 * Math.sin((Math.max(0, noonAltitude(now)) * Math.PI) / 180)));
+  const bx = p.x * W, by = (1 - p.y * hf) * H;
+  const warm = p.day ? clamp01((p.set - now) / 3600000) : clamp01(1 - (p.rise - now) / 5400000);
   const lit = moon.lit + (1 - moon.lit) * sun;
-  const label = sun >= 0.5 ? `the sun, ${p.day ? "crossing from sunrise to sunset" : "setting"}` : `the ${moon.name}, crossing the night towards sunrise`;
+  const t = p.x;
+  const trail = `M 0 ${H} Q ${(W * t) / 2} ${H - 2 * hf * H * t} ${bx} ${by}`;
+  const toGo = p.day ? `sunset in ${span(p.set - now)}` : `sunrise in ${span(p.rise - now)}`;
+  const label = p.day ? "sundial: the sun, travelling from sunrise on the right to sunset on the left" : `sundial: the ${moon.name}, travelling from sunset on the left to sunrise on the right`;
   return (
-    <View pointerEvents="none" style={[st.arc, { top, width, height: H }]} testID="sky-arc" accessible accessibilityRole="image" accessibilityLabel={label}>
-      <Svg width={width} height={H} style={st.line}>
-        <Path d={`M 0 ${H} Q ${width / 2} ${-H} ${width} ${H}`} fill="none" stroke={bright ? "rgba(255,255,255,0.35)" : "rgba(255,255,255,0.13)"} strokeWidth={1} strokeDasharray="2 6" />
-      </Svg>
-      <View testID={sun >= 0.5 ? "sky-sun" : "sky-moon"} style={[st.body, { width: size, height: size, left: p.x * width - size / 2, top: (1 - p.y) * H - size / 2 }]}>
-        {sun < 1 && <View style={[st.fill, { opacity: 0.7 * (1 - sun) }]}><MoonFace age={moon.age} lit={lit} /></View>}
-        {sun > 0 && <View style={[st.fill, st.sun, { opacity: 0.85 * sun, shadowOpacity: 0.5 * sun }]} />}
-      </View>
+    <View pointerEvents="box-none" style={[st.arc, { top, left, right, height: H }]} onLayout={(e) => setW(e.nativeEvent.layout.width)}
+      testID="sky-arc" accessibilityLabel={label}>
+      {W > 0 && (
+        <>
+          <Svg width={W} height={H} style={st.line} pointerEvents="none">
+            <Path d={`M 0 ${H} Q ${W / 2} ${H - 2 * hf * H} ${W} ${H}`} fill="none" stroke={bright ? "rgba(255,255,255,0.35)" : arcStroke(warm)} strokeWidth={1} strokeDasharray="2 6" />
+            {/* the night so far: a faint glowing trail behind the moon */}
+            {!p.day && (
+              <>
+                <Path d={trail} fill="none" stroke="rgba(210,220,255,0.12)" strokeWidth={4} strokeLinecap="round" opacity={1 - sun} />
+                <Path d={trail} fill="none" stroke="rgba(222,228,250,0.42)" strokeWidth={1.6} strokeLinecap="round" opacity={1 - sun} testID="sky-trail" />
+              </>
+            )}
+          </Svg>
+          <View pointerEvents="none" testID={sun >= 0.5 ? "sky-sun" : "sky-moon"} style={[st.body, { width: size, height: size, left: bx - size / 2, top: by - size / 2 }]}>
+            {sun < 1 && <View style={[st.fill, { opacity: 0.7 * (1 - sun) }]}><MoonFace age={moon.age} lit={lit} /></View>}
+            {sun > 0 && <View style={[st.fill, st.sun, { opacity: 0.85 * sun, shadowOpacity: 0.5 * sun }]} />}
+          </View>
+          <SkyTime x={p.x} bx={bx} by={by} day={p.day} toGo={toGo} moonName={moon.name} bright={bright} onTap={() => setNow(Date.now())} />
+        </>
+      )}
     </View>
   );
 };
 
+// tap the sun or moon: "clock · sunrise in …" (sunset by day), the moon's phase name beneath at night; ~3.5 s, then it fades
+const SkyTime = ({ x, bx, by, day, toGo, moonName, bright, onTap }: { x: number; bx: number; by: number; day: boolean; toGo: string; moonName: string; bright: boolean; onTap: () => void }) => {
+  const st = useStyles();
+  const [tip, setTip] = useState(0);
+  const [tw, setTw] = useState(0);
+  const o = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    if (!tip) return;
+    o.setValue(0);
+    const a = Animated.sequence([Animated.timing(o, { toValue: 1, duration: 350, useNativeDriver: false }), Animated.delay(3150), Animated.timing(o, { toValue: 0, duration: 700, useNativeDriver: false })]);
+    a.start(({ finished }) => { if (finished) setTip(0); });
+    return () => a.stop();
+  }, [tip, o]);
+  const time = clock(Date.now());
+  return (
+    <>
+      {/* above the top links in touch order, so a tap near the arc's ends reaches the sun or moon */}
+      <Pressable style={[st.hit, { left: bx - 17, top: by - 17 }]} onPress={() => { onTap(); setTip(Date.now()); }} testID="sky-time-target"
+        accessibilityRole="button" accessibilityLabel={`the time is ${time}, ${toGo}${day ? "" : `, ${moonName}`}`} />
+      {!!tip && (
+        <Animated.View pointerEvents="none" onLayout={(e) => setTw(e.nativeEvent.layout.width)} accessibilityLiveRegion="polite"
+          style={[st.tip, bright && st.tipBright, { opacity: tw ? o : 0, left: bx - x * tw, top: by + 14 }]} testID="sky-time">
+          <Text style={[st.tipClock, bright && st.tipInk]} numberOfLines={1}>{time} <Text style={st.tipSoft} testID="sky-time-togo">· {toGo}</Text></Text>
+          {!day && <Text style={[st.tipSoft, bright && st.tipInk]} numberOfLines={1} testID="sky-time-moon">{moonName}</Text>}
+        </Animated.View>
+      )}
+    </>
+  );
+};
+
 const useStyles = makeStyles(() => ({
-  arc: { position: "absolute", alignSelf: "center" },
+  arc: { position: "absolute" },
   line: { position: "absolute", left: 0, top: 0 },
   body: { position: "absolute" },
   fill: { position: "absolute", left: 0, top: 0, right: 0, bottom: 0 },
   sun: { borderRadius: 999, backgroundColor: "#ffe3ad", shadowColor: "#ffc46e", shadowRadius: 6, shadowOffset: { width: 0, height: 0 } },
+  hit: { position: "absolute", width: 34, height: 34, borderRadius: 17 },
+  tip: { position: "absolute", alignItems: "center", gap: 2, paddingVertical: 5, paddingHorizontal: 10, borderRadius: 12, backgroundColor: "rgba(12,12,18,0.7)" },
+  tipBright: { backgroundColor: "rgba(255,244,226,0.78)" },
+  tipClock: { fontFamily: fonts.sans, fontSize: 12, color: "rgba(236,234,246,0.92)", letterSpacing: 0.6 },
+  tipSoft: { fontFamily: fonts.sans, fontSize: 10, letterSpacing: 1.2, color: "rgba(236,234,246,0.72)" },
+  tipInk: { color: "#2a1a0c" },
 }));
