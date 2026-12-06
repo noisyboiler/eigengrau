@@ -1,0 +1,27 @@
+{
+  "summary": "Round 287 frontend test. Quiet Active Glow: PASS. The footer data-busy flag and the 'options-glow' 5s infinite animation turn on with the sleep countdown (milkyway tap) and with an alarm (07:30), and turn off after the second tap or after clearing the alarm. Duration is 5s, so no flashing. Mode pages: all 11 pass (14/14 pytest checks): 200, static page (not the app shell), unique title and description, correct canonical, h1, Help and support box above 'What it is' with nhs.uk link, 4 charities and 999/111, open link to /?mode=<id>, links to the other 10 pages. No horizontal overflow at 390x844 or 1920x1080. ?mode=: paralysis, rbd and dream (Insomnia) open the right mode with the right NHS link. morning, xyz, milkyway, afx and stillwater fall back to Eigengrau. mode-page-open-link on the RBD page opens RBD. sitemap lists / plus the 11 pages. With JS off, nojs-page links all 11 headings to /modes/ pages and navigation works. Smoke: about text shows on load; options panel opens and closes via the options link.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "modes/parasomnia.html + nojs Parasomnia entry", "issues": ["No Sleepwalking mode or page exists. But the Parasomnia description says 'sleepwalking', and its NHS link is nhs.uk/conditions/sleepwalking/ with the text 'NHS advice on sleepwalking'. This is probably fine as medical context; check it fits the 'no Sleepwalking mention' rule."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_round287_mode_pages.py", "/app/test_reports/pytest/round287.xml"],
+  "action_items": [
+    "Optional: decide whether the Parasomnia page and nojs entry should keep the word 'sleepwalking' and the NHS sleepwalking link.",
+    "Optional: ?mode=<id> stays in the URL, so a refresh reopens that mode rather than Eigengrau (Round 251 rule). Consider history.replaceState to strip it after loading."
+  ],
+  "critical_code_review_comments": [
+    "loadIndex correctly excludes MORNING_MODES, ACID_MODES and milkyway.",
+    "Glow CSS respects prefers-reduced-motion (static text-shadow).",
+    "Escape does not close the options panel. Not in scope; noted only."
+  ],
+  "updated_files": ["/app/backend/tests/test_round287_mode_pages.py"],
+  "success_rate": {"backend": "N/A", "frontend": "100%"},
+  "seed_data_creation": "none",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Run: cd /app/backend && export $(grep REACT_APP_BACKEND_URL ../frontend/.env) && python -m pytest tests/test_round287_mode_pages.py. Glow is checked through getComputedStyle(modal-options-link).animationName and .hud-bottom[data-busy]. To open the options panel: click about-text, then modal-options-link. For the JS-off check, create a new context with page.context.browser.new_context(java_script_enabled=False)."
+}

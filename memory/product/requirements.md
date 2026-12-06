@@ -1671,3 +1671,8 @@ Add these seven morning modes to the morning modes list, after good morning and 
 ## Round 286 (website and iPhone app)
 - User: "remove "sleepwalking""
 - Remove the Sleepwalking mode everywhere: the sleep modes list, rotate through modes, the JavaScript-free page, README. The doors, figure, footsteps and paintings go with it.
+
+## Round 287 (website and iPhone app)
+- User: "App Options Panel: Give the iPhone app the same single "options" panel as the website" (app mirrors website Rounds 284-285: one "options" link at bottom centre opens a solid panel with sleep countdown, paused mode, rotate through modes, full screen mode, set alarm; opening it closes the about text; sleep countdown / rotate / alarm switch each other off)
+- User: "Quiet Active Glow: Let "options" glow faintly while a countdown or alarm is set" (website and app; slow faint glow, no flashing, at most 3 flashes per second rule applies)
+- User: "Mode Search Pages: Give each sleep mode its own plain page so people can find it in search" (website; one plain, readable page per sleep mode, written for sleepless people searching for that experience, with its NHS link and the charity links close by; goal: reach sleepless people and make support links easy to find)

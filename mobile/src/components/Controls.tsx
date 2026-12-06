@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
-import { Text, View } from "react-native";
+import { type ReactNode, useEffect, useRef, useState } from "react";
+import { AccessibilityInfo, Animated, Easing, Platform, Text, View } from "react-native";
 import { CHARITIES, CHARITY_LINES, GUIDE, fmtLeft, nameOf } from "@/src/data";
 import { sunState } from "@/src/hooks/useSky";
 import { storage } from "@/src/utils/storage";
@@ -47,12 +47,12 @@ const shift = (alarm: string, dm: number) => {
 };
 
 // Round 267 addition: bottom-right "set alarm" opens the wake time setting (set or clear); the old tap-to-rise-now is gone
-export const AwakeCorner = ({ awake }: { awake: Awake }) => {
+export const AwakeCorner = ({ awake, big = 25 }: { awake: Awake; big?: number }) => {
   const st = useStyles();
   const [open, setOpen] = useState(false);
   return (
     <View style={st.awake} testID="awake-corner">
-      <ModeItem label="set alarm" active={awake.on || !!awake.alarm} onPress={() => setOpen(true)} testID="awake-button" big={25} color="#c2510f"
+      <ModeItem label="set alarm" active={awake.on || !!awake.alarm} onPress={() => setOpen(true)} testID="awake-button" big={big} color="#c2510f"
         a11y={awake.alarm ? `set alarm: alarm at ${awake.alarm}. tap to change or clear` : "set alarm: no alarm set. tap to set a wake time"} />
       <Press onPress={() => setOpen(true)} testID="awake-alarm-line" label={awake.alarm ? `alarm at ${awake.alarm}. tap to change or clear` : "alarm off. tap to set a wake time"}>
         <Text style={[st.awakeTimer, st.alarmLine]}>{awake.alarm ? <>alarm <Text style={st.awakeB} testID="awake-alarm-value">{awake.alarm}</Text></> : "alarm off"}</Text>
@@ -73,13 +73,54 @@ export const AwakeCorner = ({ awake }: { awake: Awake }) => {
   );
 };
 
+// Round 287 (website Rounds 284-285): one "options" link at the bottom centre opens a solid dark panel holding every
+// bottom control. It glows faintly and slowly while a countdown or alarm is set (a 4 s swell each way, never a flash).
+export const OptionsLink = ({ open, glow, bright, onPress }: { open: boolean; glow: boolean; bright: boolean; onPress: () => void }) => {
+  const st = useStyles();
+  const g = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    if (!glow) { Animated.timing(g, { toValue: 0, duration: 1500, useNativeDriver: false }).start(); return; }
+    let loop: Animated.CompositeAnimation | null = null;
+    let live = true;
+    AccessibilityInfo.isReduceMotionEnabled().catch(() => false).then((still) => {
+      if (!live) return;
+      if (still) { g.setValue(0.8); return; }
+      g.setValue(0.25);
+      const swell = (to: number) => Animated.timing(g, { toValue: to, duration: 4000, easing: Easing.inOut(Easing.sin), useNativeDriver: false });
+      loop = Animated.loop(Animated.sequence([swell(1), swell(0.25)]));
+      loop.start();
+    });
+    return () => { live = false; loop?.stop(); };
+  }, [glow, g]);
+  const halo = { opacity: g.interpolate({ inputRange: [0, 1], outputRange: [0, 0.55] }) };
+  return (
+    <Press onPress={onPress} style={st.optLink} testID="modal-options-link"
+      label={open ? "options: hide the options" : `options: sleep countdown, paused mode, rotate through modes, full screen mode, set alarm${glow ? ". a countdown or alarm is set" : ""}`}>
+      <Animated.View pointerEvents="none" style={[st.optHalo, halo]} testID={glow ? "modal-options-glow" : undefined} />
+      <Text style={[st.optText, (open || glow) && st.optTextOn, bright && st.optTextBright]}>options</Text>
+    </Press>
+  );
+};
+export const OptionsPanel = ({ children, bottom }: { children: ReactNode; bottom: number }) => {
+  const st = useStyles();
+  const a = useRef(new Animated.Value(0)).current;
+  useEffect(() => { Animated.timing(a, { toValue: 1, duration: 350, easing: Easing.out(Easing.ease), useNativeDriver: Platform.OS !== "web" }).start(); }, [a]);
+  return (
+    <View style={[st.optWrap, { bottom }]} pointerEvents="box-none">
+      <Animated.View style={[st.optPanel, { opacity: a, transform: [{ translateY: a.interpolate({ inputRange: [0, 1], outputRange: [8, 0] }) }] }]} testID="modal-options-panel">
+        {children}
+      </Animated.View>
+    </View>
+  );
+};
+
 // Round 267/272: "sleep countdown" bottom-left, with a quiet line for the countdown length (5 min to 3 hours, default 60)
-export const SleepCorner = ({ on, onPress, mins, setMins }: { on: boolean; onPress: () => void; mins: number; setMins: (m: number) => void }) => {
+export const SleepCorner = ({ on, onPress, mins, setMins, big = 25 }: { on: boolean; onPress: () => void; mins: number; setMins: (m: number) => void; big?: number }) => {
   const st = useStyles();
   const [open, setOpen] = useState(false);
   return (
     <View style={st.sleepCorner} testID="sleep-corner">
-      <ModeItem label="sleep countdown" active={on} big={25} color="#c2510f" testID="mode-list-item-milkyway"
+      <ModeItem label="sleep countdown" active={on} big={big} color="#c2510f" testID="mode-list-item-milkyway"
         a11y={on ? "sleep countdown is on. tap to turn it off" : "sleep countdown: the Milky Way sleep mode, then the sound fades to silence"} onPress={onPress} />
       <Press onPress={() => setOpen(true)} testID="sleep-mins-line" label={`countdown ${mins} minutes. tap to change`}>
         <Text style={st.awakeTimer}><Text style={st.awakeB} testID="sleep-mins-value">{fmtMins(mins)}</Text></Text>
@@ -201,7 +242,15 @@ export const AboutLinks = ({ onLegal }: { onLegal: () => void }) => {
 
 const useStyles = makeStyles((c) => ({
   rotate: { alignItems: "center" },
-  sleepCorner: { alignItems: "flex-start", gap: 2 },
+  optLink: { paddingVertical: 8, paddingHorizontal: 14, alignItems: "center", justifyContent: "center", minHeight: 36 },
+  optHalo: { position: "absolute", left: 4, right: 4, top: 6, bottom: 6, borderRadius: 999, backgroundColor: "rgba(255,196,140,0.35)",
+    shadowColor: "#ffc48c", shadowOpacity: 0.9, shadowRadius: 12, shadowOffset: { width: 0, height: 0 } },
+  optText: { fontFamily: fonts.sans, fontSize: 11, fontWeight: "400", letterSpacing: 3.3, textTransform: "uppercase", color: "rgba(255,255,255,0.86)", textShadowColor: "rgba(0,0,0,0.7)", textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 3 },
+  optTextOn: { color: "#fff" },
+  optTextBright: { color: "rgba(40,24,12,0.82)", textShadowColor: "rgba(255,240,220,0.4)" },
+  optWrap: { position: "absolute", left: 0, right: 0, alignItems: "center" },
+  optPanel: { alignItems: "center", gap: 10, paddingVertical: 16, paddingHorizontal: 22, borderRadius: 18, backgroundColor: "rgba(12,12,18,0.96)", borderWidth: 1, borderColor: "rgba(255,255,255,0.1)", maxWidth: "94%" },
+  sleepCorner: { alignItems: "center", gap: 2 },
   alarmLine: { paddingTop: 0 },
   paces: { flexDirection: "row", gap: 10, flexWrap: "wrap", marginVertical: 8 },
   pace: { minWidth: 64, minHeight: 44, paddingHorizontal: 14, borderRadius: 999, borderWidth: 1, borderColor: "rgba(201,184,255,0.3)", alignItems: "center", justifyContent: "center" },
@@ -220,7 +269,7 @@ const useStyles = makeStyles((c) => ({
   sub: { fontFamily: fonts.sans, fontSize: 11, color: c.mist },
   b: { fontFamily: fonts.sansHeavy, color: c.pearl },
   scale: { flexDirection: "row", justifyContent: "space-between" },
-  awake: { alignItems: "flex-end", gap: 2 },
+  awake: { alignItems: "center", gap: 2 },
   awakeTimer: { fontFamily: fonts.sans, fontSize: 11, letterSpacing: 0.6, color: c.wakeTimer, paddingVertical: 6, paddingHorizontal: 4 },
   awakeB: { fontFamily: fonts.sansBold, color: c.wakeTimerBold },
   alarmChip: { flexDirection: "row", alignItems: "center", gap: 8, minHeight: 34, paddingVertical: 6, paddingHorizontal: 12, borderRadius: 999, borderWidth: 1, borderColor: "rgba(232,137,74,0.3)", backgroundColor: "rgba(14,10,16,0.5)", alignSelf: "flex-start" },

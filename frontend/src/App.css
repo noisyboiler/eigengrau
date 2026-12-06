@@ -1512,3 +1512,11 @@ body[data-about="fade"] .stage .hud:is(.hud-modes, .hud-morning) > * { animation
 .stage .hud-bottom .modal-sheet .ns-sleep { max-width: none !important; }
 .stage .hud-bottom .modal-sheet .sleep-length-panel { left: 50% !important; right: auto !important; transform: translateX(-50%) !important; max-width: calc(100vw - 24px); box-sizing: border-box; }
 @media (max-height: 560px) { .stage .hud-bottom .modal-sheet { bottom: 94px; } }
+/* Round 287: "options" glows faintly and slowly (one breath every 5 s) while a countdown or alarm is set */
+.stage .hud-bottom[data-busy="true"] .modal-link { animation: options-glow 5s ease-in-out infinite; color: #fff4d6; }
+@keyframes options-glow {
+  0%, 100% { text-shadow: 0 1px 3px rgba(0,0,0,0.7), 0 0 6px rgba(253,230,138,0.18); }
+  50% { text-shadow: 0 1px 3px rgba(0,0,0,0.7), 0 0 14px rgba(253,230,138,0.55), 0 0 26px rgba(253,230,138,0.22); }
+}
+.stage.is-bright .hud-bottom[data-busy="true"] .modal-link { color: rgba(60,34,10,0.92); }
+@media (prefers-reduced-motion: reduce) { .stage .hud-bottom[data-busy="true"] .modal-link { animation: none; text-shadow: 0 0 10px rgba(253,230,138,0.4); } }

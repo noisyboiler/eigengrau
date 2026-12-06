@@ -14,7 +14,7 @@ import { useSleepModeCountdown } from "@/src/hooks/useSleep";
 import { useStored } from "@/src/hooks/useStored";
 import { Scaled, useUiScale } from "@/src/hooks/useUiScale";
 import { NhsLink, NightSide, WakeSide } from "@/src/components/Sides";
-import { AboutLinks, AwakeCorner, RotateCorner, SleepCorner, SleepPanel } from "@/src/components/Controls";
+import { AboutLinks, AwakeCorner, OptionsLink, OptionsPanel, RotateCorner, SleepCorner, SleepPanel } from "@/src/components/Controls";
 import { AboutText, AlarmDim, JourneyEnd, KindLine, Lift, MoonVeil, PaintingName } from "@/src/components/Overlays";
 import { LegalPanel } from "@/src/components/Panels";
 import { ModeItem, Press } from "@/src/components/ui";
@@ -47,7 +47,10 @@ export default function Stage() {
   const [aboutN, setAboutN] = useState(0);
   // Round 269: the first-open about text appears at once, above the opening fade; later showings fade in as before
   const [aboutFirst, setAboutFirst] = useState(false);
-  const showAbout = () => { setAboutFirst(false); setAboutN(Date.now()); };
+  // Round 287: the options panel and the about text never overlap: opening one closes the other
+  const [optsOpen, setOptsOpen] = useState(false);
+  const showAbout = () => { setOptsOpen(false); setAboutFirst(false); setAboutN(Date.now()); };
+  useEffect(() => { if (optsOpen) { setAboutFirst(false); setAboutN(0); } }, [optsOpen]);
   const [wakeFade, setWakeFade] = useState(0);
   const [optsSide, setOptsSide] = useState<Side | null>("night");
   const [painting, setPainting] = useState<{ n: number; at: number } | null>(null);
@@ -94,6 +97,8 @@ export default function Stage() {
   const toMorning = () => { journey.stop(); if (!morningSide) goSide("morning"); else leaveMilkyway(); };
   // the wake alarm also lifts "pause", so the music can rise
   const awake = useAwake(false, () => { setWait(false); setJourneyEnded(false); toMorning(); });
+  // Round 287 (website Round 284): setting an alarm gently turns off the sleep countdown and rotate
+  useEffect(() => { if (awake.waiting) { journey.stop(); leaveMilkyway(); } }, [awake.waiting]); // eslint-disable-line react-hooks/exhaustive-deps
   awakeOn.current = awake.on;
   const awakeWaiting = useRef(false);
   awakeWaiting.current = awake.waiting;
@@ -141,10 +146,11 @@ export default function Stage() {
   // (the longer labels leave no room between them); on phones the three words are a touch smaller to fit one line
   const narrow = ui.w < 480;
   // Round 267 addition: "pause music" is longer, so on phones the row scales with the screen width (19 at 390)
-  const rowBig = narrow ? Math.min(22, Math.floor(ui.w / 20.5)) : 25;
   // Round 273: "rotate through modes" and "full screen mode" are longer still; on phones the row wraps onto two lines
   // (pause mode and rotate through modes, then full screen mode), so the mode lists end a line higher
-  const colBottom = narrow ? 262 : 214;
+  // Round 287: with the controls under "options", the lists can run down to just above the link
+  const colBottom = 98;
+  const panelBig = narrow ? Math.min(22, Math.floor(ui.w / 18)) : 24;
   const colWidth = Math.min((ui.w - 36) / 2, colW * TINGLE);
   const pick = (i: number) => {
     journey.stop();
@@ -208,26 +214,27 @@ export default function Stage() {
             {awake.on && <Text style={st.rising} testID="awake-status">rising · {fmtLeft(awake.left)}</Text>}
           </View>
         )}
-        <View style={[st.bl, bright && st.brightBox, { bottom: insets.bottom + 54 }]}>
-          {/* Round 272: "sleep countdown" with its countdown length; a second tap turns it off, and the button keeps its size */}
-          <SleepCorner on={nowSleep} mins={sleepMins} setMins={setSleepMins}
-            onPress={() => { awake.stop(); journey.stop(); setAboutN(0); if (nowSleep) leaveMilkyway(); else if (morningSide) goSide("milkyway"); else setIndex(idx("milkyway")); }} />
-        </View>
-        <View style={[st.br, bright && st.brightBox, { bottom: insets.bottom + 40 }]}>
-          <AwakeCorner awake={awake} />
+        {/* Round 287: every bottom control sits under one "options" link; tapping it again or outside closes the panel */}
+        {optsOpen && <Pressable style={StyleSheet.absoluteFill} onPress={() => setOptsOpen(false)} testID="modal-options-backdrop" accessibilityLabel="close the options" />}
+        {optsOpen && (
+          <OptionsPanel bottom={insets.bottom + 100}>
+            {/* Round 272: a second tap turns the countdown off; starting it switches rotate and the alarm off */}
+            <SleepCorner big={panelBig} on={nowSleep} mins={sleepMins} setMins={setSleepMins}
+              onPress={() => { awake.stop(); journey.stop(); setAboutN(0); if (nowSleep) leaveMilkyway(); else { if (awake.alarm) awake.setAlarm(""); if (morningSide) goSide("milkyway"); else setIndex(idx("milkyway")); } }} />
+            <ModeItem label="paused mode" active={wait} big={panelBig} color="#c2510f" glow testID="wait-button"
+              a11y="paused mode: silence all sound. tap again to bring it back." onPress={() => setWait((w) => !w)} />
+            {/* Round 263: a slow journey through every mode; starting it switches the countdown and the alarm off */}
+            <RotateCorner big={panelBig} on={journey.on} mins={rotateMins} setMins={setRotateMins}
+              onPress={() => { if (!journey.on) { awake.stop(); awake.setAlarm(""); setJourneyEnded(false); } journey.toggle(); }} />
+            <ModeItem label="full screen mode" active={full} big={panelBig} color="#c2510f" beat testID="keep-button"
+              a11y="full screen mode: fill the whole screen. tap again to return." onPress={() => setFull((f) => !f)} />
+            <AwakeCorner big={panelBig} awake={awake} />
+          </OptionsPanel>
+        )}
+        <View style={[st.markWrap, { bottom: insets.bottom + 54 }]} pointerEvents="box-none">
+          <OptionsLink open={optsOpen} glow={nowSleep || !!awake.alarm} bright={bright} onPress={() => setOptsOpen((o) => !o)} />
         </View>
         <SideLinks open={opts ? here : null} bright={bright} top={insets.top + 54} onTap={tapSide} onLongSleepless={revealAcid} />
-        <View style={[st.row, { bottom: insets.bottom + 138 }]} pointerEvents="box-none">
-          <View style={[st.rowInner, narrow && { flexWrap: "wrap", justifyContent: "center", maxWidth: ui.w - 12 }, bright && st.brightBox]}>
-          <ModeItem label="paused mode" active={wait} big={rowBig} color="#c2510f" glow testID="wait-button"
-            a11y="paused mode: silence all sound. tap again to bring it back." onPress={() => setWait((w) => !w)} />
-          {/* Round 263: a slow journey through every mode, from sleep to You Made It, about 2 minutes each */}
-          <RotateCorner big={rowBig} on={journey.on} mins={rotateMins} setMins={setRotateMins} onPress={() => { if (!journey.on) { awake.stop(); setJourneyEnded(false); } journey.toggle(); }} />
-          {/* Round 266/273: "keep" now reads "full screen mode"; same place, glow and keep-awake */}
-          <ModeItem label="full screen mode" active={full} big={rowBig} color="#c2510f" beat testID="keep-button"
-            a11y="full screen mode: fill the whole screen. tap again to return." onPress={() => setFull((f) => !f)} />
-          </View>
-        </View>
         <View style={[st.markWrap, { bottom: insets.bottom + 10 }]} pointerEvents="box-none">
           <Press style={[st.mark, bright ? st.markBright : null]} onPress={showAbout} onLongPress={() => !morningSide && engine.toggleBeat()}
             testID="eigengrau-mark" label="eigengrau: show the about text">

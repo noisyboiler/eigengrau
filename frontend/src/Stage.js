@@ -40,7 +40,13 @@ import { useAmbientBeat } from "@/ambientBeat";
 import { useHiddenTriggers } from "@/useHiddenTriggers";
 
 // Round 251: every fresh visit or refresh begins on Eigengrau again
-const loadIndex = () => EFFECTS.findIndex((e) => e.id === "eigengrau");
+// Round 287: a mode's search page links to /?mode=<id> to open straight into that sleep mode
+const loadIndex = () => {
+  const want = new URLSearchParams(window.location.search).get("mode");
+  if (want) window.history.replaceState(null, "", window.location.pathname + window.location.hash);
+  const i = EFFECTS.findIndex((e) => e.id === want && !MORNING_MODES.includes(e.id) && !ACID_MODES.includes(e.id) && e.id !== "milkyway");
+  return i >= 0 ? i : EFFECTS.findIndex((e) => e.id === "eigengrau");
+};
 
 export const Stage = () => {
   const canvasRef = useRef(null);
@@ -351,7 +357,7 @@ export const Stage = () => {
 
       <AboutText muted={muted} modeId={effect.id} />
 
-      <footer className="hud hud-bottom" ref={footRef} data-modal={modalOpen ? "open" : "closed"}>
+      <footer className="hud hud-bottom" ref={footRef} data-modal={modalOpen ? "open" : "closed"} data-busy={effect.id === "milkyway" || sleepOn || !!awake.alarm}>
         {/* Round 284: every bottom control sits under one "options" link */}
         <button type="button" className="modal-link" aria-expanded={modalOpen} onClick={() => setModalOpen((o) => !o)}
           aria-label={modalOpen ? "options: hide the options" : "options: sleep countdown, paused mode, rotate through modes, full screen mode, set alarm"}
