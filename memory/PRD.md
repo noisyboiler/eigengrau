@@ -1092,3 +1092,6 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 - Round 288 (Dec 2026, website): renames countdown / pause / cycle / full screen everywhere; share card og-image.jpg (scripts/make_share_card.py) + og/twitter tags on home and mode pages; sundial sun/moon hover or tap shows the time.
 - Round 289 (Dec 2026, website): renames sleep modes -> sleepless modes (top-left link), full screen -> expand, set alarm -> alarm; fit checked at 14 sizes (scripts/fit_check.py).
 - Round 290 (Dec 2026, website): "awake modes" -> "awakened modes"; sundial time pill 20px lower.
+- Round 291 (Dec 2026, website): AFX acid mode removed (afx.js, acid.js synth, EFFECTS/ACID_MODES); acid secret now reveals Mayday only.
+- Round 292 (Dec 2026, website): top links now "sleepless" and "wakened".
+- Round 293 (Dec 2026, website): about text now "Eigengrau is a peaceful, atmospheric experience..." (about card, nojs page, mode pages, README).

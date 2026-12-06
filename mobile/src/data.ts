@@ -5,7 +5,6 @@ export const EFFECTS: Mode[] = [
   { id: "eigengrau", name: "Eigengrau" },
   { id: "eyelid", name: "Eyelid Hallucinations" },
   { id: "dream", name: "Insomnia" },
-  { id: "afx", name: "AFX" },
   { id: "paralysis", name: "Sleep Paralysis" },
   { id: "hypnagogic", name: "Hypnagogic Hallucinations" },
   { id: "exploding", name: "Exploding Head Syndrome" },
@@ -23,7 +22,8 @@ export const EFFECTS: Mode[] = [
   { id: "chorus", name: "Dawn Chorus" },
   { id: "madeit", name: "You Made It" },
 ];
-export const ACID_MODES = ["afx", "mayday"];
+// Round 291: AFX is gone from the app; the acid secret now reveals Mayday only
+export const ACID_MODES = ["mayday"];
 // Round 262: Morning Walk, Kettle and Open Window are gone; the list ends on You Made It
 export const MORNING_MODES = ["morning", "stillwater", "hypnopompia", "inertia", "chorus", "madeit"];
 export const idx = (id: string) => EFFECTS.findIndex((e) => e.id === id);
@@ -65,7 +65,7 @@ export const CHARITY_LINES: Record<string, string> = {
 };
 
 export const ABOUT =
-  "Eigengrau is a quiet, atmospheric experience for those who cannot sleep. This is a dreamlike interactive space that turns your strange experiences of sleeplessness into something to explore and not to be afraid of anymore.";
+  "Eigengrau is a peaceful, atmospheric experience for those who cannot sleep. This is a dreamlike interactive space that turns your strange experiences of sleeplessness into something to explore and not to be afraid of anymore.";
 export const DEFAULT_LINE = "The night is over. You made it. Be gentle with yourself today.";
 export const OWNER_EMAIL = "noisyboiler@googlemail.com";
 

@@ -450,3 +450,24 @@
 - **Changes**: top-right "awake modes" -> "awakened modes" (label + a11y "awakened modes: show/hide the options"). No layout change needed.
 - **Checked**: 390x844, 375x667, 360x640, 1024x1366, 1366x1024 at sunrise/sunset/noon/midnight: sun/moon clear of both labels (4-6 px at the ends), labels 47+ px apart, on screen. iOS export OK.
 - **Files modified**: mobile/src/components/SideSwitch.tsx
+
+## Iteration — Round 291 (AFX removed)
+- **Commit**: 3c4e8d225c27c6ce1c92e80bc433ff757cccaf9e
+- **Date**: 2026-12-06T12:37:10Z
+- **Changes**: data.ts: AFX out of EFFECTS, ACID_MODES = ["mayday"]; index AMBIENT without afx; engine: unused 303 "acid" layer + assets/sound/acid.m4a removed (setLayer now "hum" only). visualHtml.ts rebuilt from the website, whose effects.js no longer imports afx/acid/sleepwalking, so the build.sh stub aliases and noSleepwalking.js are gone (build.sh is back to the plain @ alias).
+- **Checked**: list without AFX; long-press sleepless modes reveals Mayday only; Mayday plays (visual + mayday sound). Bundle ids: no afx. iOS export OK.
+- **Files modified**: mobile/src/data.ts, mobile/app/index.tsx, mobile/src/audio/engine.ts, mobile/src/visual/visualHtml.ts, mobile/tools/visual/build.sh; deleted mobile/assets/sound/acid.m4a, mobile/tools/visual/noSleepwalking.js
+
+## Iteration — Round 292 (sleepless / wakened)
+- **Commit**: 3c4e8d225c27c6ce1c92e80bc433ff757cccaf9e
+- **Date**: 2026-12-06T12:39:35Z
+- **Changes**: top links "sleepless modes" -> "sleepless", "awakened modes" -> "wakened" (labels + a11y "sleepless: show/hide the options", "wakened: ..."). Arc unchanged (w-280, insets+22).
+- **Checked**: 390x844, 375x667, 360x640, 1024x1366, 1366x1024 at sunrise/sunset/noon/midnight: no clash; sun/moon 34-63 px beside the labels at the arc ends and 4-6 px above their line. iOS export OK.
+- **Files modified**: mobile/src/components/SideSwitch.tsx
+
+## Iteration — Round 293 (about: peaceful)
+- **Commit**: 3c4e8d225c27c6ce1c92e80bc433ff757cccaf9e
+- **Date**: 2026-12-06T12:40:17Z
+- **Changes**: data.ts ABOUT "quiet, atmospheric" -> "peaceful, atmospheric" (the only copy; screen readers read the same Text).
+- **Checked**: about text in preview; iOS export OK.
+- **Files modified**: mobile/src/data.ts

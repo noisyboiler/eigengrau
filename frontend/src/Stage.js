@@ -412,14 +412,14 @@ export const Stage = () => {
       {/* Round 237: both side links always show, identical slim white; tap to show that side's options */}
       <div className="side-switch side-switch-left" data-testid="side-switch-left">
         <button type="button" className="safety-stop side-switch-btn" data-stopped="false" aria-expanded={!morningSide && opts}
-          onClick={() => tapSide("night")} aria-label="sleepless modes: show the sleepless modes" data-testid="sleepless-switch-button"><span className="ml-label">sleepless modes</span></button>
+          onClick={() => tapSide("night")} aria-label="sleepless: show the sleepless modes" data-testid="sleepless-switch-button"><span className="ml-label">sleepless</span></button>
         {!morningSide && <NhsLink activeId={effect.id} />}
       </div>
       <div className="side-switch" data-testid="side-switch">
         {safety.stopped
           ? <SafetyStop stopped={safety.stopped} onToggle={safety.toggle} checked={safety.checked} />
           : <button type="button" className="safety-stop side-switch-btn" data-stopped="false" aria-expanded={morningSide && opts}
-              onClick={() => tapSide("morning")} aria-label="awakened modes: show the morning modes" data-testid="morning-switch-button"><span className="ml-label">awakened modes</span></button>}
+              onClick={() => tapSide("morning")} aria-label="wakened: show the morning modes" data-testid="morning-switch-button"><span className="ml-label">wakened</span></button>}
       </div>
       <AboutMark />
       <HomeScreenHint />

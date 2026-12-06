@@ -71,7 +71,7 @@ export const AboutText = ({ muted, modeId }) => {
   return n > 0 && createPortal(
     <div key={n} className="about-copy" data-instant={first} data-first={first} role="status" data-testid="about-copy">
       <p onClick={dismiss} title="tap to close" data-testid="about-text">
-        Eigengrau is a quiet, atmospheric experience for those who cannot sleep. This is a dreamlike interactive space that turns your strange experiences of sleeplessness into something to explore and not to be afraid of anymore.
+        Eigengrau is a peaceful, atmospheric experience for those who cannot sleep. This is a dreamlike interactive space that turns your strange experiences of sleeplessness into something to explore and not to be afraid of anymore.
       </p>
       {/* Round 264: the charity spotlight and legal & privacy live here now, small and quiet */}
       <AboutSoundLine muted={muted} />

@@ -22,7 +22,6 @@ export const SOUNDS: Record<string, number> = {
   chorus: require("../../assets/sound/chorus.m4a"),
   madeit: require("../../assets/sound/madeit.m4a"),
   hum: require("../../assets/sound/hum.m4a"),
-  acid: require("../../assets/sound/acid.m4a"),
   beat: require("../../assets/sound/beat.m4a"),
   lullaby: require("../../assets/sound/lullaby.m4a"),
   dawn: require("../../assets/sound/dawn.m4a"),
@@ -113,7 +112,7 @@ class Engine {
     this.lastPos = 0;
   }
 
-  setLayer(name: "hum" | "acid", on: boolean) {
+  setLayer(name: "hum", on: boolean) {
     const l = this.layers.find((x) => x.name === name && !x.kill);
     if (on && !l) this.add(name, true, 1, 0.2);
     else if (!on && l) { l.target = 0; l.kill = true; l.rate = 0.5; }

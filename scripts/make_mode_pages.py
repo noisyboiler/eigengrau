@@ -160,7 +160,7 @@ def page(m):
 <h2>What it can feel like</h2><p>{H(m['feel'])}</p>
 {tips_html}
 <h2>The {H(m['name'])} mode</h2>
-<p>Eigengrau is a quiet, atmospheric experience for those who cannot sleep: a dreamlike interactive space that turns your strange experiences of sleeplessness into something to explore and not to be afraid of anymore. {H(m['mode'])}</p>
+<p>Eigengrau is a peaceful, atmospheric experience for those who cannot sleep: a dreamlike interactive space that turns your strange experiences of sleeplessness into something to explore and not to be afraid of anymore. {H(m['mode'])}</p>
 <p><a class="try" href="/?mode={m['id']}" data-testid="mode-page-open-link">Open the {H(m['name'])} mode</a></p>
 <p>Eigengrau is an artistic experience, not medical advice. Some modes use flashing light (never more than 3 flashes per second) and sudden sounds.</p>
 <h2>Other sleep modes</h2><ul class="others">{others}</ul>

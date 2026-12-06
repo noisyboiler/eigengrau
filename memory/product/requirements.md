@@ -1696,3 +1696,16 @@ Add these seven morning modes to the morning modes list, after good morning and 
 ## Round 290 (website and iPhone app)
 - User: "replace "awake modes" with "awakened modes"" (top-right link; website and app, incl. screen-reader text, README; check fit beside the sundial)
 - User: "move the hover time down 20px" (website: the sundial sun/moon time pill sits 20px lower)
+
+## Round 291 (website and iPhone app)
+- User: "remmove AFX mode"
+- Remove the AFX mode (the acid-techno mode unlocked by the hidden "acid" secret) from the website and app: its code, any list, cycle, README and search pages. Keep the rest of the acid secret (e.g. Mayday) as it is unless it depends only on AFX.
+
+## Round 292 (website and iPhone app)
+- User: "change "awakend mode" to "wakened"" (top-right link "awakened modes" becomes "wakened")
+- User: "change "sleepless modes" to "sleepless"" (top-left link becomes "sleepless")
+- Apply to labels, screen-reader text, README; check fit beside the sundial.
+
+## Round 293 (website and iPhone app)
+- User: "chane "eigengrau is a quiet" to "eigengrau is a peaceful""
+- About text now begins "Eigengrau is a peaceful, atmospheric experience..." everywhere it appears: about card, JavaScript-free page, mode search pages, share description if used, README, app.

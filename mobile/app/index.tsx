@@ -24,7 +24,7 @@ import { TINGLE, Zoom } from "@/src/components/Tingle";
 import { storage } from "@/src/utils/storage";
 import { fonts, makeStyles } from "@/src/theme";
 
-const AMBIENT = ["eigengrau", "dream", "afx", "parasomnia", "phosphenes", "milkyway"];
+const AMBIENT = ["eigengrau", "dream", "parasomnia", "phosphenes", "milkyway"];
 const soundFor = (id: string) => (AMBIENT.includes(id) ? "eigengrau" : id);
 
 export default function Stage() {

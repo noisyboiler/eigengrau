@@ -1,5 +1,4 @@
 import { glow, makeFish, moveFish, drawMutantFish } from "@/vessels";
-import { afx } from "@/afx";
 import { mayday } from "@/maydayMode";
 import { milkyway } from "@/milkyway";
 import { paralysis } from "@/paralysis";
@@ -161,6 +160,6 @@ const eigengrauFine = {
   },
 };
 
-export const EFFECTS = [eigengrauFine, eyelid, dream, afx, paralysis, hypnagogic, exploding, pruritus, parasomnia, phosphenes, apnoea, rbd, mayday, milkyway, morning, stillwater, ...NEW_MORNING];
-export const ACID_MODES = ["afx", "mayday"];
+export const EFFECTS = [eigengrauFine, eyelid, dream, paralysis, hypnagogic, exploding, pruritus, parasomnia, phosphenes, apnoea, rbd, mayday, milkyway, morning, stillwater, ...NEW_MORNING];
+export const ACID_MODES = ["mayday"];
 export const MORNING_MODES = ["morning", "stillwater", ...NEW_MORNING.map((e) => e.id)];
