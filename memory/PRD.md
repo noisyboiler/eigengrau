@@ -1097,3 +1097,4 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 - Round 293 (Dec 2026, website): about text now "Eigengrau is a peaceful, atmospheric experience..." (about card, nojs page, mode pages, README).
 - Round 294 (Dec 2026, website): sundial wider (measured from labels/NHS link), hover shows time + sunrise/sunset in, moon phase name, night trail behind moon, arc warms grey->amber before sunrise and cools before sunset.
 - Round 295 (Dec 2026, website): seasonal sun height - arc peak scales 0.4..1 with sin(noon altitude) for visitor lat/date (noonAltitude in sunSync.js).
+- Round 296 (Dec 2026, website): full-moon glow on sundial moon (lit>0.85 ramps opacity/drop-shadow); 6 wakened mode pages added (17 total), sitemap + nojs links, /?mode= accepts wakened ids.

@@ -88,6 +88,8 @@ export const SkyArc = ({ moon }) => {
   const ref = useRef(null);
   const bounds = useArcBounds(ref);
   const d = dial(now);
+  // Round 296: on full-moon nights the moon glows a little brighter, like the real sky (changes only with the phase, so it never flashes)
+  const full = Math.max(0, Math.min(1, (moon.phase.lit - 0.85) / 0.15));
   // at sunrise and sunset the two bodies cross-fade over a few minutes at the arc's end
   const near = Math.max(0, Math.min(1, d.edge / MORPH));
   const sunOp = d.day ? 0.5 + 0.5 * near : 0.5 - 0.5 * near;
@@ -111,7 +113,8 @@ export const SkyArc = ({ moon }) => {
         {!d.day && <path className="sky-trail" d={trail} vectorEffect="non-scaling-stroke" data-testid="sky-trail" style={{ opacity: 1 - sunOp }} />}
       </svg>
       <span className="sky-body sky-sun" data-testid="sky-sun" style={{ ...pos, opacity: 0.85 * sunOp }} />
-      <span className="sky-body sky-moon" data-testid="sky-moon" style={{ ...pos, opacity: 0.7 * (1 - sunOp) }}>
+      <span className="sky-body sky-moon" data-testid="sky-moon" data-full={full.toFixed(2)}
+        style={{ ...pos, opacity: (0.7 + 0.25 * full) * (1 - sunOp), filter: `drop-shadow(0 0 ${(4 + 7 * full).toFixed(1)}px rgba(226, 231, 250, ${(0.35 + 0.4 * full).toFixed(2)}))` }}>
         <MoonFace age={moon.phase.age} lit={moon.phase.lit} />
       </span>
       <button type="button" className="sky-hit" style={pos} aria-label={`the time is ${time}, ${toGo}${d.day ? "" : `, ${moon.phase.name}`}`} data-testid="sky-time-target"

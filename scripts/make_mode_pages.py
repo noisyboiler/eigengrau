@@ -88,6 +88,51 @@ MODES = [
          nhs=("night terrors and nightmares", "https://www.nhs.uk/conditions/night-terrors/")),
 ]
 
+# Round 296: the wakened (morning) modes get pages too
+MORNING = [
+    dict(id="morning", slug="good-morning", name="good morning", search="made it through a sleepless night",
+         lede="Awake all night and finally seeing the light come up? Made it to morning after hardly any sleep?",
+         what="After a bad night, the first daylight can feel like relief. Morning light also helps reset your body clock, which can make the next night a little easier.",
+         feel="Tired but hopeful, glad the long night is over.",
+         mode="The good morning mode is light coming back, warm and hopeful.",
+         tips=["Get outside or open the curtains for some daylight early in the day.", "Try not to nap for long, and keep caffeine to the morning."],
+         nhs=("sleep and tiredness", "https://www.nhs.uk/live-well/sleep-and-tiredness/")),
+    dict(id="stillwater", slug="still-water", name="still water", search="calm sunrise to start the day",
+         lede="Looking for a calm, quiet start after a restless night? Something slow and gentle to look at as the day begins?",
+         what="A few slow, quiet minutes in the morning can help you settle before the day starts, especially after poor sleep.",
+         feel="Still, slow and peaceful, like a sunrise over water.",
+         mode="The still water mode is a slow sunrise over still water, to ease into the day.",
+         nhs=("sleep and tiredness", "https://www.nhs.uk/live-well/sleep-and-tiredness/")),
+    dict(id="hypnopompia", slug="hypnopompia", name="Hypnopompia", search="seeing things as you wake up",
+         lede="Seeing shapes, faces, spiders or figures in the room just as you wake up? Hearing things that fade once you are fully awake?",
+         what="Hypnopompic hallucinations are sights, sounds or feelings that seem real as you are waking up. They are the waking-up twin of hypnagogic hallucinations, common and usually harmless, and they fade within moments.",
+         feel="A startling moment between dreaming and waking, then the real room comes back.",
+         mode="The Hypnopompia mode shows dream shapes dissolving into a real room.",
+         nhs=("hallucinations", "https://www.nhs.uk/mental-health/feelings-symptoms-behaviours/feelings-and-symptoms/hallucinations-hearing-voices/")),
+    dict(id="inertia", slug="sleep-inertia", name="Sleep Inertia", search="groggy and confused after waking up",
+         lede="Groggy, heavy and confused after waking up? Hard to think straight for the first part of the morning?",
+         what="Sleep inertia is the grogginess you feel just after waking, while the brain is still coming out of sleep. It usually wears off within 15 to 30 minutes, though it can last longer after poor sleep.",
+         feel="Blurred, slow and heavy, slowly coming into focus.",
+         mode="The Sleep Inertia mode is a blurred morning that slowly comes into focus.",
+         tips=["Get daylight and move about a little soon after waking.", "Keep regular wake-up times, even at weekends."],
+         urgent="If you feel very sleepy, wait before driving or using machinery.",
+         nhs=("tiredness and fatigue", "https://www.nhs.uk/conditions/tiredness-and-fatigue/")),
+    dict(id="chorus", slug="dawn-chorus", name="Dawn Chorus", search="awake when the birds start singing",
+         lede="Still awake when the birds start singing? Woken at 4am by the dawn chorus?",
+         what="The dawn chorus is birds singing as the light begins, often starting well before sunrise in spring and summer. For people lying awake it can be the sign that the night is nearly over.",
+         feel="One bird, then another, until the whole sky sings.",
+         mode="The Dawn Chorus mode is one bird, then another, until the whole sky sings.",
+         tips=["If early light or birdsong wakes you, blackout curtains or earplugs may help."],
+         nhs=("how to get to sleep", "https://www.nhs.uk/live-well/sleep-and-tiredness/how-to-get-to-sleep/")),
+    dict(id="madeit", slug="you-made-it", name="You Made It", search="no sleep at all last night",
+         lede="Didn't sleep at all last night? Facing a whole day after no sleep?",
+         what="A night with no sleep is hard, but one bad night on its own is not dangerous. Be kind to yourself today, and if sleepless nights keep happening, talk to your GP.",
+         feel="Exhausted, wired and a little proud to have got through it.",
+         mode="You Made It is for mornings after no sleep at all. You got through it.",
+         tips=["Keep the day gentle, and avoid driving if you feel very sleepy.", "Try to go to bed at your usual time tonight rather than very early."],
+         nhs=("why lack of sleep is bad for your health", "https://www.nhs.uk/live-well/sleep-and-tiredness/why-lack-of-sleep-is-bad-for-your-health/")),
+]
+
 STYLE = """body{margin:0;background:#16161d;color:#d4d4dc;font-family:Georgia,"Times New Roman",serif;line-height:1.65}
 main{max-width:44rem;margin:0 auto;padding:3.5rem 1.5rem 5rem}
 h1{font-weight:400;font-size:2.3rem;letter-spacing:.04em;margin:0 0 .3rem;color:#f1efe8}
@@ -113,7 +158,7 @@ def page(m):
     tips = "".join(f"<li>{H(t)}</li>" for t in m.get("tips", []))
     tips_html = f"<h2>Things that may help</h2><ul>{tips}</ul>" if tips else ""
     urgent = f"<p><strong>{H(m['urgent'])}</strong></p>" if m.get("urgent") else ""
-    others = "".join(f'<li><a href="/modes/{o["slug"]}.html">{H(o["name"])}</a></li>' for o in MODES if o is not m)
+    link = lambda group: "".join(f'<li><a href="/modes/{o["slug"]}.html">{H(o["name"])}</a></li>' for o in group if o is not m)
     charities = "".join(f'<li><a href="{u}" rel="noopener">{H(n)}</a>: {H(t)}</li>' for n, u, t in CHARITIES)
     ld = json.dumps({"@context": "https://schema.org", "@type": "WebPage", "name": title, "description": desc, "url": url,
                      "isPartOf": {"@type": "WebSite", "name": "Eigengrau", "url": SITE + "/"}})
@@ -163,7 +208,8 @@ def page(m):
 <p>Eigengrau is a peaceful, atmospheric experience for those who cannot sleep: a dreamlike interactive space that turns your strange experiences of sleeplessness into something to explore and not to be afraid of anymore. {H(m['mode'])}</p>
 <p><a class="try" href="/?mode={m['id']}" data-testid="mode-page-open-link">Open the {H(m['name'])} mode</a></p>
 <p>Eigengrau is an artistic experience, not medical advice. Some modes use flashing light (never more than 3 flashes per second) and sudden sounds.</p>
-<h2>Other sleep modes</h2><ul class="others">{others}</ul>
+<h2>Sleepless modes</h2><ul class="others">{link(MODES)}</ul>
+<h2>Wakened modes</h2><ul class="others">{link(MORNING)}</ul>
 <footer><a href="/">Eigengrau</a> · a voluntary sleep health portal, free, with no advertising · legal &amp; privacy on the <a href="/">home page</a></footer>
 </main>
 </body>
@@ -172,7 +218,7 @@ def page(m):
 
 
 os.makedirs(OUT, exist_ok=True)
-for m in MODES:
+for m in MODES + MORNING:
     with open(f"{OUT}/{m['slug']}.html", "w") as f:
         f.write(page(m))
-print("pages:", len(MODES))
+print("pages:", len(MODES + MORNING))

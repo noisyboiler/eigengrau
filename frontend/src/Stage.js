@@ -40,11 +40,11 @@ import { useAmbientBeat } from "@/ambientBeat";
 import { useHiddenTriggers } from "@/useHiddenTriggers";
 
 // Round 251: every fresh visit or refresh begins on Eigengrau again
-// Round 287: a mode's search page links to /?mode=<id> to open straight into that sleep mode
+// Round 287: a mode's search page links to /?mode=<id> to open straight into that mode (Round 296: wakened modes too)
 const loadIndex = () => {
   const want = new URLSearchParams(window.location.search).get("mode");
   if (want) window.history.replaceState(null, "", window.location.pathname + window.location.hash);
-  const i = EFFECTS.findIndex((e) => e.id === want && !MORNING_MODES.includes(e.id) && !ACID_MODES.includes(e.id) && e.id !== "milkyway");
+  const i = EFFECTS.findIndex((e) => e.id === want && !ACID_MODES.includes(e.id) && e.id !== "milkyway");
   return i >= 0 ? i : EFFECTS.findIndex((e) => e.id === "eigengrau");
 };
 

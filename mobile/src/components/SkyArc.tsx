@@ -42,6 +42,7 @@ export const SkyArc = ({ moon, left, right, top, bright }: { moon: Moon; left: n
   const bx = p.x * W, by = (1 - p.y * hf) * H;
   const warm = p.day ? clamp01((p.set - now) / 3600000) : clamp01(1 - (p.rise - now) / 5400000);
   const lit = moon.lit + (1 - moon.lit) * sun;
+  const full = clamp01((moon.lit - 0.85) / 0.15);
   const t = p.x;
   const trail = `M 0 ${H} Q ${(W * t) / 2} ${H - 2 * hf * H * t} ${bx} ${by}`;
   const toGo = p.day ? `sunset in ${span(p.set - now)}` : `sunrise in ${span(p.rise - now)}`;
@@ -62,7 +63,13 @@ export const SkyArc = ({ moon, left, right, top, bright }: { moon: Moon; left: n
             )}
           </Svg>
           <View pointerEvents="none" testID={sun >= 0.5 ? "sky-sun" : "sky-moon"} style={[st.body, { width: size, height: size, left: bx - size / 2, top: by - size / 2 }]}>
-            {sun < 1 && <View style={[st.fill, { opacity: 0.7 * (1 - sun) }]}><MoonFace age={moon.age} lit={lit} /></View>}
+            {/* Round 296: on full-moon nights (from ~85% lit, strongest at full) a little brighter, with a wider, softer halo;
+            it follows the phase only, so it never flashes. Other nights are unchanged */}
+        {sun < 1 && full > 0 && (
+          <View pointerEvents="none" testID="sky-moon-halo" style={[st.halo, { left: -(2 + 3 * full), top: -(2 + 3 * full), right: -(2 + 3 * full), bottom: -(2 + 3 * full),
+            opacity: full * (1 - sun), backgroundColor: `rgba(226,231,250,${(0.04 + 0.06 * full).toFixed(3)})`, shadowOpacity: 0.35 + 0.4 * full, shadowRadius: 4 + 7 * full }]} />
+        )}
+        {sun < 1 && <View style={[st.fill, { opacity: (0.7 + 0.25 * full) * (1 - sun) }]} testID="sky-moon-face"><MoonFace age={moon.age} lit={lit} /></View>}
             {sun > 0 && <View style={[st.fill, st.sun, { opacity: 0.85 * sun, shadowOpacity: 0.5 * sun }]} />}
           </View>
           <SkyTime x={p.x} bx={bx} by={by} day={p.day} toGo={toGo} moonName={moon.name} bright={bright} onTap={() => setNow(Date.now())} />
@@ -108,6 +115,7 @@ const useStyles = makeStyles(() => ({
   body: { position: "absolute" },
   fill: { position: "absolute", left: 0, top: 0, right: 0, bottom: 0 },
   sun: { borderRadius: 999, backgroundColor: "#ffe3ad", shadowColor: "#ffc46e", shadowRadius: 6, shadowOffset: { width: 0, height: 0 } },
+  halo: { position: "absolute", borderRadius: 999, shadowColor: "rgb(226,231,250)", shadowOffset: { width: 0, height: 0 } },
   hit: { position: "absolute", width: 34, height: 34, borderRadius: 17 },
   tip: { position: "absolute", alignItems: "center", gap: 2, paddingVertical: 5, paddingHorizontal: 10, borderRadius: 12, backgroundColor: "rgba(12,12,18,0.7)" },
   tipBright: { backgroundColor: "rgba(255,244,226,0.78)" },

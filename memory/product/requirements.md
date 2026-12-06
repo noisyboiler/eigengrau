@@ -1721,3 +1721,7 @@ Add these seven morning modes to the morning modes list, after good morning and 
 ## Round 295 (website, then iPhone app)
 - User: "Seasonal Sun Height: Let the arc sit higher in summer and lower in winter, like the real sun" (website and app; based on visitor's location/date; must stay clear of labels and NHS link at all sizes)
 - User: "App Sundial Match: Give the iPhone app the wider arc, dawn colour, night trail and tap-for-time" (app mirrors website Round 294: wider arc, tap shows "clock · sunrise/sunset in …" plus moon phase name at night, night trail, dawn amber colour; plus seasonal height)
+
+## Round 296 (website, then iPhone app for the moon)
+- User: "Full Moon Glow: Let the moon glow a little brighter on full-moon nights, matching the real sky" (sundial moon; website and app; gentle, no flashing)
+- User: "Morning Search Pages: Give each wakened mode its own plain page so morning searchers find Eigengrau too" (website; like the 11 sleepless mode pages: searched-for words, help and support box near the top, link into the mode, listed in sitemap and the JavaScript-free page)
