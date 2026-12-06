@@ -407,3 +407,10 @@
 - **Changes**: deleted src/hooks/useAuth.ts (Google sign-in, /auth/*) and src/hooks/useAccount.ts (/drip, /presence/ping visitor count); api.ts now only exports SITE (no API calls left); Controls: NeutralFoot + visitor count removed; Panels.tsx rewritten to LegalPanel only (dead GuideIntro/DripPanel gone). App never had the "memory" secret UI or a Stripe call; the acid secret stays (website keeps it). Legal text: voluntary sleep health portal, free, no donations/payments/advertising; no accounts/sign-in; settings list (sleep countdown, alarm + rise, rotate pace, paused mode, sun/moon location or timezone) kept on phone; paintings loaded from eigengrau.life (IP); no analytics/tracking/cookies of its own; UK GDPR/ICO.
 - **Checked**: no /api/ requests on open and modes; legal panel renders; iOS export OK.
 - **Files modified**: mobile/src/api.ts, mobile/src/components/Panels.tsx, mobile/src/components/Controls.tsx, deleted mobile/src/hooks/useAuth.ts + useAccount.ts
+
+## Iteration — Round 283 (sleep modes / awake modes)
+- **Commit**: 9b16e615422d28ca56d1ef5993d10e5d7b8c9c88
+- **Date**: 2026-12-06T01:51:31Z
+- **Changes**: SideSwitch labels "modes" -> "sleep modes" (left) / "awake modes" (right), same TITLE style; a11y "sleep modes: show/hide the options", "awake modes: ...". SkyArc width ui.w-168 -> ui.w-280 so the sun/moon at the arc ends stay clear beside the longer labels.
+- **Checked**: 390x844, 375x667, 1024x1366, 1366x1024 at simulated sunrise/sunset: no clash, gaps 7-17 px; NHS link well below. iOS export OK.
+- **Files modified**: mobile/src/components/SideSwitch.tsx, mobile/app/index.tsx

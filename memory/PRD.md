@@ -1084,3 +1084,4 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 - Round 281 decision (Dec 2026): removed memory secret, Google sign-in, Stripe 50p donation (frontend + backend auth/payments/drip routers); legal updated.
 - Round 282 (Dec 2026): JavaScript-free SEO page inside #root in index.html (about, plain-words mode descriptions with NHS links, support charities near top, legal); hidden with JS via html.js class.
 - Backlog: iPhone app still calls /api/auth (remove sign-in there in its round).
+- Round 283 (Dec 2026): top-left link reads "sleep modes", top-right "awake modes"; fit checked at 14 sizes.

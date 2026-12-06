@@ -1656,3 +1656,7 @@ Add these seven morning modes to the morning modes list, after good morning and 
 - Round 281 decision (user): remove the hidden "memory" secret entirely, along with Google sign-in and the 50p Stripe donation. Update legal & privacy so it no longer mentions Google sign-in or payments.
 - Round 282 decision (default, user skipped): the JavaScript-free page contains the about text, each mode with a short description, NHS and charity links, and legal & privacy. The normal site stays as it is for visitors with JavaScript.
 - Round 282 wording goal (user): reach sleepless people searching for their experience, and make NHS and charity support links easy to find.
+
+## Round 283 (website)
+- User: "top left "modes" should read "sleep modes". top rigjht should read "awake modes""
+- Keep the same slim white uppercase spaced style; check fit with the sundial arc and NHS link at all sizes.

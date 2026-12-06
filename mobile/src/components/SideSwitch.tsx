@@ -4,7 +4,7 @@ import { Press, TITLE } from "./ui";
 
 export type Side = "night" | "morning";
 
-// Round 237: "SLEEPLESS MODES" top left and "MORNING MODES" top right, always on screen, never fading.
+// Round 283: "SLEEP MODES" top left and "AWAKE MODES" top right (were "MODES"). Round 237: "SLEEPLESS MODES" top left and "MORNING MODES" top right, always on screen, never fading.
 // Correction: both look exactly the same (slim white), and tapping one shows that side's options.
 const Link = ({ label, name, open, bright, onPress, onLongPress, testID }: { label: string; name: string; open: boolean; bright: boolean; onPress: () => void; onLongPress?: () => void; testID: string }) => {
   const st = useStyles();
@@ -22,10 +22,10 @@ export const SideLinks = ({ open, bright, onTap, onLongSleepless, top }: { open:
   return (
     <>
       <View style={[st.wrap, st.left, { top }]} pointerEvents="box-none" testID="side-switch-sleepless">
-        <Link label="modes" name="sleepless modes" open={open === "night"} bright={bright} onPress={() => onTap("night")} onLongPress={onLongSleepless} testID="side-link-sleepless" />
+        <Link label="sleep modes" name="sleep modes" open={open === "night"} bright={bright} onPress={() => onTap("night")} onLongPress={onLongSleepless} testID="side-link-sleepless" />
       </View>
       <View style={[st.wrap, st.right, { top }]} pointerEvents="box-none" testID="side-switch">
-        <Link label="modes" name="morning modes" open={open === "morning"} bright={bright} onPress={() => onTap("morning")} testID="side-link-morning" />
+        <Link label="awake modes" name="awake modes" open={open === "morning"} bright={bright} onPress={() => onTap("morning")} testID="side-link-morning" />
       </View>
     </>
   );

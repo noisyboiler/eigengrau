@@ -220,7 +220,8 @@ export default function Stage() {
         )}
 
         {/* Round 260: the real sun or moon on a faint arc between the two MODES links */}
-        <SkyArc moon={moon} width={ui.w - 168} top={insets.top + 40} bright={bright} />
+        {/* Round 283: the longer "sleep modes" / "awake modes" labels (~107 wide) keep the arc's ends clear beside them */}
+        <SkyArc moon={moon} width={ui.w - 280} top={insets.top + 40} bright={bright} />
         {id === "eyelid" && <PaintingName p={painting} top={insets.top + 64} />}
         {!aboutFirst && about}
         {/* the NHS link and running statuses stay readable and never fade */}
