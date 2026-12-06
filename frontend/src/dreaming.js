@@ -6,7 +6,7 @@ const pick = (a) => a[Math.floor(Math.random() * a.length)];
 const ease = (x) => { const c = Math.max(0, Math.min(1, x)); return c * c * (3 - 2 * c); };
 const secs = (t) => t / 0.4;
 // calm modes only: nothing that flashes, shakes the screen or plays its own events
-const GLIMPSES = ["eigengrau", "dream", "eyelid", "sleepwalking", "milkyway", "morning", "stillwater", "hypnopompia", "madeit"];
+const GLIMPSES = ["eigengrau", "dream", "eyelid", "milkyway", "morning", "stillwater", "hypnopompia", "madeit"];
 
 
 const scene = (w, h) => {

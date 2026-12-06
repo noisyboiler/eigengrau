@@ -1087,3 +1087,4 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 - Round 283 (Dec 2026): top-left link reads "sleep modes", top-right "awake modes"; fit checked at 14 sizes.
 - Round 284 (Dec 2026): bottom controls moved into a "modal options" panel (bottom-centre link; tap again/outside closes). Fixed rotate label overflow, slider panel clamp, landscape gap.
 - Round 284 fix: alarm vs sleep countdown/rotate are mutually exclusive (either turns the other off; dimming lifts).
+- Round 286 (Dec 2026): Sleepwalking mode removed from website (effects list, rotate, NHS map, nojs page, README; sleepwalking.js and public/sleepwalk paintings deleted).

@@ -12,7 +12,6 @@ const NHS = {
   phosphenes: ["floaters and flashes", "https://www.nhs.uk/symptoms/floaters-and-flashes-in-the-eyes/"],
   apnoea: ["sleep apnoea", "https://www.nhs.uk/conditions/sleep-apnoea/"],
   rbd: ["night terrors and nightmares", "https://www.nhs.uk/conditions/night-terrors/"],
-  sleepwalking: ["sleepwalking", "https://www.nhs.uk/conditions/sleepwalking/"],
   pruritus: ["itchy skin", "https://www.nhs.uk/symptoms/itchy-skin/"],
   exploding: ["sleep problems", "https://www.nhs.uk/every-mind-matters/mental-health-issues/sleep/"],
 };
