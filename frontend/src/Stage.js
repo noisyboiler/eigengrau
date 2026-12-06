@@ -81,6 +81,19 @@ export const Stage = () => {
   const effect = EFFECTS[index];
   // footer height as a CSS variable, so the mode list can stop above it on short screens
   const footRef = useRef(null);
+  const [modalOpen, setModalOpen] = useState(false);
+  useEffect(() => {
+    if (modalOpen) window.dispatchEvent(new Event("about:hide"));
+    const f = (e) => e.detail && setModalOpen(false);
+    window.addEventListener("about:state", f);
+    return () => window.removeEventListener("about:state", f);
+  }, [modalOpen]);
+  useEffect(() => {
+    if (!modalOpen) return;
+    const onDown = (e) => { if (!footRef.current?.contains(e.target) && !e.target.closest?.("[data-radix-popper-content-wrapper]")) setModalOpen(false); };
+    document.addEventListener("pointerdown", onDown, true);
+    return () => document.removeEventListener("pointerdown", onDown, true);
+  }, [modalOpen]);
   useEffect(() => {
     const el = footRef.current;
     if (!el) return;
@@ -224,6 +237,11 @@ export const Stage = () => {
   };
   const [journeyEnded, setJourneyEnded] = useState(false);
   const journey = useJourney({ effectId: effect.id, setIndex, goSide, onEnd: () => setJourneyEnded(true) });
+  // Round 284: setting an alarm gently turns off the sleep countdown and rotate (never both at once)
+  useEffect(() => {
+    if (!awake.waiting) return;
+    journey.stop(); setSleepOn(false); leaveMilkyway();
+  }, [awake.waiting]); // eslint-disable-line react-hooks/exhaustive-deps
   const [welcome, setWelcome] = useState(true);
   const stoppedRef = useRef(false);
   stoppedRef.current = safety.stopped;
@@ -333,11 +351,17 @@ export const Stage = () => {
 
       <AboutText muted={muted} modeId={effect.id} />
 
-      <footer className="hud hud-bottom" ref={footRef}>
+      <footer className="hud hud-bottom" ref={footRef} data-modal={modalOpen ? "open" : "closed"}>
+        {/* Round 284: every bottom control sits under one "modal options" link */}
+        <button type="button" className="modal-link" aria-expanded={modalOpen} onClick={() => setModalOpen((o) => !o)}
+          aria-label={modalOpen ? "modal options: hide the options" : "modal options: sleep countdown, paused mode, rotate through modes, full screen mode, set alarm"}
+          data-testid="modal-options-link"><span className="ml-label">modal options</span></button>
+        <div className="modal-sheet" data-testid="modal-options-panel">
         <div className="title-stack">
           {/* Round 270: a second tap turns the countdown off; the button keeps its size */}
           <NowSleepLink activeId={effect.id} onSelect={(i) => {
             awake.stop(); journey.stop();
+            if (effect.id !== "milkyway" && awake.alarm) awake.setAlarm("");
             if (effect.id === "milkyway") leaveMilkyway();
             else if (morningSide) goSide(EFFECTS[i].id); else setIndex(i);
           }} />
@@ -350,7 +374,7 @@ export const Stage = () => {
             data-testid="wait-button"><span className="ml-dot" /><span className="ns-sleep wait-word">paused mode</span></button>
           {/* Round 263: "rotate" drifts through every mode, from sleep to You Made It */}
           <span className="rotate-wrap">
-          <button type="button" className="ml-item now-sleep-link rotate-link" aria-pressed={journey.on} onClick={() => { if (!journey.on) { awake.stop(); setSleepOn(false); setJourneyEnded(false); } journey.toggle(); }}
+          <button type="button" className="ml-item now-sleep-link rotate-link" aria-pressed={journey.on} onClick={() => { if (!journey.on) { awake.stop(); awake.setAlarm(""); setSleepOn(false); setJourneyEnded(false); } journey.toggle(); }}
             title={`rotate through modes: drift through every mode, one at a time, to you made it, then fade out. ${journey.mins} min each. tap again to stop.`}
             aria-label={journey.on ? "rotate through modes is on: drifting through every mode. Tap to stop." : `rotate through modes: drift through every mode, one at a time, to you made it, then fade out. ${journey.mins} minutes each.`}
             data-testid="rotate-button"><span className="ml-dot" /><span className="ns-sleep rotate-word">rotate through modes</span></button>
@@ -364,12 +388,13 @@ export const Stage = () => {
         <div className="bottom-right">
           <AwakeCorner awake={awake} />
         </div>
+        </div>
       </footer>
       {/* Round 223: no more menu: sleep options down the left, wake options down the right */}
       {/* owner: only one side's options at a time, never both */}
       {!morningSide && <aside className="side side-night" data-testid="side-night" aria-label="Sleep options">
         <ModeList activeId={effect.id} showAcid={acidUnlocked} onSelect={(i) => { setIndex(i); if (EFFECTS[i].id === "eigengrau") { if (safety.stopped) safety.toggle(); showAbout(); } }} />
-        {(sleep || effect.id === "milkyway") && <SleepPanel sleep={sleep} live={nowSleep} mins={sleepMins} setMins={setSleepMins} leftMs={nowSleep ? sleepMode.left : sleepLeft} onToggle={() => setSleepOn((s) => !s)} />}
+        {(sleep || effect.id === "milkyway") && <SleepPanel sleep={sleep} live={nowSleep} mins={sleepMins} setMins={setSleepMins} leftMs={nowSleep ? sleepMode.left : sleepLeft} onToggle={() => { if (!sleepOn) awake.setAlarm(""); setSleepOn((s) => !s); }} />}
       </aside>}
       <aside className="side side-wake" data-testid="side-wake" aria-label={morningSide ? "Wake options" : "Morning modes"}>
         {!morningSide && <DawnNote sync={sync} show={!safety.stopped} />}

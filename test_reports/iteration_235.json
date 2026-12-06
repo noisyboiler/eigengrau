@@ -1,0 +1,31 @@
+{
+  "summary": "Round 284 'modal options' footer tested (frontend only, Playwright). Working: closed state shows only modal-options-link (aria-expanded=false) and eigengrau-mark, panel display:none. Link click opens the panel (grid, aria-expanded=true); second link click and outside click (stage, side list) close it; clicks inside (wait, sleep-length, slider drag/keys, rotate pace menu + option, awake-button, alarm input) do not close it. Behaviour unchanged: countdown tap starts Milky Way (SOUND OFF IN timer), 2nd tap returns to Eigengrau; slider ArrowRight x3 -> 75 min, sub line '1 h 15 min', persisted in localStorage sleep-site-fade-mins across reload; rotate aria-pressed=true and stops the countdown; pace menu 1/2/3/5 min, choosing 1 min updates '1 min each'; alarm 07:30 sets awake-alarm-line 'alarm 07:30' and alarm-dim data-on=true; paused mode aria-pressed toggles; full screen toggles on/off via button and Esc exits fullscreen; Esc closes side options then toggles safety stop/good morning as before. No page errors. Layout matrix (7 viewports x Eigengrau / still water / Sleepwalking): all buttons clickable (elementFromPoint hits), controls do not overlap one another, panel inside the viewport, BUT 3 layout defects found (below).",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "modal-sheet rotate button", "issue": "'rotate through modes' text overflows its button and spills past the panel's right border at every width except 1920 (1024x768: text 456-642 vs panel right 625; 768x1024: 514 vs 497; 390x844: 302 vs 298; 320x568: 267 vs 263; 844x390: 712 vs 702; 667x375: 624 vs 614). Older rules (App.css ~1424 'max-width: 7.6em' and ~1462 'max-width: 6.6em' on .rotate-word) still apply; the Round 284 override sets width:auto + nowrap but not max-width, so the button box is ~126px while the text is ~186px. This also makes sleep countdown/paused etc look off-centre. Fix: add 'max-width: none !important' to '.stage .hud-bottom .modal-sheet .ns-sleep'.", "selector": "[data-testid=rotate-button] .rotate-word", "priority": "HIGH"},
+      {"component": "sleep-length slider popover", "issue": "On phones the countdown slider panel goes off the right edge: 390x844 right=402 (>390), 320x568 right=367 (47px cut, '3h' label and note text clipped). It is anchored to the now-centred sleep-length line and not clamped to the viewport.", "selector": "[data-testid=sleep-length-panel]", "priority": "MEDIUM"},
+      {"component": "modal-sheet landscape", "issue": "At 844x390 and 667x375 (max-height:560 rule, bottom:84px) the panel bottom (306 / 291) overlaps the modal-options link top (304 / 289) by 2px; border touches the 'MODAL OPTIONS' text. Raise sheet bottom to ~92px in that media query.", "selector": "[data-testid=modal-options-panel]", "priority": "LOW"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "320x568 / landscape", "issues": ["Open panel covers most of the sleep / morning mode list (acceptable for a popup, just noting)."]}
+    ]
+  },
+  "test_report_links": ["/app/tests/r284_layout.py"],
+  "action_items": [
+    "Add max-width:none !important to .modal-sheet .ns-sleep so 'rotate through modes' fits its button and the panel at all widths",
+    "Clamp sleep-length-panel inside the viewport on narrow screens (390, 320 wide)",
+    "Raise .modal-sheet bottom in the (max-height:560px) query so it clears the modal-options link"
+  ],
+  "critical_code_review_comments": [
+    "Pre-existing (not Round 284): choosing sleep countdown or rotate only calls awake.stop() (stops a rise); an armed alarm stays set and alarm-dim stays data-on=true while the Milky Way countdown runs. Logic is unchanged by this round, so it is 'as before'; just confirm that is intended exclusivity.",
+    "App.css is 1511 lines with many layered !important overrides; the Round 284 block has to fight older width/max-width rules (cause of bug 1)."
+  ],
+  "updated_files": ["/app/tests/r284_layout.py"],
+  "success_rate": {"backend": "N/A", "frontend": "85% (all behaviour checks pass; 3 layout defects)"},
+  "seed_data_creation": "none",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "No auth. /app/tests/r284_layout.py holds JS string JS (exec it in browser_automation: ns={}; exec(open(path).read(), ns)) that measures panel-in-viewport, overlap with link/mark, control overlaps and elementFromPoint interception for modal-options-panel. Text overflow needs Range.getBoundingClientRect on .ns-sleep (button rect alone does not catch it). Open panel: click about-text, then modal-options-link. Morning: morning-switch-button then mode-list-item-stillwater."
+}

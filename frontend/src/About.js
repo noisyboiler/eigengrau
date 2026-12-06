@@ -28,10 +28,13 @@ export const AboutText = ({ muted, modeId }) => {
   useEffect(() => {
     const f = () => { setFirst(false); setN(Date.now()); };
     window.addEventListener("about:show", f);
+    // Round 284: opening modal options closes the about text, so the two never overlap
+    const h = () => setN(0);
+    window.addEventListener("about:hide", h);
     // Round 275: every visit shows the about text by itself, at once, and it stays until it is clicked
     setFirst(true);
     setN(Date.now());
-    return () => window.removeEventListener("about:show", f);
+    return () => { window.removeEventListener("about:show", f); window.removeEventListener("about:hide", h); };
   }, []);
   useEffect(() => {
     window.__aboutOn = n > 0;

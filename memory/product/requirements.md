@@ -1660,3 +1660,7 @@ Add these seven morning modes to the morning modes list, after good morning and 
 ## Round 283 (website)
 - User: "top left "modes" should read "sleep modes". top rigjht should read "awake modes""
 - Keep the same slim white uppercase spaced style; check fit with the sundial arc and NHS link at all sizes.
+
+## Round 284 (website)
+- User: "put all the bottom/footer links under a "modal options" link to make the site less cluttered."
+- User chose: all the bottom controls (sleep countdown, paused mode, rotate through modes, full screen mode, set alarm) move under one "modal options" link, sitting at the bottom centre where the buttons are now. Each control keeps working as before (countdown slider, alarm time, rotate pace, sleep/alarm exclusivity, Esc behaviour).

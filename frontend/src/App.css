@@ -1477,3 +1477,38 @@ body[data-about="fade"] .stage .hud:is(.hud-modes, .hud-morning) > * { animation
 }
 /* Round 280: on sideways phones the mode list ends above the centre row, so "paused mode" never sits over a mode */
 @media (max-height: 460px) and (min-width: 600px) { .stage .side { bottom: max(7.2rem, 176px); } }
+/* Round 284: all the bottom controls live under one "modal options" link at the bottom centre */
+.stage .hud-bottom .modal-link { position: fixed; left: 50%; bottom: 58px; transform: translateX(-50%); z-index: 10002; pointer-events: auto; background: none; border: 0; padding: 0.35rem 0.6rem; cursor: pointer;
+  font: inherit; font-size: 0.72rem; font-weight: 400; letter-spacing: 0.3em; text-transform: uppercase; white-space: nowrap; color: rgba(255,255,255,0.86); text-shadow: 0 1px 3px rgba(0,0,0,0.7); transition: color 0.3s ease, letter-spacing 0.3s ease; }
+.stage .hud-bottom .modal-link .ml-label { padding: 0; }
+.stage .hud-bottom .modal-link:hover, .stage .hud-bottom .modal-link:focus-visible, .stage .hud-bottom .modal-link[aria-expanded="true"] { color: #fff; letter-spacing: 0.34em; }
+.stage.is-bright .hud-bottom .modal-link { color: rgba(40,24,12,0.82); text-shadow: 0 1px 2px rgba(255,240,220,0.4); }
+@media (max-width: 640px) { .stage .hud-bottom .modal-link { bottom: 40px; font-size: 0.66rem; } }
+.stage .hud-bottom[data-modal="closed"] .modal-sheet { display: none; }
+.stage .hud-bottom .modal-sheet { position: fixed; left: 50%; bottom: 96px; transform: translateX(-50%); z-index: 10001; pointer-events: auto;
+  display: grid; grid-template-columns: max-content; justify-items: center; align-items: start; gap: 1rem 2rem; width: max-content; max-width: calc(100vw - 24px);
+  padding: 1.1rem 1.6rem 1.2rem; border-radius: 18px; background: rgba(12,12,18,0.94); border: 1px solid rgba(255,255,255,0.1);
+  -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); animation: modal-sheet-in 0.35s ease-out both; }
+@keyframes modal-sheet-in { from { opacity: 0; transform: translate(-50%, 8px); } to { opacity: 1; transform: translate(-50%, 0); } }
+@media (max-width: 640px) { .stage .hud-bottom .modal-sheet { bottom: 74px; } }
+.stage .hud-bottom .modal-sheet .wait-pair { display: contents !important; }
+.stage .hud-bottom .modal-sheet :is(.title-stack, .bottom-right, .wait-link, .keep-link, .rotate-wrap, .now-sleep-link, .awake-corner) {
+  position: relative !important; inset: auto !important; transform: none !important; margin: 0 !important; width: auto !important; translate: none !important; }
+.stage .hud-bottom .modal-sheet :is(.title-stack, .bottom-right, .rotate-wrap, .awake-corner) { display: flex !important; flex-direction: column !important; align-items: center !important; gap: 0.25rem; }
+.stage .hud-bottom .modal-sheet .ns-sleep { display: inline !important; white-space: nowrap !important; width: auto !important; line-height: 1.15 !important; font-size: 1.2rem !important; }
+.stage .hud-bottom .modal-sheet .ml-item { padding: 0.15rem 0.4rem !important; }
+@media (max-height: 560px) { .stage .hud-bottom .modal-sheet { grid-template-columns: repeat(3, max-content); bottom: 84px; } }
+@media (max-height: 560px) and (max-width: 640px) { .stage .hud-bottom .modal-sheet { grid-template-columns: repeat(2, max-content); } }
+.stage .hud-bottom .modal-sheet .ml-item { display: inline-flex !important; flex-direction: row !important; align-items: center !important; gap: 0.5rem; }
+.stage .hud-bottom .modal-sheet .awake-link .ml-dot { order: -1; }
+.stage .hud-bottom .modal-sheet :is(.sleep-length-wrap, .awake-lines, .rotate-pace-wrap, .rotate-control) { position: relative !important; inset: auto !important; transform: none !important; margin: 0 !important; align-self: center !important; }
+.stage .hud-bottom .modal-sheet .awake-lines { display: flex !important; flex-direction: row !important; gap: 0.9rem; justify-content: center; }
+.stage .hud-bottom .modal-sheet .awake-timer { margin: 0 !important; }
+@media (max-width: 640px), (max-height: 560px) { .stage .hud-bottom .modal-sheet .ns-sleep { font-size: 1.05rem !important; } .stage .hud-bottom .modal-sheet { gap: 0.8rem 1.4rem; padding: 0.9rem 1.2rem 1rem; } }
+.stage .hud.hud-bottom[data-modal="open"] { z-index: 10001 !important; }
+.stage .hud.hud-bottom .modal-link { z-index: 10002; }
+.stage .hud-bottom .modal-sheet .rotate-pace-menu { position: static !important; inset: auto !important; transform: none !important; margin: 0.45rem auto 0 !important; }
+.stage .hud-bottom .modal-sheet .rotate-pace-wrap { display: flex !important; flex-direction: column !important; align-items: center !important; }
+.stage .hud-bottom .modal-sheet .ns-sleep { max-width: none !important; }
+.stage .hud-bottom .modal-sheet .sleep-length-panel { left: 50% !important; right: auto !important; transform: translateX(-50%) !important; max-width: calc(100vw - 24px); box-sizing: border-box; }
+@media (max-height: 560px) { .stage .hud-bottom .modal-sheet { bottom: 94px; } }

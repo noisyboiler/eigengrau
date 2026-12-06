@@ -1085,3 +1085,5 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 - Round 282 (Dec 2026): JavaScript-free SEO page inside #root in index.html (about, plain-words mode descriptions with NHS links, support charities near top, legal); hidden with JS via html.js class.
 - Backlog: iPhone app still calls /api/auth (remove sign-in there in its round).
 - Round 283 (Dec 2026): top-left link reads "sleep modes", top-right "awake modes"; fit checked at 14 sizes.
+- Round 284 (Dec 2026): bottom controls moved into a "modal options" panel (bottom-centre link; tap again/outside closes). Fixed rotate label overflow, slider panel clamp, landscape gap.
+- Round 284 fix: alarm vs sleep countdown/rotate are mutually exclusive (either turns the other off; dimming lifts).
