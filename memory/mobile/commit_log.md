@@ -414,3 +414,10 @@
 - **Changes**: SideSwitch labels "modes" -> "sleep modes" (left) / "awake modes" (right), same TITLE style; a11y "sleep modes: show/hide the options", "awake modes: ...". SkyArc width ui.w-168 -> ui.w-280 so the sun/moon at the arc ends stay clear beside the longer labels.
 - **Checked**: 390x844, 375x667, 1024x1366, 1366x1024 at simulated sunrise/sunset: no clash, gaps 7-17 px; NHS link well below. iOS export OK.
 - **Files modified**: mobile/src/components/SideSwitch.tsx, mobile/app/index.tsx
+
+## Iteration — Round 286 (Sleepwalking removed from the app)
+- **Commit**: 48c383c5172bfcbb40db022075aa2b006d2108ce
+- **Date**: 2026-12-06T02:53:45Z
+- **Changes**: data.ts: Sleepwalking out of EFFECTS and NHS. index: removed the Round 280 door tap forwarding, footstep handler, list/row layout measuring (sendLayout/rowRef/listRef), Sleepwalking double-tap guard, AMBIENT entry, liveRef. engine: STEPS + step() removed; assets/sound/step_*.wav deleted. tools/visual: build.sh aliases @/sleepwalking -> noSleepwalking.js (empty stand-in, since the website's effects.js still imports it); appAudio.js + steps.py deleted; visual.js "layout"/"point" handlers removed; visualHtml.ts rebuilt (no doors, figure, footsteps, paintings, AudioContext). Website files unchanged; no other visual changes since the last bundle. Parasomnia keeps its NHS "sleepwalking" link (that is Parasomnia's link).
+- **Checked**: sleep list ends RBD then sleep countdown; rotate: eigengrau..rbd, morning..madeit, journey end; iOS export OK.
+- **Files modified**: mobile/app/index.tsx, mobile/src/data.ts, mobile/src/audio/engine.ts, mobile/src/visual/visualHtml.ts, mobile/tools/visual/{build.sh,visual.js,noSleepwalking.js}; deleted appAudio.js, steps.py, assets/sound/step_*.wav

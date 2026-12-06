@@ -24,7 +24,7 @@ import { TINGLE, Zoom } from "@/src/components/Tingle";
 import { storage } from "@/src/utils/storage";
 import { fonts, makeStyles } from "@/src/theme";
 
-const AMBIENT = ["eigengrau", "dream", "afx", "parasomnia", "phosphenes", "sleepwalking", "milkyway"];
+const AMBIENT = ["eigengrau", "dream", "afx", "parasomnia", "phosphenes", "milkyway"];
 const soundFor = (id: string) => (AMBIENT.includes(id) ? "eigengrau" : id);
 
 export default function Stage() {
@@ -97,22 +97,6 @@ export default function Stage() {
   awakeOn.current = awake.on;
   const awakeWaiting = useRef(false);
   awakeWaiting.current = awake.waiting;
-  // Round 280: tell the visuals where the open mode list and the bottom buttons are, so the Sleepwalking doors fit the free space
-  const rowRef = useRef<any>(null);
-  const listRef = useRef<any>(null);
-  const layoutT = useRef<any>(null);
-  const sendLayout = () => {
-    clearTimeout(layoutT.current);
-    layoutT.current = setTimeout(() => {
-      rowRef.current?.measureInWindow((_x: number, top: number) => {
-        const done = (list: { l: number; t: number; r: number; b: number } | null) => visual.current?.send({ t: "layout", bottom: Math.round(top), list });
-        if (!listRef.current) return done(null);
-        listRef.current.measureInWindow((x: number, y: number, w: number, h: number) => done(w > 0 ? { l: Math.round(x), t: Math.round(y), r: Math.round(x + w), b: Math.round(Math.min(y + h, top)) } : null));
-      });
-    }, 120);
-  };
-  const liveRef = useRef({ id, wait, waiting: awake.waiting });
-  liveRef.current = { id, wait, waiting: awake.waiting };
   // Round 261: sun and moon sync are always on
   useSunSync({ morningSide, goSide });
   const moon = useMoon();
@@ -131,7 +115,7 @@ export default function Stage() {
     engine.onEvent = (e) => visual.current?.send({ t: e.k === "jolt" ? "jolt" : "flash", strong: !!e.strong });
     return () => { engine.onEvent = null; };
   }, []);
-  useEffect(() => { sendLayout(); visual.current?.send({ t: "mode", id }); }, [id]);
+  useEffect(() => { visual.current?.send({ t: "mode", id }); }, [id]);
   useEffect(() => { visual.current?.send({ t: "rave", on: raving }); }, [raving]);
   useEffect(() => { if (morningSide) engine.stopBeat(); }, [morningSide]);
   useEffect(() => { if (!acidUnlocked && ACID_MODES.includes(id)) setIndex(0); }, [acidUnlocked, id]);
@@ -146,16 +130,12 @@ export default function Stage() {
   // Round 217: a double-tap anywhere (not on a control) switches gently between night and morning
   const lastTap = useRef(0);
   const onBackTap = () => {
-    // Round 280: in Sleepwalking taps choose doors, so a quick second tap never switches sides
-    if (id === "sleepwalking") return;
     const t = Date.now();
     if (t - lastTap.current < 350) { lastTap.current = 0; setOptsSide(null); goSide(morningSide ? "eigengrau" : "morning"); } else lastTap.current = t;
   };
 
   const showNight = opts && !morningSide;
   const showWake = opts && morningSide;
-  // the list opening or closing (or a turn of the screen) moves the free space
-  useEffect(() => { sendLayout(); }, [showNight, showWake, ui.w, ui.h]);
   const colW = Math.min(290, ui.w - 150);
   // Round 267: pause / rotate modes / full screen sit side by side just above the corners on every screen
   // (the longer labels leave no room between them); on phones the three words are a touch smaller to fit one line
@@ -186,22 +166,18 @@ export default function Stage() {
       <StatusBar hidden={full} style="light" />
       <Visual ref={visual} onMessage={(m) => {
         if (m.t === "painting") setPainting({ n: m.n, at: Date.now() });
-        // Round 280: the figure's footsteps, only in Sleepwalking, never while paused, an alarm waits, or in the background
-        if (m.t === "step" && liveRef.current.id === "sleepwalking" && !liveRef.current.wait && !liveRef.current.waiting) engine.step(m.peak ?? 0.05, m.freq ?? 450);
       }} />
       {/* Round 261: moon darkening for night modes, but not Eigengrau */}
       <MoonVeil opacity={!morningSide && id !== "eigengrau" ? 0.45 * (1 - moon.lit) : 0} />
       {wakeFade > 0 && <Lift key={wakeFade} ms={7000} color="#050508" testID="morning-fade" />}
       <AlarmDim on={awake.waiting} />
-      {/* Round 280: in Sleepwalking a tap points at a door, handed to the website's own doors game */}
-      <Pressable style={StyleSheet.absoluteFill} onPress={onBackTap}
-        onPressIn={(e) => { if (id === "sleepwalking") visual.current?.send({ t: "point", x: e.nativeEvent.locationX, y: e.nativeEvent.locationY }); }} testID="stage-tap-layer" accessibilityLabel="double-tap to switch between night and morning" />
+      <Pressable style={StyleSheet.absoluteFill} onPress={onBackTap} testID="stage-tap-layer" accessibilityLabel="double-tap to switch between night and morning" />
       {id === "madeit" && <Scaled><KindLine hidden={aboutN > 0} editable={opts} /></Scaled>}
 
       <Scaled>
         {showNight && (
           <ScrollView style={col(false)} contentContainerStyle={st.colInner} showsVerticalScrollIndicator={false} testID="night-column">
-            <Pressable ref={listRef} onLayout={sendLayout} onPress={onBackTap} testID="night-side-tap-area" accessible={false}>
+            <Pressable onPress={onBackTap} testID="night-side-tap-area" accessible={false}>
               <Zoom k={TINGLE} width={colWidth}>
                 <NightSide heading={false} bright={bright} activeId={id} showAcid={acidUnlocked} onSelect={pick} onRevealAcid={revealAcid}
                   nowSleep={nowSleep} sleepMins={sleepMins} setSleepMins={setSleepMins} sleepLeft={sleepMode.left} />
@@ -211,7 +187,7 @@ export default function Stage() {
         )}
         {showWake && (
           <ScrollView style={col(true)} contentContainerStyle={st.colInner} showsVerticalScrollIndicator={false} testID="wake-column">
-            <Pressable ref={listRef} onLayout={sendLayout} onPress={onBackTap} testID="wake-side-tap-area" accessible={false}>
+            <Pressable onPress={onBackTap} testID="wake-side-tap-area" accessible={false}>
               <Zoom k={TINGLE} width={colWidth}>
                 <WakeSide heading={false} activeId={id} onSelect={pick} />
               </Zoom>
@@ -242,7 +218,7 @@ export default function Stage() {
         </View>
         <SideLinks open={opts ? here : null} bright={bright} top={insets.top + 54} onTap={tapSide} onLongSleepless={revealAcid} />
         <View style={[st.row, { bottom: insets.bottom + 138 }]} pointerEvents="box-none">
-          <View ref={rowRef} onLayout={sendLayout} style={[st.rowInner, narrow && { flexWrap: "wrap", justifyContent: "center", maxWidth: ui.w - 12 }, bright && st.brightBox]}>
+          <View style={[st.rowInner, narrow && { flexWrap: "wrap", justifyContent: "center", maxWidth: ui.w - 12 }, bright && st.brightBox]}>
           <ModeItem label="paused mode" active={wait} big={rowBig} color="#c2510f" glow testID="wait-button"
             a11y="paused mode: silence all sound. tap again to bring it back." onPress={() => setWait((w) => !w)} />
           {/* Round 263: a slow journey through every mode, from sleep to You Made It, about 2 minutes each */}

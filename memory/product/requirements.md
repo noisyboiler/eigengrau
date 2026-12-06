@@ -1667,3 +1667,7 @@ Add these seven morning modes to the morning modes list, after good morning and 
 
 ## Round 285 (website)
 - User: "chane "modal options" to "options"" (label, screen-reader text, README)
+
+## Round 286 (website and iPhone app)
+- User: "remove "sleepwalking""
+- Remove the Sleepwalking mode everywhere: the sleep modes list, rotate through modes, the JavaScript-free page, README. The doors, figure, footsteps and paintings go with it.
