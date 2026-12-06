@@ -360,7 +360,7 @@ export const Stage = () => {
       <footer className="hud hud-bottom" ref={footRef} data-modal={modalOpen ? "open" : "closed"} data-busy={effect.id === "milkyway" || sleepOn || !!awake.alarm}>
         {/* Round 284: every bottom control sits under one "options" link */}
         <button type="button" className="modal-link" aria-expanded={modalOpen} onClick={() => setModalOpen((o) => !o)}
-          aria-label={modalOpen ? "options: hide the options" : "options: sleep countdown, paused mode, rotate through modes, full screen mode, set alarm"}
+          aria-label={modalOpen ? "options: hide the options" : "options: countdown, pause, cycle, full screen, set alarm"}
           data-testid="modal-options-link"><span className="ml-label">options</span></button>
         <div className="modal-sheet" data-testid="modal-options-panel">
         <div className="title-stack">
@@ -376,20 +376,20 @@ export const Stage = () => {
         <div className="wait-pair" data-testid="wait-pair">
           {/* Round 253: "wait" mutes all sound, like the M key */}
           <button type="button" className="ml-item now-sleep-link wait-link" aria-pressed={muted} onClick={() => setMutedState((m) => !m)}
-            title="paused mode: silence all sound. tap again to bring it back." aria-label={muted ? "paused mode is on: sound is silenced. Tap to bring it back." : "paused mode: silence all sound. Tap again to bring it back."}
-            data-testid="wait-button"><span className="ml-dot" /><span className="ns-sleep wait-word">paused mode</span></button>
+            title="pause: silence all sound. tap again to bring it back." aria-label={muted ? "pause is on: sound is silenced. Tap to bring it back." : "pause: silence all sound. Tap again to bring it back."}
+            data-testid="wait-button"><span className="ml-dot" /><span className="ns-sleep wait-word">pause</span></button>
           {/* Round 263: "rotate" drifts through every mode, from sleep to You Made It */}
           <span className="rotate-wrap">
           <button type="button" className="ml-item now-sleep-link rotate-link" aria-pressed={journey.on} onClick={() => { if (!journey.on) { awake.stop(); awake.setAlarm(""); setSleepOn(false); setJourneyEnded(false); } journey.toggle(); }}
-            title={`rotate through modes: drift through every mode, one at a time, to you made it, then fade out. ${journey.mins} min each. tap again to stop.`}
-            aria-label={journey.on ? "rotate through modes is on: drifting through every mode. Tap to stop." : `rotate through modes: drift through every mode, one at a time, to you made it, then fade out. ${journey.mins} minutes each.`}
-            data-testid="rotate-button"><span className="ml-dot" /><span className="ns-sleep rotate-word">rotate through modes</span></button>
+            title={`cycle: drift through every mode, one at a time, to you made it, then fade out. ${journey.mins} min each. tap again to stop.`}
+            aria-label={journey.on ? "cycle is on: drifting through every mode. Tap to stop." : `cycle: drift through every mode, one at a time, to you made it, then fade out. ${journey.mins} minutes each.`}
+            data-testid="rotate-button"><span className="ml-dot" /><span className="ns-sleep rotate-word">cycle</span></button>
             <RotatePace journey={journey} />
           </span>
           {/* Round 254: turns full screen on and off; Round 266: reads "full screen" (was "keep") */}
           <button type="button" className="ml-item now-sleep-link keep-link" aria-pressed={isFull} onClick={toggleFull}
-            title="full screen mode: fill the whole screen. tap again to return." aria-label={isFull ? "full screen mode is on. Tap again to return." : "full screen mode: fill the whole screen. Tap again to return."}
-            data-testid="keep-button"><span className="ml-dot" /><span className="ns-sleep keep-word">full screen mode</span></button>
+            title="full screen: fill the whole screen. tap again to return." aria-label={isFull ? "full screen is on. Tap again to return." : "full screen: fill the whole screen. Tap again to return."}
+            data-testid="keep-button"><span className="ml-dot" /><span className="ns-sleep keep-word">full screen</span></button>
         </div>
         <div className="bottom-right">
           <AwakeCorner awake={awake} />

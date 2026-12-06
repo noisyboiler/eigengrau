@@ -13,12 +13,12 @@ const Sections = () => (
     <h3>Not medical advice</h3>
     <p>Eigengrau is an artistic experience, not a medical service. If sleep problems are affecting your life, speak to your GP or visit the NHS pages linked in each mode. In an emergency call 999, or 111 for urgent advice.</p>
     <h3>Light and sound</h3>
-    <p>Some modes use flashing light, sudden sounds and screen shake. Flashing is kept at or below 3 flashes per second, but if you have photosensitive epilepsy or feel unwell, stop using the site. Esc stops a mode at once, and paused mode silences all sound.</p>
+    <p>Some modes use flashing light, sudden sounds and screen shake. Flashing is kept at or below 3 flashes per second, but if you have photosensitive epilepsy or feel unwell, stop using the site. Esc stops a mode at once, and pause silences all sound.</p>
     <h3>Privacy</h3>
     <p>This site follows UK GDPR and the Data Protection Act 2018. It collects:</p>
     <ul>
       <li><b>Google Analytics</b> (ID G-WBPD43XXSK): pages and modes viewed, how long, approximate location, device and browser, using Google Analytics cookies (such as _ga). Google provides this service for us. It is used to understand how the site is used (legitimate interests). Data is kept for up to 14 months. You can opt out with Google's opt-out browser add-on or by blocking cookies.</li>
-      <li><b>Settings in your browser</b>: choices like your sleep countdown length, alarm time, rotate pace and the location used to place the sun and moon (only if you allow it; otherwise your timezone is used) are saved only in your own browser (local storage) and are not sent to us.</li>
+      <li><b>Settings in your browser</b>: choices like your countdown length, alarm time, cycle pace and the location used to place the sun and moon (only if you allow it; otherwise your timezone is used) are saved only in your own browser (local storage) and are not sent to us.</li>
     </ul>
     <p>There are no accounts or sign-in, no payments, no advertising and no advertising cookies, and your data is never sold. You can ask to see, correct or delete your data, or object to its use, by emailing {mail}. If you are unhappy with how your data is handled, you can complain to the Information Commissioner's Office at <a href="https://ico.org.uk" target="_blank" rel="noopener noreferrer">ico.org.uk</a>.</p>
     <h3>Content</h3>

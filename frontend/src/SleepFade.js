@@ -84,7 +84,7 @@ export const SleepPanel = ({ sleep, live, mins, setMins, leftMs, onToggle }) => 
   }, [open]);
   return (
   <aside ref={ref} className="sleep-panel" data-sleeping={sleep} data-open={open} data-testid="sleep-panel">
-    <span className="spn-label">{sleep ? "asleep in" : live ? "sound off in" : "sleep countdown"}</span>
+    <span className="spn-label">{sleep ? "asleep in" : live ? "sound off in" : "countdown"}</span>
     <button className="spn-time" onClick={() => setOpen((o) => !o)} aria-expanded={open} data-testid="sleep-countdown">{fmtLeft(sleep || live ? leftMs : mins * 60000)}</button>
     <div className="spn-controls">
       <span className="spn-sub">fade over <b data-testid="sleep-length-value">{mins}</b> min</span>
@@ -113,16 +113,16 @@ export const SleepLength = ({ mins, setMins }) => {
   return (
     <span ref={ref} className="sleep-length-wrap">
       <button type="button" className="awake-timer sleep-length" onClick={() => setOpen((o) => !o)} aria-expanded={open}
-        title="how long the sleep countdown lasts" aria-label={`sleep countdown: ${label}. Tap to change.`} data-testid="sleep-length">
+        title="how long the countdown lasts" aria-label={`countdown: ${label}. Tap to change.`} data-testid="sleep-length">
         <b data-testid="sleep-length-line-value">{label}</b>
       </button>
       {open && (
         <div className="awake-panel sleep-length-panel" data-testid="sleep-length-panel">
           <span className="awake-sub">countdown <b>{label}</b></span>
           <Slider className="awake-slider" min={5} max={180} step={5} value={[mins]} onValueChange={([v]) => setMins(v)}
-            aria-label="Sleep countdown length" data-testid="sleep-length-popover-slider" />
+            aria-label="Countdown length" data-testid="sleep-length-popover-slider" />
           <div className="awake-scale"><span>5m</span><span>3h</span></div>
-          <span className="awake-note">tap sleep countdown to start: the Milky Way, then the sound fades to silence</span>
+          <span className="awake-note">tap countdown to start: the Milky Way, then the sound fades to silence</span>
         </div>
       )}
     </span>

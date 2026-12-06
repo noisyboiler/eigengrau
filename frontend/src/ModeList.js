@@ -74,6 +74,6 @@ export const MorningList = ({ activeId, onSelect, onSleep }) => {
 export const NowSleepLink = ({ activeId, onSelect, scale = 1 }) => {
   const i = EFFECTS.findIndex((e) => e.id === "milkyway");
   return <Item e={EFFECTS[i]} i={i} activeId={activeId} onSelect={onSelect} className="ml-item now-sleep-link" style={{ "--ns-scale": scale }}
-    title="sleep countdown: drift off into the night sky; the sound fades to silence when the countdown ends" ariaLabel="sleep countdown: the Milky Way sleep mode with a countdown"
-    label={<span className="ns-sleep" data-testid="now-sleep-word">sleep countdown</span>} />;
+    title="countdown: drift off into the night sky; the sound fades to silence when the countdown ends" ariaLabel="countdown: the Milky Way sleep mode with a countdown"
+    label={<span className="ns-sleep" data-testid="now-sleep-word">countdown</span>} />;
 };

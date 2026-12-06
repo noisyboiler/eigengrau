@@ -40,15 +40,23 @@ export const SkyArc = ({ moon }) => {
     const id = setInterval(() => setNow(Date.now() + (window.__sunShift || 0)), window.__skyTick || 15000);
     return () => clearInterval(id);
   }, []);
+  // Round 288: hovering (or tapping) the sun or moon shows the time
+  const [tip, setTip] = useState(false);
+  useEffect(() => {
+    if (tip !== "tap") return;
+    const t = setTimeout(() => setTip(false), 3500);
+    return () => clearTimeout(t);
+  }, [tip]);
   const d = dial(now);
   // at sunrise and sunset the two bodies cross-fade over a few minutes at the arc's end
   const near = Math.max(0, Math.min(1, d.edge / MORPH));
   const sunOp = d.day ? 0.5 + 0.5 * near : 0.5 - 0.5 * near;
   const g = 4 * d.x * (1 - d.x);
   const pos = { left: `${d.x * 100}%`, top: `calc((1 - ${g}) * 100%)` };
+  const time = new Date(Date.now()).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
   const label = d.day ? "sundial: the sun, travelling from sunrise on the right to sunset on the left" : `sundial: the ${moon.phase.name}, travelling from sunset on the left to sunrise on the right`;
   return (
-    <div className="sky-arc" data-testid="sky-arc" data-body={d.day ? "sun" : "moon"} data-x={d.x.toFixed(3)} role="img" aria-label={label} title={label}>
+    <div className="sky-arc" data-testid="sky-arc" data-body={d.day ? "sun" : "moon"} data-x={d.x.toFixed(3)} role="img" aria-label={label} >
       <svg className="sky-arc-line" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true">
         <path d="M 0 10 Q 50 -10 100 10" vectorEffect="non-scaling-stroke" />
       </svg>
@@ -56,6 +64,10 @@ export const SkyArc = ({ moon }) => {
       <span className="sky-body sky-moon" data-testid="sky-moon" style={{ ...pos, opacity: 0.7 * (1 - sunOp) }}>
         <MoonFace age={moon.phase.age} lit={moon.phase.lit} />
       </span>
+      <button type="button" className="sky-hit" style={pos} aria-label={`the time is ${time}`} data-testid="sky-time-target"
+        onPointerEnter={(e) => e.pointerType === "mouse" && setTip("hover")} onPointerLeave={(e) => e.pointerType === "mouse" && setTip(false)}
+        onFocus={() => setTip("hover")} onBlur={() => setTip(false)} onClick={() => setTip("tap")} />
+      {tip && <span className="sky-time" style={pos} data-testid="sky-time" role="status">{time}</span>}
     </div>
   );
 };

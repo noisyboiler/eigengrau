@@ -1,0 +1,20 @@
+{
+  "summary": "Round 288 tested (frontend + static files). Renames: options panel labels read exactly countdown / pause / cycle / full screen / set alarm; title+aria-label of mode-list-item-milkyway, sleep-length, wait-button, rotate-button, rotate-pace, keep-button, modal-options-link contain no old phrases; legal panel, nojs page and all 11 /modes/*.html contain none (README and src only keep old wording in code comments). Controls work: milkyway starts countdown (SOUND OFF IN 59:59, data-active=true), pause toggles aria-pressed false->true, cycle toggles aria-pressed false->true. Share card: /og-image.jpg is a 1200x630 JPEG (image/jpeg); home head has og:image/width/height/alt, twitter:card summary_large_image, twitter:image, og/twitter description exact; every mode page has og:image https://eigengrau.life/og-image.jpg with width/height/alt, twitter card/title/description/image. Sundial: mouse hover on sky-time-target shows sky-time HH:MM matching local time, removed on leave; tooltip inside viewport at 1920x800, 390x844, 844x390 and near arc ends (x 0.056/0.094/0.896/0.934 at desktop); sleepless/morning links remain topmost at their centers and clickable. Touch context (has_touch): tap shows time, still shown at 2.8s, gone at 4.0s; tapping sleepless link right after works.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "SkyArc sky-time-target (390x844 only)", "issue": "When the sun/moon is very near the right end of the arc (data-x ~0.93, e.g. ~hour before sunrise/after sunrise), the AWAKE MODES label (morning-switch-button .ml-label) covers the 30px hit button, so hover/tap does not show the time there. Expected trade-off since links must stay clickable; likely symmetric at the left end near SLEEP MODES. Low priority.", "selector": "[data-testid=sky-time-target]", "priority": "LOW"}
+    ],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": ["/app/backend/tests/test_round288_share_renames.py", "/app/backend/tests/test_round287_mode_pages.py", "/app/test_reports/pytest/r288.xml"],
+  "action_items": ["Optional: decide whether the time tooltip should be reachable when the sun/moon sits under a MODES link on mobile (e.g. allow hover via the link area or accept as-is)."],
+  "critical_code_review_comments": ["SkyArc time uses Date.now() (real time) while position uses __sunShift test offset - fine for production, just note for testers.", "Old phrases remain only in code comments (SleepModeCountdown.js, App.css, scripts/r271_check.py) - harmless."],
+  "updated_files": ["/app/backend/tests/test_round288_share_renames.py"],
+  "success_rate": {"backend": "N/A (28/28 static-file pytest pass)", "frontend": "100% of requested checks (1 low-priority edge note)"},
+  "seed_data_creation": "none",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Round 288 pytest: /app/backend/tests/test_round288_share_renames.py (og image + meta + old phrase scan). round287 test still passes unchanged. window.__sunShift (ms, via add_init_script) moves the sundial for edge tests."
+}

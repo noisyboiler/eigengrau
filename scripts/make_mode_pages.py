@@ -4,6 +4,7 @@ import html, json, os
 OUT = "/app/frontend/public/modes"
 SITE = "https://eigengrau.life"
 H = html.escape
+CARD_ALT = "eigengrau: A quiet place for nights when you can't sleep."
 NHS_SLEEP = ("sleep problems", "https://www.nhs.uk/every-mind-matters/mental-health-issues/sleep/")
 CHARITIES = [
     ("The Sleep Charity", "https://thesleepcharity.org.uk/", "advice for children, young people and adults, and a National Sleep Helpline."),
@@ -129,6 +130,16 @@ def page(m):
 <meta property="og:description" content="{H(desc)}" />
 <meta property="og:url" content="{url}" />
 <meta property="og:image" content="{SITE}/og-image.jpg" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="{H(CARD_ALT)}" />
+<meta property="og:site_name" content="Eigengrau" />
+<meta property="og:locale" content="en_GB" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="{H(title)}" />
+<meta name="twitter:description" content="{H(desc)}" />
+<meta name="twitter:image" content="{SITE}/og-image.jpg" />
+<meta name="twitter:image:alt" content="{H(CARD_ALT)}" />
 <meta name="theme-color" content="#16161d" />
 <link rel="icon" href="/favicon.ico" />
 <script type="application/ld+json">{ld}</script>

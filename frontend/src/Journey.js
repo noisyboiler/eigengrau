@@ -54,7 +54,7 @@ export const RotatePace = ({ journey }) => {
   return (
     <span ref={ref} className="rotate-pace-wrap">
       <button type="button" className="awake-timer rotate-pace" onClick={() => setOpen((o) => !o)} aria-expanded={open}
-        title="how long rotate stays on each mode" aria-label={`rotate: ${journey.mins} minutes per mode. Tap to change.`} data-testid="rotate-pace">
+        title="how long cycle stays on each mode" aria-label={`cycle: ${journey.mins} minutes per mode. Tap to change.`} data-testid="rotate-pace">
         <b data-testid="rotate-pace-value">{journey.mins}</b> min each
       </button>
       {open && (
