@@ -15,3 +15,6 @@
 - (Nov 2026, pitched) Curated "a night" path: modes play in order as one ~20-min piece, like a night from lying down to morning — ACCEPTED, Round 188
 - (Nov 2026, pitched) Artist statement page in user's own words about their nights
 - (Dec 2026, pitched) Morning modes set: Hypnopompia, Sleep Inertia, Dawn Chorus, Open Window, Kettle, Morning Walk, You Made It (gentle acknowledgement after a sleepless night). Idea: morning modes mirror night modes. — ACCEPTED (all), Round 201
+
+## Sundial ideas suggested (Dec 2026, user asked)
+- Wider arc; time left to sunrise/sunset on hover; moon phase name on hover; night-travelled trail; dawn/dusk colour on the arc; seasonal arc height; tap sun/moon to open matching side; app tap shows time
