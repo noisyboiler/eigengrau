@@ -352,10 +352,10 @@ export const Stage = () => {
       <AboutText muted={muted} modeId={effect.id} />
 
       <footer className="hud hud-bottom" ref={footRef} data-modal={modalOpen ? "open" : "closed"}>
-        {/* Round 284: every bottom control sits under one "modal options" link */}
+        {/* Round 284: every bottom control sits under one "options" link */}
         <button type="button" className="modal-link" aria-expanded={modalOpen} onClick={() => setModalOpen((o) => !o)}
-          aria-label={modalOpen ? "modal options: hide the options" : "modal options: sleep countdown, paused mode, rotate through modes, full screen mode, set alarm"}
-          data-testid="modal-options-link"><span className="ml-label">modal options</span></button>
+          aria-label={modalOpen ? "options: hide the options" : "options: sleep countdown, paused mode, rotate through modes, full screen mode, set alarm"}
+          data-testid="modal-options-link"><span className="ml-label">options</span></button>
         <div className="modal-sheet" data-testid="modal-options-panel">
         <div className="title-stack">
           {/* Round 270: a second tap turns the countdown off; the button keeps its size */}
