@@ -1090,3 +1090,5 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 - Round 286 (Dec 2026): Sleepwalking mode removed from website (effects list, rotate, NHS map, nojs page, README; sleepwalking.js and public/sleepwalk paintings deleted).
 - Round 287 (Dec 2026, website): options link glows slowly while countdown/alarm set; 11 plain SEO mode pages at /modes/<slug>.html (scripts/make_mode_pages.py), sitemap + nojs links, /?mode=<id> opens a sleep mode.
 - Round 288 (Dec 2026, website): renames countdown / pause / cycle / full screen everywhere; share card og-image.jpg (scripts/make_share_card.py) + og/twitter tags on home and mode pages; sundial sun/moon hover or tap shows the time.
+- Round 289 (Dec 2026, website): renames sleep modes -> sleepless modes (top-left link), full screen -> expand, set alarm -> alarm; fit checked at 14 sizes (scripts/fit_check.py).
+- Round 290 (Dec 2026, website): "awake modes" -> "awakened modes"; sundial time pill 20px lower.

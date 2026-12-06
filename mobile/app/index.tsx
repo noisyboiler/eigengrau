@@ -202,8 +202,9 @@ export default function Stage() {
         )}
 
         {/* Round 260: the real sun or moon on a faint arc between the two MODES links */}
-        {/* Round 283: the longer "sleep modes" / "awake modes" labels (~107 wide) keep the arc's ends clear beside them */}
-        <SkyArc moon={moon} width={ui.w - 280} top={insets.top + 40} bright={bright} />
+        {/* Round 283/289: the arc's ends stay clear of "sleepless modes" / "awake modes": it sits a little higher, so the sun or moon
+            at sunrise/sunset passes just above the labels' line rather than into them */}
+        <SkyArc moon={moon} width={ui.w - 280} top={insets.top + 22} bright={bright} />
         {id === "eyelid" && <PaintingName p={painting} top={insets.top + 64} />}
         {!aboutFirst && about}
         {/* the NHS link and running statuses stay readable and never fade */}
@@ -214,7 +215,7 @@ export default function Stage() {
             {awake.on && <Text style={st.rising} testID="awake-status">rising · {fmtLeft(awake.left)}</Text>}
           </View>
         )}
-        {/* Round 288: countdown, pause, cycle, full screen, set alarm. Round 287: every bottom control sits under one "options" link; tapping it again or outside closes the panel */}
+        {/* Round 289: countdown, pause, cycle, expand, alarm. Round 288: Round 287: every bottom control sits under one "options" link; tapping it again or outside closes the panel */}
         {optsOpen && <Pressable style={StyleSheet.absoluteFill} onPress={() => setOptsOpen(false)} testID="modal-options-backdrop" accessibilityLabel="close the options" />}
         {optsOpen && (
           <OptionsPanel bottom={insets.bottom + 100}>
@@ -226,8 +227,8 @@ export default function Stage() {
             {/* Round 263: a slow journey through every mode; starting it switches the countdown and the alarm off */}
             <RotateCorner big={panelBig} on={journey.on} mins={rotateMins} setMins={setRotateMins}
               onPress={() => { if (!journey.on) { awake.stop(); awake.setAlarm(""); setJourneyEnded(false); } journey.toggle(); }} />
-            <ModeItem label="full screen" active={full} big={panelBig} color="#c2510f" beat testID="keep-button"
-              a11y="full screen: fill the whole screen. tap again to return." onPress={() => setFull((f) => !f)} />
+            <ModeItem label="expand" active={full} big={panelBig} color="#c2510f" beat testID="keep-button"
+              a11y="expand: fill the whole screen. tap again to return." onPress={() => setFull((f) => !f)} />
             <AwakeCorner big={panelBig} awake={awake} />
           </OptionsPanel>
         )}

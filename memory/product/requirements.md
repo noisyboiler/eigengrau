@@ -1686,3 +1686,13 @@ Add these seven morning modes to the morning modes list, after good morning and 
 - User: "App About Fade: Let the iPhone app's about text fade after 13 seconds like the website" (app only; app still shows it on first open only, as user chose earlier)
 - User: "Search Preview Card: Add a calm Eigengrau image and line that shows when a page is shared" (website: home page and each mode search page)
 - User: "when hover over sundial moon/sun, display the time" (website)
+
+## Round 289 (website and iPhone app)
+- User: "replace "sleep modes" with "sleepless modes"" (top-left link)
+- User: "replace "full screen" with "expand""
+- User: "replace "set alarm" with "alarm""
+- Renames apply to website and app: labels, hover text, screen-reader text, README, legal & privacy, JavaScript-free page and mode search pages where named. Check fit at all sizes.
+
+## Round 290 (website and iPhone app)
+- User: "replace "awake modes" with "awakened modes"" (top-right link; website and app, incl. screen-reader text, README; check fit beside the sundial)
+- User: "move the hover time down 20px" (website: the sundial sun/moon time pill sits 20px lower)

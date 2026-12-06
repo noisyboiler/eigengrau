@@ -436,3 +436,17 @@
 - **Changes**: labels + a11y + sheet titles/help: "sleep countdown" -> "countdown", "paused mode" -> "pause", "rotate through modes" -> "cycle" (pace label "cycle pace"), "full screen mode" -> "full screen"; options link a11y and legal settings/safety wording follow. AboutText: on screen 13 s from appearing (instant first open: delay 13 s; faded-in showings 2.5 s + 10.5 s), then 2.5 s fade; onDone resets aboutN / aboutFirst so the mark and You Made It line return to normal.
 - **Checked**: first open: opacity 1 for 13 s, 0.56 at 14 s, gone by 16 s; not shown on second open. Panel at 390x844, 375x667, 1024x1366, 1366x1024: new labels single line, no overlaps. iOS export OK.
 - **Files modified**: mobile/app/index.tsx, mobile/src/components/Controls.tsx, mobile/src/components/Overlays.tsx, mobile/src/components/Panels.tsx
+
+## Iteration — Round 289 (sleepless modes / expand / alarm)
+- **Commit**: 9268ce208108b5cbdb20b33e3958962a5fab6e65
+- **Date**: 2026-12-06T12:08:41Z
+- **Changes**: top-left "sleep modes" -> "sleepless modes" (label + a11y); "full screen" -> "expand" (a11y "expand: fill the whole screen. tap again to return."); "set alarm" -> "alarm" (a11y "alarm: set for HH:MM..." / "alarm: no alarm set...", sheet title); options link a11y list updated. SkyArc top insets+40 -> insets+22 (width still w-280) so the sun/moon at the arc ends clears the longer label line.
+- **Checked**: 390x844, 375x667, 1024x1366, 1366x1024 at sunrise/sunset/noon/midnight: no clash, 4-6 px clear at the ends; panel labels fit, no overlaps. iOS export OK.
+- **Files modified**: mobile/src/components/SideSwitch.tsx, mobile/src/components/Controls.tsx, mobile/app/index.tsx
+
+## Iteration — Round 290 (awakened modes)
+- **Commit**: 9268ce208108b5cbdb20b33e3958962a5fab6e65
+- **Date**: 2026-12-06T12:11:04Z
+- **Changes**: top-right "awake modes" -> "awakened modes" (label + a11y "awakened modes: show/hide the options"). No layout change needed.
+- **Checked**: 390x844, 375x667, 360x640, 1024x1366, 1366x1024 at sunrise/sunset/noon/midnight: sun/moon clear of both labels (4-6 px at the ends), labels 47+ px apart, on screen. iOS export OK.
+- **Files modified**: mobile/src/components/SideSwitch.tsx

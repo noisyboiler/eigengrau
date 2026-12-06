@@ -52,8 +52,8 @@ export const AwakeCorner = ({ awake, big = 25 }: { awake: Awake; big?: number })
   const [open, setOpen] = useState(false);
   return (
     <View style={st.awake} testID="awake-corner">
-      <ModeItem label="set alarm" active={awake.on || !!awake.alarm} onPress={() => setOpen(true)} testID="awake-button" big={big} color="#c2510f"
-        a11y={awake.alarm ? `set alarm: alarm at ${awake.alarm}. tap to change or clear` : "set alarm: no alarm set. tap to set a wake time"} />
+      <ModeItem label="alarm" active={awake.on || !!awake.alarm} onPress={() => setOpen(true)} testID="awake-button" big={big} color="#c2510f"
+        a11y={awake.alarm ? `alarm: set for ${awake.alarm}. tap to change or clear` : "alarm: no alarm set. tap to set a wake time"} />
       <Press onPress={() => setOpen(true)} testID="awake-alarm-line" label={awake.alarm ? `alarm at ${awake.alarm}. tap to change or clear` : "alarm off. tap to set a wake time"}>
         <Text style={[st.awakeTimer, st.alarmLine]}>{awake.alarm ? <>alarm <Text style={st.awakeB} testID="awake-alarm-value">{awake.alarm}</Text></> : "alarm off"}</Text>
       </Press>
@@ -61,7 +61,7 @@ export const AwakeCorner = ({ awake, big = 25 }: { awake: Awake; big?: number })
         <Text style={[st.awakeTimer, st.alarmLine]}>{awake.on ? <>rising · <Text style={st.awakeB} testID="awake-countdown">{fmtLeft(awake.left)}</Text></>
           : <>rise over <Text style={st.awakeB} testID="awake-mins-value">{awake.mins}</Text> min</>}</Text>
       </Press>
-      <Sheet open={open} onClose={() => setOpen(false)} title="set alarm" testID="awake-panel">
+      <Sheet open={open} onClose={() => setOpen(false)} title="alarm" testID="awake-panel">
         <P>music rises over <Text style={st.b}>{awake.mins}</Text> min</P>
         <Range testID="awake-slider" value={awake.mins} min={1} max={60} step={1} onChange={awake.setMins} />
         <View style={st.scale}><Text style={st.sub}>1m</Text><Text style={st.sub}>60m</Text></View>
@@ -95,7 +95,7 @@ export const OptionsLink = ({ open, glow, bright, onPress }: { open: boolean; gl
   const halo = { opacity: g.interpolate({ inputRange: [0, 1], outputRange: [0, 0.55] }) };
   return (
     <Press onPress={onPress} style={st.optLink} testID="modal-options-link"
-      label={open ? "options: hide the options" : `options: countdown, pause, cycle, full screen, set alarm${glow ? ". a countdown or alarm is set" : ""}`}>
+      label={open ? "options: hide the options" : `options: countdown, pause, cycle, expand, alarm${glow ? ". a countdown or alarm is set" : ""}`}>
       <Animated.View pointerEvents="none" style={[st.optHalo, halo]} testID={glow ? "modal-options-glow" : undefined} />
       <Text style={[st.optText, (open || glow) && st.optTextOn, bright && st.optTextBright]}>options</Text>
     </Press>

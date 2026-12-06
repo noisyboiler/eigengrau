@@ -360,7 +360,7 @@ export const Stage = () => {
       <footer className="hud hud-bottom" ref={footRef} data-modal={modalOpen ? "open" : "closed"} data-busy={effect.id === "milkyway" || sleepOn || !!awake.alarm}>
         {/* Round 284: every bottom control sits under one "options" link */}
         <button type="button" className="modal-link" aria-expanded={modalOpen} onClick={() => setModalOpen((o) => !o)}
-          aria-label={modalOpen ? "options: hide the options" : "options: countdown, pause, cycle, full screen, set alarm"}
+          aria-label={modalOpen ? "options: hide the options" : "options: countdown, pause, cycle, expand, alarm"}
           data-testid="modal-options-link"><span className="ml-label">options</span></button>
         <div className="modal-sheet" data-testid="modal-options-panel">
         <div className="title-stack">
@@ -388,8 +388,8 @@ export const Stage = () => {
           </span>
           {/* Round 254: turns full screen on and off; Round 266: reads "full screen" (was "keep") */}
           <button type="button" className="ml-item now-sleep-link keep-link" aria-pressed={isFull} onClick={toggleFull}
-            title="full screen: fill the whole screen. tap again to return." aria-label={isFull ? "full screen is on. Tap again to return." : "full screen: fill the whole screen. Tap again to return."}
-            data-testid="keep-button"><span className="ml-dot" /><span className="ns-sleep keep-word">full screen</span></button>
+            title="expand: fill the whole screen. tap again to return." aria-label={isFull ? "expand is on. Tap again to return." : "expand: fill the whole screen. Tap again to return."}
+            data-testid="keep-button"><span className="ml-dot" /><span className="ns-sleep keep-word">expand</span></button>
         </div>
         <div className="bottom-right">
           <AwakeCorner awake={awake} />
@@ -412,14 +412,14 @@ export const Stage = () => {
       {/* Round 237: both side links always show, identical slim white; tap to show that side's options */}
       <div className="side-switch side-switch-left" data-testid="side-switch-left">
         <button type="button" className="safety-stop side-switch-btn" data-stopped="false" aria-expanded={!morningSide && opts}
-          onClick={() => tapSide("night")} aria-label="sleep modes: show the sleepless modes" data-testid="sleepless-switch-button"><span className="ml-label">sleep modes</span></button>
+          onClick={() => tapSide("night")} aria-label="sleepless modes: show the sleepless modes" data-testid="sleepless-switch-button"><span className="ml-label">sleepless modes</span></button>
         {!morningSide && <NhsLink activeId={effect.id} />}
       </div>
       <div className="side-switch" data-testid="side-switch">
         {safety.stopped
           ? <SafetyStop stopped={safety.stopped} onToggle={safety.toggle} checked={safety.checked} />
           : <button type="button" className="safety-stop side-switch-btn" data-stopped="false" aria-expanded={morningSide && opts}
-              onClick={() => tapSide("morning")} aria-label="awake modes: show the morning modes" data-testid="morning-switch-button"><span className="ml-label">awake modes</span></button>}
+              onClick={() => tapSide("morning")} aria-label="awakened modes: show the morning modes" data-testid="morning-switch-button"><span className="ml-label">awakened modes</span></button>}
       </div>
       <AboutMark />
       <HomeScreenHint />

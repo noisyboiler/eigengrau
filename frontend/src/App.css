@@ -1523,7 +1523,7 @@ body[data-about="fade"] .stage .hud:is(.hud-modes, .hud-morning) > * { animation
 /* Round 288: hover or tap the sundial's sun or moon to see the time */
 .sky-arc .sky-hit { position: absolute; width: 30px; height: 30px; margin: -15px 0 0 -15px; padding: 0; border: 0; border-radius: 50%; background: none; cursor: default; pointer-events: auto; transition: left 15s linear, top 15s linear; }
 .sky-arc .sky-hit:focus-visible { outline: 1px solid rgba(255,255,255,0.4); outline-offset: -6px; }
-.sky-arc .sky-time { position: absolute; margin-top: 14px; transform: translateX(-50%); pointer-events: none; white-space: nowrap;
+.sky-arc .sky-time { position: absolute; margin-top: 34px; transform: translateX(-50%); pointer-events: none; white-space: nowrap;
   font-family: "JetBrains Mono", monospace; font-size: 0.7rem; letter-spacing: 0.18em; color: rgba(255,255,255,0.88); text-shadow: 0 1px 3px rgba(0,0,0,0.8);
   padding: 0.2rem 0.5rem; border-radius: 999px; background: rgba(12,12,18,0.7); animation: sky-time-in 0.35s ease-out both; }
 @keyframes sky-time-in { from { opacity: 0; } to { opacity: 1; } }

@@ -101,8 +101,8 @@ export const AwakeCorner = ({ awake }) => {
     <div ref={ref} className="awake-corner" data-on={awake.on} data-testid="awake-corner">
       {/* Round 267: "set alarm" opens the wake time setting (the old tap-to-rise-now is gone) */}
       <button type="button" className="ml-item now-sleep-link awake-link" onClick={() => setOpen((o) => (o === "alarm" ? false : "alarm"))} aria-pressed={awake.on} data-active={awake.on} aria-expanded={open === "alarm"}
-        title="set alarm: choose a time; the music starts very quietly, rises gently and the morning comes up" data-testid="awake-button">
-        <span className="ml-dot" /><span className="ns-sleep awake-word">set alarm</span>
+        title="alarm: choose a time; the music starts very quietly, rises gently and the morning comes up" data-testid="awake-button">
+        <span className="ml-dot" /><span className="ns-sleep awake-word">alarm</span>
       </button>
       <span className="awake-lines">
         <button type="button" className="awake-timer" onClick={() => { setOpen((o) => (o === "rise" ? false : "rise")); }} aria-expanded={open === "rise"} data-testid="awake-timer">
