@@ -429,3 +429,10 @@
 - **Changes**: Controls: OptionsLink ("options", uppercase spaced, bottom centre at insets.bottom+54; halo swells 0.25->1 over 4 s each way while nowSleep or an alarm is set; reduced motion = steady) and OptionsPanel (solid rgba(12,12,18,0.96) rounded panel at bottom+100, 350 ms rise-in). index: sleep countdown, paused mode, rotate through modes, full screen mode, set alarm moved into the panel (centred column, big = min(22, w/18) on phones, 24 otherwise); full-screen backdrop closes it; link toggles; opening closes the about text; showAbout closes the panel. Exclusion: sleep start clears the alarm (+ stops rotate/rise); rotate start clears the alarm (journey leaves Milky Way); alarm waiting -> journey.stop + leaveMilkyway. Mode lists now run to bottom+98. SleepCorner/AwakeCorner centred and take a big prop.
 - **Checked**: 390x844, 375x667, 1024x1366, 1366x1024: controls hidden until opened, panel on screen, no overlaps inside, clear of link; closes via link and outside tap; about closes on open. Exclusion sequence and glow verified at 390. iOS export OK.
 - **Files modified**: mobile/app/index.tsx, mobile/src/components/Controls.tsx
+
+## Iteration — Round 288 (short names, about fades after 13 s)
+- **Commit**: d0f9bda892220c416b89d5e6256ba56edad3510e
+- **Date**: 2026-12-06T11:41:18Z
+- **Changes**: labels + a11y + sheet titles/help: "sleep countdown" -> "countdown", "paused mode" -> "pause", "rotate through modes" -> "cycle" (pace label "cycle pace"), "full screen mode" -> "full screen"; options link a11y and legal settings/safety wording follow. AboutText: on screen 13 s from appearing (instant first open: delay 13 s; faded-in showings 2.5 s + 10.5 s), then 2.5 s fade; onDone resets aboutN / aboutFirst so the mark and You Made It line return to normal.
+- **Checked**: first open: opacity 1 for 13 s, 0.56 at 14 s, gone by 16 s; not shown on second open. Panel at 390x844, 375x667, 1024x1366, 1366x1024: new labels single line, no overlaps. iOS export OK.
+- **Files modified**: mobile/app/index.tsx, mobile/src/components/Controls.tsx, mobile/src/components/Overlays.tsx, mobile/src/components/Panels.tsx

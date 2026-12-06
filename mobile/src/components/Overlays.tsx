@@ -78,7 +78,7 @@ export const PaintingName = ({ p, top }: { p: { n: number; at: number } | null; 
 
 // Round 264: small quiet links (charity spotlight, legal & privacy) sit under the about text, tappable while it shows
 // Round 269: `instant` (first open only) shows it at once, with no fade-in
-export const AboutText = ({ n, beside, children, instant }: { n: number; beside?: { left: number; top: number; small: boolean }; children?: ReactNode; instant?: boolean }) => {
+export const AboutText = ({ n, beside, children, instant, onDone }: { n: number; beside?: { left: number; top: number; small: boolean }; children?: ReactNode; instant?: boolean; onDone?: () => void }) => {
   const st = useStyles();
   const o = useRef(new Animated.Value(0)).current;
   const [shown, setShown] = useState(!!n && !!instant);
@@ -86,8 +86,9 @@ export const AboutText = ({ n, beside, children, instant }: { n: number; beside?
     if (!n) return;
     o.setValue(instant ? 1 : 0);
     setShown(true);
-    const a = Animated.sequence([fade(o, 1, instant ? 0 : 2500), Animated.delay(20000), fade(o, 0, 2500)]);
-    a.start(({ finished }) => { if (finished) setShown(false); });
+    // Round 288 (website Round 277): on screen for 13 s, then a gentle 2.5 s fade
+    const a = Animated.sequence([fade(o, 1, instant ? 0 : 2500), Animated.delay(instant ? 13000 : 10500), fade(o, 0, 2500)]);
+    a.start(({ finished }) => { if (finished) { setShown(false); onDone?.(); } });
     return () => a.stop();
   }, [n, o]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!n || !shown) return null;

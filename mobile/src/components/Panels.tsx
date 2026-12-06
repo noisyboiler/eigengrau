@@ -20,10 +20,10 @@ export const LegalPanel = ({ open, onClose }: { open: boolean; onClose: () => vo
       <H3>Not medical advice</H3>
       <P>Eigengrau is an artistic experience, not a medical service. If sleep problems are affecting your life, speak to your GP or visit the NHS pages linked in each mode. In an emergency call 999, or 111 for urgent advice.</P>
       <H3>Light and sound</H3>
-      <P>Some modes use flashing light, sudden sounds and screen shake. Flashing is kept at or below 3 flashes per second, but if you have photosensitive epilepsy or feel unwell, stop using the app. Choosing another mode stops one at once, and paused mode silences all sound.</P>
+      <P>Some modes use flashing light, sudden sounds and screen shake. Flashing is kept at or below 3 flashes per second, but if you have photosensitive epilepsy or feel unwell, stop using the app. Choosing another mode stops one at once, and pause silences all sound.</P>
       <H3>Privacy</H3>
       <P>This app follows UK GDPR and the Data Protection Act 2018. It collects very little:</P>
-      <P>• <Text style={st.b}>Settings on your phone</Text>: choices like your sleep countdown length, alarm time and rise length, rotate pace, paused mode and the location used to place the sun and moon (only if you allow it; otherwise your timezone is used) are saved only on your own phone and are not sent to us.</P>
+      <P>• <Text style={st.b}>Settings on your phone</Text>: choices like your countdown length, alarm time and rise length, cycle pace, pause and the location used to place the sun and moon (only if you allow it; otherwise your timezone is used) are saved only on your own phone and are not sent to us.</P>
       <P>• <Text style={st.b}>Paintings</Text>: some modes load their paintings from eigengrau.life. As with any web request, your phone&apos;s IP address reaches the site&apos;s hosting; it is not used to identify you.</P>
       <P>The app uses no analytics, tracking or cookies of its own. There are no accounts or sign-in, no payments, no advertising, and your data is never sold. You can ask to see, correct or delete your data, or object to its use, by emailing {mail}. If you are unhappy with how your data is handled, you can complain to the Information Commissioner&apos;s Office at <LinkText label="ico.org.uk" url="https://ico.org.uk" testID="legal-ico-link" style={st.a} />.</P>
       <H3>Content</H3>

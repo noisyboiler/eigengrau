@@ -163,7 +163,7 @@ export default function Stage() {
   const col = (right: boolean) => [st.col, { top: insets.top + 92, bottom: insets.bottom + colBottom, width: colWidth }, right ? { right: 12 } : { left: 12 }];
 
   const about = (
-    <AboutText n={aboutN} instant={aboutFirst} beside={showNight ? { left: 12 + colWidth + 14, top: insets.top + 96, small: ui.w < 480 } : undefined}>
+    <AboutText n={aboutN} instant={aboutFirst} onDone={() => { setAboutN(0); setAboutFirst(false); }} beside={showNight ? { left: 12 + colWidth + 14, top: insets.top + 96, small: ui.w < 480 } : undefined}>
       <AboutLinks onLegal={() => setLegalOpen(true)} />
     </AboutText>
   );
@@ -214,20 +214,20 @@ export default function Stage() {
             {awake.on && <Text style={st.rising} testID="awake-status">rising · {fmtLeft(awake.left)}</Text>}
           </View>
         )}
-        {/* Round 287: every bottom control sits under one "options" link; tapping it again or outside closes the panel */}
+        {/* Round 288: countdown, pause, cycle, full screen, set alarm. Round 287: every bottom control sits under one "options" link; tapping it again or outside closes the panel */}
         {optsOpen && <Pressable style={StyleSheet.absoluteFill} onPress={() => setOptsOpen(false)} testID="modal-options-backdrop" accessibilityLabel="close the options" />}
         {optsOpen && (
           <OptionsPanel bottom={insets.bottom + 100}>
             {/* Round 272: a second tap turns the countdown off; starting it switches rotate and the alarm off */}
             <SleepCorner big={panelBig} on={nowSleep} mins={sleepMins} setMins={setSleepMins}
               onPress={() => { awake.stop(); journey.stop(); setAboutN(0); if (nowSleep) leaveMilkyway(); else { if (awake.alarm) awake.setAlarm(""); if (morningSide) goSide("milkyway"); else setIndex(idx("milkyway")); } }} />
-            <ModeItem label="paused mode" active={wait} big={panelBig} color="#c2510f" glow testID="wait-button"
-              a11y="paused mode: silence all sound. tap again to bring it back." onPress={() => setWait((w) => !w)} />
+            <ModeItem label="pause" active={wait} big={panelBig} color="#c2510f" glow testID="wait-button"
+              a11y="pause: silence all sound. tap again to bring it back." onPress={() => setWait((w) => !w)} />
             {/* Round 263: a slow journey through every mode; starting it switches the countdown and the alarm off */}
             <RotateCorner big={panelBig} on={journey.on} mins={rotateMins} setMins={setRotateMins}
               onPress={() => { if (!journey.on) { awake.stop(); awake.setAlarm(""); setJourneyEnded(false); } journey.toggle(); }} />
-            <ModeItem label="full screen mode" active={full} big={panelBig} color="#c2510f" beat testID="keep-button"
-              a11y="full screen mode: fill the whole screen. tap again to return." onPress={() => setFull((f) => !f)} />
+            <ModeItem label="full screen" active={full} big={panelBig} color="#c2510f" beat testID="keep-button"
+              a11y="full screen: fill the whole screen. tap again to return." onPress={() => setFull((f) => !f)} />
             <AwakeCorner big={panelBig} awake={awake} />
           </OptionsPanel>
         )}
