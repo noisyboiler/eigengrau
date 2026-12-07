@@ -1,0 +1,41 @@
+{
+  "summary": "Frontend-only test of Round 298 (sky-gated sides, faded look-but-don't-touch lists, sunrise button, hourly secret window, cycle limited to open sides) on the public URL with window.__sunShift (browser UTC, London coords: sunrise 07:52:07, sunset 15:53:14). Everything requested works: 36/36 side/peek/?mode checks pass, plus the sunset crossing, the secret window by day and night, and cycle by day (6 wakened) and night (11 sleepless). fit_check.py passes for night and dusk. By day it passed after I fixed the script, apart from one sub-pixel 'panel off' at 568x320. I found one real logic gap: in the overlap hours, the secret modes never show if the visitor is on the wakened side.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "Stage.js MorningList showSecret (secret hour in overlap hours)", "issue": "showSecret={secretHour && !sides.night}. In the overlap hours both sides are open, so sides.night is true. The night list is not drawn on the morning side either. Result: a visitor on the wakened side at 15:00:05 (night opens at 14:53) has __secretHour=true but Mayday appears in no list (count 0). The same happens at 07:00 on the morning side. This breaks 'at the top of each hour the list of secret modes shows for 30 seconds'. Fix: show the secret items in whichever list is open, e.g. showSecret={secretHour && !acidUnlocked} on the morning side.", "selector": "[data-testid=mode-list-item-mayday]", "priority": "MEDIUM"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "568x320 landscape, morning side (now the default by day)", "issues": ["The options panel is 22px taller on the morning side. Its top sits at -0.3px, touching the top edge, and it covers the sundial and the sun dot shows through over 'countdown'. On the night side the top is 22px. fit_check reports 'panel off' only for this size by day."]},
+      {"screen": "844x390 landscape, faded sleepless list by day", "issues": ["The 'opens an hour before sunset' note pushes the list down about 28px, so only about 5 items show before the bottom mask (the normal night list shows a bit more). Acceptable, but noting it."]},
+      {"screen": "Mayday picked from the morning list by day", "issues": ["Once the secret window ends, no list shows the playing mode (no list is open and the sleepless button is faded). Tapping 'wakened' returns to good morning, which is fine. There is just no visible 'now playing' item."]}
+    ]
+  },
+  "verified_working": [
+    "Midday 12:10: sides {morning:true,night:false}; arrives on good morning (aria-current); sleepless button has data-faded=true and label opacity <0.6; tapping it shows mode-list with data-faded and the 'opens an hour before sunset' note; items are aria-disabled; clicking paralysis does nothing; tapping wakened returns to the normal list; Esc and a second tap close it; double-tap stays on the morning side",
+    "Night 23:10: arrives on Eigengrau; no wakened button; 'sunrise' button on the right in amber rgba(253,214,150,.92); tapping it shows the faded morning-list with 'opens an hour before sunrise'; clicking chorus does nothing; Esc closes it; tapping sleepless from the peek shows the normal night list",
+    "Overlap 15:20 and 07:20: both sides open, no faded state, no sunrise button, both links switch normally",
+    "Crossing: on the wakened side 35s before sunset, the site moves to Eigengrau and the sunrise button appears. At sunset-1h with the faded peek open, the fade clears and the visitor stays on good morning",
+    "?mode=paralysis: good morning at midday, Sleep Paralysis at night. ?mode=chorus: Eigengrau at night, Dawn Chorus at midday",
+    "Cycle midday: morning, stillwater, hypnopompia, inertia, chorus, madeit, then fade (journey-end on). Night: the 11 sleepless modes, then fade",
+    "Secret hour: Mayday with class ml-secret appears at HH:00:05 in the morning list (midday) and the night list (night), and is gone after :30; __secretHour matches; Mayday picked during the window keeps playing after it ends; no page errors",
+    "Faded notes and lists fit at 390x844, 1440x900 and 320x568; the arc never overlaps the sunrise button (fit_check, night and dusk: all 14 sizes ok)"
+  ],
+  "test_report_links": ["/app/tests/r298_common.py", "/app/tests/r298_sides.py", "/app/tests/r298_timed.py", "/app/tests/r298_edges.py", "/app/scripts/fit_check.py"],
+  "action_items": [
+    "Show the secret modes in the open morning list during overlap hours too (MorningList showSecret should not need !sides.night when the visitor is on the morning side)",
+    "Optional: at 568x320 on the morning side, keep the options panel below the top edge and sundial"
+  ],
+  "critical_code_review_comments": [
+    "Stage.js line 205: resuming after the safety stop does setIndex(0) (Eigengrau). By day the side-gating effect then bounces to good morning, which double-fades. Use loadIndex-style logic or pick the open side directly",
+    "useSides and useSunSync both call goSide at sunset/sunrise (harmless duplicate fade). Consider letting only one of them do it",
+    "Stage.js is 454 lines and growing. The side/peek logic could move into its own hook"
+  ],
+  "updated_files": ["/app/scripts/fit_check.py (by day the sleepless list is not open on arrival, so it now opens it faded before clicking an item)"],
+  "success_rate": {"backend": "N/A", "frontend": "97% (all requested checks pass; 1 overlap-hour secret gap found)"},
+  "seed_data_creation": "none",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Use r298_common.open_at(browser, hh, mm, ss), which sets __sunShift for a UTC local time and __sunTick=500 and closes the about text. Run the r298_timed.py modes cross/secretday/secretnight/cycleday/cyclenight in parallel (each takes ~40-70s). For fit_check, run SHIFT_MS=<ms> python3 scripts/fit_check.py (it uses localhost:3000)."
+}

@@ -36,7 +36,8 @@ export const SkyArc = ({ moon, left, right, top, bright }: { moon: Moon; left: n
     const id = setTimeout(() => setNow(Date.now()), p.morphing ? 2000 : 60000);
     return () => clearTimeout(id);
   }, [now, p.morphing]);
-  const H = 22, sun = p.sun, size = 12 - 2 * sun;
+  // Round 299: about 1.5x larger: the moon 18 px, the sun 15 px (phase drawing and halo scale with them)
+  const H = 22, sun = p.sun, size = 18 - 3 * sun;
   // higher in summer, lower in winter, from today's real noon sun height (location if allowed, else the timezone)
   const hf = Math.max(0.4, Math.min(1, 0.4 + 0.6 * Math.sin((Math.max(0, noonAltitude(now)) * Math.PI) / 180)));
   const bx = p.x * W, by = (1 - p.y * hf) * H;
@@ -66,8 +67,8 @@ export const SkyArc = ({ moon, left, right, top, bright }: { moon: Moon; left: n
             {/* Round 296: on full-moon nights (from ~85% lit, strongest at full) a little brighter, with a wider, softer halo;
             it follows the phase only, so it never flashes. Other nights are unchanged */}
         {sun < 1 && full > 0 && (
-          <View pointerEvents="none" testID="sky-moon-halo" style={[st.halo, { left: -(2 + 3 * full), top: -(2 + 3 * full), right: -(2 + 3 * full), bottom: -(2 + 3 * full),
-            opacity: full * (1 - sun), backgroundColor: `rgba(226,231,250,${(0.04 + 0.06 * full).toFixed(3)})`, shadowOpacity: 0.35 + 0.4 * full, shadowRadius: 4 + 7 * full }]} />
+          <View pointerEvents="none" testID="sky-moon-halo" style={[st.halo, { left: -(3 + 4.5 * full), top: -(3 + 4.5 * full), right: -(3 + 4.5 * full), bottom: -(3 + 4.5 * full),
+            opacity: full * (1 - sun), backgroundColor: `rgba(226,231,250,${(0.04 + 0.06 * full).toFixed(3)})`, shadowOpacity: 0.35 + 0.4 * full, shadowRadius: 6 + 10 * full }]} />
         )}
         {sun < 1 && <View style={[st.fill, { opacity: (0.7 + 0.25 * full) * (1 - sun) }]} testID="sky-moon-face"><MoonFace age={moon.age} lit={lit} /></View>}
             {sun > 0 && <View style={[st.fill, st.sun, { opacity: 0.85 * sun, shadowOpacity: 0.5 * sun }]} />}
@@ -96,11 +97,11 @@ const SkyTime = ({ x, bx, by, day, toGo, moonName, bright, onTap }: { x: number;
   return (
     <>
       {/* above the top links in touch order, so a tap near the arc's ends reaches the sun or moon */}
-      <Pressable style={[st.hit, { left: bx - 17, top: by - 17 }]} onPress={() => { onTap(); setTip(Date.now()); }} testID="sky-time-target"
+      <Pressable style={[st.hit, { left: bx - 19, top: by - 19 }]} onPress={() => { onTap(); setTip(Date.now()); }} testID="sky-time-target"
         accessibilityRole="button" accessibilityLabel={`the time is ${time}, ${toGo}${day ? "" : `, ${moonName}`}`} />
       {!!tip && (
         <Animated.View pointerEvents="none" onLayout={(e) => setTw(e.nativeEvent.layout.width)} accessibilityLiveRegion="polite"
-          style={[st.tip, bright && st.tipBright, { opacity: tw ? o : 0, left: bx - x * tw, top: by + 14 }]} testID="sky-time">
+          style={[st.tip, bright && st.tipBright, { opacity: tw ? o : 0, left: bx - x * tw, top: by + 16 }]} testID="sky-time">
           <Text style={[st.tipClock, bright && st.tipInk]} numberOfLines={1}>{time} <Text style={st.tipSoft} testID="sky-time-togo">· {toGo}</Text></Text>
           {!day && <Text style={[st.tipSoft, bright && st.tipInk]} numberOfLines={1} testID="sky-time-moon">{moonName}</Text>}
         </Animated.View>
@@ -114,9 +115,9 @@ const useStyles = makeStyles(() => ({
   line: { position: "absolute", left: 0, top: 0 },
   body: { position: "absolute" },
   fill: { position: "absolute", left: 0, top: 0, right: 0, bottom: 0 },
-  sun: { borderRadius: 999, backgroundColor: "#ffe3ad", shadowColor: "#ffc46e", shadowRadius: 6, shadowOffset: { width: 0, height: 0 } },
+  sun: { borderRadius: 999, backgroundColor: "#ffe3ad", shadowColor: "#ffc46e", shadowRadius: 9, shadowOffset: { width: 0, height: 0 } },
   halo: { position: "absolute", borderRadius: 999, shadowColor: "rgb(226,231,250)", shadowOffset: { width: 0, height: 0 } },
-  hit: { position: "absolute", width: 34, height: 34, borderRadius: 17 },
+  hit: { position: "absolute", width: 38, height: 38, borderRadius: 19 },
   tip: { position: "absolute", alignItems: "center", gap: 2, paddingVertical: 5, paddingHorizontal: 10, borderRadius: 12, backgroundColor: "rgba(12,12,18,0.7)" },
   tipBright: { backgroundColor: "rgba(255,244,226,0.78)" },
   tipClock: { fontFamily: fonts.sans, fontSize: 12, color: "rgba(236,234,246,0.92)", letterSpacing: 0.6 },

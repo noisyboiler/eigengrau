@@ -16,9 +16,10 @@ const NHS = {
   exploding: ["sleep problems", "https://www.nhs.uk/every-mind-matters/mental-health-issues/sleep/"],
 };
 
-const Item = ({ e, i, activeId, onSelect, className = "ml-item", label, style, title, ariaLabel }) => (
-  <button className={className} style={style} title={title} aria-label={ariaLabel} data-active={e.id === activeId} aria-current={e.id === activeId} onClick={() => onSelect(i)}
-    data-testid={`mode-list-item-${e.id}`}>
+const Item = ({ e, i, activeId, onSelect, className = "ml-item", label, style, title, ariaLabel, faded, testId }) => (
+  <button className={className} style={style} title={title} aria-label={ariaLabel} data-active={e.id === activeId} aria-current={e.id === activeId} onClick={() => !faded && onSelect(i)}
+    aria-disabled={faded || undefined} tabIndex={faded ? -1 : undefined} data-faded={faded || undefined}
+    data-testid={testId || `mode-list-item-${e.id}`}>
     <span className="ml-dot" />{label || e.name}
   </button>
 );
@@ -31,14 +32,15 @@ const useActiveInView = (activeId, list = ".hud-modes") => useEffect(() => {
   return () => t.forEach(clearTimeout);
 }, [activeId, list]);
 
-export const ModeList = ({ activeId, showAcid, onSelect }) => {
+export const ModeList = ({ activeId, showAcid, secretHour, onSelect, faded }) => {
   useActiveInView(activeId);
   return (
-  <nav className="hud hud-modes" aria-label="Modes" data-testid="mode-list">
+  <nav className="hud hud-modes" aria-label="Modes" data-testid="mode-list" data-faded={faded || undefined}>
+    {faded && <p className="ml-faded-note" data-testid="sleepless-faded-note">opens an hour before sunset</p>}
     <span className="ml-label">sleepless modes</span>
     <ul>
       {EFFECTS.map((e, i) => ((ACID_MODES.includes(e.id) && !showAcid) || e.id === "milkyway" || MORNING_MODES.includes(e.id) ? null : (
-        <li key={e.id}><Item e={e} i={i} activeId={activeId} onSelect={onSelect} /></li>
+        <li key={e.id}><Item e={e} i={i} activeId={activeId} onSelect={onSelect} faded={faded && e.id !== "eigengrau"} className={secretHour && ACID_MODES.includes(e.id) ? "ml-item ml-secret" : "ml-item"} /></li>
       )))}
     </ul>
     {/* the START / wake up button is placed over this slot (it's fixed so it stays above the stopped screen) */}
@@ -55,15 +57,24 @@ export const NhsLink = ({ activeId }) => (NHS[activeId] ? (
   </a>
 ) : null);
 
+const EIG = EFFECTS.findIndex((e) => e.id === "eigengrau");
+
 // Round 182: the right-hand "morning modes" list
-export const MorningList = ({ activeId, onSelect, onSleep }) => {
+export const MorningList = ({ activeId, onSelect, onSleep, showSecret, faded }) => {
   useActiveInView(activeId, ".hud-morning");
   return (
-  <nav className="hud hud-morning" aria-label="Morning modes" data-testid="morning-list">
+  <nav className="hud hud-morning" aria-label="Morning modes" data-testid="morning-list" data-faded={faded || undefined}>
+    {faded && <p className="ml-faded-note" data-testid="wakened-faded-note">opens an hour before sunrise</p>}
     <span className="ml-label">morning modes</span>
     <ul>
+      {/* Round 300: Eigengrau is in both lists and never faded */}
+      <li><Item e={EFFECTS[EIG]} i={EIG} activeId={activeId} onSelect={onSelect} testId="morning-list-item-eigengrau" /></li>
       {EFFECTS.map((e, i) => (MORNING_MODES.includes(e.id) ? (
-        <li key={e.id}><Item e={e} i={i} activeId={activeId} onSelect={onSelect} /></li>
+        <li key={e.id}><Item e={e} i={i} activeId={activeId} onSelect={onSelect} faded={faded} /></li>
+      ) : null))}
+      {/* Round 298: by day the secret modes' hourly 30 seconds show here */}
+      {showSecret && EFFECTS.map((e, i) => (ACID_MODES.includes(e.id) ? (
+        <li key={e.id}><Item e={e} i={i} activeId={activeId} onSelect={onSelect} className="ml-item ml-secret" /></li>
       ) : null))}
     </ul>
     {onSleep && <button type="button" className="fs-link morning-sleep" onClick={onSleep} data-testid="morning-sleep-button">sleep</button>}
@@ -74,6 +85,6 @@ export const MorningList = ({ activeId, onSelect, onSleep }) => {
 export const NowSleepLink = ({ activeId, onSelect, scale = 1 }) => {
   const i = EFFECTS.findIndex((e) => e.id === "milkyway");
   return <Item e={EFFECTS[i]} i={i} activeId={activeId} onSelect={onSelect} className="ml-item now-sleep-link" style={{ "--ns-scale": scale }}
-    title="countdown: drift off into the night sky; the sound fades to silence when the countdown ends" ariaLabel="countdown: the Milky Way sleep mode with a countdown"
-    label={<span className="ns-sleep" data-testid="now-sleep-word">countdown</span>} />;
+    title="sleep countdown: drift off into the night sky; the sound fades to silence when the countdown ends" ariaLabel="sleep countdown: the Milky Way sleep mode with a countdown"
+    label={<span className="ns-sleep" data-testid="now-sleep-word">sleep countdown</span>} />;
 };

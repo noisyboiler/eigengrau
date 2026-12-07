@@ -91,6 +91,41 @@ export const sunState = (now = Date.now()) => {
   return { day, rise: today?.[0], set: today?.[1], nextRise: next };
 };
 
+// Round 298: the sky decides which sides show. "wakened" shows from an hour before sunrise until sunset;
+// "sleepless" from an hour before sunset until sunrise (both in the hour before each)
+const HOUR = 3600000;
+export const sidesOpen = (now) => {
+  const [lat, lng] = placeCoords();
+  const w = [-1, 0, 1].map((d) => sunTimes(now + d * 86400000, lat, lng)).filter(Boolean);
+  if (!w.length) return { night: true, morning: true };
+  return {
+    morning: w.some(([r, s]) => now >= r - HOUR && now < s),
+    night: !w.some(([r, s]) => now >= r && now < s - HOUR),
+  };
+};
+export const useSides = () => {
+  const read = () => sidesOpen(Date.now() + (window.__sunShift || 0));
+  const [sides, setSides] = useState(read);
+  useEffect(() => {
+    const tick = () => setSides((o) => { const n = read(); return o.night === n.night && o.morning === n.morning ? o : n; });
+    const id = setInterval(tick, window.__sunTick || 30000);
+    return () => clearInterval(id);
+  }, []);
+  useEffect(() => { window.__sides = sides; }, [sides]);
+  return sides;
+};
+// Round 298: for the first 30 seconds of every hour the secret modes show in the lists
+export const useSecretHour = () => {
+  const read = () => new Date(Date.now() + (window.__sunShift || 0)).getMinutes() === 0 && new Date(Date.now() + (window.__sunShift || 0)).getSeconds() < 30;
+  const [on, setOn] = useState(read);
+  useEffect(() => {
+    const id = setInterval(() => setOn(read()), 1000);
+    return () => clearInterval(id);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { window.__secretHour = on; }, [on]);
+  return on;
+};
+
 // Round 261: sun sync is always on. Arrival stays on Eigengrau; the sky only switches sides at the next sunrise or sunset
 export const useSunSync = ({ stopped, morningSide, goSide }) => {
   const live = useRef({});

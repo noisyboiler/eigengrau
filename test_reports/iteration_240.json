@@ -1,0 +1,23 @@
+{
+  "summary": "Round 300 (Eigengrau in both lists) frontend-only test with the sky clock shifted through window.__sunShift (UTC 12:10 = midday, 23:10 = night; sun rise 07:52Z, set 15:53Z). Every Round 300 requirement passed. Midday arrival is Eigengrau, and morning-list-item-eigengrau is at the top of the wakened list, enabled and at full opacity. Picking good morning and then Eigengrau works. In the faded sleepless peek, mode-list-item-eigengrau is not faded and can be picked, while dream is aria-disabled and clicking it does nothing. At night, arrival is Eigengrau with the sleepless list. Sunrise opens the faded wakened list: Eigengrau is at the top, enabled and can be picked; good morning is disabled. ?mode=eigengrau and ?mode=paralysis at midday both land on Eigengrau (morning and paralysis are allowed or blocked correctly by time of day). Cycle by day: eigengrau, then the 6 wakened modes, then the fade. Cycle by night: eigengrau once, then 10 sleepless modes, then the fade. Regressions: cycle, sleep countdown and alarm turn each other off correctly at midday and night. Double-tap switching works. At 1920x800, 390x844, 320x568 and 844x390 no list overlaps the footer. No page errors.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": ["/app/tests/r300_sides.py", "/app/tests/r300_cycle.py", "/app/tests/r300_fit.py", "/app/tests/r300_regress.py", "/app/tests/r300_probe.py", "/app/tests/r300_probe2.py"],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "Stage.js: the ModeList onSelect inline lambda repeats pickMorning's logic (eigengrau -> pickEig, acid unlock, setIndex). onSelect={pickMorning} would do the same job (DRY).",
+    "When Eigengrau is picked from a faded peek list, peek stays open (that faded list keeps showing). This is harmless, but closing the peek may be the intended behaviour.",
+    "pickEig calls showAbout(), but no about-text appeared after picking Eigengrau again in the same session. It is probably once per session. Not part of R300; just noting it.",
+    "Stage.js is 461 lines, and the existing exhaustive-deps lint warning is expected."
+  ],
+  "updated_files": ["/app/tests/r300_sides.py", "/app/tests/r300_cycle.py", "/app/tests/r300_fit.py", "/app/tests/r300_regress.py", "/app/tests/r300_probe.py", "/app/tests/r300_probe2.py"],
+  "success_rate": {"backend": "N/A", "frontend": "100% (28/28 sides checks after a timing-only correction, 10/10 cycle, 16/16 layout, 13/13 regression)"},
+  "seed_data_creation": "none",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Use r298_common.open_at(browser, hh, mm) (UTC time; 12:10 is midday, 23:10 is night). The side lists' <ul> fades in over about 1s, so wait at least 1.5s before reading computed opacity. One sides check failed at first only because opacity was read at 700ms, mid fade-in; r300_probe2.py confirms it settles to opacity 1. r300_cycle.py takes 'day' or 'night' as its argument. r298_sides.py is now partly out of date: it still expects good morning on midday arrival, but Round 300 arrives on Eigengrau. At midday, Escape while on the sleep countdown leads to good morning; this is the existing Esc-to-morning behaviour."
+}

@@ -1729,3 +1729,29 @@ Add these seven morning modes to the morning modes list, after good morning and 
 ## Round 297 (website)
 - User: "show small timer when on cycle mode"
 - While cycle is running, show a small, quiet timer (default: time left until the next mode, e.g. "1:42"). Small, faint, fits the calm style, never covers labels/lists/sundial; hides when cycle stops or during the final fade-out.
+
+## Round 298 (website, then iPhone app)
+- User: "only show "wakened" modes towars sunrise. vice versa with "sleepless" modes"
+  - User chose: "wakened" link and its modes appear from an hour before sunrise until sunset.
+  - User chose: "sleepless" link and its modes appear from an hour before sunset until sunrise.
+  - (Both show in the overlap hours before sunrise and before sunset.)
+  - User chose: "No, the sky decides" - no way to reach the hidden side.
+  - Uses the same sunrise/sunset as the sundial (location if allowed, else timezone).
+  - Builder: flag any clash with earlier rules (e.g. every visitor arrives on Eigengrau, cycle goes through both sides) and report how you handled it.
+- User: "add the list of secret modes on the hour, every hour, for 30 seconds" (at the top of each hour, the list of secret modes shows for 30 seconds, then goes)
+- Apply to website and app.
+- Round 298 change (user, replaces "hide"): "create a new "sunrise" button on right hand side of sundial that shows faded out "awaken" modes. Also only fade out the sleepless options during sunlight."
+  - When wakened modes are out of hours (night), a "sunrise" button sits on the right of the sundial; tapping it shows the wakened modes faded out.
+  - During sunlight, the sleepless options are faded out (not hidden).
+  - User confirmed: faded modes are visible but cannot be selected (the sky still decides).
+
+## Round 299 (website and app, next round)
+- User: "the sundial can be larger"
+- User chose: make the sun and moon themselves larger (not the arc). Default about 1.5x; keep clear of labels, sunrise button and NHS link; full-moon halo and phase scale with it.
+- User: "replace "expand" with "full screen"" (website and app: label, hover, screen-reader text, README)
+- User: "replace "countdown" with "sleep countdown"" (website and app: label, hover, screen-reader text, README; check fit in options panel)
+
+## Round 300 (website, then iPhone app)
+- User: "include Eigengrau to both lists"
+  - Eigengrau appears in both the sleepless and the wakened lists, and is always selectable in both (never faded), day or night.
+  - Assumption (stated to user): visitors arrive on Eigengrau day and night again, as before Round 298. Cycle includes Eigengrau once.

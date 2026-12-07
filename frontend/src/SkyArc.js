@@ -28,7 +28,7 @@ const clamp01 = (v) => Math.max(0, Math.min(1, v));
 const warmth = (d, now) => d.day ? clamp01((d.set - now) / (60 * 60000)) : clamp01(1 - (d.rise - now) / (90 * 60000));
 const arcStroke = (w) => `rgba(255, ${Math.round(255 - 59 * w)}, ${Math.round(255 - 135 * w)}, ${(0.13 + 0.2 * w).toFixed(3)})`;
 // Round 294: the arc reaches as wide as the top labels and the NHS link allow
-const BLOCKERS = ["[data-testid=sleepless-switch-button] .ml-label", "[data-testid=morning-switch-button] .ml-label", "[data-testid=nhs-mode-link]"];
+const BLOCKERS = ["[data-testid=sleepless-switch-button] .ml-label", "[data-testid=morning-switch-button] .ml-label", "[data-testid=sunrise-button] .ml-label", "[data-testid=nhs-mode-link]"];
 const useArcBounds = (ref) => {
   const [b, setB] = useState(null);
   useEffect(() => {
@@ -114,7 +114,7 @@ export const SkyArc = ({ moon }) => {
       </svg>
       <span className="sky-body sky-sun" data-testid="sky-sun" style={{ ...pos, opacity: 0.85 * sunOp }} />
       <span className="sky-body sky-moon" data-testid="sky-moon" data-full={full.toFixed(2)}
-        style={{ ...pos, opacity: (0.7 + 0.25 * full) * (1 - sunOp), filter: `drop-shadow(0 0 ${(4 + 7 * full).toFixed(1)}px rgba(226, 231, 250, ${(0.35 + 0.4 * full).toFixed(2)}))` }}>
+        style={{ ...pos, opacity: (0.7 + 0.25 * full) * (1 - sunOp), filter: `drop-shadow(0 0 ${(6 + 10 * full).toFixed(1)}px rgba(226, 231, 250, ${(0.35 + 0.4 * full).toFixed(2)}))` }}>
         <MoonFace age={moon.phase.age} lit={moon.phase.lit} />
       </span>
       <button type="button" className="sky-hit" style={pos} aria-label={`the time is ${time}, ${toGo}${d.day ? "" : `, ${moon.phase.name}`}`} data-testid="sky-time-target"

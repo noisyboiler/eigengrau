@@ -1099,3 +1099,7 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 - Round 295 (Dec 2026, website): seasonal sun height - arc peak scales 0.4..1 with sin(noon altitude) for visitor lat/date (noonAltitude in sunSync.js).
 - Round 296 (Dec 2026, website): full-moon glow on sundial moon (lit>0.85 ramps opacity/drop-shadow); 6 wakened mode pages added (17 total), sitemap + nojs links, /?mode= accepts wakened ids.
 - Round 297 (Dec 2026, website): cycle timer (m:ss to next mode) above options; hides with panel open, on stop and during final fade.
+- Round 298 (Dec 2026, website): sky decides sides (sidesOpen/useSides in sunSync.js); closed side faded look-but-dont-touch (sleepless link faded by day, sunrise button at night); day arrival good morning; cycle/?mode/alarm respect open sides; secret modes first 30s of each hour (useSecretHour).
+- Round 299 (Dec 2026, website): sun 15px / moon 18px (1.5x), halo scaled, phone arc top 40px; "expand" -> "full screen"; "countdown" -> "sleep countdown".
+
+- Round 300 (Dec 2026, website): Eigengrau in both the sleepless and wakened lists, never faded; arrival on Eigengrau day and night; cycle starts on Eigengrau once. iPhone app part pending.
