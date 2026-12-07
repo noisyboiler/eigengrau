@@ -1,0 +1,26 @@
+{
+  "summary": "Round 303 frontend test (Playwright, localhost-equivalent public URL, __sunShift init script). 69/70 checks passed. Renames are correct (visible text, title, aria-label, options-link aria-label). Options panel fits with no overflow, clipping or overlap at 320x568, 390x844, 844x390, 568x320, 1024x768 and 1920x800. All labels stay on one line. Behaviour is unchanged: pause toggles __muted, cycle modes starts the journey, create a sleep countdown starts Milky Way, and setting an alarm ends it. S peek works at night (mode-list) and by day (morning-list) outside the secret hour: mayday is aria-disabled, opacity 0.32, secret-faded-note is shown, clicking does nothing, and S again, Escape or the side switch hides it. S opens a closed list. Reopening the list does not bring the peek back. During the secret hour mayday shows unfaded and can be picked at night. 'acid' and 'sacid' unlock mayday at night without peeking, and M and A still work. ONE FAILURE: by day during the secret hour, picking mayday from the wakened list while on Eigengrau (the default arrival by day) snaps back to Eigengrau. This is an older bug, not a Round 303 regression; S does not change it.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "Stage.js MorningList onSelect (wakeUi branch, line ~453)", "issue": "By day during the secret hour, when the current mode is Eigengrau (morningSide=false), clicking mode-list-item-mayday calls goSide('mayday'). That sets the index but never sets acidUnlocked, so the effect at line ~335 (!acidUnlocked && ACID_MODES -> setIndex(0)) sends it straight back to Eigengrau. It works if the user is already on a morning mode (pickMode path). Reproduced with and without S. It has been there since Round 300, when Eigengrau joined the day list.", "selector": "[data-testid=mode-list-item-mayday] in [data-testid=morning-list]", "priority": "MEDIUM"}
+    ],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": ["/app/tests/r303_all.py", "/app/tests/r303_dayhour.py"],
+  "action_items": [
+    "In Stage.js, change the wakened MorningList onSelect to also send secret modes through pickMode: (morningSide || EFFECTS[i].id === 'eigengrau' || ACID_MODES.includes(EFFECTS[i].id)) ? pickMode(i) : goSide(EFFECTS[i].id). Then rerun `python3 /app/tests/r303_all.py hour` and `python3 /app/tests/r303_dayhour.py`."
+  ],
+  "critical_code_review_comments": [
+    "S toggles secretPeek even while the options modal sheet is open. It also opens the side list behind the sheet (setOptsSide(uiSide)). This is harmless, but the user cannot see it happen.",
+    "Typing a word that ends in 's' (e.g. 'acids') toggles the peek after 600ms. This is expected from the S shortcut, so it is only a note.",
+    "Line ~335 falls back to setIndex(0), not EIG. If EFFECTS[0] is ever not Eigengrau, the fallback will land on the wrong mode."
+  ],
+  "updated_files": ["/app/tests/r303_all.py", "/app/tests/r303_dayhour.py"],
+  "success_rate": {"backend": "N/A", "frontend": "98.6% (69/70)"},
+  "seed_data_creation": "none",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Use /app/tests/r303_all.py [labels|layout|speek|acid|hour]. It relies on r298_common.open_at with a shift. mid_hour_shift() puts the clock at xx:20 to stay outside the secret hour. Night = sunrise-3h, day = sunrise+4h. Keyboard shortcuts need a ~1.1s wait. Only the day secret-hour pick from Eigengrau failed."
+}

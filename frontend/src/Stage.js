@@ -332,7 +332,7 @@ export const Stage = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sleep]);
   useEffect(() => {
-    if (!acidUnlocked && ACID_MODES.includes(effect.id)) setIndex(0);
+    if (!acidUnlocked && ACID_MODES.includes(effect.id)) setIndex(EIG);
   }, [acidUnlocked, effect.id]);
 
   useEffect(() => {
@@ -450,7 +450,7 @@ export const Stage = () => {
         {peekSide === "morning" && <MorningList activeId={effect.id} faded={closedSide === "morning"} onSelect={(i) => (closedSide === "morning" || EFFECTS[i].id === "eigengrau" ? pickMode(i) : goSide(EFFECTS[i].id))} />}
         {wakeUi && !peek && <>
           {/* Round 262: no "more..." on the morning side; the list ends with You Made It */}
-          <MorningList activeId={effect.id} showSecret={secretHour || secretPeek} secretFaded={secretFaded} onSelect={(i) => (morningSide || EFFECTS[i].id === "eigengrau" ? pickMode(i) : goSide(EFFECTS[i].id))} />
+          <MorningList activeId={effect.id} showSecret={secretHour || secretPeek} secretFaded={secretFaded} onSelect={(i) => (morningSide || EFFECTS[i].id === "eigengrau" || ACID_MODES.includes(EFFECTS[i].id) ? pickMode(i) : goSide(EFFECTS[i].id))} />
         </>}
       </aside>
       {/* Round 237: both side links always show, identical slim white; tap to show that side's options */}
