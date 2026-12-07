@@ -1,4 +1,5 @@
 import { Text, View } from "react-native";
+import { Bloom } from "./Sides";
 import { makeStyles } from "@/src/theme";
 import { Press, TITLE } from "./ui";
 
@@ -20,7 +21,7 @@ const Link = ({ label, name, open, bright, onPress, onLongPress, testID, onWidth
 // Round 295: onEnds reports how far each label's middle sits from its screen edge, so the sundial can reach just above them
 // Round 298: the side the sky has closed: by day "sleepless" is dimmed; at night "wakened" becomes a soft amber "sunrise".
 // Tapping either shows that side's modes faded (peek)
-export const SideLinks = ({ open, bright, onTap, onLongSleepless, top, onEnds, closed, peek }: { open: Side | null; bright: boolean; onTap: (s: Side) => void; onLongSleepless?: () => void; top: number; onEnds?: (side: "l" | "r", d: number) => void; closed?: Side | null; peek?: boolean }) => {
+export const SideLinks = ({ open, bright, onTap, onLongSleepless, top, onEnds, closed, peek, bloom }: { open: Side | null; bright: boolean; onTap: (s: Side) => void; onLongSleepless?: () => void; top: number; onEnds?: (side: "l" | "r", d: number) => void; closed?: Side | null; peek?: boolean; bloom?: number }) => {
   const st = useStyles();
   return (
     <>
@@ -32,7 +33,7 @@ export const SideLinks = ({ open, bright, onTap, onLongSleepless, top, onEnds, c
         {closed === "morning"
           ? <Link label="sunrise" name="sunrise" open={!!peek} bright={bright} onPress={() => onTap("morning")} testID="sunrise-button" onWidth={(w) => onEnds?.("r", 12 + 4 + w / 2)}
               amber a11y={`sunrise: the wakened modes open an hour before sunrise; ${peek ? "hide them" : "show them faded"}`} />
-          : <Link label="wakened" name="wakened" open={open === "morning"} bright={bright} onPress={() => onTap("morning")} testID="side-link-morning" onWidth={(w) => onEnds?.("r", 12 + 4 + w / 2)} />}
+          : <Bloom at={bloom} from={0.45}><Link label="wakened" name="wakened" open={open === "morning" || !!peek} bright={bright} onPress={() => onTap("morning")} testID="side-link-morning" onWidth={(w) => onEnds?.("r", 12 + 4 + w / 2)} /></Bloom>}
       </View>
     </>
   );

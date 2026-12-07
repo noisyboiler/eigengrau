@@ -65,7 +65,7 @@ export const RotatePace = ({ journey }) => {
   return (
     <span ref={ref} className="rotate-pace-wrap">
       <button type="button" className="awake-timer rotate-pace" onClick={() => setOpen((o) => !o)} aria-expanded={open}
-        title="how long cycle stays on each mode" aria-label={`cycle: ${journey.mins} minutes per mode. Tap to change.`} data-testid="rotate-pace">
+        title="how long cycle modes stays on each mode" aria-label={`cycle modes: ${journey.mins} minutes per mode. Tap to change.`} data-testid="rotate-pace">
         <b data-testid="rotate-pace-value">{journey.mins}</b> min each
       </button>
       {open && (
@@ -124,7 +124,7 @@ export const CycleTimer = ({ journey, hidden }) => {
   const last = journey.last;
   return (
     <span className="cycle-timer" data-hidden={hidden} data-testid="cycle-timer" role="timer"
-      aria-label={`${last ? "cycle fades out" : "next mode"} in ${plural(Math.floor(left / 60), "minute")} ${plural(left % 60, "second")}`}
-      title={last ? "time left before cycle fades out" : "time left until the next mode"}>{text}</span>
+      aria-label={`${last ? "cycle modes fades out" : "next mode"} in ${plural(Math.floor(left / 60), "minute")} ${plural(left % 60, "second")}`}
+      title={last ? "time left before cycle modes fades out" : "time left until the next mode"}>{text}</span>
   );
 };

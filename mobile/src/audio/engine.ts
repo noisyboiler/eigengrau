@@ -32,6 +32,8 @@ const DRIPS: Record<string, number[]> = {
   cave: [require("../../assets/sound/drip_cave_0.m4a"), require("../../assets/sound/drip_cave_1.m4a"), require("../../assets/sound/drip_cave_2.m4a")],
   rain: [require("../../assets/sound/drip_rain_0.m4a"), require("../../assets/sound/drip_rain_1.m4a"), require("../../assets/sound/drip_rain_2.m4a")],
 };
+// Round 301: one soft, distant bell as the secret modes appear on the hour (tools/sound/chime.py renders the website's bell)
+const CHIME = require("../../assets/sound/chime.wav");
 const LOOP_SECS = 120;
 const TIMELINE = EVENTS as Record<string, { t: number; k: string; strong?: boolean }[]>;
 
@@ -204,6 +206,19 @@ class Engine {
     (d.fades || []).forEach(clearTimeout);
     setTimeout(() => d.players.forEach((p: AudioPlayer) => { try { p.remove(); } catch { /* gone */ } }), 3000);
     this.drip = null;
+  }
+
+  chimePlayer: AudioPlayer | null = null;
+  chimes = 0;
+  // silent while paused (hush), while an alarm waits (out ramps to 0), or in the background
+  chime() {
+    const v = this.out() * this.hushAt();
+    if (!this.started || this.muted || v < 0.05 || AppState.currentState !== "active") return;
+    if (!this.chimePlayer) this.chimePlayer = createAudioPlayer(CHIME, { keepAudioSessionActive: true });
+    this.chimePlayer.volume = Math.min(1, v);
+    this.chimePlayer.seekTo(0).catch(() => {});
+    this.chimePlayer.play();
+    this.chimes += 1;
   }
 
   private tick() {

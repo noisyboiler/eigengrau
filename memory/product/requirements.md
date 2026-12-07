@@ -1755,3 +1755,19 @@ Add these seven morning modes to the morning modes list, after good morning and 
 - User: "include Eigengrau to both lists"
   - Eigengrau appears in both the sleepless and the wakened lists, and is always selectable in both (never faded), day or night.
   - Assumption (stated to user): visitors arrive on Eigengrau day and night again, as before Round 298. Cycle includes Eigengrau once.
+
+## Round 301 (website, then iPhone app)
+- User: "Sunrise Unlock Moment: Let the morning modes brighten gently into life as the wakened side opens" (also the sleepless side as it opens before sunset? only what user said: morning modes; slow, no flashing)
+- User: "Secret Hour Chime: Play one soft, distant chime as the secret modes appear on the hour" (generated/original sound; silent in pause, while alarm waits, or when page hidden)
+- User: "Faded List Closes: Close the faded list after picking Eigengrau from it, and return to the open side"
+
+## Round 302 (website) Google "Page with redirect" (user verified via Domain/DNS in Search Console)
+- Home page canonical is relative ("/"); make it absolute https://eigengrau.life/. Make sure every canonical, sitemap URL, og:url and internal link uses the final address exactly (https, no www, exact path) so none point at an address that redirects. Check whether any page URL in the sitemap redirects (e.g. trailing slash or .html). Report anything that redirects at the domain level (http→https, www→bare) as normal.
+
+## Round 303 (website, next round)
+- User: "add link to github source in options" (a link to the GitHub source code inside the options panel; repo URL pending from user)
+- User: "replace "cycle" with "cycle modes"" (website and app: label, hover, screen-reader text, README; check fit in options panel)
+- User: "replace "pause" with "pause effects and noise"" (website and app: label, hover, screen-reader text, README; long label, check fit in options panel at all sizes)
+- User: "replace "sleep countddown" with "create a sleep countdown"" (website and app: label, hover, screen-reader text, README; long label, check fit in options panel at all sizes)
+- User: "press "s" to view secret mode lists" (website keyboard shortcut: pressing S shows the list of secret modes, any time; builder: check S doesn't clash with an existing shortcut or with typing the "acid" secret, and report)
+- Round 303 defaults (user hasn't answered yet; stated to user): "pause effects and noise" is a rename only, behaviour unchanged. Pressing S just shows (peeks at) the secret modes list; they can still only be picked on the hour. GitHub link waits for the user's repo URL - skip it this round.

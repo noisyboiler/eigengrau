@@ -113,7 +113,7 @@ export const SleepLength = ({ mins, setMins }) => {
   return (
     <span ref={ref} className="sleep-length-wrap">
       <button type="button" className="awake-timer sleep-length" onClick={() => setOpen((o) => !o)} aria-expanded={open}
-        title="how long the sleep countdown lasts" aria-label={`sleep countdown: ${label}. Tap to change.`} data-testid="sleep-length">
+        title="how long the sleep countdown lasts" aria-label={`create a sleep countdown: ${label}. Tap to change.`} data-testid="sleep-length">
         <b data-testid="sleep-length-line-value">{label}</b>
       </button>
       {open && (

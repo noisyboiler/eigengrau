@@ -32,7 +32,9 @@ const useActiveInView = (activeId, list = ".hud-modes") => useEffect(() => {
   return () => t.forEach(clearTimeout);
 }, [activeId, list]);
 
-export const ModeList = ({ activeId, showAcid, secretHour, onSelect, faded }) => {
+const SecretNote = () => <li><p className="ml-faded-note ml-secret-note" data-testid="secret-faded-note">secret modes open for 30 seconds on the hour</p></li>;
+
+export const ModeList = ({ activeId, showAcid, secretHour, secretFaded, onSelect, faded }) => {
   useActiveInView(activeId);
   return (
   <nav className="hud hud-modes" aria-label="Modes" data-testid="mode-list" data-faded={faded || undefined}>
@@ -40,8 +42,9 @@ export const ModeList = ({ activeId, showAcid, secretHour, onSelect, faded }) =>
     <span className="ml-label">sleepless modes</span>
     <ul>
       {EFFECTS.map((e, i) => ((ACID_MODES.includes(e.id) && !showAcid) || e.id === "milkyway" || MORNING_MODES.includes(e.id) ? null : (
-        <li key={e.id}><Item e={e} i={i} activeId={activeId} onSelect={onSelect} faded={faded && e.id !== "eigengrau"} className={secretHour && ACID_MODES.includes(e.id) ? "ml-item ml-secret" : "ml-item"} /></li>
+        <li key={e.id}><Item e={e} i={i} activeId={activeId} onSelect={onSelect} faded={(faded && e.id !== "eigengrau") || (secretFaded && ACID_MODES.includes(e.id))} className={secretHour && ACID_MODES.includes(e.id) ? "ml-item ml-secret" : "ml-item"} /></li>
       )))}
+      {showAcid && secretFaded && <SecretNote />}
     </ul>
     {/* the START / wake up button is placed over this slot (it's fixed so it stays above the stopped screen) */}
     <div className="wake-slot" aria-hidden="true" data-testid="wake-slot" />
@@ -60,7 +63,7 @@ export const NhsLink = ({ activeId }) => (NHS[activeId] ? (
 const EIG = EFFECTS.findIndex((e) => e.id === "eigengrau");
 
 // Round 182: the right-hand "morning modes" list
-export const MorningList = ({ activeId, onSelect, onSleep, showSecret, faded }) => {
+export const MorningList = ({ activeId, onSelect, onSleep, showSecret, secretFaded, faded }) => {
   useActiveInView(activeId, ".hud-morning");
   return (
   <nav className="hud hud-morning" aria-label="Morning modes" data-testid="morning-list" data-faded={faded || undefined}>
@@ -74,8 +77,9 @@ export const MorningList = ({ activeId, onSelect, onSleep, showSecret, faded }) 
       ) : null))}
       {/* Round 298: by day the secret modes' hourly 30 seconds show here */}
       {showSecret && EFFECTS.map((e, i) => (ACID_MODES.includes(e.id) ? (
-        <li key={e.id}><Item e={e} i={i} activeId={activeId} onSelect={onSelect} className="ml-item ml-secret" /></li>
+        <li key={e.id}><Item e={e} i={i} activeId={activeId} onSelect={onSelect} faded={secretFaded} className="ml-item ml-secret" /></li>
       ) : null))}
+      {showSecret && secretFaded && <SecretNote />}
     </ul>
     {onSleep && <button type="button" className="fs-link morning-sleep" onClick={onSleep} data-testid="morning-sleep-button">sleep</button>}
   </nav>
@@ -85,6 +89,6 @@ export const MorningList = ({ activeId, onSelect, onSleep, showSecret, faded }) 
 export const NowSleepLink = ({ activeId, onSelect, scale = 1 }) => {
   const i = EFFECTS.findIndex((e) => e.id === "milkyway");
   return <Item e={EFFECTS[i]} i={i} activeId={activeId} onSelect={onSelect} className="ml-item now-sleep-link" style={{ "--ns-scale": scale }}
-    title="sleep countdown: drift off into the night sky; the sound fades to silence when the countdown ends" ariaLabel="sleep countdown: the Milky Way sleep mode with a countdown"
-    label={<span className="ns-sleep" data-testid="now-sleep-word">sleep countdown</span>} />;
+    title="create a sleep countdown: drift off into the night sky; the sound fades to silence when the countdown ends" ariaLabel="create a sleep countdown: the Milky Way sleep mode with a countdown"
+    label={<span className="ns-sleep" data-testid="now-sleep-word">create a sleep countdown</span>} />;
 };

@@ -1,0 +1,18 @@
+{
+  "summary": "Round 301 frontend-only test using window.__sunShift (computed from a fresh Date.now at each page) and __sunTick=500. Sunrise was read from __sun.rise. All Round 301 checks passed (37/37). (1) Unlock while peeking at rise-1h-12s: the faded wakened list showed its items at .32 opacity. On unlock the stage got is-bloom for about 8.5-9s, and morning-list lost data-faded. The items rose smoothly from .34 to 1 in about 5.8s, never dropping (no flash). The right link became morning-switch-button 'wakened', and good morning could then be picked. (2) Unlock without peeking: is-bloom showed for about 9s and the wakened button appeared. (3) Faded list closes: at night (rise-3h), sunrise peek, then Eigengrau closed the faded list and showed the non-faded sleepless list, effect eigengrau. At midday, sleepless peek, then Eigengrau closed the faded list and showed the non-faded morning-list, effect eigengrau. (4) Chime: with the page clicked first and starting 15s before the hour, __secretHour turned true, __chimes was exactly 1 and stayed 1 after 8 more seconds, and the secret modes were in the list. With pause on (modal-options-link, then wait-button, __muted=true), __chimes stayed 0. With an alarm pending (__alarmWaiting=true) it stayed 0. With the page hidden (visibilityState overridden) it stayed 0. Regressions: r300_sides passed 27/28. The one failure was the known 700ms fade-in read timing, and r300_probe2 confirms it settles at full opacity. r300_fit passed 16/16 at 1920x800, 390x844, 320x568 and 844x390. r300_regress passed 13/13. No page errors.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {"ui_bugs": [], "integration_issues": [], "design_issues": []},
+  "test_report_links": ["/app/tests/r301_all.py"],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "secretChime.js: the chime counter (__chimes) only proves chime() ran. Whether sound is audible depends on the AudioContext being resumed by an earlier gesture. If the user never interacted, ctx may be suspended and the chime is silently dropped. That is acceptable, but worth knowing.",
+    "useSecretChime only depends on [on], so if the quiet state or visibility changes during the hour nothing happens. That is intended (one chime, on the edge only).",
+    "Stage.js is now 473 lines, and the existing exhaustive-deps disables are expected."
+  ],
+  "updated_files": ["/app/tests/r301_all.py"],
+  "success_rate": {"backend": "N/A", "frontend": "100% (37/37 R301; regressions 56/57 with 1 known timing-only false failure)"},
+  "seed_data_creation": "none",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Run python /app/tests/r301_all.py [bloom|close|chime] [normal pause alarm hidden]. The chime test shifts to 15s before the next full hour, using the browser's local time (UTC). The hidden case overrides document.visibilityState with an init script (window.__hid). For the alarm, click modal-options-link, then awake-button (.last), then fill awake-alarm-input; do not click awake-alarm-line first, because it toggles the panel closed. r300_sides 'peek eig not faded' reads opacity at 700ms, during the list's 1s fade-in, so it is a false failure."
+}

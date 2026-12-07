@@ -1103,3 +1103,6 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 - Round 299 (Dec 2026, website): sun 15px / moon 18px (1.5x), halo scaled, phone arc top 40px; "expand" -> "full screen"; "countdown" -> "sleep countdown".
 
 - Round 300 (Dec 2026, website): Eigengrau in both the sleepless and wakened lists, never faded; arrival on Eigengrau day and night; cycle starts on Eigengrau once. iPhone app part pending.
+- Round 301 (Dec 2026, website): sunrise unlock bloom of the wakened side, secret-hour chime, faded list closes after picking Eigengrau. iPhone app part pending.
+- Round 302 (Dec 2026): absolute canonical/og:url/og:image/JSON-LD on the home page (https://eigengrau.life/); sitemap URLs verified 200 with no redirect.
+- Round 303 (Dec 2026, website): renames create a sleep countdown / pause effects and noise / cycle modes; S key peeks at secret modes. GitHub link pending repo URL.

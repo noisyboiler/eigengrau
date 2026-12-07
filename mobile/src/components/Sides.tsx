@@ -1,5 +1,5 @@
 import { type ReactNode, useEffect, useRef } from "react";
-import { Animated, Text, View } from "react-native";
+import { Animated, Easing, Text, View } from "react-native";
 import { ACID_MODES, EFFECTS, MORNING_MODES, NHS } from "@/src/data";
 import { fonts, makeStyles } from "@/src/theme";
 import { LinkText, ModeItem, Press, TITLE } from "./ui";
@@ -12,6 +12,18 @@ const SecretIn = ({ children }: { children: ReactNode }) => {
   return <Animated.View style={{ opacity: o }}>{children}</Animated.View>;
 };
 const SECRET_GOLD = "rgba(253,230,138,0.82)";
+
+// Round 301: the wakened side opening before sunrise brightens gently into life over about 6 s (from the faded look; no flashing)
+export const Bloom = ({ at, from, children }: { at?: number; from: number; children: ReactNode }) => {
+  const fresh = !!at && Date.now() - at < 6000;
+  const o = useRef(new Animated.Value(fresh ? from : 1)).current;
+  useEffect(() => {
+    if (!at || Date.now() - at >= 6000) return;
+    o.setValue(from);
+    Animated.timing(o, { toValue: 1, duration: 6000, easing: Easing.inOut(Easing.ease), useNativeDriver: false }).start();
+  }, [at, from, o]);
+  return <Animated.View style={{ opacity: o }} testID={fresh ? "wake-bloom" : undefined}>{children}</Animated.View>;
+};
 
 // Round 298: a side the sky has closed shows faded (seen, never picked), with a quiet note of when it opens
 const List = ({ title, ids, activeId, onSelect, testID, onLongTitle, bright, heading = true, faded, note, gold = [], eigId }: { heading?: boolean; bright?: boolean; title: string; ids: string[]; activeId: string; onSelect: (i: number) => void; testID: string; onLongTitle?: () => void; faded?: boolean; note?: string; gold?: string[]; eigId?: string }) => {
@@ -63,7 +75,7 @@ export const NightSide = (p: NightProps) => {
   );
 };
 
-export type WakeProps = { heading?: boolean; activeId: string; onSelect: (i: number) => void; faded?: boolean; showSecret?: boolean };
+export type WakeProps = { heading?: boolean; activeId: string; onSelect: (i: number) => void; faded?: boolean; showSecret?: boolean; bloom?: number };
 
 // the morning side: only the wake / morning options, on the right
 export const WakeSide = (p: WakeProps) => {
@@ -72,8 +84,10 @@ export const WakeSide = (p: WakeProps) => {
     <View style={[st.side, st.sideRight]} testID="side-wake">
       {/* Round 298: by day the secret modes' hourly 30 seconds show here */}
       {/* Round 300: Eigengrau sits at the top of the wakened list too */}
-      <List bright heading={p.heading} title="morning modes" ids={["eigengrau", ...MORNING_MODES, ...(p.showSecret && !p.faded ? ACID_MODES : [])]} activeId={p.activeId} onSelect={p.onSelect} testID="morning-list"
-        faded={p.faded} note="opens an hour before sunrise" gold={p.showSecret ? ACID_MODES : []} eigId="morning-list-item-eigengrau" />
+      <Bloom at={p.faded ? undefined : p.bloom} from={0.32}>
+        <List bright heading={p.heading} title="morning modes" ids={["eigengrau", ...MORNING_MODES, ...(p.showSecret && !p.faded ? ACID_MODES : [])]} activeId={p.activeId} onSelect={p.onSelect} testID="morning-list"
+          faded={p.faded} note="opens an hour before sunrise" gold={p.showSecret ? ACID_MODES : []} eigId="morning-list-item-eigengrau" />
+      </Bloom>
       {!p.faded && <NhsLink id={p.activeId} size={17} />}
     </View>
   );

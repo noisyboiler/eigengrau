@@ -13,7 +13,7 @@ const Sections = () => (
     <h3>Not medical advice</h3>
     <p>Eigengrau is an artistic experience, not a medical service. If sleep problems are affecting your life, speak to your GP or visit the NHS pages linked in each mode. In an emergency call 999, or 111 for urgent advice.</p>
     <h3>Light and sound</h3>
-    <p>Some modes use flashing light, sudden sounds and screen shake. Flashing is kept at or below 3 flashes per second, but if you have photosensitive epilepsy or feel unwell, stop using the site. Esc stops a mode at once, and pause silences all sound.</p>
+    <p>Some modes use flashing light, sudden sounds and screen shake. Flashing is kept at or below 3 flashes per second, but if you have photosensitive epilepsy or feel unwell, stop using the site. Esc stops a mode at once, and pause effects and noise silences all sound.</p>
     <h3>Privacy</h3>
     <p>This site follows UK GDPR and the Data Protection Act 2018. It collects:</p>
     <ul>

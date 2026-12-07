@@ -91,10 +91,26 @@ export default function Stage() {
   sidesRef.current = sides;
   const secretHour = useSecretHour();
   const closedSide: Side | null = !sides.night ? "night" : !sides.morning ? "morning" : null;
-  const [peek, setPeek] = useState(false);
-  useEffect(() => { setPeek(false); }, [closedSide]);
+  // Round 301: if a peeked side opens while it is showing, the list stays and brightens into life
+  const [peekSide, setPeekSide] = useState<Side | null>(null);
+  const peek = !!peekSide;
+  const setPeek = (v: boolean) => setPeekSide(v ? closedSide : null);
+  useEffect(() => { setPeekSide((p) => (p && closedSide === null ? p : null)); }, [closedSide]);
+  // Round 301: the wakened side brightens gently (about 6 s) as it opens before sunrise
+  const [bloom, setBloom] = useState(0);
+  const wasMorning = useRef(sides.morning);
+  useEffect(() => {
+    if (sides.morning && !wasMorning.current) setBloom(Date.now());
+    wasMorning.current = sides.morning;
+  }, [sides.morning]);
+  // Round 301: one soft bell as the secret modes appear on the hour; silent while paused, an alarm waits, or in the background
+  const wasSecret = useRef(secretHour);
+  useEffect(() => {
+    if (secretHour && !wasSecret.current && !wait && !awake.waiting) engine.chime();
+    wasSecret.current = secretHour;
+  }, [secretHour]); // eslint-disable-line react-hooks/exhaustive-deps
   const tapSide = (side: Side) => {
-    if (side === closedSide) { setOptsSide(null); setPeek((p) => !p); return; }
+    if (side === closedSide) { setOptsSide(null); setPeekSide((p) => (p ? null : closedSide)); return; }
     setPeek(false);
     if (side === here) { setOptsSide((o) => (o === side ? null : side)); return; }
     setOptsSide(side);
@@ -165,8 +181,8 @@ export default function Stage() {
     } else lastTap.current = t;
   };
 
-  const showNight = (opts && !wakeUi && sides.night && !peek) || (peek && closedSide === "night");
-  const showWake = (opts && wakeUi && !peek) || (peek && closedSide === "morning");
+  const showNight = (opts && !wakeUi && sides.night && !peek) || peekSide === "night";
+  const showWake = (opts && wakeUi && !peek) || peekSide === "morning";
   const colW = Math.min(290, ui.w - 150);
   // Round 267: pause / rotate modes / full screen sit side by side just above the corners on every screen
   // (the longer labels leave no room between them); on phones the three words are a touch smaller to fit one line
@@ -192,7 +208,9 @@ export default function Stage() {
   const col = (right: boolean) => [st.col, { top: insets.top + 92, bottom: insets.bottom + colBottom, width: colWidth }, right ? { right: 12 } : { left: 12 }];
 
   const about = (
-    <AboutText n={aboutN} instant={aboutFirst} onDone={() => { setAboutN(0); setAboutFirst(false); }} beside={showNight ? { left: 12 + colWidth + 14, top: insets.top + 96, small: ui.w < 480 } : undefined}>
+    <AboutText n={aboutN} instant={aboutFirst} onDone={() => { setAboutN(0); setAboutFirst(false); }} beside={showNight ? { left: 12 + colWidth + 14, top: insets.top + 96, small: ui.w < 480 }
+      // Round 301: with the wakened list open (Eigengrau by day), the text sits to its left
+      : showWake ? { left: 16, right: 12 + colWidth + 14, top: insets.top + 96, small: ui.w < 480 } : undefined}>
       <AboutLinks onLegal={() => setLegalOpen(true)} />
     </AboutText>
   );
@@ -215,7 +233,7 @@ export default function Stage() {
             <Pressable onPress={onBackTap} testID="night-side-tap-area" accessible={false}>
               <Zoom k={TINGLE} width={colWidth}>
                 <NightSide heading={false} bright={bright} activeId={id} showAcid={!peek && (acidUnlocked || secretHour)} onSelect={pick} onRevealAcid={revealAcid}
-                  faded={peek} secretHour={secretHour && !acidUnlocked} nowSleep={nowSleep} sleepMins={sleepMins} setSleepMins={setSleepMins} sleepLeft={sleepMode.left} />
+                  faded={closedSide === "night" && peek} secretHour={secretHour && !acidUnlocked} nowSleep={nowSleep} sleepMins={sleepMins} setSleepMins={setSleepMins} sleepLeft={sleepMode.left} />
               </Zoom>
             </Pressable>
           </ScrollView>
@@ -224,7 +242,7 @@ export default function Stage() {
           <ScrollView style={col(true)} contentContainerStyle={st.colInner} showsVerticalScrollIndicator={false} testID="wake-column">
             <Pressable onPress={onBackTap} testID="wake-side-tap-area" accessible={false}>
               <Zoom k={TINGLE} width={colWidth}>
-                <WakeSide heading={false} activeId={id} onSelect={pick} faded={peek} showSecret={secretHour && !acidUnlocked} />
+                <WakeSide heading={false} activeId={id} onSelect={pick} faded={closedSide === "morning"} bloom={bloom} showSecret={secretHour && !acidUnlocked && !peek} />
               </Zoom>
             </Pressable>
           </ScrollView>
@@ -240,15 +258,15 @@ export default function Stage() {
             {awake.on && <Text style={st.rising} testID="awake-status">rising · {fmtLeft(awake.left)}</Text>}
           </View>
         )}
-        {/* Round 299: sleep countdown, pause, cycle, full screen, alarm. Round 289: Round 288: Round 287: every bottom control sits under one "options" link; tapping it again or outside closes the panel */}
+        {/* Round 303: create a sleep countdown, pause effects and noise, cycle modes, full screen, alarm. Round 299: Round 289: Round 288: Round 287: every bottom control sits under one "options" link; tapping it again or outside closes the panel */}
         {optsOpen && <Pressable style={StyleSheet.absoluteFill} onPress={() => setOptsOpen(false)} testID="modal-options-backdrop" accessibilityLabel="close the options" />}
         {optsOpen && (
           <OptionsPanel bottom={insets.bottom + 100}>
             {/* Round 272: a second tap turns the countdown off; starting it switches rotate and the alarm off */}
             <SleepCorner big={panelBig} on={nowSleep} mins={sleepMins} setMins={setSleepMins}
               onPress={() => { awake.stop(); journey.stop(); setAboutN(0); if (nowSleep) leaveMilkyway(); else { if (awake.alarm) awake.setAlarm(""); if (morningSide) goSide("milkyway"); else setIndex(idx("milkyway")); } }} />
-            <ModeItem label="pause" active={wait} big={panelBig} color="#c2510f" glow testID="wait-button"
-              a11y="pause: silence all sound. tap again to bring it back." onPress={() => setWait((w) => !w)} />
+            <ModeItem label="pause effects and noise" active={wait} big={panelBig} color="#c2510f" glow testID="wait-button"
+              a11y="pause effects and noise: silence all sound. tap again to bring it back." onPress={() => setWait((w) => !w)} />
             {/* Round 263: a slow journey through every mode; starting it switches the countdown and the alarm off */}
             <RotateCorner big={panelBig} on={journey.on} mins={rotateMins} setMins={setRotateMins}
               onPress={() => { if (!journey.on) { awake.stop(); awake.setAlarm(""); setJourneyEnded(false); } journey.toggle(); }} />
@@ -260,7 +278,7 @@ export default function Stage() {
         <View style={[st.markWrap, { bottom: insets.bottom + 54 }]} pointerEvents="box-none">
           <OptionsLink open={optsOpen} glow={nowSleep || !!awake.alarm} bright={bright} onPress={() => setOptsOpen((o) => !o)} />
         </View>
-        <SideLinks open={opts ? here : null} bright={bright} top={insets.top + 54} onTap={tapSide} onLongSleepless={revealAcid} closed={closedSide} peek={peek}
+        <SideLinks open={opts ? here : null} bright={bright} top={insets.top + 54} onTap={tapSide} onLongSleepless={revealAcid} closed={closedSide} peek={peek} bloom={bloom}
           onEnds={(k, d) => setArcEnds((e) => (Math.abs(e[k] - d) < 1 ? e : { ...e, [k]: d }))} />
         {/* Round 260/268: the real sun or moon on a faint sundial arc. Round 295 (website Round 294): it sits just above the top
             labels' line and reaches to above their middles (the NHS link is always below it); drawn after the links so a tap near

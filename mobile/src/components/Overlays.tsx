@@ -78,7 +78,7 @@ export const PaintingName = ({ p, top }: { p: { n: number; at: number } | null; 
 
 // Round 264: small quiet links (charity spotlight, legal & privacy) sit under the about text, tappable while it shows
 // Round 269: `instant` (first open only) shows it at once, with no fade-in
-export const AboutText = ({ n, beside, children, instant, onDone }: { n: number; beside?: { left: number; top: number; small: boolean }; children?: ReactNode; instant?: boolean; onDone?: () => void }) => {
+export const AboutText = ({ n, beside, children, instant, onDone }: { n: number; beside?: { left: number; top: number; small: boolean; right?: number }; children?: ReactNode; instant?: boolean; onDone?: () => void }) => {
   const st = useStyles();
   const o = useRef(new Animated.Value(0)).current;
   const [shown, setShown] = useState(!!n && !!instant);
@@ -93,7 +93,7 @@ export const AboutText = ({ n, beside, children, instant, onDone }: { n: number;
   }, [n, o]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!n || !shown) return null;
   return (
-    <Animated.View pointerEvents="box-none" style={[st.about, beside && [st.aboutBeside, { left: beside.left, top: beside.top }], { opacity: o }]} testID="about-copy">
+    <Animated.View pointerEvents="box-none" style={[st.about, beside && [st.aboutBeside, { left: beside.left, top: beside.top }, beside.right != null && { right: beside.right }], { opacity: o }]} testID="about-copy">
       <Text pointerEvents="none" style={[st.aboutText, beside && st.aboutTextBeside, beside?.small && st.aboutSmall]}>{ABOUT}</Text>
       {children}
     </Animated.View>

@@ -38,6 +38,7 @@ import { useMayday } from "@/mayday";
 import { useAmbientBeat } from "@/ambientBeat";
 
 import { useHiddenTriggers } from "@/useHiddenTriggers";
+import { useSecretChime } from "@/secretChime";
 
 // Round 251: every fresh visit or refresh begins on Eigengrau again
 // Round 287: a mode's search page links to /?mode=<id> to open straight into that mode (Round 296: wakened modes too)
@@ -206,6 +207,7 @@ export const Stage = () => {
     wasStopped.current = safety.stopped;
   }, [safety.stopped]);
   const [muted, setMutedState] = useState(false);
+  const [secretPeek, setSecretPeek] = useState(false);
   useEffect(() => () => stopBeat(0.5), []);
   useEffect(() => { setMuted(muted); }, [muted]);
   useEffect(() => {
@@ -220,6 +222,8 @@ export const Stage = () => {
       else if (k === "a") pending = setTimeout(() => window.dispatchEvent(new Event("about:show")), 600);
       // Round 224: B slowly brings in (or fades out) the site's own trip-hop beat
       else if (k === "b") pending = setTimeout(toggleBeat, 600);
+      // Round 303: S shows (or hides) the secret modes in the open list; they can still only be picked on the hour
+      else if (k === "s") pending = setTimeout(() => setSecretPeek((p) => !p), 600);
     };
     window.addEventListener("keydown", onKey);
     return () => { clearTimeout(pending); window.removeEventListener("keydown", onKey); };
@@ -227,6 +231,7 @@ export const Stage = () => {
   const sync = useSunSync({ stopped: safety.stopped, morningSide, goSide });
   const sides = useSides();
   const secretHour = useSecretHour();
+  useSecretChime(secretHour, muted || awake.waiting);
   // Round 298: when the sky hides the side being shown, move gently to the other side (the countdown and secret modes are on no side)
   useEffect(() => {
     if (effect.id === "milkyway" || effect.id === "eigengrau" || ACID_MODES.includes(effect.id)) return;
@@ -243,26 +248,40 @@ export const Stage = () => {
   const opts = optsSide === uiSide;
   // Round 298: the side the sky has closed can be looked at, faded, but not picked
   const closedSide = !sides.night ? "night" : !sides.morning ? "morning" : null;
-  const [peek, setPeek] = useState(false);
-  useEffect(() => { setPeek(false); }, [closedSide]);
-  const togglePeek = () => { setOptsSide(null); setPeek((p) => !p); };
+  // Round 301: if a peeked side opens while it is showing, the list stays and brightens into life
+  const [peekSide, setPeek] = useState(null);
+  const peek = !!peekSide;
+  useEffect(() => { setPeek((p) => (p && closedSide === null ? p : null)); }, [closedSide]);
+  const togglePeek = () => { setOptsSide(null); setPeek((p) => (p ? null : closedSide)); };
+  // Round 301: the wakened side brightens gently as it opens before sunrise
+  const [bloom, setBloom] = useState(false);
+  const wasMorning = useRef(sides.morning);
+  useEffect(() => {
+    if (sides.morning && !wasMorning.current) setBloom(true);
+    wasMorning.current = sides.morning;
+  }, [sides.morning]);
+  useEffect(() => { if (!bloom) return; const t = setTimeout(() => setBloom(false), 9000); return () => clearTimeout(t); }, [bloom]);
   const anyOpen = opts || peek;
+  const secretFaded = secretPeek && !acidUnlocked && !secretHour;
+  useEffect(() => { if (secretPeek) { setPeek(null); setOptsSide(uiSide); } }, [secretPeek]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (!opts) setSecretPeek(false); }, [opts]);
   useEffect(() => { setOptsSide((o) => (o === uiSide ? o : null)); }, [uiSide]);
   useEffect(() => {
     window.__optsOpen = anyOpen;
     if (!anyOpen) return;
-    const onKey = (e) => { if (e.key === "Escape" && !(window.__modals > 0) && !window.__moreOpen && !document.fullscreenElement) { e.stopImmediatePropagation(); setOptsSide(null); setPeek(false); } };
+    const onKey = (e) => { if (e.key === "Escape" && !(window.__modals > 0) && !window.__moreOpen && !document.fullscreenElement) { e.stopImmediatePropagation(); setOptsSide(null); setPeek(null); } };
     window.addEventListener("keydown", onKey, true);
     return () => window.removeEventListener("keydown", onKey, true);
   }, [anyOpen]);
   const tapSide = (side) => {
-    setPeek(false);
+    setPeek(null);
     if ((side === "morning") === wakeUi) { setOptsSide((o) => (o === side ? null : side)); return; }
     setOptsSide(side);
     if (side === "night") goSide("eigengrau"); else safety.toggle();
   };
   // Round 300: Eigengrau can be picked from either list, day or night
-  const pickEig = () => { setOptsSide(sides.night ? "night" : "morning"); setIndex(EIG); if (safety.stopped) safety.toggle(); showAbout(); };
+  // Round 301: picking Eigengrau from a faded list closes it and returns to the open side
+  const pickEig = () => { setPeek(null); setOptsSide(sides.night ? "night" : "morning"); setIndex(EIG); if (safety.stopped) safety.toggle(); showAbout(); };
   const pickMode = (i) => { if (EFFECTS[i].id === "eigengrau") return pickEig(); if (ACID_MODES.includes(EFFECTS[i].id)) setAcidUnlocked(true); setIndex(i); };
   const [journeyEnded, setJourneyEnded] = useState(false);
   const journey = useJourney({ effectId: effect.id, setIndex, goSide, sides, onEnd: () => setJourneyEnded(true) });
@@ -353,7 +372,7 @@ export const Stage = () => {
     };
   }, []);
 
-  const cls = ["stage", "dark", effect.id === "eigengrau" && "is-eigengrau", effect.id === "dream" && "is-dream", effect.id === "hypnagogic" || effect.id === "exploding" ? "is-black" : null, (effect.id === "phosphenes" || MORNING_MODES.includes(effect.id)) && "is-bright", idle && !anyOpen && "is-idle", anyOpen && "is-opts", sleep && "is-sleeping", secret.raving && "is-raving", safety.stopped && "is-stopped", morningSide && "is-morning", isFull && "is-full", !morningSide && hasNhs(effect.id) && "has-nhs"].filter(Boolean).join(" ");
+  const cls = ["stage", "dark", effect.id === "eigengrau" && "is-eigengrau", effect.id === "dream" && "is-dream", effect.id === "hypnagogic" || effect.id === "exploding" ? "is-black" : null, (effect.id === "phosphenes" || MORNING_MODES.includes(effect.id)) && "is-bright", idle && !anyOpen && "is-idle", anyOpen && "is-opts", sleep && "is-sleeping", secret.raving && "is-raving", safety.stopped && "is-stopped", morningSide && "is-morning", isFull && "is-full", bloom && "is-bloom", !morningSide && hasNhs(effect.id) && "has-nhs"].filter(Boolean).join(" ");
 
   return (
     <main className={cls} data-testid="visualiser-stage">
@@ -383,7 +402,7 @@ export const Stage = () => {
       <footer className="hud hud-bottom" ref={footRef} data-modal={modalOpen ? "open" : "closed"} data-busy={effect.id === "milkyway" || sleepOn || !!awake.alarm}>
         {/* Round 284: every bottom control sits under one "options" link */}
         <button type="button" className="modal-link" aria-expanded={modalOpen} onClick={() => setModalOpen((o) => !o)}
-          aria-label={modalOpen ? "options: hide the options" : "options: sleep countdown, pause, cycle, full screen, alarm"}
+          aria-label={modalOpen ? "options: hide the options" : "options: create a sleep countdown, pause effects and noise, cycle modes, full screen, alarm"}
           data-testid="modal-options-link"><span className="ml-label">options</span></button>
         <CycleTimer journey={journey} hidden={modalOpen} />
         <div className="modal-sheet" data-testid="modal-options-panel">
@@ -400,14 +419,14 @@ export const Stage = () => {
         <div className="wait-pair" data-testid="wait-pair">
           {/* Round 253: "wait" mutes all sound, like the M key */}
           <button type="button" className="ml-item now-sleep-link wait-link" aria-pressed={muted} onClick={() => setMutedState((m) => !m)}
-            title="pause: silence all sound. tap again to bring it back." aria-label={muted ? "pause is on: sound is silenced. Tap to bring it back." : "pause: silence all sound. Tap again to bring it back."}
-            data-testid="wait-button"><span className="ml-dot" /><span className="ns-sleep wait-word">pause</span></button>
+            title="pause effects and noise: silence all sound. tap again to bring it back." aria-label={muted ? "pause effects and noise is on: sound is silenced. Tap to bring it back." : "pause effects and noise: silence all sound. Tap again to bring it back."}
+            data-testid="wait-button"><span className="ml-dot" /><span className="ns-sleep wait-word">pause effects and noise</span></button>
           {/* Round 263: "rotate" drifts through every mode, from sleep to You Made It */}
           <span className="rotate-wrap">
           <button type="button" className="ml-item now-sleep-link rotate-link" aria-pressed={journey.on} onClick={() => { if (!journey.on) { awake.stop(); awake.setAlarm(""); setSleepOn(false); setJourneyEnded(false); } journey.toggle(); }}
-            title={`cycle: drift through every mode the sky is showing, one at a time, then fade out. ${journey.mins} min each. tap again to stop.`}
-            aria-label={journey.on ? "cycle is on: drifting through every mode. Tap to stop." : `cycle: drift through every mode the sky is showing, one at a time, then fade out. ${journey.mins} minutes each.`}
-            data-testid="rotate-button"><span className="ml-dot" /><span className="ns-sleep rotate-word">cycle</span></button>
+            title={`cycle modes: drift through every mode the sky is showing, one at a time, then fade out. ${journey.mins} min each. tap again to stop.`}
+            aria-label={journey.on ? "cycle modes is on: drifting through every mode. Tap to stop." : `cycle modes: drift through every mode the sky is showing, one at a time, then fade out. ${journey.mins} minutes each.`}
+            data-testid="rotate-button"><span className="ml-dot" /><span className="ns-sleep rotate-word">cycle modes</span></button>
             <RotatePace journey={journey} />
           </span>
           {/* Round 254: turns full screen on and off; Round 266: reads "full screen" (was "keep") */}
@@ -422,16 +441,16 @@ export const Stage = () => {
       </footer>
       {/* Round 223: no more menu: sleep options down the left, wake options down the right */}
       {/* owner: only one side's options at a time, never both */}
-      {((!wakeUi && sides.night && !peek) || (peek && closedSide === "night")) && <aside className="side side-night" data-testid="side-night" aria-label="Sleep options">
-        <ModeList activeId={effect.id} faded={peek} showAcid={!peek && (acidUnlocked || secretHour)} secretHour={secretHour && !acidUnlocked} onSelect={pickMode} />
+      {((!wakeUi && sides.night && !peek) || peekSide === "night") && <aside className="side side-night" data-testid="side-night" aria-label="Sleep options">
+        <ModeList activeId={effect.id} faded={closedSide === "night" && peek} showAcid={!peek && (acidUnlocked || secretHour || secretPeek)} secretHour={(secretHour || secretPeek) && !acidUnlocked} secretFaded={secretFaded} onSelect={pickMode} />
         {!peek && (sleep || effect.id === "milkyway") && <SleepPanel sleep={sleep} live={nowSleep} mins={sleepMins} setMins={setSleepMins} leftMs={nowSleep ? sleepMode.left : sleepLeft} onToggle={() => { if (!sleepOn) awake.setAlarm(""); setSleepOn((s) => !s); }} />}
       </aside>}
       <aside className="side side-wake" data-testid="side-wake" aria-label={wakeUi ? "Wake options" : "Morning modes"}>
         {!wakeUi && !peek && <DawnNote sync={sync} show={!safety.stopped} />}
-        {peek && closedSide === "morning" && <MorningList activeId={effect.id} faded onSelect={pickMode} />}
+        {peekSide === "morning" && <MorningList activeId={effect.id} faded={closedSide === "morning"} onSelect={(i) => (closedSide === "morning" || EFFECTS[i].id === "eigengrau" ? pickMode(i) : goSide(EFFECTS[i].id))} />}
         {wakeUi && !peek && <>
           {/* Round 262: no "more..." on the morning side; the list ends with You Made It */}
-          <MorningList activeId={effect.id} showSecret={secretHour} onSelect={(i) => (morningSide || EFFECTS[i].id === "eigengrau" ? pickMode(i) : goSide(EFFECTS[i].id))} />
+          <MorningList activeId={effect.id} showSecret={secretHour || secretPeek} secretFaded={secretFaded} onSelect={(i) => (morningSide || EFFECTS[i].id === "eigengrau" ? pickMode(i) : goSide(EFFECTS[i].id))} />
         </>}
       </aside>
       {/* Round 237: both side links always show, identical slim white; tap to show that side's options */}
@@ -449,7 +468,7 @@ export const Stage = () => {
           : closedSide === "morning"
             ? <button type="button" className="safety-stop side-switch-btn sunrise-btn" data-stopped="false" aria-expanded={peek} onClick={togglePeek}
                 aria-label="sunrise: the wakened modes open an hour before sunrise; show them faded" data-testid="sunrise-button"><span className="ml-label">sunrise</span></button>
-            : <button type="button" className="safety-stop side-switch-btn" data-stopped="false" aria-expanded={wakeUi && opts}
+            : <button type="button" className="safety-stop side-switch-btn" data-stopped="false" aria-expanded={(wakeUi && opts) || peekSide === "morning"}
               onClick={() => tapSide("morning")} aria-label="wakened: show the morning modes" data-testid="morning-switch-button"><span className="ml-label">wakened</span></button>}
       </div>
       <AboutMark />
