@@ -1,0 +1,24 @@
+{
+  "summary": "Round 304 'override' frontend test. Playwright ran against the public URL, with window.__sunShift set to xx:20 to stay outside the secret hour. Day = sunrise+4h, night = sunrise-3h. New suite r304_override.py: 76/76 passed (layout 24, day 25, night 14, cycle 8, regress 5). Round 303 regression r303_all.py labels/speek/acid: 46/46 passed. LAYOUT: override-button shows with aria-pressed=false and the text 'override' on one line. It stays on screen and overlaps nothing at 320x568, 390x844, 568x320, 844x390, 1024x768 and 1920x800. DAY: before override, __sides={night:false,morning:true} and the sleepless switch is faded. After override on: __sides={night:true,morning:true}, __override=true, no faded or aria-disabled items, and the sleepless switch opens an unfaded list. Dream can be picked, and Mayday shows in the sleepless list, can be picked, and stays. The wakened switch works; stillwater can be picked and Mayday also shows in the wakened list. Going wakened -> sleepless -> dream works. Override off while on dream: sides go back to the sky's, the site moves gently to 'morning', the sleepless switch is faded again and Mayday is hidden. After reload, override is off and nothing is stored in local or session storage (visit only). NIGHT: before, the right link is sunrise-button. After override on it is morning-switch-button 'wakened', both sides are open and nothing is faded. Mayday can be picked from the sleepless list and from the wakened list, and morning and stillwater can be picked. Override off while on stillwater: sunrise-button returns and the site moves to eigengrau. CYCLE (with __journeyMs=1200, override on): by day and at night it goes eigengrau -> all sleepless modes -> morning -> stillwater -> ..., and never visits mayday or milkyway. REGRESSIONS: with override on, S shows Mayday unfaded with no secret note. Setting an alarm stops cycle modes and leaves override on. No page errors anywhere.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Day arrival on Eigengrau, override toggled on", "issues": ["By day, Eigengrau belongs to the wakened UI (wakeUi = !sides.night). Turning override on sets sides.night=true, so uiSide flips to 'night' and the effect at line ~273 sets optsSide to null. After closing the options sheet, no side list is open; the user has to tap 'sleepless' or 'wakened'. This is minor and may be intended."]},
+      {"screen": "Options panel 568x320", "issues": ["Two-column grid: override sits alone in the left column of the last row, next to alarm. It does not overlap anything, but it looks a little uneven. Cosmetic only."]}
+    ]
+  },
+  "test_report_links": ["/app/tests/r304_override.py", "/app/tests/r303_all.py"],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "Stage.js line ~236: the useEffect deps include skySides, which is redundant (sides already depends on it). Harmless.",
+    "Picking Mayday with override on sets acidUnlocked=true. Turning override off afterwards leaves the user on Mayday, and Mayday stays listed until sleep. This matches picking it during the real secret hour, but 'the sky decides' does not fully apply to the secret modes once one has been picked. Worth confirming that this is intended."
+  ],
+  "updated_files": ["/app/tests/r304_override.py"],
+  "success_rate": {"backend": "N/A", "frontend": "100% (76/76 new + 46/46 regression)"},
+  "seed_data_creation": "none",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Run `python3 /app/tests/r304_override.py [layout|day|night|cycle|regress]`. toggle_override() opens the options sheet, clicks override-button and closes the sheet. ensure_list() checks that a list is really visible, not just in the DOM: the aside renders while its list is hidden. window.__journeyMs speeds up cycle. r303_all.py still passes."
+}

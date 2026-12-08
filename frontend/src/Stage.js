@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ColourBloom } from "@/ColourBloom";
 import { AboutMark, AboutText, showAbout } from "@/About";
 import { SafetyStop, useSafetyStop } from "@/SafetyStop";
@@ -229,9 +229,14 @@ export const Stage = () => {
     return () => { clearTimeout(pending); window.removeEventListener("keydown", onKey); };
   }, []);
   const sync = useSunSync({ stopped: safety.stopped, morningSide, goSide });
-  const sides = useSides();
-  const secretHour = useSecretHour();
-  useSecretChime(secretHour, muted || awake.waiting);
+  // Round 304: "override" opens every mode on both sides, and the secret modes, for this visit
+  const [override, setOverride] = useState(false);
+  const skySides = useSides();
+  const sides = useMemo(() => (override ? { night: true, morning: true } : skySides), [override, skySides]);
+  useEffect(() => { window.__sides = sides; window.__override = override; }, [sides, override]);
+  const skyHour = useSecretHour();
+  useSecretChime(skyHour, muted || awake.waiting);
+  const secretHour = skyHour || override;
   // Round 298: when the sky hides the side being shown, move gently to the other side (the countdown and secret modes are on no side)
   useEffect(() => {
     if (effect.id === "milkyway" || effect.id === "eigengrau" || ACID_MODES.includes(effect.id)) return;
@@ -266,6 +271,8 @@ export const Stage = () => {
   useEffect(() => { if (secretPeek) { setPeek(null); setOptsSide(uiSide); } }, [secretPeek]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (!opts) setSecretPeek(false); }, [opts]);
   useEffect(() => { setOptsSide((o) => (o === uiSide ? o : null)); }, [uiSide]);
+  // Round 304: toggling override keeps the current side's list open
+  useEffect(() => { setOptsSide(uiSide); }, [override]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     window.__optsOpen = anyOpen;
     if (!anyOpen) return;
@@ -402,7 +409,7 @@ export const Stage = () => {
       <footer className="hud hud-bottom" ref={footRef} data-modal={modalOpen ? "open" : "closed"} data-busy={effect.id === "milkyway" || sleepOn || !!awake.alarm}>
         {/* Round 284: every bottom control sits under one "options" link */}
         <button type="button" className="modal-link" aria-expanded={modalOpen} onClick={() => setModalOpen((o) => !o)}
-          aria-label={modalOpen ? "options: hide the options" : "options: create a sleep countdown, pause effects and noise, cycle modes, full screen, alarm"}
+          aria-label={modalOpen ? "options: hide the options" : "options: create a sleep countdown, pause effects and noise, cycle modes, full screen, override, alarm"}
           data-testid="modal-options-link"><span className="ml-label">options</span></button>
         <CycleTimer journey={journey} hidden={modalOpen} />
         <div className="modal-sheet" data-testid="modal-options-panel">
@@ -433,6 +440,10 @@ export const Stage = () => {
           <button type="button" className="ml-item now-sleep-link keep-link" aria-pressed={isFull} onClick={toggleFull}
             title="full screen: fill the whole screen. tap again to return." aria-label={isFull ? "full screen is on. Tap again to return." : "full screen: fill the whole screen. Tap again to return."}
             data-testid="keep-button"><span className="ml-dot" /><span className="ns-sleep keep-word">full screen</span></button>
+          <button type="button" className="ml-item now-sleep-link keep-link override-link" aria-pressed={override} onClick={() => setOverride((o) => !o)}
+            title="override: open every mode on both sides, and the secret modes, day or night. tap again to let the sky decide."
+            aria-label={override ? "override is on: every mode is open. Tap to let the sky decide again." : "override: open every mode on both sides, and the secret modes, day or night."}
+            data-testid="override-button"><span className="ml-dot" /><span className="ns-sleep keep-word override-word">override</span></button>
         </div>
         <div className="bottom-right">
           <AwakeCorner awake={awake} />

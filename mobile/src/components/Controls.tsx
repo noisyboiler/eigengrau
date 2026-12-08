@@ -95,7 +95,7 @@ export const OptionsLink = ({ open, glow, bright, onPress }: { open: boolean; gl
   const halo = { opacity: g.interpolate({ inputRange: [0, 1], outputRange: [0, 0.55] }) };
   return (
     <Press onPress={onPress} style={st.optLink} testID="modal-options-link"
-      label={open ? "options: hide the options" : `options: create a sleep countdown, pause effects and noise, cycle modes, full screen, alarm${glow ? ". a countdown or alarm is set" : ""}`}>
+      label={open ? "options: hide the options" : `options: create a sleep countdown, pause effects and noise, cycle modes, full screen, override, alarm${glow ? ". a countdown or alarm is set" : ""}`}>
       <Animated.View pointerEvents="none" style={[st.optHalo, halo]} testID={glow ? "modal-options-glow" : undefined} />
       <Text style={[st.optText, (open || glow) && st.optTextOn, bright && st.optTextBright]}>options</Text>
     </Press>

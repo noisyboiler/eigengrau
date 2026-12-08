@@ -1771,3 +1771,10 @@ Add these seven morning modes to the morning modes list, after good morning and 
 - User: "replace "sleep countddown" with "create a sleep countdown"" (website and app: label, hover, screen-reader text, README; long label, check fit in options panel at all sizes)
 - User: "press "s" to view secret mode lists" (website keyboard shortcut: pressing S shows the list of secret modes, any time; builder: check S doesn't clash with an existing shortcut or with typing the "acid" secret, and report)
 - Round 303 defaults (user hasn't answered yet; stated to user): "pause effects and noise" is a rename only, behaviour unchanged. Pressing S just shows (peeks at) the secret modes list; they can still only be picked on the hour. GitHub link waits for the user's repo URL - skip it this round.
+
+## Round 304 (website, then iPhone app)
+- User: "add an "overide" option that opens all modes an options"
+  - An "override" option in the options panel. When on: every mode on both sides (sleepless and wakened) is open and selectable, day or night, and the secret modes are open too. Turning it off returns to "the sky decides".
+  - Defaults (stated to user): it's a toggle in the options panel and lasts for this visit only.
+- Sundial request pending user answers: "make the sundial more realstic and cinforablr. with a reset to timezone button"
+- User (sundial round): "make sundial bigger" (pending: which part - arc, sun and moon, or both)

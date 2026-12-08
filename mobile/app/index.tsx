@@ -1,5 +1,5 @@
 // The Stage: a mirror of /app/frontend/src/Stage.js for the iPhone.
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { StatusBar } from "expo-status-bar";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -80,7 +80,10 @@ export default function Stage() {
   const bright = morningSide || id === "phosphenes";
   const goSide = useCallback((to: string) => { setIndex(idx(to)); setWakeFade(Date.now()); }, []);
   // the side's UI is decided below once the sky is known (Round 300: by day Eigengrau belongs to the wakened side)
-  const sides = useSides();
+  // Round 304: "override" opens every mode on both sides, and the secret modes, for this visit only (never saved)
+  const skySides = useSides();
+  const [override, setOverride] = useState(false);
+  const sides = useMemo(() => (override ? { night: true, morning: true } : skySides), [override, skySides]);
   const wakeUi = morningSide || (id === "eigengrau" && !sides.night);
   const here: Side = wakeUi ? "morning" : "night";
   const opts = optsSide === here;
@@ -89,7 +92,8 @@ export default function Stage() {
   // Round 298: the sky decides which sides are open; the closed one can be looked at, faded, but not picked
   const sidesRef = useRef(sides);
   sidesRef.current = sides;
-  const secretHour = useSecretHour();
+  const skyHour = useSecretHour();
+  const secretHour = skyHour || override;
   const closedSide: Side | null = !sides.night ? "night" : !sides.morning ? "morning" : null;
   // Round 301: if a peeked side opens while it is showing, the list stays and brightens into life
   const [peekSide, setPeekSide] = useState<Side | null>(null);
@@ -104,11 +108,13 @@ export default function Stage() {
     wasMorning.current = sides.morning;
   }, [sides.morning]);
   // Round 301: one soft bell as the secret modes appear on the hour; silent while paused, an alarm waits, or in the background
-  const wasSecret = useRef(secretHour);
+  const wasSecret = useRef(skyHour);
   useEffect(() => {
-    if (secretHour && !wasSecret.current && !wait && !awake.waiting) engine.chime();
-    wasSecret.current = secretHour;
-  }, [secretHour]); // eslint-disable-line react-hooks/exhaustive-deps
+    if (skyHour && !wasSecret.current && !wait && !awake.waiting) engine.chime();
+    wasSecret.current = skyHour;
+  }, [skyHour]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Round 304: toggling override keeps the current side's list open
+  useEffect(() => { setOptsSide(here); }, [override]); // eslint-disable-line react-hooks/exhaustive-deps
   const tapSide = (side: Side) => {
     if (side === closedSide) { setOptsSide(null); setPeekSide((p) => (p ? null : closedSide)); return; }
     setPeek(false);
@@ -272,6 +278,9 @@ export default function Stage() {
               onPress={() => { if (!journey.on) { awake.stop(); awake.setAlarm(""); setJourneyEnded(false); } journey.toggle(); }} />
             <ModeItem label="full screen" active={full} big={panelBig} color="#c2510f" beat testID="keep-button"
               a11y={full ? "full screen is on. tap again to return." : "full screen: fill the whole screen. tap again to return."} onPress={() => setFull((f) => !f)} />
+            {/* Round 304: override, for this visit; off again lets the sky decide (and moves gently off a closed side) */}
+            <ModeItem label="override" active={override} big={panelBig} color="#c2510f" glow testID="override-button" onPress={() => setOverride((o) => !o)}
+              a11y={override ? "override is on: every mode is open. tap to let the sky decide again." : "override: open every mode on both sides, and the secret modes, day or night."} />
             <AwakeCorner big={panelBig} awake={awake} />
           </OptionsPanel>
         )}
