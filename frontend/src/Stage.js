@@ -184,7 +184,6 @@ export const Stage = () => {
   const goSide = (id) => { setIndex(EFFECTS.findIndex((e) => e.id === id)); setWakeFade(Date.now()); };
   const safety = useSafetyStop(() => setHum(true), () => { if (!morningSide && window.__sides?.morning !== false) goSide("morning"); });
   // Round 217: a double-tap anywhere (not on a control) switches gently between night and morning
-  useEffect(() => { if (morningSide) stopBeat(); }, [morningSide]);
   useDoubleTap(() => { setOptsSide(null); if (morningSide) goSide("eigengrau"); else safety.toggle(); });
   // the Round 181 wake-up tune is the sound of good morning
   useEffect(() => {
@@ -223,7 +222,7 @@ export const Stage = () => {
       else if (k === "a") pending = setTimeout(() => window.dispatchEvent(new Event("about:show")), 600);
       // Round 224: B slowly brings in (or fades out) the site's own trip-hop beat
       else if (k === "b") pending = setTimeout(toggleBeat, 600);
-      // Round 303: S shows (or hides) the secret modes in the open list; they can still only be picked on the hour
+      // Round 303: S shows (or hides) the secret modes in the open list; Round 310: once shown they can be picked at any time
       else if (k === "s") pending = setTimeout(() => setSecretPeek((p) => !p), 600);
     };
     window.addEventListener("keydown", onKey);
@@ -257,7 +256,7 @@ export const Stage = () => {
   // Round 237: tapping a side link shows that side's options; tap again (or Esc) to hide
   // Round 242: the arrival side's options open on arrival (Round 298: by day that is the wakened side)
   // Round 300: by day Eigengrau shows in the wakened list, so the wakened side is its side
-  const wakeUi = morningSide || (effect.id === "eigengrau" && !sides.night);
+  const wakeUi = morningSide || ((effect.id === "eigengrau" || ACID_MODES.includes(effect.id)) && !sides.night);
   const uiSide = wakeUi ? "morning" : "night";
   const [optsSide, setOptsSide] = useState(uiSide);
   const opts = optsSide === uiSide;
@@ -277,7 +276,6 @@ export const Stage = () => {
   }, [sides.morning]);
   useEffect(() => { if (!bloom) return; const t = setTimeout(() => setBloom(false), 9000); return () => clearTimeout(t); }, [bloom]);
   const anyOpen = opts || peek;
-  const secretFaded = secretPeek && !acidUnlocked && !secretHour;
   useEffect(() => { if (secretPeek) { setPeek(null); setOptsSide(uiSide); } }, [secretPeek]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (!opts) setSecretPeek(false); }, [opts]);
   useEffect(() => { setOptsSide((o) => (o === uiSide ? o : null)); }, [uiSide]);
@@ -417,7 +415,7 @@ export const Stage = () => {
       <footer className="hud hud-bottom" ref={footRef} data-modal={modalOpen ? "open" : "closed"} data-busy={effect.id === "milkyway" || sleepOn || !!awake.alarm || override}>
         {/* Round 284: every bottom control sits under one "options" link */}
         <button type="button" className="modal-link" aria-expanded={modalOpen} onClick={() => setModalOpen((o) => !o)}
-          aria-label={modalOpen ? "options: hide the options" : "options: create a sleep countdown, pause effects and noise, cycle modes, full screen, override, set morning alarm"}
+          aria-label={modalOpen ? "options: hide the options" : "options: create a sleep countdown, pause effects and noise, cycle through zones, full screen, override, set a gentle wakeup alarm"}
           data-testid="modal-options-link"><span className="ml-label">options</span></button>
         <CycleTimer journey={journey} hidden={modalOpen} />
         <div className="modal-sheet" data-testid="modal-options-panel">
@@ -439,9 +437,9 @@ export const Stage = () => {
           {/* Round 263: "rotate" drifts through every mode, from sleep to You Made It */}
           <span className="rotate-wrap">
           <button type="button" className="ml-item now-sleep-link rotate-link" aria-pressed={journey.on} onClick={() => { if (!journey.on) { awake.stop(); awake.setAlarm(""); setSleepOn(false); setJourneyEnded(false); } journey.toggle(); }}
-            title={`cycle modes: drift through every mode the sky is showing, one at a time, then fade out. ${journey.mins} min each. tap again to stop.`}
-            aria-label={journey.on ? "cycle modes is on: drifting through every mode. Tap to stop." : `cycle modes: drift through every mode the sky is showing, one at a time, then fade out. ${journey.mins} minutes each.`}
-            data-testid="rotate-button"><span className="ml-dot" /><span className="ns-sleep rotate-word">cycle modes</span></button>
+            title={`cycle through zones: drift through every mode the sky is showing, one at a time, then fade out. ${journey.mins} min each. tap again to stop.`}
+            aria-label={journey.on ? "cycle through zones is on: drifting through every mode. Tap to stop." : `cycle through zones: drift through every mode the sky is showing, one at a time, then fade out. ${journey.mins} minutes each.`}
+            data-testid="rotate-button"><span className="ml-dot" /><span className="ns-sleep rotate-word">cycle through zones</span></button>
             <RotatePace journey={journey} />
           </span>
           {/* Round 254: turns full screen on and off; Round 266: reads "full screen" (was "keep") */}
@@ -462,7 +460,7 @@ export const Stage = () => {
       {/* Round 223: no more menu: sleep options down the left, wake options down the right */}
       {/* owner: only one side's options at a time, never both */}
       {((!wakeUi && sides.night && !peek) || peekSide === "night") && <aside className="side side-night" data-testid="side-night" aria-label="Sleep options">
-        <ModeList activeId={effect.id} faded={closedSide === "night" && peek} showAcid={!peek && (acidUnlocked || secretHour || secretPeek)} secretHour={(secretHour || secretPeek) && !acidUnlocked} secretFaded={secretFaded} onSelect={pickMode} />
+        <ModeList activeId={effect.id} faded={closedSide === "night" && peek} showAcid={!peek && (acidUnlocked || secretHour || secretPeek)} secretHour={(secretHour || secretPeek) && !acidUnlocked} onSelect={pickMode} />
         {!peek && (sleep || effect.id === "milkyway") && <SleepPanel sleep={sleep} live={nowSleep} mins={sleepMins} setMins={setSleepMins} leftMs={nowSleep ? sleepMode.left : sleepLeft} onToggle={() => { if (!sleepOn) awake.setAlarm(""); setSleepOn((s) => !s); }} />}
       </aside>}
       <aside className="side side-wake" data-testid="side-wake" aria-label={wakeUi ? "Wake options" : "Morning modes"}>
@@ -470,7 +468,7 @@ export const Stage = () => {
         {peekSide === "morning" && <MorningList activeId={effect.id} faded={closedSide === "morning"} onSelect={(i) => (closedSide === "morning" || EFFECTS[i].id === "eigengrau" ? pickMode(i) : goSide(EFFECTS[i].id))} />}
         {wakeUi && !peek && <>
           {/* Round 262: no "more..." on the morning side; the list ends with You Made It */}
-          <MorningList activeId={effect.id} showSecret={secretHour || secretPeek} secretFaded={secretFaded} onSelect={(i) => (morningSide || EFFECTS[i].id === "eigengrau" || ACID_MODES.includes(EFFECTS[i].id) ? pickMode(i) : goSide(EFFECTS[i].id))} />
+          <MorningList activeId={effect.id} showSecret={secretHour || secretPeek || acidUnlocked} onSelect={(i) => (morningSide || EFFECTS[i].id === "eigengrau" || ACID_MODES.includes(EFFECTS[i].id) ? pickMode(i) : goSide(EFFECTS[i].id))} />
         </>}
       </aside>
       {/* Round 237: both side links always show, identical slim white; tap to show that side's options */}

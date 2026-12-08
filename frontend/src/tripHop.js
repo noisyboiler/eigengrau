@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { audioStop, getAudio } from "@/audio";
 
 // Round 224: an original, site-made slow trip-hop beat (B key): heavy kick, dusty snare, deep sub, dark pad, vinyl crackle
@@ -104,9 +105,11 @@ export const startBeat = () => {
   const { ctx, out } = getAudio();
   const bus = ctx.createGain();
   const now = ctx.currentTime;
+  // Round 309: quiet but audible within a few seconds (it used to stay near-silent for ~25s), then a slow rise to full
+  const k = window.__beatScale || 1;
   bus.gain.setValueAtTime(0.0001, now);
-  bus.gain.exponentialRampToValueAtTime(MAX * 0.05, now + RISE * 0.3);
-  bus.gain.linearRampToValueAtTime(MAX, now + RISE * (window.__beatScale || 1));
+  bus.gain.linearRampToValueAtTime(MAX * 0.14, now + 4 * k);
+  bus.gain.linearRampToValueAtTime(MAX, now + RISE * k);
   const tone = ctx.createBiquadFilter(); tone.type = "lowpass"; tone.frequency.value = 5200;
   bus.connect(tone).connect(out);
   const drums = ctx.createGain(); drums.gain.value = 0.9; drums.connect(bus);
@@ -125,6 +128,8 @@ export const startBeat = () => {
   st = { bus, drums, music, verb, fb, noise, crackle, next: ctx.currentTime + 0.1, step: 0 };
   st.timer = setInterval(schedule, 60);
   window.__beatOn = true;
+  window.__beatGain = () => st?.bus.gain.value ?? 0;
+  window.dispatchEvent(new Event("beat:change"));
 };
 
 export const stopBeat = (secs = 4) => {
@@ -133,6 +138,7 @@ export const stopBeat = (secs = 4) => {
   const s = st;
   st = null;
   window.__beatOn = false;
+  window.dispatchEvent(new Event("beat:change"));
   clearInterval(s.timer);
   const t = ctx.currentTime;
   s.bus.gain.cancelScheduledValues(t);
@@ -142,3 +148,13 @@ export const stopBeat = (secs = 4) => {
 };
 
 export const toggleBeat = () => (st ? stopBeat() : startBeat());
+
+export const useBeatOn = () => {
+  const [on, setOn] = useState(beatOn);
+  useEffect(() => {
+    const f = () => setOn(beatOn());
+    window.addEventListener("beat:change", f);
+    return () => window.removeEventListener("beat:change", f);
+  }, []);
+  return on;
+};

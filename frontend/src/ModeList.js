@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { ArrowUpRight } from "lucide-react";
 import { EFFECTS, ACID_MODES, MORNING_MODES } from "@/effects";
+import { toggleBeat, useBeatOn } from "@/tripHop";
 
 const HALLUCINATIONS = ["hallucinations", "https://www.nhs.uk/mental-health/feelings-symptoms-behaviours/feelings-and-symptoms/hallucinations-hearing-voices/"];
 const NHS = {
@@ -32,9 +33,18 @@ const useActiveInView = (activeId, list = ".hud-modes") => useEffect(() => {
   return () => t.forEach(clearTimeout);
 }, [activeId, list]);
 
-const SecretNote = () => <li><p className="ml-faded-note ml-secret-note" data-testid="secret-faded-note">secret modes open for 30 seconds on the hour</p></li>;
+// Round 310: the secret B beat sits with the secret modes and, once shown, can be turned on or off at any time
+const BeatItem = ({ where }) => {
+  const on = useBeatOn();
+  return (
+    <li><button type="button" className="ml-item ml-secret" aria-pressed={on} data-active={on} onClick={toggleBeat}
+      title={on ? "beats: fade the trip-hop beat out" : "beats: slowly bring in the trip-hop beat (or press B)"}
+      aria-label={on ? "beats is on: tap to fade the trip-hop beat out" : "beats: slowly bring in the trip-hop beat"} data-testid={`${where}-beat-item`}>
+      <span className="ml-dot" />beats</button></li>
+  );
+};
 
-export const ModeList = ({ activeId, showAcid, secretHour, secretFaded, onSelect, faded }) => {
+export const ModeList = ({ activeId, showAcid, secretHour, onSelect, faded }) => {
   useActiveInView(activeId);
   return (
   <nav className="hud hud-modes" aria-label="Modes" data-testid="mode-list" data-faded={faded || undefined}>
@@ -42,9 +52,9 @@ export const ModeList = ({ activeId, showAcid, secretHour, secretFaded, onSelect
     <span className="ml-label">sleepless modes</span>
     <ul>
       {EFFECTS.map((e, i) => ((ACID_MODES.includes(e.id) && !showAcid) || e.id === "milkyway" || MORNING_MODES.includes(e.id) ? null : (
-        <li key={e.id}><Item e={e} i={i} activeId={activeId} onSelect={onSelect} faded={(faded && e.id !== "eigengrau") || (secretFaded && ACID_MODES.includes(e.id))} className={secretHour && ACID_MODES.includes(e.id) ? "ml-item ml-secret" : "ml-item"} /></li>
+        <li key={e.id}><Item e={e} i={i} activeId={activeId} onSelect={onSelect} faded={faded && e.id !== "eigengrau"} className={secretHour && ACID_MODES.includes(e.id) ? "ml-item ml-secret" : "ml-item"} /></li>
       )))}
-      {showAcid && secretFaded && <SecretNote />}
+      {showAcid && !faded && <BeatItem where="night" />}
     </ul>
     {/* the START / wake up button is placed over this slot (it's fixed so it stays above the stopped screen) */}
     <div className="wake-slot" aria-hidden="true" data-testid="wake-slot" />
@@ -64,6 +74,7 @@ export const OverrideScreen = ({ activeId, onSelect, onClose }) => (
         {ACID_MODES.map((id) => { const i = EFFECTS.findIndex((e) => e.id === id); return (
           <li key={id}><Item e={EFFECTS[i]} i={i} activeId={activeId} onSelect={onSelect} className="ml-item ml-secret" testId={`override-item-${id}`} /></li>
         ); })}
+        <BeatItem where="override" />
       </ul>
     </nav>
     <button type="button" className="override-off" aria-pressed="true" onClick={onClose} title="override: tap to bring everything back"
@@ -79,7 +90,7 @@ export const NhsLink = ({ activeId }) => (NHS[activeId] ? (
 const EIG = EFFECTS.findIndex((e) => e.id === "eigengrau");
 
 // Round 182: the right-hand "morning modes" list
-export const MorningList = ({ activeId, onSelect, onSleep, showSecret, secretFaded, faded }) => {
+export const MorningList = ({ activeId, onSelect, onSleep, showSecret, faded }) => {
   useActiveInView(activeId, ".hud-morning");
   return (
   <nav className="hud hud-morning" aria-label="Morning modes" data-testid="morning-list" data-faded={faded || undefined}>
@@ -93,9 +104,9 @@ export const MorningList = ({ activeId, onSelect, onSleep, showSecret, secretFad
       ) : null))}
       {/* Round 298: by day the secret modes' hourly 30 seconds show here */}
       {showSecret && EFFECTS.map((e, i) => (ACID_MODES.includes(e.id) ? (
-        <li key={e.id}><Item e={e} i={i} activeId={activeId} onSelect={onSelect} faded={secretFaded} className="ml-item ml-secret" /></li>
+        <li key={e.id}><Item e={e} i={i} activeId={activeId} onSelect={onSelect} className="ml-item ml-secret" /></li>
       ) : null))}
-      {showSecret && secretFaded && <SecretNote />}
+      {showSecret && !faded && <BeatItem where="morning" />}
     </ul>
     {onSleep && <button type="button" className="fs-link morning-sleep" onClick={onSleep} data-testid="morning-sleep-button">sleep</button>}
   </nav>

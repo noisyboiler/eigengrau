@@ -121,12 +121,16 @@ class Engine {
   }
 
   // Round 224: the trip-hop beat starts very quietly and rises over 75 s
+  // Round 310: listeners for the secret "beats" item (on / off)
+  beatFns = new Set<() => void>();
+  onBeat(f: () => void) { this.beatFns.add(f); return () => { this.beatFns.delete(f); }; }
   beatOn() { return !!this.layers.find((x) => x.name === "beat" && !x.kill); }
   toggleBeat() { return this.beatOn() ? this.stopBeat() : this.startBeat(); }
   startBeat() {
     if (this.beatOn()) return;
     this.beatAt = now();
     this.add("beat", true, 1, 100);
+    this.beatFns.forEach((f) => f());
   }
   stopBeat(secs = 4) {
     const l = this.layers.find((x) => x.name === "beat" && !x.kill);
@@ -134,12 +138,14 @@ class Engine {
     l.gain = this.beatLevel();
     this.beatAt = 0;
     l.level = 1; l.target = 0; l.kill = true; l.rate = 1 / secs;
+    this.beatFns.forEach((f) => f());
   }
   private beatLevel() {
     if (!this.beatAt) return 1;
-    const s = (now() - this.beatAt) / 1000, R = 75;
-    if (s < R * 0.3) return Math.max(0.0001, 0.05 * Math.pow(s / (R * 0.3), 2));
-    return Math.min(1, 0.05 + 0.95 * ((s - R * 0.3) / (R * 0.7)));
+    // Round 309 (website tripHop.js): quiet but audible within 4 s (it used to stay near-silent for ~25 s), then a slow rise to full at 75 s
+    const s = (now() - this.beatAt) / 1000, R = 75, Q = 0.14;
+    if (s < 4) return Math.max(0.0001, Q * (s / 4));
+    return Math.min(1, Q + (1 - Q) * ((s - 4) / (R - 4)));
   }
 
   // one-shots: the SLEEP lullaby (straight to the speakers, past the fade) and the dawn birdsong

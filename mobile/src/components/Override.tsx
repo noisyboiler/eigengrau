@@ -3,6 +3,8 @@ import { AccessibilityInfo, Animated, Easing, Platform, Pressable, StyleSheet, T
 import { ACID_MODES, EFFECTS, nameOf } from "@/src/data";
 import { fonts, makeStyles } from "@/src/theme";
 import { Press } from "./ui";
+import { useBeatOn } from "./Sides";
+import { engine } from "@/src/audio/engine";
 
 const nd = Platform.OS !== "web";
 const useStill = () => {
@@ -33,6 +35,7 @@ export const Hush = ({ on, children }: { on: boolean; children: ReactNode }) => 
 export const OverrideScreen = ({ activeId, bottom, onSelect, onClose }: { activeId: string; bottom: number; onSelect: (i: number) => void; onClose: () => void }) => {
   const st = useStyles();
   const still = useStill();
+  const beat = useBeatOn();
   const enter = useRef(new Animated.Value(0)).current;
   const g = useRef(new Animated.Value(0)).current;
   useEffect(() => {
@@ -60,6 +63,11 @@ export const OverrideScreen = ({ activeId, bottom, onSelect, onClose }: { active
               </Press>
             );
           })}
+          {/* Round 310: the secret beat sits with Mayday */}
+          <Press style={st.item} onPress={() => engine.toggleBeat()} testID="override-beat-item" label={beat ? "beats is on: tap to fade the trip-hop beat out" : "beats: slowly bring in the trip-hop beat"}>
+            <View style={[st.dot, beat && st.dotOn]} />
+            <Text style={[st.itemText, beat && st.itemOn]}>beats</Text>
+          </Press>
         </View>
       </View>
       <View style={[st.offWrap, { bottom }]} pointerEvents="box-none">

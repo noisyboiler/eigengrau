@@ -1110,3 +1110,6 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 - Round 305 (Dec 2026, website): bigger sundial arc, soft sun/moon glow, reset to timezone / use my location; override glow. GitHub link pending URL.
 - Round 306 (Dec 2026, website): override now hides everything but the secret modes list (replaces Round 304); back via override, Esc or tap outside.
 - Round 307 (Dec 2026, website): "alarm" renamed "set morning alarm" (label, hover, screen reader, README); small sideways phone panel tightened. Options rollover item pending clarification.
+- Round 308 (Dec 2026, website): renames "cycle through zones" and "set a gentle wakeup alarm"; small sideways phone panel labels may wrap.
+- Round 309 (Dec 2026, website): B beat fixed (audible within ~4s instead of ~25s; no longer stopped when moving to the wakened side).
+- Round 310 (Dec 2026, website): secret modes (Mayday + new "beats" item) pickable any time once shown via S, override or the hourly reveal.

@@ -48,14 +48,14 @@ const shift = (alarm: string, dm: number) => {
 };
 
 // Round 267 addition: bottom-right "set alarm" opens the wake time setting (set or clear); the old tap-to-rise-now is gone
-// Round 307: "alarm" is now "set morning alarm" (label, panel title and screen-reader text)
+// Round 307: "alarm" -> "set morning alarm"; Round 308: -> "set a gentle wakeup alarm" (label, panel title and screen-reader text)
 export const AwakeCorner = ({ awake, big = 25 }: { awake: Awake; big?: number }) => {
   const st = useStyles();
   const [open, setOpen] = useState(false);
   return (
     <View style={st.awake} testID="awake-corner">
-      <ModeItem label="set morning alarm" active={awake.on || !!awake.alarm} onPress={() => setOpen(true)} testID="awake-button" big={big} color="#c2510f"
-        a11y={awake.alarm ? `set morning alarm: set for ${awake.alarm}. tap to change or clear` : "set morning alarm: no alarm set. tap to set a wake time"} />
+      <ModeItem label="set a gentle wakeup alarm" active={awake.on || !!awake.alarm} onPress={() => setOpen(true)} testID="awake-button" big={big} color="#c2510f"
+        a11y={awake.alarm ? `set a gentle wakeup alarm: set for ${awake.alarm}. tap to change or clear` : "set a gentle wakeup alarm: no alarm set. tap to set a wake time"} />
       <Press onPress={() => setOpen(true)} testID="awake-alarm-line" label={awake.alarm ? `alarm at ${awake.alarm}. tap to change or clear` : "alarm off. tap to set a wake time"}>
         <Text style={[st.awakeTimer, st.alarmLine]}>{awake.alarm ? <>alarm <Text style={st.awakeB} testID="awake-alarm-value">{awake.alarm}</Text></> : "alarm off"}</Text>
       </Press>
@@ -63,7 +63,7 @@ export const AwakeCorner = ({ awake, big = 25 }: { awake: Awake; big?: number })
         <Text style={[st.awakeTimer, st.alarmLine]}>{awake.on ? <>rising · <Text style={st.awakeB} testID="awake-countdown">{fmtLeft(awake.left)}</Text></>
           : <>rise over <Text style={st.awakeB} testID="awake-mins-value">{awake.mins}</Text> min</>}</Text>
       </Press>
-      <Sheet open={open} onClose={() => setOpen(false)} title="set morning alarm" testID="awake-panel">
+      <Sheet open={open} onClose={() => setOpen(false)} title="set a gentle wakeup alarm" testID="awake-panel">
         <P>music rises over <Text style={st.b}>{awake.mins}</Text> min</P>
         <Range testID="awake-slider" value={awake.mins} min={1} max={60} step={1} onChange={awake.setMins} />
         <View style={st.scale}><Text style={st.sub}>1m</Text><Text style={st.sub}>60m</Text></View>
@@ -99,7 +99,7 @@ export const OptionsLink = ({ open, glow, bright, onPress, override }: { open: b
   const halo = { opacity: g.interpolate({ inputRange: [0, 1], outputRange: [0, 0.55] }) };
   return (
     <Press onPress={onPress} style={st.optLink} testID="modal-options-link"
-      label={open ? "options: hide the options" : `options: create a sleep countdown, pause effects and noise, cycle modes, full screen, override, set morning alarm${glow ? ". a countdown or alarm is set" : ""}${override ? ". override is on" : ""}`}>
+      label={open ? "options: hide the options" : `options: create a sleep countdown, pause effects and noise, cycle through zones, full screen, override, set a gentle wakeup alarm${glow ? ". a countdown or alarm is set" : ""}${override ? ". override is on" : ""}`}>
       <Animated.View pointerEvents="none" style={[st.optHalo, halo]} testID={on ? "modal-options-glow" : undefined} />
       <Text style={[st.optText, (open || on) && st.optTextOn, bright && st.optTextBright]}>options</Text>
     </Press>
@@ -147,12 +147,12 @@ export const RotateCorner = ({ on, onPress, mins, setMins, big = 25 }: { on: boo
   const [open, setOpen] = useState(false);
   return (
     <View style={st.rotate} testID="rotate-corner">
-      <ModeItem label="cycle modes" active={on} big={big} color="#c2510f" glow testID="rotate-button"
-        a11y={on ? "cycle modes is on: drifting through every mode. tap to stop." : `cycle modes: drift through every mode the sky is showing, one at a time, then fade out. ${mins} minutes each.`} onPress={onPress} />
-      <Press onPress={() => setOpen(true)} testID="rotate-pace" label={`cycle modes pace: ${mins} minutes each mode. tap to change`}>
+      <ModeItem label="cycle through zones" active={on} big={big} color="#c2510f" glow testID="rotate-button"
+        a11y={on ? "cycle through zones is on: drifting through every mode. tap to stop." : `cycle through zones: drift through every mode the sky is showing, one at a time, then fade out. ${mins} minutes each.`} onPress={onPress} />
+      <Press onPress={() => setOpen(true)} testID="rotate-pace" label={`cycle through zones pace: ${mins} minutes each mode. tap to change`}>
         <Text style={st.awakeTimer}><Text style={st.awakeB} testID="rotate-pace-value">{mins}</Text> min each</Text>
       </Press>
-      <Sheet open={open} onClose={() => setOpen(false)} title="cycle modes" testID="rotate-pace-panel">
+      <Sheet open={open} onClose={() => setOpen(false)} title="cycle through zones" testID="rotate-pace-panel">
         <P>each mode plays for</P>
         <View style={st.paces}>
           {ROTATE_PACES.map((m) => (

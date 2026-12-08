@@ -549,3 +549,18 @@
 - **Changes**: ui Sheet: under 360 wide (phones), backdrop side padding 8 and body side padding 16 (was 16/24). Controls AlarmSetter/Stepper slim under 360 wide: row gap 4, stepper gap 2, number 22 px min 30 wide, colon 22 px; buttons stay 44x44. Sheet close button: the absolute corner position moved to a 44x44 wrapper View (it was on Press's inner Animated.View, leaving the Pressable 0 high, so on iOS the x was outside its own bounds and could miss taps); applies to every Sheet.
 - **Checked (before/after)**: before at 320x568 the minute + sat at 291-335 past the panel's right edge (304). After at 320x568, 360x640, 375x667, 390x844, 430x932: hour -/+, minute -/+, no alarm and close all inside the panel, 44x44, hit-tested at their centres, taps change the time / clear / close. iOS export OK (--no-bytecode).
 - **Files modified**: mobile/src/components/{ui,Controls}.tsx
+
+## Iteration — Round 308 renames
+- **Commit**: d87d4b5bc926d6e95ea8b3ef8d99adf4926898cd (working copy on top)
+- **Date**: 2026-12-08T16:15:26Z
+- **Changes**: "cycle modes" -> "cycle through zones" (label, pace sheet title, screen-reader texts, pace label, options-link list, privacy settings line in Panels.tsx); "set morning alarm" -> "set a gentle wakeup alarm" (label, sheet title, screen-reader texts, options-link list). ui Sheet title: testID {sheet}-title, paddingRight 32 (slim < 360 wide: 15 px, spacing 0.8, paddingRight 40) so it never runs under the close cross (at 320 the new alarm title had ended 1 px from it).
+- **Checked**: options panel 320x568, 360x640, 375x667, 390x844, 430x932, 1024x1366, 1366x1024, day + night: both labels one line, inside the panel, no overlaps, panel on screen. Sheet titles one line, 17 px+ clear of the cross on phones. iOS export OK (--no-bytecode).
+- **Files modified**: mobile/src/components/{Controls,Panels,ui}.tsx, mobile/app/index.tsx (comment)
+
+## Iteration — Rounds 309 + 310 (secret modes any time, "beats")
+- **Commit**: d87d4b5bc926d6e95ea8b3ef8d99adf4926898cd (working copy on top)
+- **Date**: 2026-12-08T16:43:49Z
+- **Web reference**: frontend working copy ModeList.js (BeatItem, SecretNote removed), Stage.js (wakeUi includes ACID by day, stopBeat on morningSide removed, MorningList showSecret includes acidUnlocked), tripHop.js (4 s to 0.14, then linear to full at 75 s; beat:change)
+- **Changes**: engine: beatLevel 0->0.14 over 4 s then linear to 1 at 75 s; onBeat listeners fired on start/stop (stop still fades over 4 s). Sides: useBeatOn + BeatItem ("beats", gold, testIDs night-beat-item / morning-beat-item) after the secret modes in both lists, only when they show and the list isn't faded. Override screen: "beats" under Mayday (override-beat-item). index: wakeUi includes ACID_MODES by day (picking Mayday by day keeps the wakened list open), the stop-beat-on-wakened-side effect removed, the eigengrau-mark long press (app B) works on both sides. No "30 seconds" note existed in the app UI (comments updated). No app equivalent of S (the sleepless heading long press is unreachable, heading hidden).
+- **Checked**: 390x844 + 1024x1366: day: no secrets at first; override -> beats on, Mayday -> closing keeps the wakened list with Mayday + beats (was the website bug); still water -> beat still on, Mayday still listed; Mayday from the wakened list keeps the list; beats off. Night: override -> Mayday -> sleepless list shows Mayday + beats; beats on, Insomnia picked, beat stays on. Hourly reveal by day: Mayday + beats shown, Mayday picked, still listed after the 30 s. iOS export OK (--no-bytecode).
+- **Files modified**: mobile/src/audio/engine.ts, mobile/src/components/{Sides,Override}.tsx, mobile/app/index.tsx

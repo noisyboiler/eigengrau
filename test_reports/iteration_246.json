@@ -1,0 +1,26 @@
+{
+  "summary": "Round 309/310 frontend test (Playwright, 1440x900, chromium --autoplay-policy=no-user-gesture-required, window.__sunShift set to minute 20 of an hour, or the hour edge for the hourly test). Script /app/tests/r310_beats.py: 92 of 94 checks pass. B beat (Round 309) is FIXED: gain rises the same way in every case (night Eigengrau 0.022/0.069/0.101 at 2/5/10s, night after the about text faded 0.024/0.074/0.105, day Eigengrau 0.023/0.075/0.110, day on Good Morning 0.027/0.079/0.112). Pressing B again sets __beatOn false and the gain fades to 0. Switching Eigengrau -> Good Morning by day while the beat plays keeps it playing (gain 0.15). S outside the secret hour (day and night): Mayday appears with no aria-disabled, opacity reaches 1 after its 1.5s fade-in, and there is no '30 seconds' note. Mayday can be picked (effect-flash=mayday). night-beat-item / morning-beat-item appear and toggle the beat, with aria-pressed following. S again and Esc both hide them. Override (day and night): override-item-mayday and override-beat-item both work, and Esc, tap outside and the off button all exit. Hourly reveal (day and night): __secretHour goes false->true, Mayday and beats appear, and __chimes goes up exactly once. Loading about 3s after the hour also shows them. Regressions pass: M mutes and unmutes, A shows the about text, typing 'acid' triggers nothing. No page errors. ONE BUG: by day, picking Mayday from the wakened list makes every mode list disappear.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "Stage.js wakeUi / side lists (by day)", "issue": "By day (night side closed), picking Mayday from the morning list (after S or the hourly reveal) makes all mode lists disappear: side-wake is empty and side-night is not rendered. Mayday and beats are no longer in any list, which breaks 'stays in the list for the visit (both sides)'. Tapping 'wakened' to get the list back calls safety.toggle() and switches the mode to Good Morning, so the visitor loses Mayday.", "selector": "[data-testid=morning-list], [data-testid=mode-list-item-mayday], [data-testid=morning-beat-item]", "priority": "HIGH"}
+    ],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": ["/app/tests/r310_beats.py", "/app/tests/r310_probe.py"],
+  "action_items": [
+    "Stage.js: in wakeUi, treat the secret modes like Eigengrau when the night side is closed, e.g. wakeUi = morningSide || ((effect.id === 'eigengrau' || ACID_MODES.includes(effect.id)) && !sides.night). Then picking Mayday by day keeps the wakened list, with Mayday and beats in it, and tapping 'wakened' toggles the list instead of moving to Good Morning. Check the override-exit-with-Mayday path by day as well."
+  ],
+  "critical_code_review_comments": [
+    "Stage.js is 498 lines; consider extracting the keyboard shortcut and side/peek logic into hooks.",
+    "OverrideScreen onSelect calls setAcidUnlocked plus setIndex directly instead of pickMode, which duplicates logic."
+  ],
+  "updated_files": ["/app/tests/r310_beats.py", "/app/tests/r310_probe.py"],
+  "success_rate": {"backend": "N/A", "frontend": "98% (92/94; the 2 failures are the same day-side Mayday bug)"},
+  "seed_data_creation": "none",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Run `python3 /app/tests/r310_beats.py [beats|peek|override|hourly|regress]`. Sections can run in parallel; each takes about 1-2.5 min. Wait at least 4s after S before reading Mayday's opacity (ml-secret-in fade-in). The 'peek' day branch fails until wakeUi is fixed. Round 303 tests expecting Mayday to be faded outside the hour are obsolete.",
+  "rca of the issue": "wakeUi = morningSide || (effect.id === 'eigengrau' && !sides.night). With Mayday playing by day: morningSide is false and the effect is not Eigengrau, so wakeUi is false and uiSide is 'night'. side-night renders only when sides.night (false by day), and MorningList renders only when wakeUi, so no list shows. Repro: shift to daytime minute 20, click the page, press S, wait 1s, click mode-list-item-mayday: the lists vanish."
+}

@@ -101,9 +101,9 @@ export const AwakeCorner = ({ awake }) => {
     <div ref={ref} className="awake-corner" data-on={awake.on} data-testid="awake-corner">
       {/* Round 267: "set alarm" opens the wake time setting (the old tap-to-rise-now is gone) */}
       <button type="button" className="ml-item now-sleep-link awake-link" onClick={() => setOpen((o) => (o === "alarm" ? false : "alarm"))} aria-pressed={awake.on} data-active={awake.on} aria-expanded={open === "alarm"}
-        title="set morning alarm: choose a time; the music starts very quietly, rises gently and the morning comes up"
-        aria-label={awake.alarm ? `set morning alarm: set for ${awake.alarm}. Tap to change it.` : "set morning alarm: choose a time; the music starts very quietly, rises gently and the morning comes up"} data-testid="awake-button">
-        <span className="ml-dot" /><span className="ns-sleep awake-word">set morning alarm</span>
+        title="set a gentle wakeup alarm: choose a time; the music starts very quietly, rises gently and the morning comes up"
+        aria-label={awake.alarm ? `set a gentle wakeup alarm: set for ${awake.alarm}. Tap to change it.` : "set a gentle wakeup alarm: choose a time; the music starts very quietly, rises gently and the morning comes up"} data-testid="awake-button">
+        <span className="ml-dot" /><span className="ns-sleep awake-word">set a gentle wakeup alarm</span>
       </button>
       <span className="awake-lines">
         <button type="button" className="awake-timer" onClick={() => { setOpen((o) => (o === "rise" ? false : "rise")); }} aria-expanded={open === "rise"} data-testid="awake-timer">
@@ -111,7 +111,7 @@ export const AwakeCorner = ({ awake }) => {
         </button>
         {/* Round 267: the alarm has its own quiet line */}
         <button type="button" className="awake-timer awake-alarm-line" onClick={() => { setOpen((o) => (o === "alarm" ? false : "alarm")); }} aria-expanded={open === "alarm"}
-          title="set morning alarm: the music starts very quietly at this time and rises gently" data-testid="awake-alarm-line">
+          title="set a gentle wakeup alarm: the music starts very quietly at this time and rises gently" data-testid="awake-alarm-line">
           {awake.alarm ? <>alarm <b data-testid="awake-alarm-value">{awake.alarm}</b></> : "alarm off"}
         </button>
       </span>

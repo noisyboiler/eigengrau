@@ -84,7 +84,8 @@ export default function Stage() {
   // Round 306 (replaces Round 304): "override" hides everything but a list of the secret modes; the sides always follow the sky
   const sides = useSides();
   const [override, setOverride] = useState(false);
-  const wakeUi = morningSide || (id === "eigengrau" && !sides.night);
+  // Round 310 (website): by day a secret mode also keeps the wakened side (and its list) open; it used to close the lists
+  const wakeUi = morningSide || ((id === "eigengrau" || ACID_MODES.includes(id)) && !sides.night);
   const here: Side = wakeUi ? "morning" : "night";
   const opts = optsSide === here;
   // options close whenever the side changes by any other means (double-tap, sunrise or sunset)
@@ -168,7 +169,7 @@ export default function Stage() {
   }, []);
   useEffect(() => { visual.current?.send({ t: "mode", id }); }, [id]);
   useEffect(() => { visual.current?.send({ t: "rave", on: raving }); }, [raving]);
-  useEffect(() => { if (morningSide) engine.stopBeat(); }, [morningSide]);
+  // Round 309: the beat keeps playing on both sides (it is no longer stopped on the wakened side)
   useEffect(() => { if (!acidUnlocked && ACID_MODES.includes(id)) setIndex(0); }, [acidUnlocked, id]);
   useEffect(() => { if (!raving) return; const t = setTimeout(() => setRaving(false), 8000); return () => clearTimeout(t); }, [raving]);
   const unlock = () => { if (Platform.OS === "web") engine.unlock(); };
@@ -268,7 +269,7 @@ export default function Stage() {
             {awake.on && <Text style={st.rising} testID="awake-status">rising · {fmtLeft(awake.left)}</Text>}
           </View>
         )}
-        {/* Round 303: create a sleep countdown, pause effects and noise, cycle modes, full screen, alarm. Round 299: Round 289: Round 288: Round 287: every bottom control sits under one "options" link; tapping it again or outside closes the panel */}
+        {/* Round 303: create a sleep countdown, pause effects and noise, cycle through zones (Round 308), full screen, set a gentle wakeup alarm (Round 308). Round 299: Round 289: Round 288: Round 287: every bottom control sits under one "options" link; tapping it again or outside closes the panel */}
         {optsOpen && <Pressable style={StyleSheet.absoluteFill} onPress={() => setOptsOpen(false)} testID="modal-options-backdrop" accessibilityLabel="close the options" />}
         {optsOpen && (
           <OptionsPanel bottom={insets.bottom + 100}>
@@ -300,7 +301,7 @@ export default function Stage() {
             the arc's ends reaches the sun or moon */}
         <SkyArc moon={moon} left={Math.max(24, arcEnds.l)} right={Math.max(24, arcEnds.r)} base={insets.top + 40} bright={bright} />
         <View style={[st.markWrap, { bottom: insets.bottom + 10 }]} pointerEvents="box-none">
-          <Press style={[st.mark, bright ? st.markBright : null]} onPress={showAbout} onLongPress={() => !morningSide && engine.toggleBeat()}
+          <Press style={[st.mark, bright ? st.markBright : null]} onPress={showAbout} onLongPress={() => engine.toggleBeat()}
             testID="eigengrau-mark" label="eigengrau: show the about text">
             <Text style={[st.markText, aboutN > 0 && st.markOn]}>eigengrau</Text>
           </Press>

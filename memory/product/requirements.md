@@ -1797,3 +1797,17 @@ Add these seven morning modes to the morning modes list, after good morning and 
 ## Round 307 (website and app, next round)
 - User: "make the options show on rollovernot hover" (pending clarification - rollover and hover usually mean the same)
 - User: "chane "alarm" to "set morning alarm"" (website and app: label, hover, screen-reader text, README; check fit in options panel)
+
+## Round 308 (website and iPhone app)
+- User: "replace "cycle modes" with "cycle through zones""
+- User: "replace "set morning alarm" with "set a gentle wakeup alarm""
+- Apply to labels, panel titles, hover text, screen-reader text, README, legal/JS-free pages where named. Long labels: check fit in options panel at all sizes.
+
+## Round 309 BUG (website)
+- User: "the secret "beats" has gone" - pressing B should slowly bring in the site's own trip-hop beat (Round 224). Expected: B brings the beat in / fades it out. Actual: nothing.
+- Hunch: Stage.js stops the beat whenever morningSide is true; since Round 298/300 the wakened side is open by day, so the beat may be stopped at once. Reproduce by day and at night, fix, re-run.
+
+## Round 310 (website and iPhone app, next round)
+- User: "secret modes should be available all of the time"
+  - Secret modes (Mayday, and the secret B beat) can be picked at any time, day or night, not only in the 30 seconds on the hour.
+  - Default (stated to user): they stay secret - still hidden until pressing S, opening override, or the hourly reveal - but once shown they can always be picked. S no longer "peeks only". The hourly chime stays.

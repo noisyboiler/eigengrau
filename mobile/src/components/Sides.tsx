@@ -1,17 +1,31 @@
-import { type ReactNode, useEffect, useRef } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
+import { engine } from "@/src/audio/engine";
 import { Animated, Easing, Text, View } from "react-native";
 import { ACID_MODES, EFFECTS, MORNING_MODES, NHS } from "@/src/data";
 import { fonts, makeStyles } from "@/src/theme";
 import { LinkText, ModeItem, Press, TITLE } from "./ui";
 import { DawnNote, SleepPanel } from "./Controls";
 
-// Round 298: the secret modes' 30 seconds on the hour ease in, in faint gold
+// Round 298: the secret modes ease in, in faint gold, when the hourly reveal (or override) shows them
 const SecretIn = ({ children }: { children: ReactNode }) => {
   const o = useRef(new Animated.Value(0)).current;
   useEffect(() => { Animated.timing(o, { toValue: 1, duration: 1500, useNativeDriver: false }).start(); }, [o]);
   return <Animated.View style={{ opacity: o }}>{children}</Animated.View>;
 };
 const SECRET_GOLD = "rgba(253,230,138,0.82)";
+
+// Round 310 (website ModeList BeatItem): the secret "beats" sits with the secret modes; it turns the site's own
+// trip-hop beat on (audible within ~4 s, full over ~75 s) or off (fades out over 4 s), at any time, on either side
+export const useBeatOn = () => {
+  const [on, setOn] = useState(() => engine.beatOn());
+  useEffect(() => engine.onBeat(() => setOn(engine.beatOn())), []);
+  return on;
+};
+export const BeatItem = ({ where, big, color = SECRET_GOLD }: { where: string; big?: number; color?: string }) => {
+  const on = useBeatOn();
+  return <ModeItem label="beats" active={on} big={big} color={color} onPress={() => engine.toggleBeat()} testID={`${where}-beat-item`}
+    a11y={on ? "beats is on: tap to fade the trip-hop beat out" : "beats: slowly bring in the trip-hop beat"} />;
+};
 
 // Round 301: the wakened side opening before sunrise brightens gently into life over about 6 s (from the faded look; no flashing)
 export const Bloom = ({ at, from, children }: { at?: number; from: number; children: ReactNode }) => {
@@ -26,7 +40,7 @@ export const Bloom = ({ at, from, children }: { at?: number; from: number; child
 };
 
 // Round 298: a side the sky has closed shows faded (seen, never picked), with a quiet note of when it opens
-const List = ({ title, ids, activeId, onSelect, testID, onLongTitle, bright, heading = true, faded, note, gold = [], eigId }: { heading?: boolean; bright?: boolean; title: string; ids: string[]; activeId: string; onSelect: (i: number) => void; testID: string; onLongTitle?: () => void; faded?: boolean; note?: string; gold?: string[]; eigId?: string }) => {
+const List = ({ title, ids, activeId, onSelect, testID, onLongTitle, bright, heading = true, faded, note, gold = [], eigId, beat }: { beat?: string; heading?: boolean; bright?: boolean; title: string; ids: string[]; activeId: string; onSelect: (i: number) => void; testID: string; onLongTitle?: () => void; faded?: boolean; note?: string; gold?: string[]; eigId?: string }) => {
   const st = useStyles();
   return (
     <View style={[st.list, bright && st.listBright]} testID={testID}>
@@ -42,6 +56,7 @@ const List = ({ title, ids, activeId, onSelect, testID, onLongTitle, bright, hea
           if (off) return <View key={id} style={st.faded} accessibilityState={{ disabled: true }}>{item}</View>;
           return gold.includes(id) ? <SecretIn key={id}>{item}</SecretIn> : item;
         })}
+        {beat && !faded && (gold.length ? <SecretIn><BeatItem where={beat} /></SecretIn> : <BeatItem where={beat} />)}
       </View>
     </View>
   );
@@ -65,7 +80,7 @@ export const NightSide = (p: NightProps) => {
   const ids = EFFECTS.map((e) => e.id).filter((id) => !((ACID_MODES.includes(id) && !p.showAcid) || id === "milkyway" || MORNING_MODES.includes(id)));
   return (
     <View style={st.side} testID="side-night">
-      <List bright={p.bright} heading={p.heading} title="sleepless modes" ids={ids} activeId={p.activeId} onSelect={p.onSelect} testID="mode-list" onLongTitle={p.onRevealAcid}
+      <List bright={p.bright} heading={p.heading} title="sleepless modes" ids={ids} activeId={p.activeId} onSelect={p.onSelect} testID="mode-list" onLongTitle={p.onRevealAcid} beat={p.showAcid ? "night" : undefined}
         faded={p.faded} note="opens an hour before sunset" gold={p.secretHour ? ACID_MODES : []} />
       {!p.faded && <NhsLink id={p.activeId} size={17} />}
       {/* Round 264: no "more..."; only the Milky Way countdown and the sunrise note stay under the list */}
@@ -83,11 +98,12 @@ export const WakeSide = (p: WakeProps) => {
   const st = useStyles();
   return (
     <View style={[st.side, st.sideRight]} testID="side-wake">
-      {/* Round 298: by day the secret modes' hourly 30 seconds show here */}
+      {/* Round 298: by day the secret modes show here when revealed; Round 310: and once picked, for the rest of the visit */}
       {/* Round 300: Eigengrau sits at the top of the wakened list too */}
       <Bloom at={p.faded ? undefined : p.bloom} from={0.32}>
         <List bright heading={p.heading} title="morning modes" ids={["eigengrau", ...MORNING_MODES, ...((p.showSecret || p.unlocked) && !p.faded ? ACID_MODES : [])]} activeId={p.activeId} onSelect={p.onSelect} testID="morning-list"
-          faded={p.faded} note="opens an hour before sunrise" gold={p.showSecret ? ACID_MODES : []} eigId="morning-list-item-eigengrau" />
+          faded={p.faded} note="opens an hour before sunrise" gold={p.showSecret ? ACID_MODES : []} eigId="morning-list-item-eigengrau"
+          beat={p.showSecret || p.unlocked ? "morning" : undefined} />
       </Bloom>
       {!p.faded && <NhsLink id={p.activeId} size={17} />}
     </View>

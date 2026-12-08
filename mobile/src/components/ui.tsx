@@ -154,7 +154,8 @@ export const Sheet = ({ open, onClose, title, children, testID }: { open: boolea
             </Press>
           </View>
           <ScrollView contentContainerStyle={[st.panelBody, slim && st.panelBodySlim]} keyboardShouldPersistTaps="handled">
-            <Text style={st.h2}>{title}</Text>
+            {/* the title keeps clear of the close cross (long titles such as "set a gentle wakeup alarm" wrap rather than run under it) */}
+            <Text style={[st.h2, slim && st.h2Slim]} testID={`${testID}-title`}>{title}</Text>
             {children}
           </ScrollView>
         </View>
@@ -202,6 +203,7 @@ const useStyles = makeStyles((c) => ({
   panelBodySlim: { paddingHorizontal: 16 },
   close: { position: "absolute", right: 10, top: 10, zIndex: 2, width: 44, height: 44 },
   closeBtn: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
-  h2: { fontFamily: fonts.sansBold, fontSize: 16, letterSpacing: 1.2, color: c.amber, marginBottom: 4 },
+  h2: { fontFamily: fonts.sansBold, fontSize: 16, letterSpacing: 1.2, color: c.amber, marginBottom: 4, paddingRight: 32 },
+  h2Slim: { fontSize: 15, letterSpacing: 0.8, paddingRight: 40 },
   p: { fontFamily: fonts.sans, fontSize: 14, lineHeight: 22, color: c.onSurfaceSecondary },
 }));
