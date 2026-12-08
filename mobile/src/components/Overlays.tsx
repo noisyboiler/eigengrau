@@ -78,8 +78,11 @@ export const PaintingName = ({ p, top }: { p: { n: number; at: number } | null; 
 
 // Round 264: small quiet links (charity spotlight, legal & privacy) sit under the about text, tappable while it shows
 // Round 269: `instant` (first open only) shows it at once, with no fade-in
-export const AboutText = ({ n, beside, children, instant, onDone }: { n: number; beside?: { left: number; top: number; small: boolean; right?: number }; children?: ReactNode; instant?: boolean; onDone?: () => void }) => {
+// onSpot (Round 317): reports the centre of the about words, so "you own your time" can appear where they were
+export const AboutText = ({ n, beside, children, instant, onDone, onSpot }: { n: number; beside?: { left: number; top: number; small: boolean; right?: number }; children?: ReactNode; instant?: boolean; onDone?: () => void; onSpot?: (p: { x: number; y: number }) => void }) => {
   const st = useStyles();
+  const box = useRef({ x: 0, y: 0 }), words = useRef({ x: 0, y: 0, width: 0, height: 0 });
+  const report = () => onSpot?.({ x: box.current.x + words.current.x + words.current.width / 2, y: box.current.y + words.current.y + words.current.height / 2 });
   const o = useRef(new Animated.Value(0)).current;
   const [shown, setShown] = useState(!!n && !!instant);
   useEffect(() => {
@@ -93,10 +96,47 @@ export const AboutText = ({ n, beside, children, instant, onDone }: { n: number;
   }, [n, o]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!n || !shown) return null;
   return (
-    <Animated.View pointerEvents="box-none" style={[st.about, beside && [st.aboutBeside, { left: beside.left, top: beside.top }, beside.right != null && { right: beside.right }], { opacity: o }]} testID="about-copy">
-      <Text pointerEvents="none" style={[st.aboutText, beside && st.aboutTextBeside, beside?.small && st.aboutSmall]}>{ABOUT}</Text>
+    <Animated.View pointerEvents="box-none" style={[st.about, beside && [st.aboutBeside, { left: beside.left, top: beside.top }, beside.right != null && { right: beside.right }], { opacity: o }]} testID="about-copy"
+      onLayout={(e) => { box.current = e.nativeEvent.layout; report(); }}>
+      <Text pointerEvents="none" style={[st.aboutText, beside && st.aboutTextBeside, beside?.small && st.aboutSmall]}
+        onLayout={(e) => { words.current = e.nativeEvent.layout; report(); }}>{ABOUT}</Text>
       {children}
     </Animated.View>
+  );
+};
+
+// Round 317 (website About.js YourTime, Round 316): as the about text goes, "you own your time" fades in faintly where it was
+// (2.5 s in, ~8 s, 2.5 s out; no flashing). It never sits over anything in `avoid`: if the spot is taken it tries lower down
+// (24 pt steps), else it is skipped; if something opens over it later (a list), it goes
+export type Box = { x: number; y: number; w: number; h: number };
+const hits = (a: Box, list: Box[]) => list.some((o) => o.w > 0 && o.x < a.x + a.w + 8 && o.x + o.w > a.x - 8 && o.y < a.y + a.h + 8 && o.y + o.h > a.y - 8);
+export const TimeLine = ({ at, avoid, width, floor, bright, onDone }: { at: { x: number; y: number }; avoid: Box[]; width: number; floor: number; bright: boolean; onDone: () => void }) => {
+  const st = useStyles();
+  const o = useRef(new Animated.Value(0)).current;
+  const [size, setSize] = useState<{ w: number; h: number } | null>(null);
+  const [spot, setSpot] = useState<Box | null>(null);
+  // place once, when its own size is known
+  useEffect(() => {
+    if (!size) return;
+    const x = Math.max(8, Math.min(width - 8 - size.w, at.x - size.w / 2));
+    for (let y = at.y - size.h / 2; y + size.h < floor; y += 24) {
+      const b = { x, y, w: size.w, h: size.h };
+      if (!hits(b, avoid)) { setSpot(b); return; }
+    }
+    onDone(); // no room: skipped
+  }, [size]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (!spot) return;
+    const a = Animated.sequence([fade(o, 1, 2500), Animated.delay(8000), fade(o, 0, 2500)]);
+    a.start(({ finished }) => { if (finished) onDone(); });
+    return () => a.stop();
+  }, [spot]); // eslint-disable-line react-hooks/exhaustive-deps
+  // a list (or anything else) opening over it: it goes
+  useEffect(() => { if (spot && hits(spot, avoid)) onDone(); }, [avoid]); // eslint-disable-line react-hooks/exhaustive-deps
+  return (
+    <Animated.Text pointerEvents="none" numberOfLines={1} testID="your-time-line" accessibilityElementsHidden importantForAccessibility="no"
+      onLayout={(e) => { if (!size) setSize({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height }); }}
+      style={[st.yourTime, bright && st.yourTimeBright, spot ? { left: spot.x, top: spot.y } : { left: 0, top: -200 }, { opacity: spot ? o : 0 }]}>you own your time</Animated.Text>
   );
 };
 
@@ -166,6 +206,9 @@ export const KindLine = ({ hidden, editable = true }: { hidden: boolean; editabl
 };
 
 const useStyles = makeStyles((c) => ({
+  yourTime: { position: "absolute", fontFamily: fonts.sans, fontSize: 16, letterSpacing: 4.5, color: "rgba(255,255,255,0.3)",
+    textShadowColor: "rgba(0,0,0,0.6)", textShadowRadius: 18, textShadowOffset: { width: 0, height: 0 } },
+  yourTimeBright: { color: "rgba(40,30,20,0.32)", textShadowRadius: 0 },
   night: { backgroundColor: "#000", zIndex: 9 },
   center: { flex: 1, alignItems: "center", justifyContent: "center" },
   // Journey.js .journey-goodnight: light, centred, soft half-transparent grey

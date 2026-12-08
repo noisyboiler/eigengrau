@@ -16,7 +16,7 @@ import { useStored } from "@/src/hooks/useStored";
 import { Scaled, useUiScale } from "@/src/hooks/useUiScale";
 import { NhsLink, NightSide, WakeSide } from "@/src/components/Sides";
 import { AboutLinks, AwakeCorner, OptionsLink, OptionsPanel, RotateCorner, SleepCorner, SleepPanel, SunPlace } from "@/src/components/Controls";
-import { AboutText, AlarmDim, JourneyEnd, KindLine, Lift, MoonVeil, PaintingName } from "@/src/components/Overlays";
+import { AboutText, AlarmDim, type Box, JourneyEnd, KindLine, Lift, MoonVeil, PaintingName, TimeLine } from "@/src/components/Overlays";
 import { LegalPanel } from "@/src/components/Panels";
 import { ModeItem, Press } from "@/src/components/ui";
 import { SideLinks, type Side } from "@/src/components/SideSwitch";
@@ -54,7 +54,21 @@ export default function Stage() {
   const [optsOpen, setOptsOpen] = useState(false);
   const [arcEnds, setArcEnds] = useState({ l: 70, r: 64 });
   const showAbout = () => { setOptsOpen(false); setAboutFirst(false); setAboutN(Date.now()); };
-  useEffect(() => { if (optsOpen) { setAboutFirst(false); setAboutN(0); } }, [optsOpen]);
+  // Round 317: "you own your time" follows the about text as it goes, but not when options closed it
+  const [timeLine, setTimeLine] = useState<{ x: number; y: number } | null>(null);
+  const aboutSpot = useRef<{ x: number; y: number } | null>(null), aboutWas = useRef(false), byOptions = useRef(false);
+  const optsNow = useRef(optsOpen);
+  optsNow.current = optsOpen;
+  useEffect(() => { if (optsOpen) { byOptions.current = true; setTimeLine(null); setAboutFirst(false); setAboutN(0); } }, [optsOpen]);
+  useEffect(() => {
+    if (aboutN) { aboutWas.current = true; byOptions.current = false; setTimeLine(null); return; }
+    // a moment's wait, so a list that changes with a just-picked mode has settled before the line finds its place
+    const at = aboutWas.current && !byOptions.current ? aboutSpot.current : null;
+    aboutWas.current = false; byOptions.current = false;
+    if (!at) return;
+    const t = setTimeout(() => { if (!optsNow.current) setTimeLine(at); }, 600);
+    return () => clearTimeout(t);
+  }, [aboutN]);
   const [wakeFade, setWakeFade] = useState(0);
   const [optsSide, setOptsSide] = useState<Side | null>(() => (sidesOpen().night ? "night" : "morning"));
   const [painting, setPainting] = useState<{ n: number; at: number } | null>(null);
@@ -135,6 +149,7 @@ export default function Stage() {
   const [rotateMins, setRotateMins] = useStored<number>("eigengrau-rotate-mins", 2, (v) => [1, 2, 3, 5].includes(v));
   // Round 272: after You Made It, the whole app fades out (picture and sound); a tap brings it back
   const [journeyEnded, setJourneyEnded] = useState(false);
+  useEffect(() => { if (legalOpen || journeyEnded) setTimeLine(null); }, [legalOpen, journeyEnded]);
   const journey = useJourney({ effectId: id, setIndex, goSide, mins: rotateMins, sides, onEnd: () => setJourneyEnded(true) });
   // Round 298: when the sky closes the side being shown, move gently to the open side (the countdown and secret modes are on no side)
   useEffect(() => {
@@ -225,9 +240,21 @@ export default function Stage() {
   };
   const revealAcid = () => { setAcidUnlocked(true); setRaving(true); };
   const col = (right: boolean) => [st.col, { top: insets.top + 92, bottom: insets.bottom + colBottom, width: colWidth }, right ? { right: 12 } : { left: 12 }];
+  // Round 317: what "you own your time" must never cover: the open lists (with their notes), the NHS link / statuses,
+  // the sundial, its time label and the top links (the top band), and the options link and mark (the bottom band)
+  const [listH, setListH] = useState({ night: 0, wake: 0 });
+  const [statusBox, setStatusBox] = useState<Box | null>(null);
+  const colTop = insets.top + 92, colMax = ui.h - insets.bottom - colBottom - colTop, lineFloor = ui.h - insets.bottom - 100;
+  const avoid = useMemo(() => [
+    { x: 0, y: 0, w: ui.w, h: insets.top + 96 },
+    { x: 0, y: lineFloor, w: ui.w, h: ui.h - lineFloor },
+    ...(showNight ? [{ x: 12, y: colTop, w: colWidth, h: Math.min(listH.night, colMax) }] : []),
+    ...(showWake ? [{ x: ui.w - 12 - colWidth, y: colTop, w: colWidth, h: Math.min(listH.wake, colMax) }] : []),
+    ...(statusBox && !showNight && (!!NHS[id] || nowSleep || awake.on) ? [statusBox] : []),
+  ], [ui.w, ui.h, insets.top, lineFloor, showNight, showWake, colTop, colWidth, colMax, listH, statusBox, id, nowSleep, awake.on]);
 
   const about = (
-    <AboutText n={aboutN} instant={aboutFirst} onDone={() => { setAboutN(0); setAboutFirst(false); }} beside={showNight ? { left: 12 + colWidth + 14, top: insets.top + 96, small: ui.w < 480 }
+    <AboutText n={aboutN} instant={aboutFirst} onDone={() => { setAboutN(0); setAboutFirst(false); }} onSpot={(p) => { aboutSpot.current = p; }} beside={showNight ? { left: 12 + colWidth + 14, top: insets.top + 96, small: ui.w < 480 }
       // Round 301: with the wakened list open (Eigengrau by day), the text sits to its left
       : showWake ? { left: 16, right: 12 + colWidth + 14, top: insets.top + 96, small: ui.w < 480 } : undefined}>
       <AboutLinks onLegal={() => setLegalOpen(true)} />
@@ -248,7 +275,8 @@ export default function Stage() {
 
       <Scaled>
         {showNight && (
-          <ScrollView style={col(false)} contentContainerStyle={st.colInner} showsVerticalScrollIndicator={false} testID="night-column">
+          <ScrollView style={col(false)} contentContainerStyle={st.colInner} showsVerticalScrollIndicator={false} testID="night-column"
+            onContentSizeChange={(_, h) => setListH((l) => (l.night === h ? l : { ...l, night: h }))}>
             <Pressable onPress={onBackTap} testID="night-side-tap-area" accessible={false}>
               <Zoom k={TINGLE} width={colWidth}>
                 <NightSide heading={false} bright={bright} activeId={id} showAcid={!peek && (acidUnlocked || secretHour)} onSelect={pick} onRevealAcid={revealAcid}
@@ -258,7 +286,8 @@ export default function Stage() {
           </ScrollView>
         )}
         {showWake && (
-          <ScrollView style={col(true)} contentContainerStyle={st.colInner} showsVerticalScrollIndicator={false} testID="wake-column">
+          <ScrollView style={col(true)} contentContainerStyle={st.colInner} showsVerticalScrollIndicator={false} testID="wake-column"
+            onContentSizeChange={(_, h) => setListH((l) => (l.wake === h ? l : { ...l, wake: h }))}>
             <Pressable onPress={onBackTap} testID="wake-side-tap-area" accessible={false}>
               <Zoom k={TINGLE} width={colWidth}>
                 <WakeSide heading={false} activeId={id} onSelect={pick} faded={closedSide === "morning"} bloom={bloom} showSecret={secretHour && !acidUnlocked && !peek} unlocked={acidUnlocked && !peek} />
@@ -271,7 +300,8 @@ export default function Stage() {
         {!aboutFirst && about}
         {/* the NHS link and running statuses stay readable and never fade */}
         {!showNight && (!!NHS[id] || nowSleep || awake.on) && (
-          <View style={[st.status, bright && st.statusBright, { top: insets.top + 96, width: Math.min(260, ui.w - 180) }]} pointerEvents="box-none" testID="status-stack">
+          <View style={[st.status, bright && st.statusBright, { top: insets.top + 96, width: Math.min(260, ui.w - 180) }]} pointerEvents="box-none" testID="status-stack"
+            onLayout={(e) => { const { x, y, width, height } = e.nativeEvent.layout; setStatusBox({ x, y, w: width, h: height }); }}>
             <NhsLink id={id} />
             {nowSleep && <SleepPanel sleep={false} live mins={sleepMins} setMins={setSleepMins} leftMs={sleepMode.left} onToggle={() => {}} />}
             {awake.on && <Text style={st.rising} testID="awake-status">rising · {fmtLeft(awake.left)}</Text>}
@@ -316,6 +346,9 @@ export default function Stage() {
           </Press>
         </View>
       </Scaled>
+      {timeLine && (
+        <Scaled pointerEvents="none"><TimeLine at={timeLine} avoid={avoid} width={ui.w} floor={lineFloor - 8} bright={bright} onDone={() => setTimeLine(null)} /></Scaled>
+      )}
       <Lift ms={7000} delay={600} testID="welcome-fade" />
       {aboutFirst && <Scaled>{about}</Scaled>}
       <JourneyEnd on={journeyEnded} onDone={() => setJourneyEnded(false)} />

@@ -1845,3 +1845,9 @@ Add these seven morning modes to the morning modes list, after good morning and 
   - When the about text fades (after 13 s, or when it's closed), the words "you own your time" fade in faintly where it was.
   - Default (stated to user): it stays for about 8 seconds, then fades away gently. No flashing.
   - It must not cover the mode lists, options, sundial or the sound note.
+
+## Round 317 (website and iPhone app)
+- User: "Sunrise Tab Title: Let the browser tab show "sunrise in 3h" at night, so the time is always in reach" (website)
+  - Default (stated to user): between sunset and sunrise, the open tab's title reads e.g. "sunrise in 3h 12m: eigengrau", updated every minute. By day it is "you own your time: eigengrau". The page's saved title (what search engines read) stays "you own your time: eigengrau".
+- User: "App Time Line: Show "you own your time" in the iPhone app too, as its about text fades" (app; mirror website Round 316: fade in ~2.5 s, stay ~8 s, fade out ~2.5 s, no flashing, never covers lists/options/sundial; app about text still shows on first open only)
+- User: "Your Night Lines: Add a few more of your own lines that take turns after the about text" (WAITING for the user's own lines - do not invent any)

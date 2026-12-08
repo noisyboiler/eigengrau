@@ -172,3 +172,24 @@ export const DawnNote = ({ sync, show }) => {
   const mins = Math.max(1, Math.round((next - at) / 60000));
   return <p className="dawn-note" data-testid="dawn-countdown">sunrise in {Math.floor(mins / 60)}h {mins % 60}m</p>;
 };
+
+// Round 317: at night the open tab's title shows the time to sunrise; by day (and in the saved page) it is the home title
+export const HOME_TITLE = "you own your time: eigengrau";
+export const useTabTitle = () => {
+  useEffect(() => {
+    const tick = () => {
+      const at = Date.now() + (window.__sunShift || 0);
+      const st = sunState(at), next = st.nextRise;
+      let t = HOME_TITLE;
+      if (!st.day && next) {
+        const mins = Math.max(1, Math.round((next - at) / 60000));
+        t = `sunrise in ${Math.floor(mins / 60)}h ${mins % 60}m: eigengrau`;
+      }
+      if (document.title !== t) document.title = t;
+    };
+    tick();
+    const id = setInterval(tick, window.__sunTick || 15000);
+    window.addEventListener("sun:place", tick);
+    return () => { clearInterval(id); window.removeEventListener("sun:place", tick); document.title = HOME_TITLE; };
+  }, []);
+};

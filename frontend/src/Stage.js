@@ -12,7 +12,7 @@ import { stopBeat, toggleBeat } from "@/tripHop";
 import { startWakeTune, stopWakeTune } from "@/wakeTune";
 import { enterFull, exitFull, fullElement, onFullChange } from "@/fullscreen";
 import { CycleTimer, JourneyEnd, RotatePace, useJourney } from "@/Journey";
-import { DawnNote, sidesOpen, useSecretHour, useSides, useSunSync } from "@/sunSync";
+import { DawnNote, sidesOpen, useSecretHour, useSides, useSunSync, useTabTitle } from "@/sunSync";
 import { SkyArc } from "@/SkyArc";
 import { MoonVeil, useMoonSync } from "@/moon";
 import { useBirdSounds } from "@/birdSounds";
@@ -231,8 +231,8 @@ export const Stage = () => {
   const [muted, setMutedState] = useState(false);
   const [secretPeek, setSecretPeek] = useState(false);
   useEffect(() => () => stopBeat(0.5), []);
-  // Round 315: the home page's browser title stays this while the site runs
-  useEffect(() => { document.title = "you own your time: eigengrau"; }, []);
+  // Round 315/317: home title by day; "sunrise in 3h 12m: eigengrau" in the open tab at night
+  useTabTitle();
   useEffect(() => { setMuted(muted); }, [muted]);
   useEffect(() => {
     // M toggles mute, A surfaces the about text; wait briefly so typing a word like "acid" doesn't trigger them
