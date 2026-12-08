@@ -251,7 +251,7 @@ export const Stage = () => {
     return () => { clearTimeout(pending); window.removeEventListener("keydown", onKey); };
   }, []);
   const sync = useSunSync({ stopped: safety.stopped, morningSide, goSide });
-  // Round 313: "activate everything" opens every mode on both sides, and the secret modes, for this visit (replaces Round 306)
+  // Round 313: "activate secrets" opens every mode on both sides, and the secret modes, for this visit (replaces Round 306)
   const [override, setOverride] = useState(false);
   const skySides = useSides();
   const sides = useMemo(() => (override ? { night: true, morning: true } : skySides), [override, skySides]);
@@ -291,7 +291,7 @@ export const Stage = () => {
   useEffect(() => { if (secretPeek) { setPeek(null); setOptsSide(uiSide); } }, [secretPeek]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (!opts) setSecretPeek(false); }, [opts]);
   useEffect(() => { setOptsSide((o) => (o === uiSide ? o : null)); }, [uiSide]);
-  // Round 313: toggling activate everything keeps the current side's list open
+  // Round 313: toggling activate secrets keeps the current side's list open
   useEffect(() => { setOptsSide(uiSide); }, [override]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     window.__optsOpen = anyOpen;
@@ -430,7 +430,7 @@ export const Stage = () => {
         {/* Round 284: every bottom control sits under one "options" link */}
         <button type="button" className="modal-link" aria-expanded={modalOpen} onPointerEnter={hoverOpen} onPointerLeave={hoverLeave}
           onClick={() => setModalOpen((o) => (o && Date.now() - hover.current.at < 800 ? true : !o))}
-          aria-label={modalOpen ? "options: hide the options" : "options: create a sleep countdown, pause effects and noise, cycle through zones, full screen, activate everything, set a gentle wakeup alarm"}
+          aria-label={modalOpen ? "options: hide the options" : "options: create a sleep countdown, pause effects and noise, cycle through zones, full screen, activate secrets, set a gentle wakeup alarm"}
           data-testid="modal-options-link"><span className="ml-label">options</span></button>
         <CycleTimer journey={journey} hidden={modalOpen} />
         <div className="modal-sheet" data-testid="modal-options-panel" onPointerEnter={hoverOpen} onPointerLeave={hoverLeave}>
@@ -462,9 +462,9 @@ export const Stage = () => {
             title="full screen: fill the whole screen. tap again to return." aria-label={isFull ? "full screen is on. Tap again to return." : "full screen: fill the whole screen. Tap again to return."}
             data-testid="keep-button"><span className="ml-dot" /><span className="ns-sleep keep-word">full screen</span></button>
           <button type="button" className="ml-item now-sleep-link keep-link override-link" aria-pressed={override} onClick={() => setOverride((o) => !o)}
-            title="activate everything: open every mode on both sides, and the secret modes, day or night. tap again to let the sky decide."
-            aria-label={override ? "activate everything is on: every mode and the secret modes are open. Tap to let the sky decide again." : "activate everything: open every mode on both sides, and the secret modes, day or night."}
-            data-testid="activate-everything-button"><span className="ml-dot" /><span className="ns-sleep keep-word override-word">activate everything</span></button>
+            title="activate secrets: open every mode on both sides, and the secret modes, day or night. tap again to let the sky decide."
+            aria-label={override ? "activate secrets is on: every mode and the secret modes are open. Tap to let the sky decide again." : "activate secrets: open every mode on both sides, and the secret modes, day or night."}
+            data-testid="activate-everything-button"><span className="ml-dot" /><span className="ns-sleep keep-word override-word">activate secrets</span></button>
         </div>
         <SunPlace />
         <div className="bottom-right">

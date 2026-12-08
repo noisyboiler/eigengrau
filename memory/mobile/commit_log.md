@@ -579,3 +579,10 @@
 - **Changes**: deleted src/components/Override.tsx (Hush, OverrideScreen); index: sides = override ? both open : sky; secretHour (lists) = skyHour || secretPeek || override (hourly bell still skyHour only); setOptsSide(here) on toggle; Hush wrappers / aria-hidden on the tap layer / pickSecret / panel-closing effect removed; panel item "activate everything" (testID activate-everything-button, glow pace 2500 glowId activate-everything-glow, website a11y), toggles; OptionsLink override glow back (5 s breath). Controls/Sides/ui comments + options-link a11y list renamed. Cycle: useJourney already uses sides and NIGHT excludes Mayday + Milky Way; beats is not a mode.
 - **Checked**: label one line inside the panel, no overlaps: 320x568, 360x640, 375x667, 390x844, 1024x1366, 1366x1024, day + night. Night (390, 1024, 320): on -> "wakened" replaces "sunrise", Mayday + beats in the sleepless list, glows on; wakened list opens, Dawn Chorus picked; off -> gentle move to Eigengrau, "sunrise" back, secrets hidden. Night: Mayday picked while on stays listed after off. Day (390, 1024): on -> sleepless not dimmed (0.45 -> 1), list with Mayday + beats, RBD picked; off -> good morning, sleepless dimmed, secrets hidden. iOS export OK (--no-bytecode).
 - **Files modified**: mobile/app/index.tsx, mobile/src/components/{Controls,Sides,ui}.tsx; deleted mobile/src/components/Override.tsx
+
+## Iteration — Round 314: "activate everything" -> "activate secrets"
+- **Commit**: 4986542ebacbcce0131350513d763e43a387ed74 (working copy on top)
+- **Date**: 2026-12-08T19:38:47Z
+- **Changes**: label, screen-reader texts, options-link a11y list, comments; testIDs activate-secrets-button / activate-secrets-glow (were activate-everything-*). Behaviour unchanged. Website not yet renamed at the time.
+- **Checked**: one line inside the options panel, no overlaps, panel on screen: 320x568, 360x640, 375x667, 390x844, 430x932, 1024x1366, 1366x1024, day + night; toggling on still glows and shows Mayday. iOS export OK (--no-bytecode).
+- **Files modified**: mobile/app/index.tsx, mobile/src/components/{Controls,Sides,ui}.tsx

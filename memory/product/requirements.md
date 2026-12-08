@@ -1829,3 +1829,7 @@ Add these seven morning modes to the morning modes list, after good morning and 
   - Reading (stated to user): when on, everything is open - every mode on both sides (sleepless and wakened) can be picked day or night, nothing faded, and the secret modes (Mayday and beats) show in the lists and can be picked. This replaces Round 306's secret-modes-only screen.
   - Keep from before: turning it off lets the sky decide again (move gently to the open side); lasts for this visit only; faint glow while on.
   - Builder: report how cycle through zones handles it (both sides? secret modes?).
+
+## Round 314 (website and iPhone app)
+- User: "replace "activate everyting" with "activate secrets""
+- Rename only: "activate everything" becomes "activate secrets" (label, hover, screen-reader text, README). Behaviour unchanged from Round 313 (all modes on both sides plus Mayday and beats). Check fit in options panel at all sizes.

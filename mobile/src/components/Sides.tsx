@@ -6,7 +6,7 @@ import { fonts, makeStyles } from "@/src/theme";
 import { LinkText, ModeItem, Press, TITLE } from "./ui";
 import { DawnNote, SleepPanel } from "./Controls";
 
-// Round 298: the secret modes ease in, in faint gold, when the hourly reveal (or activate everything, or the sundial long press) shows them
+// Round 298: the secret modes ease in, in faint gold, when the hourly reveal (or activate secrets, or the sundial long press) shows them
 const SecretIn = ({ children }: { children: ReactNode }) => {
   const o = useRef(new Animated.Value(0)).current;
   useEffect(() => { Animated.timing(o, { toValue: 1, duration: 1500, useNativeDriver: false }).start(); }, [o]);
