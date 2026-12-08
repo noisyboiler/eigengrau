@@ -1833,3 +1833,9 @@ Add these seven morning modes to the morning modes list, after good morning and 
 ## Round 314 (website and iPhone app)
 - User: "replace "activate everyting" with "activate secrets""
 - Rename only: "activate everything" becomes "activate secrets" (label, hover, screen-reader text, README). Behaviour unchanged from Round 313 (all modes on both sides plus Mayday and beats). Check fit in options panel at all sizes.
+
+## Round 315 (website)
+- User: "change "you own your time: eigengrau" as the browser  title and add to meta description"
+  - Home page browser title becomes exactly: "you own your time: eigengrau" (also if the site's code sets the title while running, it should stay this).
+  - Add "you own your time" to the home page meta description.
+  - Default (stated to user): share titles (og:title / twitter:title) match the new browser title. The 17 mode search pages keep their own search titles.
