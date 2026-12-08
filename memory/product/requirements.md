@@ -1839,3 +1839,9 @@ Add these seven morning modes to the morning modes list, after good morning and 
   - Home page browser title becomes exactly: "you own your time: eigengrau" (also if the site's code sets the title while running, it should stay this).
   - Add "you own your time" to the home page meta description.
   - Default (stated to user): share titles (og:title / twitter:title) match the new browser title. The 17 mode search pages keep their own search titles.
+
+## Round 316 (website)
+- User: "Your Time Line: Show "you own your time" faintly on screen once the about text fades"
+  - When the about text fades (after 13 s, or when it's closed), the words "you own your time" fade in faintly where it was.
+  - Default (stated to user): it stays for about 8 seconds, then fades away gently. No flashing.
+  - It must not cover the mode lists, options, sundial or the sound note.

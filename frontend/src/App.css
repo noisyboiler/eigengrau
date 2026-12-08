@@ -1612,3 +1612,11 @@ body[data-about="fade"] .stage .hud:is(.hud-modes, .hud-morning) > * { animation
 .stage .hud-bottom[data-closing="true"] .modal-sheet { opacity: 0; pointer-events: none; }
 .stage .hud-bottom[data-closing="true"] .modal-sheet { animation: modal-sheet-out 0.35s ease both; pointer-events: auto; }
 @keyframes modal-sheet-out { from { opacity: 1; } to { opacity: 0; } }
+
+/* Round 316: "you own your time" fades in faintly where the about text was, stays about 8 s, then fades away (no flashing) */
+.your-time { position: fixed; z-index: 3; margin: 0; transform: translate(-50%, -50%); pointer-events: none; white-space: nowrap;
+  font-weight: 300; font-size: clamp(1rem, 1.8vw, 1.3rem); letter-spacing: 0.28em; color: rgba(255,255,255,0.3); text-shadow: 0 0 18px rgba(0,0,0,0.6);
+  animation: your-time 13s ease-in-out both; }
+@keyframes your-time { 0% { opacity: 0; } 19% { opacity: 1; } 81% { opacity: 1; } 100% { opacity: 0; } }
+.stage.is-bright ~ .your-time, body:has(.stage.is-bright) .your-time { color: rgba(40,30,20,0.32); text-shadow: none; }
+@media (prefers-reduced-motion: reduce) { .your-time { animation-timing-function: linear; } }

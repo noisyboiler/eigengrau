@@ -1117,3 +1117,4 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 - Round 313 (Dec 2026, website): override renamed "activate everything"; opens all modes on both sides + secret modes (replaces Round 306 screen).
 - Round 314 (Dec 2026, website): "activate everything" renamed "activate secrets".
 - Round 315 (Dec 2026, website): home title "you own your time: eigengrau" (also og/twitter title, kept while running); meta description starts "You own your time."
+- Round 316 (Dec 2026, website): "you own your time" faint line after the about text fades (~8 s, avoids UI).
