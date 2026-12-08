@@ -1113,3 +1113,5 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 - Round 308 (Dec 2026, website): renames "cycle through zones" and "set a gentle wakeup alarm"; small sideways phone panel labels may wrap.
 - Round 309 (Dec 2026, website): B beat fixed (audible within ~4s instead of ~25s; no longer stopped when moving to the wakened side).
 - Round 310 (Dec 2026, website): secret modes (Mayday + new "beats" item) pickable any time once shown via S, override or the hourly reveal.
+- Round 312 (Dec 2026, website): options opens on mouse rollover, closes gently after leaving link+panel; touch still taps.
+- Round 313 (Dec 2026, website): override renamed "activate everything"; opens all modes on both sides + secret modes (replaces Round 306 screen).

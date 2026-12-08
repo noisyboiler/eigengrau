@@ -1,0 +1,18 @@
+{
+  "summary": "Round 313 'activate everything' tested in Playwright on the public URL. 65/65 checks pass; the one early failure came from my test's selector, not the app. Layout: the button is labelled 'activate everything', has aria-pressed, sits inside the screen and overlaps no other option at 320x568, 390x844, 667x375, 844x390, 1024x768 and 1920x800. The old override-screen never appears. Day, on: __sides is {night:true, morning:true}, no faded items, dream can be picked, Mayday shows and can be picked from both lists, and the night and morning beat items switch __beatOn on and off. Day, off while on dream: the sky decides again, there is a gentle morning-fade to good morning, and the sleepless link and peek list are faded again. Mayday stays listed only if it was picked; on then off without picking hides Mayday and the beats. After a reload it is off. Night, on: the right link becomes 'wakened', good morning and stillwater can be picked, and Mayday and the beats show. Night, off while on stillwater: it moves to Eigengrau and the sunrise link comes back. Glow: options-glow animation and data-busy=true while on; steady text-shadow with reduced motion. Cycle with it on (__journeyMs=900, by day) went through every sleepless and wakened mode, ending on madeit, and never Mayday. Regressions: Esc closes options first, then the list, then goes to good morning (with it on at night, and by day). Press S and Mayday shows and can be picked; B turns the beat on. No page errors.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {"ui_bugs": [], "integration_issues": [], "design_issues": []},
+  "test_report_links": ["/app/tests/r313_activate.py", "/app/tests/r313_esc.py"],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "Dead code (cleanup only): App.css still has the Round 306 .override-screen, .override-list, .override-off and .stage.is-override rules (lines ~1605-1618), which nothing uses now.",
+    "Dead code: window.__override is still checked in the Esc handlers in Stage.js, Journey.js, SleepFade.js and SafetyStop.js, but nothing sets it any more. It does no harm, but it can be removed.",
+    "Stage.js is 512 lines and still fine, but it holds a lot of state; consider moving the sides, override and peek logic into a hook."
+  ],
+  "updated_files": ["/app/tests/r313_activate.py", "/app/tests/r313_esc.py"],
+  "success_rate": {"backend": "N/A", "frontend": "100%"},
+  "seed_data_creation": "none",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Run `python3 /app/tests/r313_activate.py [layout|day|night|reduced|cycle|regress]`; the sections can run in parallel and take about 1-2 min each. Day and night are set with mid(base_for(sun, tod)), which lands 20 minutes into the hour so the secret hour doesn't get in the way. The 'regress' section's 'Esc with list open' check is not reliable, because the side list stays in the DOM. Use r313_esc.py for the Esc order instead: it checks the .stage.is-opts class. r306_override.py and the override parts of r310_beats.py are obsolete."
+}

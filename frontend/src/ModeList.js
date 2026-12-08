@@ -65,22 +65,6 @@ export const ModeList = ({ activeId, showAcid, secretHour, onSelect, faded }) =>
 // Round 259: the playing mode's NHS link is always on screen, under the top-left MODES link
 export const hasNhs = (id) => !!NHS[id];
 
-// Round 306: override hides everything but the secret modes; tap override, Esc, or anywhere else to come back
-export const OverrideScreen = ({ activeId, onSelect, onClose }) => (
-  <div className="override-screen" data-testid="override-screen" onClick={(ev) => { if (!ev.target.closest(".override-list, .override-off")) onClose(); }}>
-    <nav className="override-list" aria-label="Secret modes" data-testid="override-list">
-      <p className="override-title">secret modes</p>
-      <ul>
-        {ACID_MODES.map((id) => { const i = EFFECTS.findIndex((e) => e.id === id); return (
-          <li key={id}><Item e={EFFECTS[i]} i={i} activeId={activeId} onSelect={onSelect} className="ml-item ml-secret" testId={`override-item-${id}`} /></li>
-        ); })}
-        <BeatItem where="override" />
-      </ul>
-    </nav>
-    <button type="button" className="override-off" aria-pressed="true" onClick={onClose} title="override: tap to bring everything back"
-      aria-label="override is on: only the secret modes show. Tap to bring everything back." data-testid="override-off-button">override</button>
-  </div>
-);
 export const NhsLink = ({ activeId }) => (NHS[activeId] ? (
   <a className="help-link nhs-mode-link" href={NHS[activeId][1]} target="_blank" rel="noopener noreferrer" data-testid="nhs-mode-link">
     NHS: {NHS[activeId][0]} <ArrowUpRight size={12} />

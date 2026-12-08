@@ -1816,3 +1816,16 @@ Add these seven morning modes to the morning modes list, after good morning and 
 - User: "App Secret Gesture: Let a long-press on the sundial reveal the secret modes in the app, like S" (app only; like the website's S key: shows Mayday and beats in the open list, pickable; long-press again or close the list to hide; a normal tap on the sun/moon still shows the time)
 - User: "More Secret Modes: Add a second hidden mode to the secret list, made from your own night memories" (website and app; WAITING for the user's own night memory - do not invent one)
 - User: "GitHub Source Link: Add the link to your GitHub code in options once you share its address" (still WAITING for the repo URL)
+
+## Round 312 (website)
+- User: ""options" is still not a rollover" (answers Round 307's pending item: options should open when the mouse moves over "options", no click needed)
+  - Desktop/mouse: the options panel opens on rollover of "options" and stays open while the mouse is over the link or the panel; it closes gently once the mouse leaves both (small delay so it doesn't snap shut while moving into the panel).
+  - Touch screens have no rollover, so a tap still opens and closes it there.
+  - Keep existing rules: opening options closes the about text; override, sliders and alarm panels inside still work.
+
+## Round 313 (website and iPhone app, next round)
+- User: "replace "override" with "activate everything" and include secret modes in that"
+  - Rename "override" to "activate everything" (label, hover, screen-reader text, README).
+  - Reading (stated to user): when on, everything is open - every mode on both sides (sleepless and wakened) can be picked day or night, nothing faded, and the secret modes (Mayday and beats) show in the lists and can be picked. This replaces Round 306's secret-modes-only screen.
+  - Keep from before: turning it off lets the sky decide again (move gently to the open side); lasts for this visit only; faint glow while on.
+  - Builder: report how cycle through zones handles it (both sides? secret modes?).

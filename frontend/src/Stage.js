@@ -1,8 +1,8 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ColourBloom } from "@/ColourBloom";
 import { AboutMark, AboutText, showAbout } from "@/About";
 import { SafetyStop, useSafetyStop } from "@/SafetyStop";
-import { ModeList, MorningList, NhsLink, NowSleepLink, OverrideScreen, hasNhs } from "@/ModeList";
+import { ModeList, MorningList, NhsLink, NowSleepLink, hasNhs } from "@/ModeList";
 import { useMorningSounds } from "@/morningSounds";
 import { KindLine } from "@/KindLine";
 import { AwakeCorner, useAwake } from "@/Awake";
@@ -92,6 +92,23 @@ export const Stage = () => {
   // footer height as a CSS variable, so the mode list can stop above it on short screens
   const footRef = useRef(null);
   const [modalOpen, setModalOpen] = useState(false);
+  // Round 312: with a mouse, options opens on rollover and closes gently once the mouse leaves the link and panel
+  const hover = useRef({ t: 0, at: 0 });
+  const [closing, setClosing] = useState(false);
+  const hoverOpen = (e) => { if (e.pointerType !== "mouse") return; clearTimeout(hover.current.t); setClosing(false); setModalOpen((o) => { if (!o) hover.current.at = Date.now(); return true; }); };
+  const hoverLeave = (e) => {
+    if (e.pointerType !== "mouse") return;
+    clearTimeout(hover.current.t);
+    const check = () => {
+      const a = document.activeElement;
+      const typing = footRef.current?.contains(a) && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName);
+      if (typing || document.querySelector("[data-radix-popper-content-wrapper]")) { hover.current.t = setTimeout(check, 450); return; }
+      setClosing(true);
+      hover.current.t = setTimeout(() => { setModalOpen(false); setClosing(false); }, 350);
+    };
+    hover.current.t = setTimeout(check, 450);
+  };
+  useEffect(() => () => clearTimeout(hover.current.t), []);
   useEffect(() => {
     if (modalOpen) window.dispatchEvent(new Event("about:hide"));
     const f = (e) => e.detail && setModalOpen(false);
@@ -100,9 +117,14 @@ export const Stage = () => {
   }, [modalOpen]);
   useEffect(() => {
     if (!modalOpen) return;
+    // Round 312: Esc closes options (before the Esc-to-good-morning stop)
+    window.__modalOpen = true;
+    const onEsc = (e) => { if (e.key === "Escape" && !document.querySelector("[data-radix-popper-content-wrapper]")) { e.stopImmediatePropagation(); setModalOpen(false); } };
+    window.addEventListener("keydown", onEsc, true);
+    const offEsc = () => { window.__modalOpen = false; window.removeEventListener("keydown", onEsc, true); };
     const onDown = (e) => { if (!footRef.current?.contains(e.target) && !e.target.closest?.("[data-radix-popper-content-wrapper]")) setModalOpen(false); };
     document.addEventListener("pointerdown", onDown, true);
-    return () => document.removeEventListener("pointerdown", onDown, true);
+    return () => { offEsc(); document.removeEventListener("pointerdown", onDown, true); };
   }, [modalOpen]);
   useEffect(() => {
     const el = footRef.current;
@@ -229,21 +251,11 @@ export const Stage = () => {
     return () => { clearTimeout(pending); window.removeEventListener("keydown", onKey); };
   }, []);
   const sync = useSunSync({ stopped: safety.stopped, morningSide, goSide });
-  // Round 306: "override" hides everything but a list of the secret modes (replaces Round 304)
+  // Round 313: "activate everything" opens every mode on both sides, and the secret modes, for this visit (replaces Round 306)
   const [override, setOverride] = useState(false);
-  const sides = useSides();
-  useEffect(() => {
-    window.__override = override;
-    if (!override) return;
-    setModalOpen(false);
-    // the hidden UI can't be reached by keyboard either
-    const hidden = [...document.querySelectorAll(".stage :is(.sky-arc, .hud-bottom, .side, .side-switch, .about-copy, .about-links, .eigengrau-mark, .kind-line, .a2hs-hint)")];
-    hidden.forEach((el) => el.setAttribute("inert", ""));
-    setTimeout(() => document.querySelector("[data-testid^=override-item-]")?.focus(), 50);
-    const onKey = (e) => { if (e.key === "Escape") { e.stopImmediatePropagation(); setOverride(false); } };
-    window.addEventListener("keydown", onKey, true);
-    return () => { window.removeEventListener("keydown", onKey, true); hidden.forEach((el) => el.removeAttribute("inert")); };
-  }, [override]);
+  const skySides = useSides();
+  const sides = useMemo(() => (override ? { night: true, morning: true } : skySides), [override, skySides]);
+  useEffect(() => { window.__sides = sides; }, [sides]);
   const secretHour = useSecretHour();
   useSecretChime(secretHour, muted || awake.waiting);
   // Round 298: when the sky hides the side being shown, move gently to the other side (the countdown and secret modes are on no side)
@@ -279,10 +291,12 @@ export const Stage = () => {
   useEffect(() => { if (secretPeek) { setPeek(null); setOptsSide(uiSide); } }, [secretPeek]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (!opts) setSecretPeek(false); }, [opts]);
   useEffect(() => { setOptsSide((o) => (o === uiSide ? o : null)); }, [uiSide]);
+  // Round 313: toggling activate everything keeps the current side's list open
+  useEffect(() => { setOptsSide(uiSide); }, [override]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     window.__optsOpen = anyOpen;
     if (!anyOpen) return;
-    const onKey = (e) => { if (e.key === "Escape" && !(window.__modals > 0) && !window.__moreOpen && !window.__override && !document.fullscreenElement) { e.stopImmediatePropagation(); setOptsSide(null); setPeek(null); } };
+    const onKey = (e) => { if (e.key === "Escape" && !(window.__modals > 0) && !window.__moreOpen && !window.__modalOpen && !document.fullscreenElement) { e.stopImmediatePropagation(); setOptsSide(null); setPeek(null); } };
     window.addEventListener("keydown", onKey, true);
     return () => window.removeEventListener("keydown", onKey, true);
   }, [anyOpen]);
@@ -385,7 +399,7 @@ export const Stage = () => {
     };
   }, []);
 
-  const cls = ["stage", "dark", effect.id === "eigengrau" && "is-eigengrau", effect.id === "dream" && "is-dream", effect.id === "hypnagogic" || effect.id === "exploding" ? "is-black" : null, (effect.id === "phosphenes" || MORNING_MODES.includes(effect.id)) && "is-bright", idle && !anyOpen && "is-idle", anyOpen && "is-opts", sleep && "is-sleeping", secret.raving && "is-raving", safety.stopped && "is-stopped", morningSide && "is-morning", isFull && "is-full", override && "is-override", bloom && "is-bloom", !morningSide && hasNhs(effect.id) && "has-nhs"].filter(Boolean).join(" ");
+  const cls = ["stage", "dark", effect.id === "eigengrau" && "is-eigengrau", effect.id === "dream" && "is-dream", effect.id === "hypnagogic" || effect.id === "exploding" ? "is-black" : null, (effect.id === "phosphenes" || MORNING_MODES.includes(effect.id)) && "is-bright", idle && !anyOpen && "is-idle", anyOpen && "is-opts", sleep && "is-sleeping", secret.raving && "is-raving", safety.stopped && "is-stopped", morningSide && "is-morning", isFull && "is-full", bloom && "is-bloom", !morningSide && hasNhs(effect.id) && "has-nhs"].filter(Boolean).join(" ");
 
   return (
     <main className={cls} data-testid="visualiser-stage">
@@ -412,13 +426,14 @@ export const Stage = () => {
 
       <AboutText muted={muted} modeId={effect.id} />
 
-      <footer className="hud hud-bottom" ref={footRef} data-modal={modalOpen ? "open" : "closed"} data-busy={effect.id === "milkyway" || sleepOn || !!awake.alarm || override}>
+      <footer className="hud hud-bottom" ref={footRef} data-modal={modalOpen ? "open" : "closed"} data-closing={closing} data-busy={effect.id === "milkyway" || sleepOn || !!awake.alarm || override}>
         {/* Round 284: every bottom control sits under one "options" link */}
-        <button type="button" className="modal-link" aria-expanded={modalOpen} onClick={() => setModalOpen((o) => !o)}
-          aria-label={modalOpen ? "options: hide the options" : "options: create a sleep countdown, pause effects and noise, cycle through zones, full screen, override, set a gentle wakeup alarm"}
+        <button type="button" className="modal-link" aria-expanded={modalOpen} onPointerEnter={hoverOpen} onPointerLeave={hoverLeave}
+          onClick={() => setModalOpen((o) => (o && Date.now() - hover.current.at < 800 ? true : !o))}
+          aria-label={modalOpen ? "options: hide the options" : "options: create a sleep countdown, pause effects and noise, cycle through zones, full screen, activate everything, set a gentle wakeup alarm"}
           data-testid="modal-options-link"><span className="ml-label">options</span></button>
         <CycleTimer journey={journey} hidden={modalOpen} />
-        <div className="modal-sheet" data-testid="modal-options-panel">
+        <div className="modal-sheet" data-testid="modal-options-panel" onPointerEnter={hoverOpen} onPointerLeave={hoverLeave}>
         <div className="title-stack">
           {/* Round 270: a second tap turns the countdown off; the button keeps its size */}
           <NowSleepLink activeId={effect.id} onSelect={(i) => {
@@ -447,9 +462,9 @@ export const Stage = () => {
             title="full screen: fill the whole screen. tap again to return." aria-label={isFull ? "full screen is on. Tap again to return." : "full screen: fill the whole screen. Tap again to return."}
             data-testid="keep-button"><span className="ml-dot" /><span className="ns-sleep keep-word">full screen</span></button>
           <button type="button" className="ml-item now-sleep-link keep-link override-link" aria-pressed={override} onClick={() => setOverride((o) => !o)}
-            title="override: hide everything but the secret modes. tap override again, press Esc or tap anywhere else to come back."
-            aria-label="override: hide everything but the secret modes. Tap override again, press Esc or tap anywhere else to come back."
-            data-testid="override-button"><span className="ml-dot" /><span className="ns-sleep keep-word override-word">override</span></button>
+            title="activate everything: open every mode on both sides, and the secret modes, day or night. tap again to let the sky decide."
+            aria-label={override ? "activate everything is on: every mode and the secret modes are open. Tap to let the sky decide again." : "activate everything: open every mode on both sides, and the secret modes, day or night."}
+            data-testid="activate-everything-button"><span className="ml-dot" /><span className="ns-sleep keep-word override-word">activate everything</span></button>
         </div>
         <SunPlace />
         <div className="bottom-right">
@@ -460,7 +475,7 @@ export const Stage = () => {
       {/* Round 223: no more menu: sleep options down the left, wake options down the right */}
       {/* owner: only one side's options at a time, never both */}
       {((!wakeUi && sides.night && !peek) || peekSide === "night") && <aside className="side side-night" data-testid="side-night" aria-label="Sleep options">
-        <ModeList activeId={effect.id} faded={closedSide === "night" && peek} showAcid={!peek && (acidUnlocked || secretHour || secretPeek)} secretHour={(secretHour || secretPeek) && !acidUnlocked} onSelect={pickMode} />
+        <ModeList activeId={effect.id} faded={closedSide === "night" && peek} showAcid={!peek && (acidUnlocked || secretHour || secretPeek || override)} secretHour={(secretHour || secretPeek || override) && !acidUnlocked} onSelect={pickMode} />
         {!peek && (sleep || effect.id === "milkyway") && <SleepPanel sleep={sleep} live={nowSleep} mins={sleepMins} setMins={setSleepMins} leftMs={nowSleep ? sleepMode.left : sleepLeft} onToggle={() => { if (!sleepOn) awake.setAlarm(""); setSleepOn((s) => !s); }} />}
       </aside>}
       <aside className="side side-wake" data-testid="side-wake" aria-label={wakeUi ? "Wake options" : "Morning modes"}>
@@ -468,7 +483,7 @@ export const Stage = () => {
         {peekSide === "morning" && <MorningList activeId={effect.id} faded={closedSide === "morning"} onSelect={(i) => (closedSide === "morning" || EFFECTS[i].id === "eigengrau" ? pickMode(i) : goSide(EFFECTS[i].id))} />}
         {wakeUi && !peek && <>
           {/* Round 262: no "more..." on the morning side; the list ends with You Made It */}
-          <MorningList activeId={effect.id} showSecret={secretHour || secretPeek || acidUnlocked} onSelect={(i) => (morningSide || EFFECTS[i].id === "eigengrau" || ACID_MODES.includes(EFFECTS[i].id) ? pickMode(i) : goSide(EFFECTS[i].id))} />
+          <MorningList activeId={effect.id} showSecret={secretHour || secretPeek || acidUnlocked || override} onSelect={(i) => (morningSide || EFFECTS[i].id === "eigengrau" || ACID_MODES.includes(EFFECTS[i].id) ? pickMode(i) : goSide(EFFECTS[i].id))} />
         </>}
       </aside>
       {/* Round 237: both side links always show, identical slim white; tap to show that side's options */}
@@ -491,7 +506,6 @@ export const Stage = () => {
       </div>
       <AboutMark />
       <HomeScreenHint />
-      {override && <OverrideScreen activeId={effect.id} onSelect={(i) => { setAcidUnlocked(true); setIndex(i); }} onClose={() => setOverride(false)} />}
       {welcome && <div className="welcome-fade" data-testid="welcome-fade" aria-hidden="true" onAnimationEnd={() => setWelcome(false)} />}
     </main>
   );

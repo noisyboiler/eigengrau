@@ -1,5 +1,5 @@
 // The Stage: a mirror of /app/frontend/src/Stage.js for the iPhone.
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { StatusBar } from "expo-status-bar";
 import * as Haptics from "expo-haptics";
@@ -21,7 +21,6 @@ import { LegalPanel } from "@/src/components/Panels";
 import { ModeItem, Press } from "@/src/components/ui";
 import { SideLinks, type Side } from "@/src/components/SideSwitch";
 import { SkyArc } from "@/src/components/SkyArc";
-import { Hush, OverrideScreen } from "@/src/components/Override";
 import { TINGLE, Zoom } from "@/src/components/Tingle";
 import { storage } from "@/src/utils/storage";
 import { fonts, makeStyles } from "@/src/theme";
@@ -82,9 +81,11 @@ export default function Stage() {
   const bright = morningSide || id === "phosphenes";
   const goSide = useCallback((to: string) => { setIndex(idx(to)); setWakeFade(Date.now()); }, []);
   // the side's UI is decided below once the sky is known (Round 300: by day Eigengrau belongs to the wakened side)
-  // Round 306 (replaces Round 304): "override" hides everything but a list of the secret modes; the sides always follow the sky
-  const sides = useSides();
+  // Round 313 (replaces Round 306): "activate everything" opens every mode on both sides, and the secret modes (Mayday, beats),
+  // day or night, for this visit only (never saved); off again lets the sky decide (and moves gently off a closed side)
+  const skySides = useSides();
   const [override, setOverride] = useState(false);
+  const sides = useMemo(() => (override ? { night: true, morning: true } : skySides), [override, skySides]);
   // Round 310 (website): by day a secret mode also keeps the wakened side (and its list) open; it used to close the lists
   const wakeUi = morningSide || ((id === "eigengrau" || ACID_MODES.includes(id)) && !sides.night);
   const here: Side = wakeUi ? "morning" : "night";
@@ -99,7 +100,7 @@ export default function Stage() {
   // Round 311 (the app's S key): a long press on the sundial reveals the secret modes in the open list, until it is
   // long-pressed again or the list closes; it never rings the hourly bell (that follows skyHour only)
   const [secretPeek, setSecretPeek] = useState(false);
-  const secretHour = skyHour || secretPeek;
+  const secretHour = skyHour || secretPeek || override;
   const closedSide: Side | null = !sides.night ? "night" : !sides.morning ? "morning" : null;
   // Round 301: if a peeked side opens while it is showing, the list stays and brightens into life
   const [peekSide, setPeekSide] = useState<Side | null>(null);
@@ -119,10 +120,8 @@ export default function Stage() {
     if (skyHour && !wasSecret.current && !wait && !awake.waiting) engine.chime();
     wasSecret.current = skyHour;
   }, [skyHour]); // eslint-disable-line react-hooks/exhaustive-deps
-  // Round 306: turning override on closes the options panel and the about text (the lists stay as they were, hidden)
-  useEffect(() => { if (override) { setOptsOpen(false); setAboutFirst(false); setAboutN(0); } }, [override]);
-  // picking a secret mode there unlocks it, so it stays in the open list afterwards
-  const pickSecret = (i: number) => { journey.stop(); setAcidUnlocked(true); setIndex(i); };
+  // Round 313: toggling activate everything keeps the current side's list open
+  useEffect(() => { setOptsSide(here); }, [override]); // eslint-disable-line react-hooks/exhaustive-deps
   const tapSide = (side: Side) => {
     if (side === closedSide) { setOptsSide(null); setPeekSide((p) => (p ? null : closedSide)); return; }
     setPeek(false);
@@ -244,12 +243,10 @@ export default function Stage() {
       <MoonVeil opacity={!morningSide && id !== "eigengrau" ? 0.45 * (1 - moon.lit) : 0} />
       {wakeFade > 0 && <Lift key={wakeFade} ms={7000} color="#050508" testID="morning-fade" />}
       <AlarmDim on={awake.waiting} />
-      <Pressable style={StyleSheet.absoluteFill} onPress={onBackTap} testID="stage-tap-layer" accessibilityLabel="double-tap to switch between night and morning"
-        accessibilityElementsHidden={override} importantForAccessibility={override ? "no-hide-descendants" : "auto"} aria-hidden={override} />
-      {id === "madeit" && <Scaled><Hush on={override}><KindLine hidden={aboutN > 0} editable={opts} /></Hush></Scaled>}
+      <Pressable style={StyleSheet.absoluteFill} onPress={onBackTap} testID="stage-tap-layer" accessibilityLabel="double-tap to switch between night and morning" />
+      {id === "madeit" && <Scaled><KindLine hidden={aboutN > 0} editable={opts} /></Scaled>}
 
       <Scaled>
-       <Hush on={override}>
         {showNight && (
           <ScrollView style={col(false)} contentContainerStyle={st.colInner} showsVerticalScrollIndicator={false} testID="night-column">
             <Pressable onPress={onBackTap} testID="night-side-tap-area" accessible={false}>
@@ -294,16 +291,16 @@ export default function Stage() {
               onPress={() => { if (!journey.on) { awake.stop(); awake.setAlarm(""); setJourneyEnded(false); } journey.toggle(); }} />
             <ModeItem label="full screen" active={full} big={panelBig} color="#c2510f" beat testID="keep-button"
               a11y={full ? "full screen is on. tap again to return." : "full screen: fill the whole screen. tap again to return."} onPress={() => setFull((f) => !f)} />
-            {/* Round 306: override hides everything but the secret modes (its own screen glows while it is on) */}
-            <ModeItem label="override" active={override} big={panelBig} color="#c2510f" testID="override-button" onPress={() => setOverride(true)}
-              a11y="override: hide everything but the secret modes. tap override again or anywhere else to come back." />
+            {/* Round 313: activate everything, for this visit; glows slowly while on (one breath every 5 s, steady with reduced motion) */}
+            <ModeItem label="activate everything" active={override} big={panelBig} color="#c2510f" glow pace={2500} glowId="activate-everything-glow" testID="activate-everything-button" onPress={() => setOverride((o) => !o)}
+              a11y={override ? "activate everything is on: every mode and the secret modes are open. tap to let the sky decide again." : "activate everything: open every mode on both sides, and the secret modes, day or night."} />
             <AwakeCorner big={panelBig} awake={awake} />
             {/* Round 305: how the sundial is placed, with "reset to timezone" / "use my location" */}
             <SunPlace />
           </OptionsPanel>
         )}
         <View style={[st.markWrap, { bottom: insets.bottom + 54 }]} pointerEvents="box-none">
-          <OptionsLink open={optsOpen} glow={nowSleep || !!awake.alarm} bright={bright} onPress={() => setOptsOpen((o) => !o)} />
+          <OptionsLink open={optsOpen} glow={nowSleep || !!awake.alarm} override={override} bright={bright} onPress={() => setOptsOpen((o) => !o)} />
         </View>
         <SideLinks open={opts ? here : null} bright={bright} top={insets.top + 54} onTap={tapSide} onLongSleepless={revealAcid} closed={closedSide} peek={peek} bloom={bloom}
           onEnds={(k, d) => setArcEnds((e) => (Math.abs(e[k] - d) < 1 ? e : { ...e, [k]: d }))} />
@@ -318,12 +315,9 @@ export default function Stage() {
             <Text style={[st.markText, aboutN > 0 && st.markOn]}>eigengrau</Text>
           </Press>
         </View>
-       </Hush>
       </Scaled>
-      {/* Round 306: override: only the secret modes; tap override or anywhere outside the list to come back */}
-      {override && <Scaled><OverrideScreen activeId={id} bottom={insets.bottom + 28} onSelect={pickSecret} onClose={() => setOverride(false)} /></Scaled>}
       <Lift ms={7000} delay={600} testID="welcome-fade" />
-      {aboutFirst && <Scaled><Hush on={override}>{about}</Hush></Scaled>}
+      {aboutFirst && <Scaled>{about}</Scaled>}
       <JourneyEnd on={journeyEnded} onDone={() => setJourneyEnded(false)} />
       <LegalPanel open={legalOpen} onClose={() => setLegalOpen(false)} />
     </View>

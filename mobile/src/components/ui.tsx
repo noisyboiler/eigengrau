@@ -63,7 +63,7 @@ export const Pill = ({ label, onPress, testID, icon, active }: { label: string; 
   );
 };
 
-// pace: ms per half breath (Round 305 override: 2500, one breath every 5 s)
+// pace: ms per half breath (Round 313 activate everything: 2500, one breath every 5 s)
 export const ModeItem = ({ label, active, onPress, testID, big, color, a11y, glow, beat, pace, glowId }: { label: string; active: boolean; onPress: () => void; testID: string; big?: number; color?: string; a11y?: string; glow?: boolean; beat?: boolean; pace?: number; glowId?: string }) => {
   const st = useStyles();
   const text = <Text style={[st.itemText, big ? { fontSize: big, lineHeight: Math.round(big * 1.25) } : null, color ? { color } : null, active && st.itemTextOn, active && color ? { color: colors.sleepOrangeActive } : null]}>{label}</Text>;

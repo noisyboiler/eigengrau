@@ -1,0 +1,32 @@
+{
+  "summary": "Round 312 'options is a rollover' tested on the frontend only (Playwright, public URL). Mouse at 1920x800 and 1440x900: hovering opens the panel without a click and the about text hides; a click right after the hover-open keeps it open; moving from the link up into the panel keeps it open; leaving for 250ms and coming back keeps it open; leaving both sets data-closing=true at about 400ms and data-modal=closed at 650-700ms; leaving the link sideways closes it; after a long hover, clicking toggles it. Inside the panel the following all work and the panel stays open: sleep countdown, its length slider, the pause button, cycle through zones on/off, the pace menu, full screen, override (Esc exits), and the alarm panel. Typing in the alarm time input with the mouse outside does not close the panel. Keyboard: Tab reaches the options link and Enter toggles it. Touch at 390x844: tap opens, it stays open, tap again closes, a tap inside keeps it open, a tap outside closes. Regression suites r310_beats beats, override and regress all pass (25/25, 18/18, 4/4). Three problems found: (1) the gentle fade does not happen, the panel stays fully opaque and then disappears; (2) Esc does not close options, but this was already true before Round 312; (3) the panel can stay stuck open after typing in the alarm input.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "Options panel fade (App.css Round 312 block)", "issue": "There is no fade when the panel closes. During data-closing=true, getComputedStyle(.modal-sheet).opacity stays 1 the whole 350ms and then the panel disappears at once. Cause: .modal-sheet runs `animation: modal-sheet-in 0.35s ease-out both`, and the fill-mode 'both' keeps opacity at the last keyframe (1). CSS animations win over normal rules, so `opacity: 0` and its transition never take effect. Tested fix (injected as a style): `.stage .hud-bottom[data-closing=\"true\"] .modal-sheet { animation: modal-sheet-out 0.35s ease both; } @keyframes modal-sheet-out { from { opacity: 1; } to { opacity: 0; } }`. With it, opacity went 1 -> 0.73 -> 0.35 -> 0.17 -> 0.05 -> closed.", "selector": "[data-testid=modal-options-panel]", "priority": "HIGH"},
+      {"component": "Esc with options open", "issue": "Esc does not close the options panel (data-modal stays open). This is not a Round 312 regression: Stage.js has no Esc handler for modalOpen in HEAD either. With options open, Esc goes to the SafetyStop wake-up toggle (window.__optsOpen only covers the side menus). If 'Esc closes options' is expected, add a keydown handler that calls setModalOpen(false) and stops propagation while modalOpen is true.", "selector": "[data-testid=modal-options-link]", "priority": "MEDIUM"},
+      {"component": "hoverLeave typing guard (Stage.js)", "issue": "The panel can stay stuck open. Steps: focus the alarm time input, move the mouse out (the timer fires, sees the input is focused, and returns without rescheduling), then blur. The panel stays open with no mouse over it (still open 2s later) until the mouse goes back in and out again or the user clicks outside. Same pattern applies to the Radix popper guard. Fix: when the guard blocks the close, reschedule the check (for example re-run it every 450ms while the pointer is outside), or listen for focusout on the footer.", "selector": "[data-testid=awake-alarm-input]", "priority": "LOW"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Options closing", "issues": ["While data-closing=true the sheet has pointer-events:none, so moving back into the panel during the 350ms fade does not save it (only re-entering the link does). This is minor; consider keeping pointer-events on and letting pointerenter cancel the close."]}
+    ]
+  },
+  "test_report_links": ["/app/tests/r312_hover.py", "/app/tests/r310_beats.py"],
+  "action_items": [
+    "Fix the closing fade: the modal-sheet-in fill-mode 'both' overrides opacity:0. Use a modal-sheet-out keyframe animation while data-closing=true (tested, works).",
+    "Decide whether Esc should close options (it currently does not, and it did not before this round either); add a handler if so.",
+    "Reschedule the hover close when the typing or popper guard blocks it, so the panel does not stay stuck open after blurring the alarm input."
+  ],
+  "critical_code_review_comments": [
+    "hoverLeave returns early on typing or popper with no retry, so the panel can stay stuck open.",
+    "The data-closing opacity transition never applies because of the animation fill-mode (see ui_bugs).",
+    "The onClick 800ms 'hover just opened' window is correct. A click after a long hover closes the panel while the mouse is still on the link, and it reopens only on re-entry or another click. That is acceptable."
+  ],
+  "updated_files": ["/app/tests/r312_hover.py"],
+  "success_rate": {"backend": "N/A", "frontend": "50/52 checks in r312_hover pass (failures: Esc closes options, which was already true before this round; stuck-open after blur), plus the fade bug, which the checks did not catch and which was confirmed with a separate opacity probe; r310_beats beats/override/regress 47/47"},
+  "seed_data_creation": "none",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Run `python3 /app/tests/r312_hover.py [mouse|inner|touch]`; the sections can run in parallel and take about 1-2 min each. To probe the fade, sample getComputedStyle([data-testid=modal-options-panel]).opacity every 40ms after moving the mouse away; it should fall below 1 while data-closing=true. The 'now-sleep' button is clicked through [data-testid=now-sleep-word]. Esc not closing options was already true before Round 312."
+}

@@ -77,7 +77,7 @@ export const AwakeCorner = ({ awake, big = 25 }: { awake: Awake; big?: number })
 
 // Round 287 (website Rounds 284-285): one "options" link at the bottom centre opens a solid dark panel holding every
 // bottom control. It glows faintly and slowly while a countdown or alarm is set (a 4 s swell each way, never a flash).
-// Round 305: while override is on it glows too, one slow breath every 5 s (steady with reduced motion)
+// Round 305/313: while activate everything is on it glows too, one slow breath every 5 s (steady with reduced motion)
 export const OptionsLink = ({ open, glow, bright, onPress, override }: { open: boolean; glow: boolean; bright: boolean; onPress: () => void; override?: boolean }) => {
   const st = useStyles();
   const g = useRef(new Animated.Value(0)).current;
@@ -99,7 +99,7 @@ export const OptionsLink = ({ open, glow, bright, onPress, override }: { open: b
   const halo = { opacity: g.interpolate({ inputRange: [0, 1], outputRange: [0, 0.55] }) };
   return (
     <Press onPress={onPress} style={st.optLink} testID="modal-options-link"
-      label={open ? "options: hide the options" : `options: create a sleep countdown, pause effects and noise, cycle through zones, full screen, override, set a gentle wakeup alarm${glow ? ". a countdown or alarm is set" : ""}${override ? ". override is on" : ""}`}>
+      label={open ? "options: hide the options" : `options: create a sleep countdown, pause effects and noise, cycle through zones, full screen, activate everything, set a gentle wakeup alarm${glow ? ". a countdown or alarm is set" : ""}${override ? ". activate everything is on" : ""}`}>
       <Animated.View pointerEvents="none" style={[st.optHalo, halo]} testID={on ? "modal-options-glow" : undefined} />
       <Text style={[st.optText, (open || on) && st.optTextOn, bright && st.optTextBright]}>options</Text>
     </Press>

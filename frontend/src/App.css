@@ -1602,21 +1602,13 @@ body[data-about="fade"] .stage .hud:is(.hud-modes, .hud-morning) > * { animation
 .sky-arc .sky-moon { animation: none; right: auto; }
 .stage .hud-bottom .modal-sheet .sun-place { width: 0; min-width: 100%; box-sizing: border-box; }
 
-/* Round 306: override hides everything but the secret modes; the visual keeps playing behind */
-.stage :is(.sky-arc, .hud-bottom, .side, .side-switch, .about-copy, .about-links, .eigengrau-mark, .sound-hint, .kind-line, .a2hs-hint) { transition: opacity 0.8s ease, visibility 0.8s; }
-.stage.is-override :is(.sky-arc, .hud-bottom, .side, .side-switch, .about-copy, .about-links, .eigengrau-mark, .sound-hint, .kind-line, .a2hs-hint) { opacity: 0 !important; visibility: hidden !important; pointer-events: none !important; }
-.override-screen { position: fixed; inset: 0; z-index: 10050; display: flex; flex-direction: column; align-items: center; justify-content: center; animation: soft-in 1.2s ease both; cursor: default; }
-.override-list { text-align: center; }
-.override-list ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.6rem; justify-items: center; }
-.override-title { margin: 0 0 1.1rem; font-size: 0.7rem; letter-spacing: 0.32em; text-transform: uppercase; color: rgba(253,230,138,0.55); }
-.override-list .ml-item { font-size: 1.05rem; letter-spacing: 0.14em; color: rgba(253,230,138,0.9); background: none; border: 0; padding: 0.5rem 1rem; cursor: pointer; display: inline-flex; align-items: center; gap: 0.6rem; transition: color 0.3s ease, text-shadow 0.3s ease; }
-.override-list .ml-item:hover, .override-list .ml-item[data-active="true"] { color: #fff4d6; text-shadow: 0 0 12px rgba(253,230,138,0.45); }
-.override-off { position: fixed; left: 50%; bottom: calc(28px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: none; border: 0; padding: 0.6rem 1rem; font: inherit; font-size: 0.7rem; letter-spacing: 0.3em; text-transform: uppercase;
-  color: rgba(255,244,214,0.45); cursor: pointer; animation: options-glow 5s ease-in-out infinite; transition: color 0.3s ease; }
-.override-off:hover { color: rgba(255,244,214,0.85); }
-@media (prefers-reduced-motion: reduce) { .override-off { animation: none; text-shadow: 0 0 10px rgba(253,230,138,0.4); } .override-screen { animation: none; } }
-.stage.is-override :is(.sky-arc, .hud-bottom, .side, .side-switch, .about-copy, .about-links, .eigengrau-mark, .kind-line, .a2hs-hint) * { visibility: hidden !important; }
 /* Round 307: "set morning alarm" is longer; small sideways phones get a slightly smaller three-column panel */
 @media (max-height: 560px) and (min-width: 641px) and (max-width: 780px) { .stage .hud-bottom .modal-sheet .ns-sleep { font-size: 0.94rem !important; } .stage .hud-bottom .modal-sheet { gap: 0.7rem 1rem; padding: 0.85rem 1rem 0.95rem; } }
 /* Round 308: on small sideways phones the long labels may wrap onto two lines inside the panel */
 @media (max-height: 560px) and (min-width: 641px) and (max-width: 780px) { .stage .hud-bottom .modal-sheet .ns-sleep { white-space: normal !important; max-width: 10.5em !important; text-align: center; } .stage .hud-bottom .modal-sheet { grid-template-columns: repeat(3, minmax(0, max-content)); } }
+
+/* Round 312: options closes gently after a mouse rollover ends */
+.stage .hud-bottom .modal-sheet { transition: opacity 0.35s ease; }
+.stage .hud-bottom[data-closing="true"] .modal-sheet { opacity: 0; pointer-events: none; }
+.stage .hud-bottom[data-closing="true"] .modal-sheet { animation: modal-sheet-out 0.35s ease both; pointer-events: auto; }
+@keyframes modal-sheet-out { from { opacity: 1; } to { opacity: 0; } }

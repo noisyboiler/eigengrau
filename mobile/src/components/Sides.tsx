@@ -6,7 +6,7 @@ import { fonts, makeStyles } from "@/src/theme";
 import { LinkText, ModeItem, Press, TITLE } from "./ui";
 import { DawnNote, SleepPanel } from "./Controls";
 
-// Round 298: the secret modes ease in, in faint gold, when the hourly reveal (or override) shows them
+// Round 298: the secret modes ease in, in faint gold, when the hourly reveal (or activate everything, or the sundial long press) shows them
 const SecretIn = ({ children }: { children: ReactNode }) => {
   const o = useRef(new Animated.Value(0)).current;
   useEffect(() => { Animated.timing(o, { toValue: 1, duration: 1500, useNativeDriver: false }).start(); }, [o]);
@@ -90,7 +90,7 @@ export const NightSide = (p: NightProps) => {
   );
 };
 
-// unlocked (Round 306): a secret mode picked in override stays in the open wakened list too
+// unlocked: once a secret mode is picked it stays in the open wakened list too
 export type WakeProps = { heading?: boolean; activeId: string; onSelect: (i: number) => void; faded?: boolean; showSecret?: boolean; unlocked?: boolean; bloom?: number };
 
 // the morning side: only the wake / morning options, on the right
