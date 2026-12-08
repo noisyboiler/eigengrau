@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { StatusBar } from "expo-status-bar";
+import * as Haptics from "expo-haptics";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { activateKeepAwakeAsync, deactivateKeepAwake } from "expo-keep-awake";
 import { engine } from "@/src/audio/engine";
@@ -90,11 +91,15 @@ export default function Stage() {
   const opts = optsSide === here;
   // options close whenever the side changes by any other means (double-tap, sunrise or sunset)
   useEffect(() => { setOptsSide((o) => (o === here ? o : null)); }, [here]);
+  useEffect(() => { if (!opts) setSecretPeek(false); }, [opts]);
   // Round 298: the sky decides which sides are open; the closed one can be looked at, faded, but not picked
   const sidesRef = useRef(sides);
   sidesRef.current = sides;
   const skyHour = useSecretHour();
-  const secretHour = skyHour;
+  // Round 311 (the app's S key): a long press on the sundial reveals the secret modes in the open list, until it is
+  // long-pressed again or the list closes; it never rings the hourly bell (that follows skyHour only)
+  const [secretPeek, setSecretPeek] = useState(false);
+  const secretHour = skyHour || secretPeek;
   const closedSide: Side | null = !sides.night ? "night" : !sides.morning ? "morning" : null;
   // Round 301: if a peeked side opens while it is showing, the list stays and brightens into life
   const [peekSide, setPeekSide] = useState<Side | null>(null);
@@ -213,6 +218,12 @@ export default function Stage() {
     if (EFFECTS[i].id === "eigengrau") showAbout(); else { setAboutFirst(false); setAboutN(0); }
     if (MORNING_MODES.includes(EFFECTS[i].id) !== morningSide) goSide(EFFECTS[i].id); else setIndex(i);
   };
+  // Round 311: long press on the sundial: show (or hide) the secret modes in the open side's list, which opens if it was closed
+  const toggleSecret = () => {
+    Haptics.selectionAsync().catch(() => {});
+    if (secretPeek) { setSecretPeek(false); return; }
+    setPeek(false); setOptsSide(here); setSecretPeek(true);
+  };
   const revealAcid = () => { setAcidUnlocked(true); setRaving(true); };
   const col = (right: boolean) => [st.col, { top: insets.top + 92, bottom: insets.bottom + colBottom, width: colWidth }, right ? { right: 12 } : { left: 12 }];
 
@@ -299,7 +310,8 @@ export default function Stage() {
         {/* Round 260/268: the real sun or moon on a faint sundial arc. Round 295 (website Round 294): it sits just above the top
             labels' line and reaches to above their middles (the NHS link is always below it); drawn after the links so a tap near
             the arc's ends reaches the sun or moon */}
-        <SkyArc moon={moon} left={Math.max(24, arcEnds.l)} right={Math.max(24, arcEnds.r)} base={insets.top + 40} bright={bright} />
+        <SkyArc moon={moon} left={Math.max(24, arcEnds.l)} right={Math.max(24, arcEnds.r)} base={insets.top + 40} bright={bright}
+          secret={secretPeek} onSecret={toggleSecret} />
         <View style={[st.markWrap, { bottom: insets.bottom + 10 }]} pointerEvents="box-none">
           <Press style={[st.mark, bright ? st.markBright : null]} onPress={showAbout} onLongPress={() => engine.toggleBeat()}
             testID="eigengrau-mark" label="eigengrau: show the about text">

@@ -1811,3 +1811,8 @@ Add these seven morning modes to the morning modes list, after good morning and 
 - User: "secret modes should be available all of the time"
   - Secret modes (Mayday, and the secret B beat) can be picked at any time, day or night, not only in the 30 seconds on the hour.
   - Default (stated to user): they stay secret - still hidden until pressing S, opening override, or the hourly reveal - but once shown they can always be picked. S no longer "peeks only". The hourly chime stays.
+
+## Round 311 (iPhone app, then website for the new mode)
+- User: "App Secret Gesture: Let a long-press on the sundial reveal the secret modes in the app, like S" (app only; like the website's S key: shows Mayday and beats in the open list, pickable; long-press again or close the list to hide; a normal tap on the sun/moon still shows the time)
+- User: "More Secret Modes: Add a second hidden mode to the secret list, made from your own night memories" (website and app; WAITING for the user's own night memory - do not invent one)
+- User: "GitHub Source Link: Add the link to your GitHub code in options once you share its address" (still WAITING for the repo URL)

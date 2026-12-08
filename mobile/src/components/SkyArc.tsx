@@ -38,7 +38,8 @@ const clock = (t: number) => { const d = new Date(t); return `${pad(d.getHours()
 type Moon = { age: number; lit: number; name: string };
 // Round 268 sundial; Round 295 (website Rounds 294-295): wide arc between the labels, tap for the time, night trail, dawn colour, seasonal height
 // Round 305: a bigger arc. Its ends stay at `base` (just above the top labels' middles); it rises higher (30 px on phones, 36 on iPad)
-export const SkyArc = ({ moon, left, right, base, bright }: { moon: Moon; left: number; right: number; base: number; bright: boolean }) => {
+// Round 311: secret / onSecret: a long press on the arc, sun or moon shows (or hides) the secret modes; screen readers get the same as an action
+export const SkyArc = ({ moon, left, right, base, bright, secret, onSecret }: { moon: Moon; left: number; right: number; base: number; bright: boolean; secret?: boolean; onSecret?: () => void }) => {
   const st = useStyles();
   const { width: sw } = useWindowDimensions();
   const [now, setNow] = useState(() => Date.now());
@@ -70,6 +71,8 @@ export const SkyArc = ({ moon, left, right, base, bright }: { moon: Moon; left: 
       testID="sky-arc" accessibilityLabel={label}>
       {W > 0 && (
         <>
+          {/* the arc's own strip: only a long press does anything here (a short tap is just the sky) */}
+          <Pressable style={st.strip} onLongPress={onSecret} delayLongPress={600} testID="sky-arc-press" accessible={false} importantForAccessibility="no" />
           <Svg width={W} height={H} style={st.line} pointerEvents="none">
             <Path d={`M 0 ${H} Q ${W / 2} ${H - 2 * hf * H} ${W} ${H}`} fill="none" stroke={bright ? "rgba(255,255,255,0.35)" : arcStroke(warm)} strokeWidth={1} strokeDasharray="2 6" />
             {/* the night so far: a faint glowing trail behind the moon */}
@@ -94,7 +97,7 @@ export const SkyArc = ({ moon, left, right, base, bright }: { moon: Moon; left: 
         {sun < 1 && <View style={[st.fill, { opacity: (0.7 + 0.25 * full) * (1 - sun) }]} testID="sky-moon-face"><MoonFace age={moon.age} lit={lit} /></View>}
             {sun > 0 && <View style={[st.fill, st.sun, { opacity: 0.85 * sun, shadowOpacity: 0.65 * sun }]} />}
           </View>
-          <SkyTime x={p.x} bx={bx} by={by} day={p.day} toGo={toGo} moonName={moon.name} bright={bright} onTap={() => setNow(Date.now())} />
+          <SkyTime x={p.x} bx={bx} by={by} day={p.day} toGo={toGo} moonName={moon.name} bright={bright} onTap={() => setNow(Date.now())} secret={secret} onSecret={onSecret} />
         </>
       )}
     </View>
@@ -102,7 +105,7 @@ export const SkyArc = ({ moon, left, right, base, bright }: { moon: Moon; left: 
 };
 
 // tap the sun or moon: "clock · sunrise in …" (sunset by day), the moon's phase name beneath at night; ~3.5 s, then it fades
-const SkyTime = ({ x, bx, by, day, toGo, moonName, bright, onTap }: { x: number; bx: number; by: number; day: boolean; toGo: string; moonName: string; bright: boolean; onTap: () => void }) => {
+const SkyTime = ({ x, bx, by, day, toGo, moonName, bright, onTap, secret, onSecret }: { x: number; bx: number; by: number; day: boolean; toGo: string; moonName: string; bright: boolean; onTap: () => void; secret?: boolean; onSecret?: () => void }) => {
   const st = useStyles();
   const [tip, setTip] = useState(0);
   const [tw, setTw] = useState(0);
@@ -118,8 +121,12 @@ const SkyTime = ({ x, bx, by, day, toGo, moonName, bright, onTap }: { x: number;
   return (
     <>
       {/* above the top links in touch order, so a tap near the arc's ends reaches the sun or moon */}
-      <Pressable style={[st.hit, { left: bx - 19, top: by - 19 }]} onPress={() => { onTap(); setTip(Date.now()); }} testID="sky-time-target"
-        accessibilityRole="button" accessibilityLabel={`the time is ${time}, ${toGo}${day ? "" : `, ${moonName}`}`} />
+      {/* a tap shows the time; a long press (Round 311) reveals or hides the secret modes, also a screen-reader action */}
+      <Pressable style={[st.hit, { left: bx - 19, top: by - 19 }]} onPress={() => { onTap(); setTip(Date.now()); }} onLongPress={onSecret} delayLongPress={600} testID="sky-time-target"
+        accessibilityRole="button" accessibilityLabel={`the time is ${time}, ${toGo}${day ? "" : `, ${moonName}`}`}
+        accessibilityHint={secret ? "the secret modes are showing in the list" : undefined}
+        accessibilityActions={onSecret ? [{ name: "secret", label: secret ? "hide the secret modes" : "reveal the secret modes" }, { name: "longpress", label: secret ? "hide the secret modes" : "reveal the secret modes" }] : undefined}
+        onAccessibilityAction={(e) => { if (e.nativeEvent.actionName === "secret" || e.nativeEvent.actionName === "longpress") onSecret?.(); }} />
       {!!tip && (
         <Animated.View pointerEvents="none" onLayout={(e) => setTw(e.nativeEvent.layout.width)} accessibilityLiveRegion="polite"
           style={[st.tip, bright && st.tipBright, { opacity: tw ? o : 0, left: bx - x * tw, top: by + 16 }]} testID="sky-time">
@@ -139,6 +146,7 @@ const useStyles = makeStyles(() => ({
   sun: { borderRadius: 999, backgroundColor: "#ffe3ad", shadowColor: "#ffc46e", shadowRadius: 9, shadowOffset: { width: 0, height: 0 } },
   halo: { position: "absolute", borderRadius: 999, shadowColor: "rgb(226,231,250)", shadowOffset: { width: 0, height: 0 } },
   hit: { position: "absolute", width: 38, height: 38, borderRadius: 19 },
+  strip: { position: "absolute", left: 0, right: 0, top: 0, bottom: 0 },
   tip: { position: "absolute", alignItems: "center", gap: 2, paddingVertical: 5, paddingHorizontal: 10, borderRadius: 12, backgroundColor: "rgba(12,12,18,0.7)" },
   tipBright: { backgroundColor: "rgba(255,244,226,0.78)" },
   tipClock: { fontFamily: fonts.sans, fontSize: 12, color: "rgba(236,234,246,0.92)", letterSpacing: 0.6 },
