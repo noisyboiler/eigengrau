@@ -1778,3 +1778,12 @@ Add these seven morning modes to the morning modes list, after good morning and 
   - Defaults (stated to user): it's a toggle in the options panel and lasts for this visit only.
 - Sundial request pending user answers: "make the sundial more realstic and cinforablr. with a reset to timezone button"
 - User (sundial round): "make sundial bigger" (pending: which part - arc, sun and moon, or both)
+
+## Round 305 (website, then iPhone app)
+- User: "Realistic Sundial: Give the sundial a bigger arc, soft glow and a reset to timezone button"
+  - Bigger arc (more height/sky for sun and moon to travel), still clear of labels, sunrise button, NHS link and lists at all sizes.
+  - Soft, realistic glow around the sun and moon (gentle, no flashing).
+  - "reset to timezone" button: stops using the visitor's exact location and goes back to placing the sun and moon by their timezone.
+- User: "Override Glow: Let override glow faintly while it's on, so visitors know the sky isn't deciding" (slow faint glow like "options" glow; no flashing; reduced motion = steady glow)
+- User: "GitHub Source Link: Add the link to your GitHub code in options once you share its address" (still waiting for the repo URL - skip until given)
+- User (override change, pending clarification): "when select "everide" hide eerythin other thant the secret modes"

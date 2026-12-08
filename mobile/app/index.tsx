@@ -14,7 +14,7 @@ import { useSleepModeCountdown } from "@/src/hooks/useSleep";
 import { useStored } from "@/src/hooks/useStored";
 import { Scaled, useUiScale } from "@/src/hooks/useUiScale";
 import { NhsLink, NightSide, WakeSide } from "@/src/components/Sides";
-import { AboutLinks, AwakeCorner, OptionsLink, OptionsPanel, RotateCorner, SleepCorner, SleepPanel } from "@/src/components/Controls";
+import { AboutLinks, AwakeCorner, OptionsLink, OptionsPanel, RotateCorner, SleepCorner, SleepPanel, SunPlace } from "@/src/components/Controls";
 import { AboutText, AlarmDim, JourneyEnd, KindLine, Lift, MoonVeil, PaintingName } from "@/src/components/Overlays";
 import { LegalPanel } from "@/src/components/Panels";
 import { ModeItem, Press } from "@/src/components/ui";
@@ -279,20 +279,22 @@ export default function Stage() {
             <ModeItem label="full screen" active={full} big={panelBig} color="#c2510f" beat testID="keep-button"
               a11y={full ? "full screen is on. tap again to return." : "full screen: fill the whole screen. tap again to return."} onPress={() => setFull((f) => !f)} />
             {/* Round 304: override, for this visit; off again lets the sky decide (and moves gently off a closed side) */}
-            <ModeItem label="override" active={override} big={panelBig} color="#c2510f" glow testID="override-button" onPress={() => setOverride((o) => !o)}
+            <ModeItem label="override" active={override} big={panelBig} color="#c2510f" glow pace={2500} glowId="override-glow" testID="override-button" onPress={() => setOverride((o) => !o)}
               a11y={override ? "override is on: every mode is open. tap to let the sky decide again." : "override: open every mode on both sides, and the secret modes, day or night."} />
             <AwakeCorner big={panelBig} awake={awake} />
+            {/* Round 305: how the sundial is placed, with "reset to timezone" / "use my location" */}
+            <SunPlace />
           </OptionsPanel>
         )}
         <View style={[st.markWrap, { bottom: insets.bottom + 54 }]} pointerEvents="box-none">
-          <OptionsLink open={optsOpen} glow={nowSleep || !!awake.alarm} bright={bright} onPress={() => setOptsOpen((o) => !o)} />
+          <OptionsLink open={optsOpen} glow={nowSleep || !!awake.alarm} override={override} bright={bright} onPress={() => setOptsOpen((o) => !o)} />
         </View>
         <SideLinks open={opts ? here : null} bright={bright} top={insets.top + 54} onTap={tapSide} onLongSleepless={revealAcid} closed={closedSide} peek={peek} bloom={bloom}
           onEnds={(k, d) => setArcEnds((e) => (Math.abs(e[k] - d) < 1 ? e : { ...e, [k]: d }))} />
         {/* Round 260/268: the real sun or moon on a faint sundial arc. Round 295 (website Round 294): it sits just above the top
             labels' line and reaches to above their middles (the NHS link is always below it); drawn after the links so a tap near
             the arc's ends reaches the sun or moon */}
-        <SkyArc moon={moon} left={Math.max(24, arcEnds.l)} right={Math.max(24, arcEnds.r)} top={insets.top + 18} bright={bright} />
+        <SkyArc moon={moon} left={Math.max(24, arcEnds.l)} right={Math.max(24, arcEnds.r)} base={insets.top + 40} bright={bright} />
         <View style={[st.markWrap, { bottom: insets.bottom + 10 }]} pointerEvents="box-none">
           <Press style={[st.mark, bright ? st.markBright : null]} onPress={showAbout} onLongPress={() => !morningSide && engine.toggleBeat()}
             testID="eigengrau-mark" label="eigengrau: show the about text">

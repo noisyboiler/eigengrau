@@ -1,7 +1,7 @@
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { AccessibilityInfo, Animated, Easing, Platform, Text, View } from "react-native";
 import { CHARITIES, CHARITY_LINES, GUIDE, fmtLeft, nameOf } from "@/src/data";
-import { sunState } from "@/src/hooks/useSky";
+import { TZ_CITY, askMyLocation, onPlace, resetToTimezone, sunState, usingLocation } from "@/src/hooks/useSky";
 import { storage } from "@/src/utils/storage";
 import { fonts, makeStyles } from "@/src/theme";
 import { LinkText, ModeItem, P, Press, Range, Sheet } from "./ui";
@@ -75,29 +75,31 @@ export const AwakeCorner = ({ awake, big = 25 }: { awake: Awake; big?: number })
 
 // Round 287 (website Rounds 284-285): one "options" link at the bottom centre opens a solid dark panel holding every
 // bottom control. It glows faintly and slowly while a countdown or alarm is set (a 4 s swell each way, never a flash).
-export const OptionsLink = ({ open, glow, bright, onPress }: { open: boolean; glow: boolean; bright: boolean; onPress: () => void }) => {
+// Round 305: while override is on it glows too, one slow breath every 5 s (steady with reduced motion)
+export const OptionsLink = ({ open, glow, bright, onPress, override }: { open: boolean; glow: boolean; bright: boolean; onPress: () => void; override?: boolean }) => {
   const st = useStyles();
   const g = useRef(new Animated.Value(0)).current;
+  const on = glow || !!override, half = override ? 2500 : 4000;
   useEffect(() => {
-    if (!glow) { Animated.timing(g, { toValue: 0, duration: 1500, useNativeDriver: false }).start(); return; }
+    if (!on) { Animated.timing(g, { toValue: 0, duration: 1500, useNativeDriver: false }).start(); return; }
     let loop: Animated.CompositeAnimation | null = null;
     let live = true;
     AccessibilityInfo.isReduceMotionEnabled().catch(() => false).then((still) => {
       if (!live) return;
       if (still) { g.setValue(0.8); return; }
-      g.setValue(0.25);
-      const swell = (to: number) => Animated.timing(g, { toValue: to, duration: 4000, easing: Easing.inOut(Easing.sin), useNativeDriver: false });
-      loop = Animated.loop(Animated.sequence([swell(1), swell(0.25)]));
-      loop.start();
+      const swell = (to: number) => Animated.timing(g, { toValue: to, duration: half, easing: Easing.inOut(Easing.sin), useNativeDriver: false });
+      // chained (not Animated.loop, whose reset each round would drop the glow to nothing for a moment)
+      const breathe = () => { if (!live) return; loop = Animated.sequence([swell(1), swell(0.25)]); loop.start(({ finished }) => { if (finished) breathe(); }); };
+      breathe();
     });
     return () => { live = false; loop?.stop(); };
-  }, [glow, g]);
+  }, [on, half, g]);
   const halo = { opacity: g.interpolate({ inputRange: [0, 1], outputRange: [0, 0.55] }) };
   return (
     <Press onPress={onPress} style={st.optLink} testID="modal-options-link"
-      label={open ? "options: hide the options" : `options: create a sleep countdown, pause effects and noise, cycle modes, full screen, override, alarm${glow ? ". a countdown or alarm is set" : ""}`}>
-      <Animated.View pointerEvents="none" style={[st.optHalo, halo]} testID={glow ? "modal-options-glow" : undefined} />
-      <Text style={[st.optText, (open || glow) && st.optTextOn, bright && st.optTextBright]}>options</Text>
+      label={open ? "options: hide the options" : `options: create a sleep countdown, pause effects and noise, cycle modes, full screen, override, alarm${glow ? ". a countdown or alarm is set" : ""}${override ? ". override is on" : ""}`}>
+      <Animated.View pointerEvents="none" style={[st.optHalo, halo]} testID={on ? "modal-options-glow" : undefined} />
+      <Text style={[st.optText, (open || on) && st.optTextOn, bright && st.optTextBright]}>options</Text>
     </Press>
   );
 };
@@ -197,6 +199,21 @@ export const AlarmChip = ({ awake }: { awake: Awake }) => {
   );
 };
 
+// Round 305 (website SunPlace.js): a small line at the foot of the options panel says how the sundial is placed
+export const SunPlace = () => {
+  const st = useStyles();
+  const [exactNow, setExact] = useState(usingLocation);
+  useEffect(() => onPlace(() => setExact(usingLocation())), []);
+  return (
+    <View style={st.place} testID="sun-place">
+      <Text style={st.placeText} testID="sun-place-status">sundial: {exactNow ? "your location" : `your timezone (${TZ_CITY})`}</Text>
+      {exactNow
+        ? <Press onPress={resetToTimezone} testID="reset-timezone-button" label="reset to timezone: stop using your exact location and place the sun and moon by your timezone"><Text style={st.placeBtn}>reset to timezone</Text></Press>
+        : <Press onPress={askMyLocation} testID="use-location-button" label="use my location: ask for your location to place the sun and moon"><Text style={st.placeBtn}>use my location</Text></Press>}
+    </View>
+  );
+};
+
 // sunSync.js: sun sync with its place picker
 // sunSync.js DawnNote: "sunrise in 2h 14m" on the sleepless side, only while it is night (by day the sun is on the sky arc)
 export const DawnNote = () => {
@@ -242,6 +259,9 @@ export const AboutLinks = ({ onLegal }: { onLegal: () => void }) => {
 
 const useStyles = makeStyles((c) => ({
   rotate: { alignItems: "center" },
+  place: { flexDirection: "row", flexWrap: "wrap", justifyContent: "center", alignItems: "center", columnGap: 12, marginTop: 2, alignSelf: "stretch" },
+  placeText: { fontFamily: fonts.sans, fontSize: 11, letterSpacing: 1.1, color: "rgba(255,255,255,0.55)", textAlign: "center" },
+  placeBtn: { fontFamily: fonts.sans, fontSize: 11, letterSpacing: 1.1, color: "rgba(255,255,255,0.85)", textDecorationLine: "underline", paddingVertical: 10, paddingHorizontal: 4 },
   optLink: { paddingVertical: 8, paddingHorizontal: 14, alignItems: "center", justifyContent: "center", minHeight: 36 },
   optHalo: { position: "absolute", left: 4, right: 4, top: 6, bottom: 6, borderRadius: 999, backgroundColor: "rgba(255,196,140,0.35)",
     shadowColor: "#ffc48c", shadowOpacity: 0.9, shadowRadius: 12, shadowOffset: { width: 0, height: 0 } },

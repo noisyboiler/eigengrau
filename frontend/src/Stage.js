@@ -39,6 +39,7 @@ import { useAmbientBeat } from "@/ambientBeat";
 
 import { useHiddenTriggers } from "@/useHiddenTriggers";
 import { useSecretChime } from "@/secretChime";
+import { SunPlace } from "@/SunPlace";
 
 // Round 251: every fresh visit or refresh begins on Eigengrau again
 // Round 287: a mode's search page links to /?mode=<id> to open straight into that mode (Round 296: wakened modes too)
@@ -406,7 +407,7 @@ export const Stage = () => {
 
       <AboutText muted={muted} modeId={effect.id} />
 
-      <footer className="hud hud-bottom" ref={footRef} data-modal={modalOpen ? "open" : "closed"} data-busy={effect.id === "milkyway" || sleepOn || !!awake.alarm}>
+      <footer className="hud hud-bottom" ref={footRef} data-modal={modalOpen ? "open" : "closed"} data-busy={effect.id === "milkyway" || sleepOn || !!awake.alarm || override}>
         {/* Round 284: every bottom control sits under one "options" link */}
         <button type="button" className="modal-link" aria-expanded={modalOpen} onClick={() => setModalOpen((o) => !o)}
           aria-label={modalOpen ? "options: hide the options" : "options: create a sleep countdown, pause effects and noise, cycle modes, full screen, override, alarm"}
@@ -445,6 +446,7 @@ export const Stage = () => {
             aria-label={override ? "override is on: every mode is open. Tap to let the sky decide again." : "override: open every mode on both sides, and the secret modes, day or night."}
             data-testid="override-button"><span className="ml-dot" /><span className="ns-sleep keep-word override-word">override</span></button>
         </div>
+        <SunPlace />
         <div className="bottom-right">
           <AwakeCorner awake={awake} />
         </div>

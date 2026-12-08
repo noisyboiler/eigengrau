@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from "react";
-import { Animated, Pressable, Text, View } from "react-native";
-import Svg, { Circle, Path } from "react-native-svg";
+import { Animated, Pressable, Text, View, useWindowDimensions } from "react-native";
+import Svg, { Circle, Defs, Path, RadialGradient, Stop } from "react-native-svg";
 import { fonts, makeStyles } from "@/src/theme";
-import { SYNODIC, askLocation, dialPlace, noonAltitude } from "@/src/hooks/useSky";
+import { SYNODIC, askLocation, dialPlace, noonAltitude, onPlace } from "@/src/hooks/useSky";
 
 // moon.js face; `lit` is pushed towards a full disc as it morphs into the sun
 const MoonFace = ({ age, lit }: { age: number; lit: number }) => {
@@ -16,6 +16,18 @@ const MoonFace = ({ age, lit }: { age: number; lit: number }) => {
   );
 };
 
+// Round 305 (website App.css): a soft, steady glow around the sun and moon, a radial fade that only follows the sky (never flashes)
+const Glow = ({ id, r, c, stops, opacity }: { id: string; r: number; c: number; stops: [number, string, number][]; opacity: number }) => (
+  <Svg pointerEvents="none" width={2 * r} height={2 * r} style={{ position: "absolute", left: c - r, top: c - r, opacity }} testID={`${id}-glow`}>
+    <Defs>
+      <RadialGradient id={id} cx="50%" cy="50%" r="50%">
+        {stops.map(([o, col, a]) => <Stop key={o} offset={o} stopColor={col} stopOpacity={a} />)}
+      </RadialGradient>
+    </Defs>
+    <Circle cx={r} cy={r} r={r} fill={`url(#${id})`} />
+  </Svg>
+);
+
 // SkyArc.js (Round 294): "3h 12m"; the arc warms grey -> soft amber over the 90 min before sunrise, cools over the hour before sunset
 const span = (ms: number) => { const m = Math.max(0, Math.round(ms / 60000)); return m >= 60 ? `${Math.floor(m / 60)}h ${m % 60}m` : `${m}m`; };
 const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
@@ -25,11 +37,13 @@ const clock = (t: number) => { const d = new Date(t); return `${pad(d.getHours()
 
 type Moon = { age: number; lit: number; name: string };
 // Round 268 sundial; Round 295 (website Rounds 294-295): wide arc between the labels, tap for the time, night trail, dawn colour, seasonal height
-export const SkyArc = ({ moon, left, right, top, bright }: { moon: Moon; left: number; right: number; top: number; bright: boolean }) => {
+// Round 305: a bigger arc. Its ends stay at `base` (just above the top labels' middles); it rises higher (30 px on phones, 36 on iPad)
+export const SkyArc = ({ moon, left, right, base, bright }: { moon: Moon; left: number; right: number; base: number; bright: boolean }) => {
   const st = useStyles();
+  const { width: sw } = useWindowDimensions();
   const [now, setNow] = useState(() => Date.now());
   const [W, setW] = useState(0);
-  useEffect(() => { askLocation(() => setNow(Date.now())); }, []);
+  useEffect(() => { askLocation(() => setNow(Date.now())); return onPlace(() => setNow(Date.now())); }, []);
   const p = dialPlace(now);
   // a soft change over minutes: tick every 2 s while morphing, once a minute otherwise
   useEffect(() => {
@@ -37,13 +51,16 @@ export const SkyArc = ({ moon, left, right, top, bright }: { moon: Moon; left: n
     return () => clearTimeout(id);
   }, [now, p.morphing]);
   // Round 299: about 1.5x larger: the moon 18 px, the sun 15 px (phase drawing and halo scale with them)
-  const H = 22, sun = p.sun, size = 18 - 3 * sun;
-  // higher in summer, lower in winter, from today's real noon sun height (location if allowed, else the timezone)
-  const hf = Math.max(0.4, Math.min(1, 0.4 + 0.6 * Math.sin((Math.max(0, noonAltitude(now)) * Math.PI) / 180)));
+  const H = sw > 640 ? 36 : 30, top = Math.max(12, base - H), sun = p.sun, size = 18 - 3 * sun;
+  // higher in summer, lower in winter, from today's real noon sun height (location if allowed, else the timezone);
+  // Round 305: even winter's low sun has more sky to travel
+  const hf = Math.max(0.6, Math.min(1, 0.6 + 0.4 * Math.sin((Math.max(0, noonAltitude(now)) * Math.PI) / 180)));
   const bx = p.x * W, by = (1 - p.y * hf) * H;
   const warm = p.day ? clamp01((p.set - now) / 3600000) : clamp01(1 - (p.rise - now) / 5400000);
   const lit = moon.lit + (1 - moon.lit) * sun;
   const full = clamp01((moon.lit - 0.85) / 0.15);
+  // the sun's halo warms towards the horizon (website --low)
+  const low = 1 - Math.min(1, p.y * 1.6), c = size / 2;
   const t = p.x;
   const trail = `M 0 ${H} Q ${(W * t) / 2} ${H - 2 * hf * H * t} ${bx} ${by}`;
   const toGo = p.day ? `sunset in ${span(p.set - now)}` : `sunrise in ${span(p.rise - now)}`;
@@ -66,12 +83,16 @@ export const SkyArc = ({ moon, left, right, top, bright }: { moon: Moon; left: n
           <View pointerEvents="none" testID={sun >= 0.5 ? "sky-sun" : "sky-moon"} style={[st.body, { width: size, height: size, left: bx - size / 2, top: by - size / 2 }]}>
             {/* Round 296: on full-moon nights (from ~85% lit, strongest at full) a little brighter, with a wider, softer halo;
             it follows the phase only, so it never flashes. Other nights are unchanged */}
+        {sun < 1 && <Glow id="sky-moon" r={c + 14 + 10 * full} c={c} opacity={(0.7 + 0.25 * full) * (1 - sun)}
+          stops={[[0, "rgb(214,224,255)", 0.14 + 0.12 * full], [0.42, "rgb(214,224,255)", 0.05], [0.7, "rgb(214,224,255)", 0]]} />}
+        {sun > 0 && <Glow id="sky-sun" r={c + 18} c={c} opacity={0.85 * sun} stops={[[0, "rgb(255,226,170)", 0.26], [0.4, "rgb(255,206,140)", 0.09], [0.7, "rgb(255,206,140)", 0]]} />}
+        {sun > 0 && low > 0 && <Glow id="sky-sun-warm" r={c + 24} c={c} opacity={0.85 * sun * low} stops={[[0, "rgb(255,140,70)", 0.24], [0.42, "rgb(240,110,60)", 0.09], [0.7, "rgb(240,110,60)", 0]]} />}
         {sun < 1 && full > 0 && (
           <View pointerEvents="none" testID="sky-moon-halo" style={[st.halo, { left: -(3 + 4.5 * full), top: -(3 + 4.5 * full), right: -(3 + 4.5 * full), bottom: -(3 + 4.5 * full),
             opacity: full * (1 - sun), backgroundColor: `rgba(226,231,250,${(0.04 + 0.06 * full).toFixed(3)})`, shadowOpacity: 0.35 + 0.4 * full, shadowRadius: 6 + 10 * full }]} />
         )}
         {sun < 1 && <View style={[st.fill, { opacity: (0.7 + 0.25 * full) * (1 - sun) }]} testID="sky-moon-face"><MoonFace age={moon.age} lit={lit} /></View>}
-            {sun > 0 && <View style={[st.fill, st.sun, { opacity: 0.85 * sun, shadowOpacity: 0.5 * sun }]} />}
+            {sun > 0 && <View style={[st.fill, st.sun, { opacity: 0.85 * sun, shadowOpacity: 0.65 * sun }]} />}
           </View>
           <SkyTime x={p.x} bx={bx} by={by} day={p.day} toGo={toGo} moonName={moon.name} bright={bright} onTap={() => setNow(Date.now())} />
         </>

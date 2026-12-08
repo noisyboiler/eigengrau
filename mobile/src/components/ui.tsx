@@ -63,7 +63,8 @@ export const Pill = ({ label, onPress, testID, icon, active }: { label: string; 
   );
 };
 
-export const ModeItem = ({ label, active, onPress, testID, big, color, a11y, glow, beat }: { label: string; active: boolean; onPress: () => void; testID: string; big?: number; color?: string; a11y?: string; glow?: boolean; beat?: boolean }) => {
+// pace: ms per half breath (Round 305 override: 2500, one breath every 5 s)
+export const ModeItem = ({ label, active, onPress, testID, big, color, a11y, glow, beat, pace, glowId }: { label: string; active: boolean; onPress: () => void; testID: string; big?: number; color?: string; a11y?: string; glow?: boolean; beat?: boolean; pace?: number; glowId?: string }) => {
   const st = useStyles();
   const text = <Text style={[st.itemText, big ? { fontSize: big, lineHeight: Math.round(big * 1.25) } : null, color ? { color } : null, active && st.itemTextOn, active && color ? { color: colors.sleepOrangeActive } : null]}>{label}</Text>;
   return (
@@ -73,7 +74,7 @@ export const ModeItem = ({ label, active, onPress, testID, big, color, a11y, glo
       {glow ? (
         <View>
           {text}
-          <BreathGlow on={active} label={label} big={big} />
+          <BreathGlow on={active} label={label} big={big} pace={pace} testID={glowId} />
         </View>
       ) : text}
     </Press>
@@ -82,7 +83,7 @@ export const ModeItem = ({ label, active, onPress, testID, big, color, a11y, glo
 
 // Round 258: "wait"'s glow rises over 3.5 s as the sound fades out, breathes gently (7 s a breath) while on,
 // and eases away over 3.5 s as the sound returns; steady when the device asks to reduce motion. Never a flash.
-const BreathGlow = ({ on, label, big }: { on: boolean; label: string; big?: number }) => {
+const BreathGlow = ({ on, label, big, pace = 3500, testID = "wait-glow" }: { on: boolean; label: string; big?: number; pace?: number; testID?: string }) => {
   const st = useStyles();
   const nd = Platform.OS !== "web";
   const lift = useRef(new Animated.Value(on ? 1 : 0)).current;
@@ -97,19 +98,19 @@ const BreathGlow = ({ on, label, big }: { on: boolean; label: string; big?: numb
       breath.setValue(0);
       if (still) return;
       loop = Animated.loop(Animated.sequence([
-        Animated.timing(breath, { toValue: 1, duration: 3500, easing: Easing.inOut(Easing.sin), useNativeDriver: nd }),
-        Animated.timing(breath, { toValue: 0, duration: 3500, easing: Easing.inOut(Easing.sin), useNativeDriver: nd }),
+        Animated.timing(breath, { toValue: 1, duration: pace, easing: Easing.inOut(Easing.sin), useNativeDriver: nd }),
+        Animated.timing(breath, { toValue: 0, duration: pace, easing: Easing.inOut(Easing.sin), useNativeDriver: nd }),
       ]));
       loop.start();
     };
     AccessibilityInfo.isReduceMotionEnabled().then(run).catch(() => run(false));
     const sub = AccessibilityInfo.addEventListener("reduceMotionChanged", run);
     return () => { loop?.stop(); sub.remove(); };
-  }, [breath, nd]);
+  }, [breath, nd, pace]);
   // like the website: the breath dims the glow to just over half and back
   const opacity = Animated.multiply(lift, breath.interpolate({ inputRange: [0, 1], outputRange: [1, 0.57] }));
   return (
-    <Animated.Text pointerEvents="none" testID="wait-glow" accessibilityElementsHidden importantForAccessibility="no-hide-descendants"
+    <Animated.Text pointerEvents="none" testID={testID} accessibilityElementsHidden importantForAccessibility="no-hide-descendants"
       style={[st.itemText, st.glowText, big ? { fontSize: big, lineHeight: Math.round(big * 1.25) } : null, { opacity }]}>{label}</Animated.Text>
   );
 };

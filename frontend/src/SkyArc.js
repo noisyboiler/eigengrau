@@ -73,7 +73,12 @@ const MoonFace = ({ age, lit }) => {
 // Round 260: a small, faint sky arc between the two MODES links; Round 268: it is a sundial
 export const SkyArc = ({ moon }) => {
   const [now, setNow] = useState(() => Date.now() + (window.__sunShift || 0));
-  useEffect(() => { askLocation(() => setNow(Date.now() + (window.__sunShift || 0))); }, []);
+  useEffect(() => {
+    askLocation();
+    const f = () => setNow(Date.now() + (window.__sunShift || 0));
+    window.addEventListener("sun:place", f);
+    return () => window.removeEventListener("sun:place", f);
+  }, []);
   useEffect(() => {
     const id = setInterval(() => setNow(Date.now() + (window.__sunShift || 0)), window.__skyTick || 15000);
     return () => clearInterval(id);
@@ -95,7 +100,8 @@ export const SkyArc = ({ moon }) => {
   const sunOp = d.day ? 0.5 + 0.5 * near : 0.5 - 0.5 * near;
   // Round 295: the arc sits higher in summer and lower in winter, from today's real noon sun height here
   const alt = Math.max(0, noonAltitude(now, placeCoords()[0]));
-  const f = Math.max(0.4, Math.min(1, 0.4 + 0.6 * Math.sin((alt * Math.PI) / 180)));
+  // Round 305: a bigger arc, so even winter's low sun has more sky to travel
+  const f = Math.max(0.6, Math.min(1, 0.6 + 0.4 * Math.sin((alt * Math.PI) / 180)));
   const g = f * 4 * d.x * (1 - d.x);
   const pos = { left: `${d.x * 100}%`, top: `calc((1 - ${g}) * 100%)` };
   const time = new Date(now).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
@@ -112,9 +118,10 @@ export const SkyArc = ({ moon }) => {
         {/* Round 294: the night so far, a faint glowing trail behind the moon */}
         {!d.day && <path className="sky-trail" d={trail} vectorEffect="non-scaling-stroke" data-testid="sky-trail" style={{ opacity: 1 - sunOp }} />}
       </svg>
-      <span className="sky-body sky-sun" data-testid="sky-sun" style={{ ...pos, opacity: 0.85 * sunOp }} />
+      {/* Round 305: a soft, realistic glow; the sun's halo warms towards the horizon */}
+      <span className="sky-body sky-sun" data-testid="sky-sun" style={{ ...pos, opacity: 0.85 * sunOp, "--low": (1 - Math.min(1, g / Math.max(f, 0.01) * 1.6)).toFixed(2) }} />
       <span className="sky-body sky-moon" data-testid="sky-moon" data-full={full.toFixed(2)}
-        style={{ ...pos, opacity: (0.7 + 0.25 * full) * (1 - sunOp), filter: `drop-shadow(0 0 ${(6 + 10 * full).toFixed(1)}px rgba(226, 231, 250, ${(0.35 + 0.4 * full).toFixed(2)}))` }}>
+        style={{ ...pos, "--full": full.toFixed(2), opacity: (0.7 + 0.25 * full) * (1 - sunOp), filter: `drop-shadow(0 0 ${(6 + 10 * full).toFixed(1)}px rgba(226, 231, 250, ${(0.35 + 0.4 * full).toFixed(2)}))` }}>
         <MoonFace age={moon.phase.age} lit={moon.phase.lit} />
       </span>
       <button type="button" className="sky-hit" style={pos} aria-label={`the time is ${time}, ${toGo}${d.day ? "" : `, ${moon.phase.name}`}`} data-testid="sky-time-target"

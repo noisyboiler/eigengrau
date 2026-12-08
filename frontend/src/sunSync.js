@@ -46,13 +46,22 @@ const tzCoords = (tz) => {
 };
 const AUTO = tzCoords(HERE_TZ);
 // Round 270: ask the browser for the visitor's location to place the sundial; declined or unavailable falls back to the timezone
+// Round 305: "reset to timezone" is remembered, so the location is not asked for again until "use my location"
+const KEY_TZ = "eigengrau-sun-tz";
+const placeChanged = () => window.dispatchEvent(new Event("sun:place"));
 export const askLocation = (done) => {
-  if (!navigator.geolocation) return;
+  if (!navigator.geolocation || localStorage.getItem(KEY_TZ)) return;
   navigator.geolocation.getCurrentPosition((p) => {
+    if (localStorage.getItem(KEY_TZ)) return;
     localStorage.setItem(KEY_HERE, JSON.stringify({ lat: +p.coords.latitude.toFixed(2), lng: +p.coords.longitude.toFixed(2), from: "browser" }));
+    placeChanged();
     done?.();
   }, () => {}, { maximumAge: 6 * 3600000, timeout: 20000 });
 };
+export const usingLocation = () => !!readHere();
+export const resetToTimezone = () => { localStorage.setItem(KEY_TZ, "1"); localStorage.removeItem(KEY_HERE); placeChanged(); };
+export const askMyLocation = () => { localStorage.removeItem(KEY_TZ); askLocation(); };
+export { HERE_TZ };
 export const placeCoords = () => { const here = readHere(); return here ? [here.lat, here.lng] : AUTO; };
 const rad = Math.PI / 180;
 

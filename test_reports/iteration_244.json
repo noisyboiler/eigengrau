@@ -1,0 +1,27 @@
+{
+  "summary": "Round 305 frontend test (Playwright on the public URL, window.__sunShift; container tz=UTC so the timezone fallback is London-like). New suite /app/tests/r305_sundial.py: 159/162 passed. Regressions: r304_override.py 76/76, r303_all.py labels/speek/acid 46/46. ARC (114/114): the sky-arc computed top/height match the spec at all 6 sizes (1920x800 and 1440x900 8/40, 390x844 and 320x568 18/42, 844x390 8/34, 568x320 12/40). At rise-8m, rise+8m, set-8m, set+8m, noon and mid-night, the sun and moon bodies do not overlap the labels, sunrise-button, NHS link (Insomnia picked, with override on by day), list items, about text or options link. They are never off-screen, and there were no page errors. GLOW: the sun has a 3-layer box-shadow and ::before/::after radial halos, and the moon has a ::before radial halo. However, sky-moon still runs a legacy 'soft-in' animation (see the bugs below). SUN-PLACE (geolocation granted, Tokyo coords): the panel reads 'sundial: your location' with reset-timezone-button. Reset removes eigengrau-sun-here and sets eigengrau-sun-tz, the status becomes 'sundial: your timezone (UTC)' and data-x changes from 0.310 to 0.500. After reload it stays on timezone and the location is not re-saved. use-location-button restores the location, clears the tz key and returns data-x to 0.310. With geolocation denied the panel shows timezone, and use-location does nothing harmful. OVERRIDE GLOW: with override on, .ns-sleep runs options-glow 5s, hud data-busy=true and modal-options-link glows. With reduced motion there is no animation and a steady text-shadow. Turning it off stops everything. PANEL: passes at 390x844, 568x320, 844x390, 1024x768 and 1920x800, but overflows at 320x568, and more so on narrow phones with longer timezone names.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "Options panel sun-place (phones <=~370px wide)", "issue": "The sun-place line never wraps. The sheet's grid uses max-content tracks (App.css 1500-1501: repeat(2, max-content) at max-height 560 and max-width 640), so the full-width item sizes to its max-content width. At 320x568 with tz UTC, sun-place runs 32-315 inside a panel that ends at 308: 'use my location' overruns the panel border and every item is pushed off-centre to the right. With tz America/Los_Angeles or America/Argentina/Buenos_Aires the line reaches x=360-367, so 'use my location' is cut off by the screen at 320 and 360 widths. Fix: stop the item adding to track sizing, e.g. .sun-place { width: 0; min-width: 100%; } or max-width: calc(100vw - 4rem), so that flex-wrap can work.", "selector": "[data-testid=sun-place]", "priority": "HIGH"},
+      {"component": "SkyArc moon opacity", "issue": "Legacy rule App.css:740 '.sky-moon { animation: soft-in 6s ease both; }' also matches the sundial moon. With fill-mode 'both', the finished animation holds opacity 1, which overrides the inline opacity. So sky-moon's computed opacity is 1 by day (inline 0). The moon disc and halo sit on top of the sun and make it look whiter. The sunrise/sunset cross-fade and the full-moon brightness change also have no effect on the moon. It also breaks the 'no animation on the glow bodies' spec. This predates Round 305. Fix: .sky-arc .sky-moon { animation: none; }", "selector": "[data-testid=sky-moon]", "priority": "MEDIUM"}
+    ],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": ["/app/tests/r305_sundial.py", "/app/tests/r304_override.py", "/app/tests/r303_all.py"],
+  "action_items": [
+    "Make [data-testid=sun-place] wrap inside the options sheet on narrow phones. Check 320x568 and 360x740 with timezone_id America/Argentina/Buenos_Aires: nothing should pass the panel or screen edge and the items should be centred.",
+    "Add .sky-arc .sky-moon { animation: none; }, or scope the App.css:740 legacy .sky-moon rule, so that the inline opacity applies (moon hidden by day, cross-fade works)."
+  ],
+  "critical_code_review_comments": [
+    "sunSync.askMyLocation: if the permission is denied, nothing tells the user. The status stays 'your timezone' with no feedback. Minor.",
+    "Global .sky-moon rules at App.css 740-743 (the old 72px moon) still leak into the sundial moon (animation, and right/top on phones). Scope them to the old element."
+  ],
+  "updated_files": ["/app/tests/r305_sundial.py"],
+  "success_rate": {"backend": "N/A", "frontend": "98% (159/162 new; 76/76 r304 + 46/46 r303 regression)"},
+  "seed_data_creation": "none",
+  "retest_needed": true,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Run `python3 /app/tests/r305_sundial.py [arc|glow|place|ovglow|panel]`. arc runs 6 sizes x 6 times, takes about 7 minutes, and should run in the background. Failures at the time of writing: glow day/night (the moon's soft-in animation) and panel 320x568 (overflow). The panel test uses the default UTC timezone. To catch the long-name overflow, also try context timezone_id='America/Argentina/Buenos_Aires' at 320x568 and 360x740. The place test uses a browser context with geolocation and permissions."
+}

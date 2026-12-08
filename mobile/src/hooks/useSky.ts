@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import * as Location from "expo-location";
+import { Linking, Platform } from "react-native";
 import { storage } from "@/src/utils/storage";
 
 // sunSync.js (Round 261): sun sync is always on, placed by the device's timezone; no location pop-up
@@ -29,11 +30,32 @@ const tzCoords = (tz: string): [number, number] => {
   return [z[1], off * 15];
 };
 // Round 273 (website Round 270): the sundial is placed by the phone's own location when allowed; declined or unavailable falls back to the timezone
-let [LAT, LNG] = tzCoords(HERE_TZ);
+const TZ_HOME = tzCoords(HERE_TZ);
+let [LAT, LNG] = TZ_HOME;
 const KEY_HERE = "eigengrau-sun-here";
-const setHere = (h: { lat: number; lng: number } | null) => { if (h && Number.isFinite(h.lat) && Number.isFinite(h.lng)) { LAT = h.lat; LNG = h.lng; } };
+// Round 305 (website sunSync): "reset to timezone" is remembered, so the location is not asked for again until "use my location"
+const KEY_TZ = "eigengrau-sun-tz";
+let exact = false;
+const placeFns = new Set<() => void>();
+const placeChanged = () => placeFns.forEach((f) => f());
+export const onPlace = (f: () => void) => { placeFns.add(f); return () => { placeFns.delete(f); }; };
+export const usingLocation = () => exact;
+export const TZ_CITY = HERE_TZ.split("/").pop()!.replace(/_/g, " ");
+const setHere = (h: { lat: number; lng: number } | null) => {
+  if (h && Number.isFinite(h.lat) && Number.isFinite(h.lng)) { LAT = h.lat; LNG = h.lng; exact = true; }
+  else { [LAT, LNG] = TZ_HOME; exact = false; }
+  placeChanged();
+};
+const fix = async () => {
+  const p = (await Location.getLastKnownPositionAsync({ maxAge: 6 * 3600000 })) || (await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Low }));
+  if (!p || (await storage.getItem(KEY_TZ, false))) return;
+  const here = { lat: +p.coords.latitude.toFixed(2), lng: +p.coords.longitude.toFixed(2) };
+  await storage.setItem(KEY_HERE, `${here.lat},${here.lng}`);
+  setHere(here);
+};
 // asked once, on the first open; later opens refresh the place quietly if it was allowed, and never ask again
 export const askLocation = async (done: () => void) => {
+  if (await storage.getItem(KEY_TZ, false)) { done(); return; }
   const saved = String((await storage.getItem(KEY_HERE, "")) || "").split(",").map(Number);
   if (saved.length === 2) setHere({ lat: saved[0], lng: saved[1] });
   done();
@@ -45,12 +67,24 @@ export const askLocation = async (done: () => void) => {
       perm = await Location.requestForegroundPermissionsAsync();
     }
     if (!perm.granted) return;
-    const p = (await Location.getLastKnownPositionAsync({ maxAge: 6 * 3600000 })) || (await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Low }));
-    if (!p) return;
-    const here = { lat: +p.coords.latitude.toFixed(2), lng: +p.coords.longitude.toFixed(2) };
-    await storage.setItem(KEY_HERE, `${here.lat},${here.lng}`);
-    setHere(here);
+    await fix();
     done();
+  } catch { /* no location: the timezone stays */ }
+};
+// stops using the exact location (forgotten), places the sun and moon by the timezone, and does not ask again
+export const resetToTimezone = async () => {
+  await storage.setItem(KEY_TZ, true);
+  await storage.removeItem(KEY_HERE);
+  setHere(null);
+};
+// asks again; iOS only shows its question once, so a past "don't allow" opens this app's settings instead
+export const askMyLocation = async () => {
+  await storage.removeItem(KEY_TZ);
+  try {
+    let perm = await Location.getForegroundPermissionsAsync();
+    if (!perm.granted && perm.canAskAgain) perm = await Location.requestForegroundPermissionsAsync();
+    if (perm.granted) await fix();
+    else if (Platform.OS !== "web") Linking.openSettings();
   } catch { /* no location: the timezone stays */ }
 };
 const rad = Math.PI / 180;
@@ -131,7 +165,8 @@ export const useSides = () => {
     const tick = () => setSides((o) => { const n = sidesOpen(); return o.night === n.night && o.morning === n.morning ? o : n; });
     tick();
     const id = setInterval(tick, 30000);
-    return () => clearInterval(id);
+    const off = onPlace(tick);
+    return () => { clearInterval(id); off(); };
   }, []);
   return sides;
 };
