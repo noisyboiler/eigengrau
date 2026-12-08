@@ -1,5 +1,5 @@
 import { type ReactNode, useEffect, useRef, useState } from "react";
-import { AccessibilityInfo, Animated, Easing, Platform, Text, View } from "react-native";
+import { AccessibilityInfo, Animated, Easing, Platform, Text, View, useWindowDimensions } from "react-native";
 import { CHARITIES, CHARITY_LINES, GUIDE, fmtLeft, nameOf } from "@/src/data";
 import { TZ_CITY, askMyLocation, onPlace, resetToTimezone, sunState, usingLocation } from "@/src/hooks/useSky";
 import { storage } from "@/src/utils/storage";
@@ -28,12 +28,13 @@ export const SleepPanel = ({ sleep, live, mins, setMins, leftMs, onToggle }: { s
   );
 };
 
-const Stepper = ({ label, onMinus, onPlus, testID }: { label: string; onMinus: () => void; onPlus: () => void; testID: string }) => {
+// slim: iPhone SE size, tighter gaps and a smaller number; the buttons stay 44 x 44
+const Stepper = ({ label, onMinus, onPlus, testID, slim }: { label: string; onMinus: () => void; onPlus: () => void; testID: string; slim?: boolean }) => {
   const st = useStyles();
   return (
-    <View style={st.stepper}>
+    <View style={[st.stepper, slim && st.stepperSlim]}>
       <Press style={st.stepBtn} onPress={onMinus} testID={`${testID}-minus`} label="earlier"><Text style={st.stepSign}>–</Text></Press>
-      <Text style={st.stepVal} testID={testID}>{label}</Text>
+      <Text style={[st.stepVal, slim && st.stepValSlim]} testID={testID}>{label}</Text>
       <Press style={st.stepBtn} onPress={onPlus} testID={`${testID}-plus`} label="later"><Text style={st.stepSign}>+</Text></Press>
     </View>
   );
@@ -47,13 +48,14 @@ const shift = (alarm: string, dm: number) => {
 };
 
 // Round 267 addition: bottom-right "set alarm" opens the wake time setting (set or clear); the old tap-to-rise-now is gone
+// Round 307: "alarm" is now "set morning alarm" (label, panel title and screen-reader text)
 export const AwakeCorner = ({ awake, big = 25 }: { awake: Awake; big?: number }) => {
   const st = useStyles();
   const [open, setOpen] = useState(false);
   return (
     <View style={st.awake} testID="awake-corner">
-      <ModeItem label="alarm" active={awake.on || !!awake.alarm} onPress={() => setOpen(true)} testID="awake-button" big={big} color="#c2510f"
-        a11y={awake.alarm ? `alarm: set for ${awake.alarm}. tap to change or clear` : "alarm: no alarm set. tap to set a wake time"} />
+      <ModeItem label="set morning alarm" active={awake.on || !!awake.alarm} onPress={() => setOpen(true)} testID="awake-button" big={big} color="#c2510f"
+        a11y={awake.alarm ? `set morning alarm: set for ${awake.alarm}. tap to change or clear` : "set morning alarm: no alarm set. tap to set a wake time"} />
       <Press onPress={() => setOpen(true)} testID="awake-alarm-line" label={awake.alarm ? `alarm at ${awake.alarm}. tap to change or clear` : "alarm off. tap to set a wake time"}>
         <Text style={[st.awakeTimer, st.alarmLine]}>{awake.alarm ? <>alarm <Text style={st.awakeB} testID="awake-alarm-value">{awake.alarm}</Text></> : "alarm off"}</Text>
       </Press>
@@ -61,7 +63,7 @@ export const AwakeCorner = ({ awake, big = 25 }: { awake: Awake; big?: number })
         <Text style={[st.awakeTimer, st.alarmLine]}>{awake.on ? <>rising · <Text style={st.awakeB} testID="awake-countdown">{fmtLeft(awake.left)}</Text></>
           : <>rise over <Text style={st.awakeB} testID="awake-mins-value">{awake.mins}</Text> min</>}</Text>
       </Press>
-      <Sheet open={open} onClose={() => setOpen(false)} title="alarm" testID="awake-panel">
+      <Sheet open={open} onClose={() => setOpen(false)} title="set morning alarm" testID="awake-panel">
         <P>music rises over <Text style={st.b}>{awake.mins}</Text> min</P>
         <Range testID="awake-slider" value={awake.mins} min={1} max={60} step={1} onChange={awake.setMins} />
         <View style={st.scale}><Text style={st.sub}>1m</Text><Text style={st.sub}>60m</Text></View>
@@ -97,7 +99,7 @@ export const OptionsLink = ({ open, glow, bright, onPress, override }: { open: b
   const halo = { opacity: g.interpolate({ inputRange: [0, 1], outputRange: [0, 0.55] }) };
   return (
     <Press onPress={onPress} style={st.optLink} testID="modal-options-link"
-      label={open ? "options: hide the options" : `options: create a sleep countdown, pause effects and noise, cycle modes, full screen, override, alarm${glow ? ". a countdown or alarm is set" : ""}${override ? ". override is on" : ""}`}>
+      label={open ? "options: hide the options" : `options: create a sleep countdown, pause effects and noise, cycle modes, full screen, override, set morning alarm${glow ? ". a countdown or alarm is set" : ""}${override ? ". override is on" : ""}`}>
       <Animated.View pointerEvents="none" style={[st.optHalo, halo]} testID={on ? "modal-options-glow" : undefined} />
       <Text style={[st.optText, (open || on) && st.optTextOn, bright && st.optTextBright]}>options</Text>
     </Press>
@@ -168,12 +170,13 @@ export const RotateCorner = ({ on, onPress, mins, setMins, big = 25 }: { on: boo
 // the "start rising at" clock time; the morning wake panel and the night-side chip set the same alarm
 const AlarmSetter = ({ awake, prefix }: { awake: Awake; prefix: string }) => {
   const st = useStyles();
+  const slim = useWindowDimensions().width < 360;
   return (
     <>
-      <View style={st.alarmRow}>
-        <Stepper label={awake.alarm ? awake.alarm.slice(0, 2) : "--"} onMinus={() => awake.setAlarm(shift(awake.alarm, -60))} onPlus={() => awake.setAlarm(shift(awake.alarm, 60))} testID={`${prefix}-hour`} />
-        <Text style={st.colon}>:</Text>
-        <Stepper label={awake.alarm ? awake.alarm.slice(3) : "--"} onMinus={() => awake.setAlarm(shift(awake.alarm, -5))} onPlus={() => awake.setAlarm(shift(awake.alarm, 5))} testID={`${prefix}-minute`} />
+      <View style={[st.alarmRow, slim && st.alarmRowSlim]} testID={`${prefix}-row`}>
+        <Stepper slim={slim} label={awake.alarm ? awake.alarm.slice(0, 2) : "--"} onMinus={() => awake.setAlarm(shift(awake.alarm, -60))} onPlus={() => awake.setAlarm(shift(awake.alarm, 60))} testID={`${prefix}-hour`} />
+        <Text style={[st.colon, slim && st.colonSlim]}>:</Text>
+        <Stepper slim={slim} label={awake.alarm ? awake.alarm.slice(3) : "--"} onMinus={() => awake.setAlarm(shift(awake.alarm, -5))} onPlus={() => awake.setAlarm(shift(awake.alarm, 5))} testID={`${prefix}-minute`} />
       </View>
       {awake.alarm ? <Text style={st.clear} onPress={() => awake.setAlarm("")} testID={`${prefix}-clear`}>no alarm</Text> : null}
       <Text style={st.note}>{awake.alarm ? "at this time the music starts very quietly, rises over the rise time and the morning side appears. leave eigengrau open and playing (the phone can be locked)" : "set a time for a soft morning alarm"}</Text>
@@ -302,6 +305,10 @@ const useStyles = makeStyles((c) => ({
   stepBtn: { width: 44, height: 44, borderRadius: 22, borderWidth: 1, borderColor: c.border, alignItems: "center", justifyContent: "center", backgroundColor: c.surfaceTertiary },
   stepSign: { fontFamily: fonts.sans, fontSize: 20, color: c.pearl },
   stepVal: { fontFamily: fonts.sans, fontSize: 26, color: c.gold, minWidth: 36, textAlign: "center", fontVariant: ["tabular-nums"] },
+  alarmRowSlim: { gap: 4 },
+  colonSlim: { fontSize: 22 },
+  stepperSlim: { gap: 2 },
+  stepValSlim: { fontSize: 22, minWidth: 30 },
   clear: { fontFamily: fonts.sans, fontSize: 12, color: c.faint, textDecorationLine: "underline", paddingVertical: 8 },
   note: { fontFamily: fonts.sans, fontSize: 12, color: c.faint, lineHeight: 18 },
   sun: { gap: 6, alignItems: "flex-end" },

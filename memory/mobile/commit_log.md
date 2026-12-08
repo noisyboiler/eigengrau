@@ -535,3 +535,17 @@
 - **Changes**: index: Round 304 open-everything removed (sides = useSides(), secretHour = sky hour only, no setOptsSide on toggle); override on closes the options panel and about text; every Scaled UI layer (sundial, labels, lists, NHS/status, about, options, mark, kind line) wrapped in Hush (fade 0.8 s, pointerEvents none, accessibilityElementsHidden / no-hide-descendants / aria-hidden); stage tap layer hidden from screen readers too; OverrideScreen in its own Scaled layer; pickSecret = stop cycle, unlock, setIndex (screen stays). New src/components/Override.tsx: Hush + OverrideScreen (fade in 1.2 s; "secret modes" title, Mayday item testID override-item-mayday; backdrop tap closes; bottom "override" testID override-off-button, glow breath 2.5 s each way chained, steady 0.7 with reduced motion; accessibilityViewIsModal). Panel "override" item: no glow, always turns on, website a11y. Sides WakeSide unlocked prop: an unlocked secret mode also lists in the open wakened list (website shows it only in the sleepless list).
 - **Checked**: 390x844, 1024x1366, 1366x1024 day + night: on -> everything 0 opacity / aria-hidden, reachable only backdrop (not focusable on iOS: accessible=false), Mayday, override; Mayday picked (playing), screen stays; tap outside -> all back, night list shows Mayday; day: on Mayday no list open, wakened list (opening it) shows Mayday; override button at the bottom closes. Glow 0.2..1 over 5 s; reduced motion steady 0.7. iOS export OK (--no-bytecode).
 - **Files modified**: mobile/app/index.tsx, mobile/src/components/{Override,Sides}.tsx
+
+## Iteration — Round 307 ("alarm" -> "set morning alarm")
+- **Commit**: b6532ac63e4f0021c9bf766e3c4bcd6e72fae622 (working copy on top)
+- **Date**: 2026-12-08T15:41:54Z
+- **Changes**: Controls AwakeCorner: ModeItem label, a11y ("set morning alarm: set for HH:MM. tap to change or clear" / "set morning alarm: no alarm set. tap to set a wake time"), alarm sheet title; OptionsLink a11y list. Status line "alarm 07:00 / alarm off" and the night chip "wake rising at" unchanged. Website not yet renamed at the time (no "set morning alarm" in frontend/src).
+- **Checked**: options panel 390x844, 375x667, 360x640, 320x568, 1024x1366, 1366x1024, day + night: one line, inside the panel, no overlaps; sheet title shown. Pre-existing: at 320 wide the alarm sheet's minute "+" is clipped. iOS export OK (--no-bytecode).
+- **Files modified**: mobile/src/components/Controls.tsx
+
+## Iteration — Fix: set morning alarm panel at 320 wide
+- **Commit**: b6532ac63e4f0021c9bf766e3c4bcd6e72fae622 (working copy on top)
+- **Date**: 2026-12-08T15:48:53Z
+- **Changes**: ui Sheet: under 360 wide (phones), backdrop side padding 8 and body side padding 16 (was 16/24). Controls AlarmSetter/Stepper slim under 360 wide: row gap 4, stepper gap 2, number 22 px min 30 wide, colon 22 px; buttons stay 44x44. Sheet close button: the absolute corner position moved to a 44x44 wrapper View (it was on Press's inner Animated.View, leaving the Pressable 0 high, so on iOS the x was outside its own bounds and could miss taps); applies to every Sheet.
+- **Checked (before/after)**: before at 320x568 the minute + sat at 291-335 past the panel's right edge (304). After at 320x568, 360x640, 375x667, 390x844, 430x932: hour -/+, minute -/+, no alarm and close all inside the panel, 44x44, hit-tested at their centres, taps change the time / clear / close. iOS export OK (--no-bytecode).
+- **Files modified**: mobile/src/components/{ui,Controls}.tsx

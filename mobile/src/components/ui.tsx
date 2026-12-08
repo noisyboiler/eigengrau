@@ -140,15 +140,20 @@ export const Sheet = ({ open, onClose, title, children, testID }: { open: boolea
   // iPad: a readable column, drawn at the same scale as the rest of the controls (phones unchanged)
   const ui = useUiScale();
   const big = ui.s > 1 ? { width: Math.min(ui.w - 32, 540), maxHeight: (ui.height * 0.86) / ui.s, alignSelf: "center" as const, transform: [{ scale: ui.s }] } : null;
+  // iPhone SE size (under 360 wide): a little less margin and padding, so wide rows such as the alarm's time steppers fit
+  const slim = ui.s <= 1 && ui.w < 360;
   return (
     <Modal visible={open} transparent animationType="fade" onRequestClose={onClose} statusBarTranslucent>
-      <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : "height"} style={st.backdrop}>
+      <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : "height"} style={[st.backdrop, slim && st.backdropSlim]}>
         <Pressable style={StyleOverlay} onPress={onClose} testID={`${testID}-backdrop`} />
         <View style={[st.panel, big]} testID={testID}>
-          <Press style={st.close} onPress={onClose} testID={`${testID}-close-button`} label="Close" hitSlop={10}>
-            <Feather name="x" size={18} color={colors.onSurfaceSecondary} />
-          </Press>
-          <ScrollView contentContainerStyle={st.panelBody} keyboardShouldPersistTaps="handled">
+          {/* the corner position sits on a wrapper, so the button itself is 40 x 40 there (iOS only delivers taps inside a view's own bounds) */}
+          <View style={st.close}>
+            <Press style={st.closeBtn} onPress={onClose} testID={`${testID}-close-button`} label="Close" hitSlop={10}>
+              <Feather name="x" size={18} color={colors.onSurfaceSecondary} />
+            </Press>
+          </View>
+          <ScrollView contentContainerStyle={[st.panelBody, slim && st.panelBodySlim]} keyboardShouldPersistTaps="handled">
             <Text style={st.h2}>{title}</Text>
             {children}
           </ScrollView>
@@ -193,7 +198,10 @@ const useStyles = makeStyles((c) => ({
   backdrop: { flex: 1, backgroundColor: c.backdrop, justifyContent: "center", padding: 16 },
   panel: { maxHeight: "86%", borderRadius: 16, backgroundColor: c.surfaceSecondary, borderWidth: 1, borderColor: c.divider, overflow: "hidden" },
   panelBody: { padding: 24, paddingTop: 22, gap: 10 },
-  close: { position: "absolute", right: 10, top: 10, zIndex: 2, width: 40, height: 40, alignItems: "center", justifyContent: "center" },
+  backdropSlim: { paddingHorizontal: 8 },
+  panelBodySlim: { paddingHorizontal: 16 },
+  close: { position: "absolute", right: 10, top: 10, zIndex: 2, width: 44, height: 44 },
+  closeBtn: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
   h2: { fontFamily: fonts.sansBold, fontSize: 16, letterSpacing: 1.2, color: c.amber, marginBottom: 4 },
   p: { fontFamily: fonts.sans, fontSize: 14, lineHeight: 22, color: c.onSurfaceSecondary },
 }));

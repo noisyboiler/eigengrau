@@ -1616,3 +1616,5 @@ body[data-about="fade"] .stage .hud:is(.hud-modes, .hud-morning) > * { animation
 .override-off:hover { color: rgba(255,244,214,0.85); }
 @media (prefers-reduced-motion: reduce) { .override-off { animation: none; text-shadow: 0 0 10px rgba(253,230,138,0.4); } .override-screen { animation: none; } }
 .stage.is-override :is(.sky-arc, .hud-bottom, .side, .side-switch, .about-copy, .about-links, .eigengrau-mark, .kind-line, .a2hs-hint) * { visibility: hidden !important; }
+/* Round 307: "set morning alarm" is longer; small sideways phones get a slightly smaller three-column panel */
+@media (max-height: 560px) and (min-width: 641px) and (max-width: 780px) { .stage .hud-bottom .modal-sheet .ns-sleep { font-size: 0.94rem !important; } .stage .hud-bottom .modal-sheet { gap: 0.7rem 1rem; padding: 0.85rem 1rem 0.95rem; } }
