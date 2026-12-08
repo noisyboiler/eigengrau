@@ -75,7 +75,8 @@ export const NightSide = (p: NightProps) => {
   );
 };
 
-export type WakeProps = { heading?: boolean; activeId: string; onSelect: (i: number) => void; faded?: boolean; showSecret?: boolean; bloom?: number };
+// unlocked (Round 306): a secret mode picked in override stays in the open wakened list too
+export type WakeProps = { heading?: boolean; activeId: string; onSelect: (i: number) => void; faded?: boolean; showSecret?: boolean; unlocked?: boolean; bloom?: number };
 
 // the morning side: only the wake / morning options, on the right
 export const WakeSide = (p: WakeProps) => {
@@ -85,7 +86,7 @@ export const WakeSide = (p: WakeProps) => {
       {/* Round 298: by day the secret modes' hourly 30 seconds show here */}
       {/* Round 300: Eigengrau sits at the top of the wakened list too */}
       <Bloom at={p.faded ? undefined : p.bloom} from={0.32}>
-        <List bright heading={p.heading} title="morning modes" ids={["eigengrau", ...MORNING_MODES, ...(p.showSecret && !p.faded ? ACID_MODES : [])]} activeId={p.activeId} onSelect={p.onSelect} testID="morning-list"
+        <List bright heading={p.heading} title="morning modes" ids={["eigengrau", ...MORNING_MODES, ...((p.showSecret || p.unlocked) && !p.faded ? ACID_MODES : [])]} activeId={p.activeId} onSelect={p.onSelect} testID="morning-list"
           faded={p.faded} note="opens an hour before sunrise" gold={p.showSecret ? ACID_MODES : []} eigId="morning-list-item-eigengrau" />
       </Bloom>
       {!p.faded && <NhsLink id={p.activeId} size={17} />}

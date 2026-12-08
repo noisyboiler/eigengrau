@@ -1787,3 +1787,13 @@ Add these seven morning modes to the morning modes list, after good morning and 
 - User: "Override Glow: Let override glow faintly while it's on, so visitors know the sky isn't deciding" (slow faint glow like "options" glow; no flashing; reduced motion = steady glow)
 - User: "GitHub Source Link: Add the link to your GitHub code in options once you share its address" (still waiting for the repo URL - skip until given)
 - User (override change, pending clarification): "when select "everide" hide eerythin other thant the secret modes"
+
+## Round 306 (website, then iPhone app) - override changed
+- User: "when select "everide" hide eerythin other thant the secret modes"
+  - User chose: when override is on, everything on screen disappears except a list of the secret modes (no sundial, labels, mode lists or other options). The current visual can keep playing behind.
+  - User chose to get back by BOTH: tapping override again, or pressing Esc / tapping anywhere outside the list. So a faint "override" control stays visible to tap off.
+  - Replaces Round 304 behaviour (override opening all modes on both sides).
+
+## Round 307 (website and app, next round)
+- User: "make the options show on rollovernot hover" (pending clarification - rollover and hover usually mean the same)
+- User: "chane "alarm" to "set morning alarm"" (website and app: label, hover, screen-reader text, README; check fit in options panel)

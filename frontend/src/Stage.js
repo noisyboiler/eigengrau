@@ -1,8 +1,8 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { ColourBloom } from "@/ColourBloom";
 import { AboutMark, AboutText, showAbout } from "@/About";
 import { SafetyStop, useSafetyStop } from "@/SafetyStop";
-import { ModeList, MorningList, NhsLink, NowSleepLink, hasNhs } from "@/ModeList";
+import { ModeList, MorningList, NhsLink, NowSleepLink, OverrideScreen, hasNhs } from "@/ModeList";
 import { useMorningSounds } from "@/morningSounds";
 import { KindLine } from "@/KindLine";
 import { AwakeCorner, useAwake } from "@/Awake";
@@ -230,14 +230,23 @@ export const Stage = () => {
     return () => { clearTimeout(pending); window.removeEventListener("keydown", onKey); };
   }, []);
   const sync = useSunSync({ stopped: safety.stopped, morningSide, goSide });
-  // Round 304: "override" opens every mode on both sides, and the secret modes, for this visit
+  // Round 306: "override" hides everything but a list of the secret modes (replaces Round 304)
   const [override, setOverride] = useState(false);
-  const skySides = useSides();
-  const sides = useMemo(() => (override ? { night: true, morning: true } : skySides), [override, skySides]);
-  useEffect(() => { window.__sides = sides; window.__override = override; }, [sides, override]);
-  const skyHour = useSecretHour();
-  useSecretChime(skyHour, muted || awake.waiting);
-  const secretHour = skyHour || override;
+  const sides = useSides();
+  useEffect(() => {
+    window.__override = override;
+    if (!override) return;
+    setModalOpen(false);
+    // the hidden UI can't be reached by keyboard either
+    const hidden = [...document.querySelectorAll(".stage :is(.sky-arc, .hud-bottom, .side, .side-switch, .about-copy, .about-links, .eigengrau-mark, .kind-line, .a2hs-hint)")];
+    hidden.forEach((el) => el.setAttribute("inert", ""));
+    setTimeout(() => document.querySelector("[data-testid^=override-item-]")?.focus(), 50);
+    const onKey = (e) => { if (e.key === "Escape") { e.stopImmediatePropagation(); setOverride(false); } };
+    window.addEventListener("keydown", onKey, true);
+    return () => { window.removeEventListener("keydown", onKey, true); hidden.forEach((el) => el.removeAttribute("inert")); };
+  }, [override]);
+  const secretHour = useSecretHour();
+  useSecretChime(secretHour, muted || awake.waiting);
   // Round 298: when the sky hides the side being shown, move gently to the other side (the countdown and secret modes are on no side)
   useEffect(() => {
     if (effect.id === "milkyway" || effect.id === "eigengrau" || ACID_MODES.includes(effect.id)) return;
@@ -272,12 +281,10 @@ export const Stage = () => {
   useEffect(() => { if (secretPeek) { setPeek(null); setOptsSide(uiSide); } }, [secretPeek]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (!opts) setSecretPeek(false); }, [opts]);
   useEffect(() => { setOptsSide((o) => (o === uiSide ? o : null)); }, [uiSide]);
-  // Round 304: toggling override keeps the current side's list open
-  useEffect(() => { setOptsSide(uiSide); }, [override]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     window.__optsOpen = anyOpen;
     if (!anyOpen) return;
-    const onKey = (e) => { if (e.key === "Escape" && !(window.__modals > 0) && !window.__moreOpen && !document.fullscreenElement) { e.stopImmediatePropagation(); setOptsSide(null); setPeek(null); } };
+    const onKey = (e) => { if (e.key === "Escape" && !(window.__modals > 0) && !window.__moreOpen && !window.__override && !document.fullscreenElement) { e.stopImmediatePropagation(); setOptsSide(null); setPeek(null); } };
     window.addEventListener("keydown", onKey, true);
     return () => window.removeEventListener("keydown", onKey, true);
   }, [anyOpen]);
@@ -380,7 +387,7 @@ export const Stage = () => {
     };
   }, []);
 
-  const cls = ["stage", "dark", effect.id === "eigengrau" && "is-eigengrau", effect.id === "dream" && "is-dream", effect.id === "hypnagogic" || effect.id === "exploding" ? "is-black" : null, (effect.id === "phosphenes" || MORNING_MODES.includes(effect.id)) && "is-bright", idle && !anyOpen && "is-idle", anyOpen && "is-opts", sleep && "is-sleeping", secret.raving && "is-raving", safety.stopped && "is-stopped", morningSide && "is-morning", isFull && "is-full", bloom && "is-bloom", !morningSide && hasNhs(effect.id) && "has-nhs"].filter(Boolean).join(" ");
+  const cls = ["stage", "dark", effect.id === "eigengrau" && "is-eigengrau", effect.id === "dream" && "is-dream", effect.id === "hypnagogic" || effect.id === "exploding" ? "is-black" : null, (effect.id === "phosphenes" || MORNING_MODES.includes(effect.id)) && "is-bright", idle && !anyOpen && "is-idle", anyOpen && "is-opts", sleep && "is-sleeping", secret.raving && "is-raving", safety.stopped && "is-stopped", morningSide && "is-morning", isFull && "is-full", override && "is-override", bloom && "is-bloom", !morningSide && hasNhs(effect.id) && "has-nhs"].filter(Boolean).join(" ");
 
   return (
     <main className={cls} data-testid="visualiser-stage">
@@ -442,8 +449,8 @@ export const Stage = () => {
             title="full screen: fill the whole screen. tap again to return." aria-label={isFull ? "full screen is on. Tap again to return." : "full screen: fill the whole screen. Tap again to return."}
             data-testid="keep-button"><span className="ml-dot" /><span className="ns-sleep keep-word">full screen</span></button>
           <button type="button" className="ml-item now-sleep-link keep-link override-link" aria-pressed={override} onClick={() => setOverride((o) => !o)}
-            title="override: open every mode on both sides, and the secret modes, day or night. tap again to let the sky decide."
-            aria-label={override ? "override is on: every mode is open. Tap to let the sky decide again." : "override: open every mode on both sides, and the secret modes, day or night."}
+            title="override: hide everything but the secret modes. tap override again, press Esc or tap anywhere else to come back."
+            aria-label="override: hide everything but the secret modes. Tap override again, press Esc or tap anywhere else to come back."
             data-testid="override-button"><span className="ml-dot" /><span className="ns-sleep keep-word override-word">override</span></button>
         </div>
         <SunPlace />
@@ -486,6 +493,7 @@ export const Stage = () => {
       </div>
       <AboutMark />
       <HomeScreenHint />
+      {override && <OverrideScreen activeId={effect.id} onSelect={(i) => { setAcidUnlocked(true); setIndex(i); }} onClose={() => setOverride(false)} />}
       {welcome && <div className="welcome-fade" data-testid="welcome-fade" aria-hidden="true" onAnimationEnd={() => setWelcome(false)} />}
     </main>
   );

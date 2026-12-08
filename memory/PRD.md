@@ -1108,3 +1108,4 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 - Round 303 (Dec 2026, website): renames create a sleep countdown / pause effects and noise / cycle modes; S key peeks at secret modes. GitHub link pending repo URL.
 - Round 304 (Dec 2026, website): override toggle in options (all modes + secret modes open, this visit only). Sundial realism + reset-to-timezone pending user answers.
 - Round 305 (Dec 2026, website): bigger sundial arc, soft sun/moon glow, reset to timezone / use my location; override glow. GitHub link pending URL.
+- Round 306 (Dec 2026, website): override now hides everything but the secret modes list (replaces Round 304); back via override, Esc or tap outside.

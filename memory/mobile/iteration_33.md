@@ -1,0 +1,1 @@
+# Iteration 33 — Round 306: override shows only the secret modes (Override.tsx Hush + OverrideScreen); replaces Round 304. Deferred: Round 307 (options on rollover pending clarification; 'set morning alarm' rename next round).

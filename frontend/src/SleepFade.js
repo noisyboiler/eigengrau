@@ -104,7 +104,7 @@ export const SleepLength = ({ mins, setMins }) => {
   useEffect(() => {
     if (!open) return;
     const away = (e) => { if (!ref.current?.contains(e.target)) setOpen(false); };
-    const esc = (e) => { if (e.key === "Escape") { e.stopImmediatePropagation(); setOpen(false); } };
+    const esc = (e) => { if (e.key === "Escape" && !window.__override) { e.stopImmediatePropagation(); setOpen(false); } };
     document.addEventListener("pointerdown", away);
     window.addEventListener("keydown", esc, true);
     return () => { document.removeEventListener("pointerdown", away); window.removeEventListener("keydown", esc, true); };
