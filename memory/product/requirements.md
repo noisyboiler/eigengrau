@@ -1902,3 +1902,15 @@ Add these seven morning modes to the morning modes list, after good morning and 
   - Original generated acid-line squelch (no copying/sampling), starts and ends with the acid rave (~8 s), whether typed or picked from the list. Silent while "pause effects and noise" is on.
 - User: "Dawn Chorus Alarm: Let the gentle wakeup alarm rise with soft birdsong from the Dawn Chorus mode"
   - When the gentle wakeup alarm rises, soft birdsong from the Dawn Chorus mode fades in alongside the music, following the same "rise over" time.
+
+## Round 325 (website, then iPhone app)
+- User: "chane "activate secrets" to "secretes" and put at bottom of options list"
+  - Read as a typo: the option becomes "secrets" (stated to user). It moves to the bottom of the options list, after "set a gentle wakeup alarm" (the sundial location line stays below as a note).
+- User: "show secrets in footer and not on main lists"
+  - The secret modes (Mayday, beats, acid, braindance) no longer appear in the sleepless or sunrise lists. When revealed (secrets option, S key, hourly reveal, app long-press), they show in a small row in the footer at the bottom of the screen, clear of options, the eigengrau mark and the cycle timer.
+  - A picked secret no longer stays in the main lists (replaces Round 310's "stays in the list for the visit").
+- User: "hide them after 5 minutes"
+  - Defaults (stated to user): once revealed, the footer secrets fade away after 5 minutes, and the "secrets" option switches itself off then (the sky decides again). A secret mode that's playing keeps playing. The hourly reveal keeps its 30 seconds.
+  - "secrets" still opens every normal mode on both sides while on, as "activate secrets" did.
+- User (Round 325 addition): "remove mayday"
+  - Remove the Mayday secret mode completely (website and app): from the secrets footer row, the S key, the hourly reveal, the app long-press, the JS-free/search pages and README. Typing "acid" just starts the acid rave (it no longer unlocks Mayday). The footer secrets become beats, acid and braindance.

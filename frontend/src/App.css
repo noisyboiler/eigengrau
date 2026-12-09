@@ -1627,3 +1627,11 @@ body[data-about="fade"] .stage .hud:is(.hud-modes, .hud-morning) > * { animation
 .stage .side[data-closing] :is(.hud-modes, .hud-morning, .sleep-panel) { animation: modal-sheet-out 0.35s ease both; }
 /* Round 324: an active secret item (beats, acid) keeps dark text on its gold pill */
 .stage .ml-item.ml-secret[data-active="true"] { color: var(--sh-ink); }
+
+/* Round 325: the secret modes sit in a small row in the footer, above the cycle timer, options and the eigengrau mark */
+.stage .hud-bottom .secret-row { position: fixed; left: 12px; right: 12px; bottom: 112px; z-index: 10002; animation: soft-in 1.2s ease both; pointer-events: none; }
+.stage .hud-bottom .secret-row li { pointer-events: auto; }
+.stage .hud-bottom .secret-row ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 0.2rem 0.5rem; }
+.stage .hud-bottom .secret-row .ml-item { font-size: 0.78rem; letter-spacing: 0.12em; padding: 0.35rem 0.7rem; white-space: nowrap; }
+@media (max-width: 640px) { .stage .hud-bottom .secret-row { bottom: 86px; } .stage .hud-bottom .secret-row ul { gap: 0.2rem 0.15rem; } .stage .hud-bottom .secret-row .ml-item { font-size: 0.66rem; letter-spacing: 0.06em; padding: 0.3rem 0.4rem; } }
+@media (max-height: 460px) { .stage .hud-bottom .secret-row { bottom: 112px; } }

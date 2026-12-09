@@ -4,7 +4,6 @@ import { EFFECTS, MORNING_MODES } from "@/effects";
 import { useCanvasEffect } from "@/useCanvasEffect";
 import { useHum } from "@/useHum";
 import { useAcidSounds } from "@/useAcidSounds";
-import { useMayday } from "@/mayday";
 import { useAmbientBeat } from "@/ambientBeat";
 import { useTinnitus } from "@/tinnitus";
 import { hypno, useExplodingHead, useHypnagogia } from "@/hypnoSounds";
@@ -42,7 +41,6 @@ const Mode = ({ id }) => {
   useMorningSounds(id, morningSide || id === "dreaming");
   useRbdThud(id === "rbd");
   useEyelidChoir(id === "eyelid");
-  useMayday(id === "mayday");
   useEffect(() => { if (id !== "morning") return; startWakeTune(); return stopWakeTune; }, [id]);
   useEffect(() => {
     let seen = hypno.flashAt, jolts = window.__rbdJolts || 0;

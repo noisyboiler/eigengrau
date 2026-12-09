@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ColourBloom } from "@/ColourBloom";
 import { AboutMark, AboutText, showAbout } from "@/About";
 import { SafetyStop, useSafetyStop } from "@/SafetyStop";
-import { ModeList, MorningList, NhsLink, NowSleepLink, hasNhs } from "@/ModeList";
+import { ModeList, MorningList, NhsLink, NowSleepLink, SecretRow, hasNhs } from "@/ModeList";
 import { useAlarmBirds, useMorningSounds } from "@/morningSounds";
 import { KindLine } from "@/KindLine";
 import { AwakeCorner, useAwake } from "@/Awake";
@@ -34,7 +34,6 @@ import { useCanvasEffect } from "@/useCanvasEffect";
 import { pointer, rave } from "@/vessels";
 import { useHum } from "@/useHum";
 import { getAudio, setMuted } from "@/audio";
-import { useMayday } from "@/mayday";
 import { useBraindance } from "@/braindance";
 import { useAcidSquelch } from "@/acidSquelch";
 import { useAmbientBeat } from "@/ambientBeat";
@@ -292,8 +291,13 @@ export const Stage = () => {
   }, [sides.morning]);
   useEffect(() => { if (!bloom) return; const t = setTimeout(() => setBloom(false), 9000); return () => clearTimeout(t); }, [bloom]);
   const anyOpen = opts || peek;
-  useEffect(() => { if (secretPeek) { setPeek(null); setOptsSide(uiSide); } }, [secretPeek]); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => { if (!opts) setSecretPeek(false); }, [opts]);
+  // Round 325: once revealed (secrets option or S), the footer secrets fade away after 5 minutes and "secrets" switches off
+  useEffect(() => {
+    if (!override && !secretPeek) return;
+    const t = setTimeout(() => { setOverride(false); setSecretPeek(false); }, 300000 * (window.__secretScale || 1));
+    return () => clearTimeout(t);
+  }, [override, secretPeek]);
+  const secretsShown = override || secretPeek || secretHour;
   useEffect(() => { setOptsSide((o) => (o === uiSide ? o : null)); }, [uiSide]);
   // Round 313: toggling activate secrets keeps the current side's list open
   useEffect(() => { setOptsSide(uiSide); }, [override]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -370,7 +374,6 @@ export const Stage = () => {
   stoppedRef.current = safety.stopped;
   useCanvasEffect(canvasRef, effect, pressureRef, speedRef, fishRef, stoppedRef);
   useHum(hum && !silent);
-  useMayday(effect.id === "mayday" && acidUnlocked);
   useBraindance(effect.id === "braindance" && acidUnlocked && !safety.stopped);
   useAcidSquelch(secret.raving && !muted && !safety.stopped);
   // the alarm's birdsong joins the rise unless Dawn Chorus is already singing
@@ -394,9 +397,9 @@ export const Stage = () => {
       if (st) st.style.transform = "";
     }
   }, [safety.stopped, effect.id]);
+  // Round 325: typing "acid" just starts the acid rave (there is no Mayday to unlock any more)
   const startAcid = () => {
     if (sleep) return;
-    setAcidUnlocked(true);
     secret.reveal();
   };
   useHiddenTriggers({ onAcid: startAcid });
@@ -482,9 +485,10 @@ export const Stage = () => {
         {/* Round 284: every bottom control sits under one "options" link */}
         <button type="button" className="modal-link" aria-expanded={modalOpen} onPointerEnter={hoverOpen} onPointerLeave={hoverLeave}
           onClick={() => setModalOpen((o) => (o && Date.now() - hover.current.at < 800 ? true : !o))}
-          aria-label={modalOpen ? "options: hide the options" : "options: create a sleep countdown, pause effects and noise, cycle through zones, full screen, activate secrets, set a gentle wakeup alarm"}
+          aria-label={modalOpen ? "options: hide the options" : "options: create a sleep countdown, pause effects and noise, cycle through zones, full screen, set a gentle wakeup alarm, secrets"}
           data-testid="modal-options-link"><span className="ml-label">options</span></button>
         <CycleTimer journey={journey} hidden={modalOpen} />
+        {secretsShown && !modalOpen && <SecretRow activeId={effect.id} acid={acid} onSelect={pickMode} />}
         <div className="modal-sheet" data-testid="modal-options-panel" onPointerEnter={hoverOpen} onPointerLeave={hoverLeave}>
         <div className="title-stack">
           {/* Round 270: a second tap turns the countdown off; the button keeps its size */}
@@ -513,29 +517,30 @@ export const Stage = () => {
           <button type="button" className="ml-item now-sleep-link keep-link" aria-pressed={isFull} onClick={toggleFull}
             title="full screen: fill the whole screen. tap again to return." aria-label={isFull ? "full screen is on. Tap again to return." : "full screen: fill the whole screen. Tap again to return."}
             data-testid="keep-button"><span className="ml-dot" /><span className="ns-sleep keep-word">full screen</span></button>
-          <button type="button" className="ml-item now-sleep-link keep-link override-link" aria-pressed={override} onClick={() => setOverride((o) => !o)}
-            title="activate secrets: open every mode on both sides, and the secret modes, day or night. tap again to let the sky decide."
-            aria-label={override ? "activate secrets is on: every mode and the secret modes are open. Tap to let the sky decide again." : "activate secrets: open every mode on both sides, and the secret modes, day or night."}
-            data-testid="activate-everything-button"><span className="ml-dot" /><span className="ns-sleep keep-word override-word">activate secrets</span></button>
         </div>
         <SunPlace />
         <div className="bottom-right">
           <AwakeCorner awake={awake} />
         </div>
+        {/* Round 325: "secrets" sits at the bottom of the options list */}
+        <button type="button" className="ml-item now-sleep-link keep-link override-link secrets-link" aria-pressed={override} onClick={() => setOverride((o) => !o)}
+          title="secrets: show the secret modes in the footer and open every mode on both sides, for 5 minutes. tap again to let the sky decide."
+          aria-label={override ? "secrets is on: the secret modes show in the footer and every mode is open. Tap to let the sky decide again." : "secrets: show the secret modes in the footer and open every mode on both sides, day or night, for 5 minutes."}
+          data-testid="activate-everything-button"><span className="ml-dot" /><span className="ns-sleep keep-word override-word">secrets</span></button>
         </div>
       </footer>
       {/* Round 223: no more menu: sleep options down the left, wake options down the right */}
       {/* owner: only one side's options at a time, never both */}
       {((!wakeUi && sides.night && !peek) || peekSide === "night") && <aside className="side side-night" data-testid="side-night" aria-label="Sleep options" data-closing={sideClosing || undefined} onPointerMove={sideMove} onPointerLeave={sideGo}>
-        <ModeList acid={acid} activeId={effect.id} faded={closedSide === "night" && peek} showAcid={!peek && (acidUnlocked || secretHour || secretPeek || override)} secretHour={(secretHour || secretPeek || override) && !acidUnlocked} onSelect={(i) => (wakeUi && peekSide === "night" && closedSide !== "night" && EFFECTS[i].id !== "eigengrau" && !ACID_MODES.includes(EFFECTS[i].id) ? crossPick("night", i) : pickMode(i))} />
+        <ModeList activeId={effect.id} faded={closedSide === "night" && peek} onSelect={(i) => (wakeUi && peekSide === "night" && closedSide !== "night" && EFFECTS[i].id !== "eigengrau" && !ACID_MODES.includes(EFFECTS[i].id) ? crossPick("night", i) : pickMode(i))} />
         {!peek && (sleep || effect.id === "milkyway") && <SleepPanel sleep={sleep} live={nowSleep} mins={sleepMins} setMins={setSleepMins} leftMs={nowSleep ? sleepMode.left : sleepLeft} onToggle={() => { if (!sleepOn) awake.setAlarm(""); setSleepOn((s) => !s); }} />}
       </aside>}
       <aside className="side side-wake" data-testid="side-wake" aria-label={wakeUi ? "Wake options" : "Morning modes"} data-closing={sideClosing || undefined} onPointerMove={sideMove} onPointerLeave={sideGo}>
         {!wakeUi && !peek && <DawnNote sync={sync} show={!safety.stopped} />}
-        {peekSide === "morning" && <MorningList acid={acid} activeId={effect.id} faded={closedSide === "morning"} showSecret={closedSide !== "morning" && (secretHour || secretPeek || acidUnlocked || override)} onSelect={(i) => (closedSide === "morning" || morningSide || EFFECTS[i].id === "eigengrau" || ACID_MODES.includes(EFFECTS[i].id) ? pickMode(i) : crossPick("morning", i))} />}
+        {peekSide === "morning" && <MorningList activeId={effect.id} faded={closedSide === "morning"} onSelect={(i) => (closedSide === "morning" || morningSide || EFFECTS[i].id === "eigengrau" || ACID_MODES.includes(EFFECTS[i].id) ? pickMode(i) : crossPick("morning", i))} />}
         {wakeUi && !peek && <>
           {/* Round 262: no "more..." on the morning side; the list ends with You Made It */}
-          <MorningList acid={acid} activeId={effect.id} showSecret={secretHour || secretPeek || acidUnlocked || override} onSelect={(i) => (morningSide || EFFECTS[i].id === "eigengrau" || ACID_MODES.includes(EFFECTS[i].id) ? pickMode(i) : goSide(EFFECTS[i].id))} />
+          <MorningList activeId={effect.id} onSelect={(i) => (morningSide || EFFECTS[i].id === "eigengrau" || ACID_MODES.includes(EFFECTS[i].id) ? pickMode(i) : goSide(EFFECTS[i].id))} />
         </>}
       </aside>
       {/* Round 237: both side links always show, identical slim white; tap to show that side's options */}

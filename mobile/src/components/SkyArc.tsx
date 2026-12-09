@@ -39,7 +39,7 @@ type Moon = { age: number; lit: number; name: string };
 // Round 268 sundial; Round 295 (website Rounds 294-295): wide arc between the labels, tap for the time, night trail, dawn colour, seasonal height
 // Round 305: a bigger arc. Its ends stay at `base` (just above the top labels' middles); it rises higher (30 px on phones, 36 on iPad)
 // Round 311: secret / onSecret: a long press on the arc, sun or moon shows (or hides) the secret modes; screen readers get the same as an action
-export const SkyArc = ({ moon, left, right, base, bright, secret, onSecret }: { moon: Moon; left: number; right: number; base: number; bright: boolean; secret?: boolean; onSecret?: () => void }) => {
+export const SkyArc = ({ moon, left, right, base, bright, secret, renew, onSecret }: { moon: Moon; left: number; right: number; base: number; bright: boolean; secret?: boolean; renew?: boolean; onSecret?: () => void }) => {
   const st = useStyles();
   const { width: sw } = useWindowDimensions();
   const [now, setNow] = useState(() => Date.now());
@@ -97,7 +97,7 @@ export const SkyArc = ({ moon, left, right, base, bright, secret, onSecret }: { 
         {sun < 1 && <View style={[st.fill, { opacity: (0.7 + 0.25 * full) * (1 - sun) }]} testID="sky-moon-face"><MoonFace age={moon.age} lit={lit} /></View>}
             {sun > 0 && <View style={[st.fill, st.sun, { opacity: 0.85 * sun, shadowOpacity: 0.65 * sun }]} />}
           </View>
-          <SkyTime x={p.x} bx={bx} by={by} day={p.day} toGo={toGo} moonName={moon.name} bright={bright} onTap={() => setNow(Date.now())} secret={secret} onSecret={onSecret} />
+          <SkyTime x={p.x} bx={bx} by={by} day={p.day} toGo={toGo} moonName={moon.name} bright={bright} onTap={() => setNow(Date.now())} secret={secret} renew={renew} onSecret={onSecret} />
         </>
       )}
     </View>
@@ -105,7 +105,9 @@ export const SkyArc = ({ moon, left, right, base, bright, secret, onSecret }: { 
 };
 
 // tap the sun or moon: "clock · sunrise in …" (sunset by day), the moon's phase name beneath at night; ~3.5 s, then it fades
-const SkyTime = ({ x, bx, by, day, toGo, moonName, bright, onTap, secret, onSecret }: { x: number; bx: number; by: number; day: boolean; toGo: string; moonName: string; bright: boolean; onTap: () => void; secret?: boolean; onSecret?: () => void }) => {
+const SkyTime = ({ x, bx, by, day, toGo, moonName, bright, onTap, secret, renew, onSecret }: { x: number; bx: number; by: number; day: boolean; toGo: string; moonName: string; bright: boolean; onTap: () => void; secret?: boolean; renew?: boolean; onSecret?: () => void }) => {
+  // Round 325: while "secrets" is on, the long press keeps the secret row for 5 more minutes
+  const act = renew ? "keep the secret modes for 5 more minutes" : secret ? "hide the secret modes" : "reveal the secret modes";
   const st = useStyles();
   const [tip, setTip] = useState(0);
   const [tw, setTw] = useState(0);
@@ -124,8 +126,8 @@ const SkyTime = ({ x, bx, by, day, toGo, moonName, bright, onTap, secret, onSecr
       {/* a tap shows the time; a long press (Round 311) reveals or hides the secret modes, also a screen-reader action */}
       <Pressable style={[st.hit, { left: bx - 19, top: by - 19 }]} onPress={() => { onTap(); setTip(Date.now()); }} onLongPress={onSecret} delayLongPress={600} testID="sky-time-target"
         accessibilityRole="button" accessibilityLabel={`the time is ${time}, ${toGo}${day ? "" : `, ${moonName}`}`}
-        accessibilityHint={secret ? "the secret modes are showing in the list" : undefined}
-        accessibilityActions={onSecret ? [{ name: "secret", label: secret ? "hide the secret modes" : "reveal the secret modes" }, { name: "longpress", label: secret ? "hide the secret modes" : "reveal the secret modes" }] : undefined}
+        accessibilityHint={secret ? "the secret modes are showing above the options link" : undefined}
+        accessibilityActions={onSecret ? [{ name: "secret", label: act }, { name: "longpress", label: act }] : undefined}
         onAccessibilityAction={(e) => { if (e.nativeEvent.actionName === "secret" || e.nativeEvent.actionName === "longpress") onSecret?.(); }} />
       {!!tip && (
         <Animated.View pointerEvents="none" onLayout={(e) => setTw(e.nativeEvent.layout.width)} accessibilityLiveRegion="polite"

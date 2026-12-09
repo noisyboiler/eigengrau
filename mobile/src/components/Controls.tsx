@@ -1,5 +1,5 @@
 import { type ReactNode, useEffect, useRef, useState } from "react";
-import { AccessibilityInfo, Animated, Easing, Platform, Text, View, useWindowDimensions } from "react-native";
+import { AccessibilityInfo, Animated, Easing, Platform, ScrollView, Text, View, useWindowDimensions } from "react-native";
 import { CHARITIES, CHARITY_LINES, GUIDE, fmtLeft, nameOf } from "@/src/data";
 import { TZ_CITY, askMyLocation, onPlace, resetToTimezone, sunState, usingLocation } from "@/src/hooks/useSky";
 import { storage } from "@/src/utils/storage";
@@ -77,7 +77,7 @@ export const AwakeCorner = ({ awake, big = 25 }: { awake: Awake; big?: number })
 
 // Round 287 (website Rounds 284-285): one "options" link at the bottom centre opens a solid dark panel holding every
 // bottom control. It glows faintly and slowly while a countdown or alarm is set (a 4 s swell each way, never a flash).
-// Round 305/313: while activate secrets is on it glows too, one slow breath every 5 s (steady with reduced motion)
+// Round 305/313: while secrets (Round 325, was activate secrets) is on it glows too, one slow breath every 5 s (steady with reduced motion)
 export const OptionsLink = ({ open, glow, bright, onPress, override }: { open: boolean; glow: boolean; bright: boolean; onPress: () => void; override?: boolean }) => {
   const st = useStyles();
   const g = useRef(new Animated.Value(0)).current;
@@ -99,20 +99,21 @@ export const OptionsLink = ({ open, glow, bright, onPress, override }: { open: b
   const halo = { opacity: g.interpolate({ inputRange: [0, 1], outputRange: [0, 0.55] }) };
   return (
     <Press onPress={onPress} style={st.optLink} testID="modal-options-link"
-      label={open ? "options: hide the options" : `options: create a sleep countdown, pause effects and noise, cycle through zones, full screen, activate secrets, set a gentle wakeup alarm${glow ? ". a countdown or alarm is set" : ""}${override ? ". activate secrets is on" : ""}`}>
+      label={open ? "options: hide the options" : `options: create a sleep countdown, pause effects and noise, cycle through zones, full screen, set a gentle wakeup alarm, secrets${glow ? ". a countdown or alarm is set" : ""}${override ? ". secrets is on" : ""}`}>
       <Animated.View pointerEvents="none" style={[st.optHalo, halo]} testID={on ? "modal-options-glow" : undefined} />
       <Text style={[st.optText, (open || on) && st.optTextOn, bright && st.optTextBright]}>options</Text>
     </Press>
   );
 };
-export const OptionsPanel = ({ children, bottom }: { children: ReactNode; bottom: number }) => {
+// Round 325: on a short (sideways) screen the panel scrolls within the space above the options link
+export const OptionsPanel = ({ children, bottom, maxHeight }: { children: ReactNode; bottom: number; maxHeight: number }) => {
   const st = useStyles();
   const a = useRef(new Animated.Value(0)).current;
   useEffect(() => { Animated.timing(a, { toValue: 1, duration: 350, easing: Easing.out(Easing.ease), useNativeDriver: Platform.OS !== "web" }).start(); }, [a]);
   return (
     <View style={[st.optWrap, { bottom }]} pointerEvents="box-none">
-      <Animated.View style={[st.optPanel, { opacity: a, transform: [{ translateY: a.interpolate({ inputRange: [0, 1], outputRange: [8, 0] }) }] }]} testID="modal-options-panel">
-        {children}
+      <Animated.View style={[st.optPanel, { maxHeight, opacity: a, transform: [{ translateY: a.interpolate({ inputRange: [0, 1], outputRange: [8, 0] }) }] }]} testID="modal-options-panel">
+        <ScrollView contentContainerStyle={st.optInner} showsVerticalScrollIndicator={false} bounces={false} testID="modal-options-scroll">{children}</ScrollView>
       </Animated.View>
     </View>
   );
@@ -272,7 +273,8 @@ const useStyles = makeStyles((c) => ({
   optTextOn: { color: "#fff" },
   optTextBright: { color: "rgba(40,24,12,0.82)", textShadowColor: "rgba(255,240,220,0.4)" },
   optWrap: { position: "absolute", left: 0, right: 0, alignItems: "center" },
-  optPanel: { alignItems: "center", gap: 10, paddingVertical: 16, paddingHorizontal: 22, borderRadius: 18, backgroundColor: "rgba(12,12,18,0.96)", borderWidth: 1, borderColor: "rgba(255,255,255,0.1)", maxWidth: "94%" },
+  optInner: { alignItems: "center", gap: 10 },
+  optPanel: { paddingVertical: 16, paddingHorizontal: 22, borderRadius: 18, backgroundColor: "rgba(12,12,18,0.96)", borderWidth: 1, borderColor: "rgba(255,255,255,0.1)", maxWidth: "94%" },
   sleepCorner: { alignItems: "center", gap: 2 },
   alarmLine: { paddingTop: 0 },
   paces: { flexDirection: "row", gap: 10, flexWrap: "wrap", marginVertical: 8 },

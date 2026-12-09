@@ -52,18 +52,29 @@ const AcidItem = ({ where, acid }) => (
     <span className="ml-dot" />acid</button></li>
 );
 
-export const ModeList = ({ activeId, showAcid, secretHour, onSelect, faded, acid }) => {
+// Round 325: the secret modes show in a small row in the footer, not in the main lists
+export const SecretRow = ({ activeId, acid, onSelect }) => (
+  <nav className="secret-row" aria-label="Secret modes" data-testid="secret-row">
+    <ul>
+      {ACID_MODES.map((id) => { const i = EFFECTS.findIndex((e) => e.id === id); return (
+        <li key={id}><Item e={EFFECTS[i]} i={i} activeId={activeId} onSelect={onSelect} className="ml-item ml-secret" testId={`secret-row-${id}`} /></li>
+      ); })}
+      <BeatItem where="footer" />
+      <AcidItem where="footer" acid={acid} />
+    </ul>
+  </nav>
+);
+
+export const ModeList = ({ activeId, onSelect, faded }) => {
   useActiveInView(activeId);
   return (
   <nav className="hud hud-modes" aria-label="Modes" data-testid="mode-list" data-faded={faded || undefined}>
     {faded && <p className="ml-faded-note" data-testid="sleepless-faded-note">opens an hour before sunset</p>}
     <span className="ml-label">sleepless modes</span>
     <ul>
-      {EFFECTS.map((e, i) => ((ACID_MODES.includes(e.id) && !showAcid) || e.id === "milkyway" || MORNING_MODES.includes(e.id) ? null : (
-        <li key={e.id}><Item e={e} i={i} activeId={activeId} onSelect={onSelect} faded={faded && e.id !== "eigengrau"} className={secretHour && ACID_MODES.includes(e.id) ? "ml-item ml-secret" : "ml-item"} /></li>
+      {EFFECTS.map((e, i) => (ACID_MODES.includes(e.id) || e.id === "milkyway" || MORNING_MODES.includes(e.id) ? null : (
+        <li key={e.id}><Item e={e} i={i} activeId={activeId} onSelect={onSelect} faded={faded && e.id !== "eigengrau"} /></li>
       )))}
-      {showAcid && !faded && <BeatItem where="night" />}
-      {showAcid && !faded && acid && <AcidItem where="night" acid={acid} />}
     </ul>
     {/* the START / wake up button is placed over this slot (it's fixed so it stays above the stopped screen) */}
     <div className="wake-slot" aria-hidden="true" data-testid="wake-slot" />
@@ -83,7 +94,7 @@ export const NhsLink = ({ activeId }) => (NHS[activeId] ? (
 const EIG = EFFECTS.findIndex((e) => e.id === "eigengrau");
 
 // Round 182: the right-hand "morning modes" list
-export const MorningList = ({ activeId, onSelect, onSleep, showSecret, faded, acid }) => {
+export const MorningList = ({ activeId, onSelect, onSleep, faded }) => {
   useActiveInView(activeId, ".hud-morning");
   return (
   <nav className="hud hud-morning" aria-label="Morning modes" data-testid="morning-list" data-faded={faded || undefined}>
@@ -96,11 +107,6 @@ export const MorningList = ({ activeId, onSelect, onSleep, showSecret, faded, ac
         <li key={e.id}><Item e={e} i={i} activeId={activeId} onSelect={onSelect} faded={faded} /></li>
       ) : null))}
       {/* Round 298: by day the secret modes' hourly 30 seconds show here */}
-      {showSecret && EFFECTS.map((e, i) => (ACID_MODES.includes(e.id) ? (
-        <li key={e.id}><Item e={e} i={i} activeId={activeId} onSelect={onSelect} className="ml-item ml-secret" /></li>
-      ) : null))}
-      {showSecret && !faded && <BeatItem where="morning" />}
-      {showSecret && !faded && acid && <AcidItem where="morning" acid={acid} />}
     </ul>
     {onSleep && <button type="button" className="fs-link morning-sleep" onClick={onSleep} data-testid="morning-sleep-button">sleep</button>}
   </nav>

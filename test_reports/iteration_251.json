@@ -1,0 +1,28 @@
+{
+  "summary": "Round 325 frontend testing (Playwright, public URL, chromium with autoplay allowed). Almost everything passes: the 'secrets' option is the last item in the options panel and fits at all 6 sizes. The secret row shows its 4 items, the lists contain no secret items, every mode on both sides opens, picking from the row works (Mayday, braindance, beats, acid), the 5-minute auto-off (scaled to 6 s) works for both the secrets option and the S key, braindance and Mayday keep playing after auto-off, the hourly reveal still lasts 30 s, and the row hides while the options panel is open. Regressions pass (alarm birds, acid squelch, braindance flash safety, cycle, Round 319 hover lists, options rollover). ONE BUG: at short landscape sizes (667x375, 844x390), while cycle through zones is running, the secret row overlaps the cycle-timer.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "SecretRow (App.css @media (max-height: 460px))", "issue": "At 667x375 and 844x390 with cycle through zones running, secret-row-braindance (box y 249-279 / 264-294) overlaps cycle-timer (y 270-287 / 285-302) by about 9px. The timer '0:58' sits directly under the 'braindance' text, and the button's tap area covers the timer. Every other size (320x568, 390x844, 1024x768, 1920x800) is clear on both night and day.", "selector": "[data-testid=secret-row-braindance], [data-testid=cycle-timer]", "priority": "MEDIUM"}
+    ],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": ["/app/tests/r325_secrets_row.py", "/app/tests/r325_probe.py", "/app/tests/r325_regress.py", "/app/tests/r325_hover_plain.py"],
+  "action_items": [
+    "Raise the secret row at short landscape heights so it clears the cycle timer, e.g. @media (max-height: 460px) { .stage .hud-bottom .secret-row { bottom: ~108px } }, or shift it up only when the cycle timer is showing. It must stay clear of the side lists too. Then rerun `python3 /app/tests/r325_secrets_row.py row`."
+  ],
+  "critical_code_review_comments": [
+    "Stage.js 5-minute effect depends on [override, secretPeek]: turning on the second reveal (e.g. S while secrets is on) restarts the 5-minute timer and then switches both off together. This is acceptable but should be documented.",
+    "ModeList still takes the showAcid/secretHour props and still renders the night-beat/acid items, and MorningList still has the showSecret branch. These are now dead paths (Stage passes showAcid={false} and never passes showSecret). Consider removing them.",
+    "Typing 'acid' starts the rave without showing the secret row (by design, noted for information only)."
+  ],
+  "updated_files": ["/app/tests/r325_secrets_row.py", "/app/tests/r325_probe.py", "/app/tests/r325_regress.py", "/app/tests/r325_hover_plain.py"],
+  "success_rate": {"backend": "N/A", "frontend": "~98% (all checks pass except 4 cycle-timer overlap checks at 667x375 and 844x390, night and day)"},
+  "test_credentials": "none needed",
+  "seed_data_creation": "none",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Run `python3 /app/tests/r325_secrets_row.py [panel|row|pick|auto|hourly]`. 'row' covers 2 times of day x 6 sizes and starts cycle through zones to show the timer. The panel suite's 'no overlaps in panel' check flags 'use-location-button x sun-place', which is a FALSE POSITIVE (the button is inside sun-place), and its 'secrets below awake button' check is wrong for landscape, where the panel is a 3-column grid and secrets is the last cell. Run r325_regress.py for typed acid, braindance flash via the row, hover and rollover. In r324_braindance.py the lists/hover/flash/acid-item suites are obsolete (secrets moved to the footer row); alarm, cycle and mutedalarm still pass. Closed side lists are hidden with display:none on .side > *, so visibility checks must use the bounding rect width.",
+  "rca of the issue": "App.css line 1637: @media (max-height: 460px) sets .secret-row bottom: 96px, but at these heights the cycle-timer sits about 88-105px from the bottom (just above modal-options-link), so the row's 30px-tall buttons cover it."
+}

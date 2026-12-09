@@ -14,7 +14,7 @@ import { sidesOpen, useMoon, useSecretHour, useSides, useSunSync } from "@/src/h
 import { useSleepModeCountdown } from "@/src/hooks/useSleep";
 import { useStored } from "@/src/hooks/useStored";
 import { Scaled, useUiScale } from "@/src/hooks/useUiScale";
-import { NhsLink, NightSide, WakeSide } from "@/src/components/Sides";
+import { NhsLink, NightSide, SecretRow, WakeSide } from "@/src/components/Sides";
 import { AboutLinks, AwakeCorner, OptionsLink, OptionsPanel, RotateCorner, SleepCorner, SleepPanel, SunPlace } from "@/src/components/Controls";
 import { AboutText, AlarmDim, type Box, JourneyEnd, KindLine, Lift, MoonVeil, PaintingName, TimeLine } from "@/src/components/Overlays";
 import { LegalPanel } from "@/src/components/Panels";
@@ -97,8 +97,8 @@ export default function Stage() {
   const bright = morningSide || id === "phosphenes";
   const goSide = useCallback((to: string) => { setIndex(idx(to)); setWakeFade(Date.now()); }, []);
   // the side's UI is decided below once the sky is known (Round 300: by day Eigengrau belongs to the wakened side)
-  // Round 313 (replaces Round 306): "activate secrets" opens every mode on both sides, and the secret modes (Mayday, beats),
-  // day or night, for this visit only (never saved); off again lets the sky decide (and moves gently off a closed side)
+  // Round 313 (replaces Round 306): "secrets" (Round 325, was "activate secrets") opens every mode on both sides and shows the
+  // secret row, day or night, for this visit only (never saved); off again lets the sky decide (and moves gently off a closed side)
   const skySides = useSides();
   const [override, setOverride] = useState(false);
   const sides = useMemo(() => (override ? { night: true, morning: true } : skySides), [override, skySides]);
@@ -108,15 +108,29 @@ export default function Stage() {
   const opts = optsSide === here;
   // options close whenever the side changes by any other means (double-tap, sunrise or sunset)
   useEffect(() => { setOptsSide((o) => (o === here ? o : null)); }, [here]);
-  useEffect(() => { if (!opts) setSecretPeek(false); }, [opts]);
   // Round 298: the sky decides which sides are open; the closed one can be looked at, faded, but not picked
   const sidesRef = useRef(sides);
   sidesRef.current = sides;
   const skyHour = useSecretHour();
-  // Round 311 (the app's S key): a long press on the sundial reveals the secret modes in the open list, until it is
-  // long-pressed again or the list closes; it never rings the hourly bell (that follows skyHour only)
+  // Round 311 (the app's S key): a long press on the sundial reveals the secret modes (Round 325: in their own row above the
+  // options link) until it is long-pressed again; it never rings the hourly bell (that follows skyHour only)
   const [secretPeek, setSecretPeek] = useState(false);
-  const secretHour = skyHour || secretPeek || override;
+  const secretsShown = skyHour || secretPeek || override;
+  // Round 325 (website Stage): 5 minutes after secrets or the long press revealed them, the row fades away and "secrets"
+  // switches itself off (the sky decides again); a playing secret mode keeps playing. A long press while on restarts the 5 minutes
+  const [secretsRenew, setSecretsRenew] = useState(0);
+  const [secretsGoing, setSecretsGoing] = useState(false);
+  useEffect(() => {
+    setSecretsGoing(false);
+    if (!override && !secretPeek) return;
+    const t = setTimeout(() => setSecretsGoing(true), 300000 * ((globalThis as any).__secretScale || 1));
+    return () => clearTimeout(t);
+  }, [override, secretPeek, secretsRenew]);
+  useEffect(() => {
+    if (!secretsGoing) return;
+    const t = setTimeout(() => { setOverride(false); setSecretPeek(false); }, 1200);
+    return () => clearTimeout(t);
+  }, [secretsGoing]);
   const closedSide: Side | null = !sides.night ? "night" : !sides.morning ? "morning" : null;
   // Round 301: if a peeked side opens while it is showing, the list stays and brightens into life
   const [peekSide, setPeekSide] = useState<Side | null>(null);
@@ -136,8 +150,6 @@ export default function Stage() {
     if (skyHour && !wasSecret.current && !wait && !awake.waiting) engine.chime();
     wasSecret.current = skyHour;
   }, [skyHour]); // eslint-disable-line react-hooks/exhaustive-deps
-  // Round 313: toggling activate secrets keeps the current side's list open
-  useEffect(() => { setOptsSide(here); }, [override]); // eslint-disable-line react-hooks/exhaustive-deps
   const tapSide = (side: Side) => {
     if (side === closedSide) { setOptsSide(null); setPeekSide((p) => (p ? null : closedSide)); return; }
     setPeek(false);
@@ -248,7 +260,9 @@ export default function Stage() {
   // Round 273: "rotate through modes" and "full screen mode" are longer still; on phones the row wraps onto two lines
   // (pause mode and rotate through modes, then full screen mode), so the mode lists end a line higher
   // Round 287: with the controls under "options", the lists can run down to just above the link
-  const colBottom = 98;
+  // Round 325: with the secret row showing (it sits just above the options link) the lists end above it
+  const rowShown = secretsShown && !optsOpen;
+  const colBottom = rowShown ? 134 : 98;
   const panelBig = narrow ? Math.min(22, Math.floor(ui.w / 18)) : 24;
   const colWidth = Math.min((ui.w - 36) / 2, colW * TINGLE);
   const pick = (i: number) => {
@@ -261,11 +275,11 @@ export default function Stage() {
     if (EFFECTS[i].id === "eigengrau") showAbout(); else { setAboutFirst(false); setAboutN(0); }
     if (MORNING_MODES.includes(EFFECTS[i].id) !== morningSide) goSide(EFFECTS[i].id); else setIndex(i);
   };
-  // Round 311: long press on the sundial: show (or hide) the secret modes in the open side's list, which opens if it was closed
+  // Round 311: long press on the sundial: show (or hide) the secret row; Round 325: while "secrets" is on it restarts the 5 minutes
   const toggleSecret = () => {
     Haptics.selectionAsync().catch(() => {});
-    if (secretPeek) { setSecretPeek(false); return; }
-    setPeek(false); setOptsSide(here); setSecretPeek(true);
+    if (override) { setSecretPeek(true); setSecretsRenew((n) => n + 1); return; }
+    setSecretPeek((p) => !p);
   };
   const revealAcid = () => { setAcidUnlocked(true); setRaving(true); };
   // Round 321 (website Stage startAcid / acid item): "acid" in the secret list starts the rave (never during a sleep countdown),
@@ -277,7 +291,7 @@ export default function Stage() {
   // the sundial, its time label and the top links (the top band), and the options link and mark (the bottom band)
   const [listH, setListH] = useState({ night: 0, wake: 0 });
   const [statusBox, setStatusBox] = useState<Box | null>(null);
-  const colTop = insets.top + 92, colMax = ui.h - insets.bottom - colBottom - colTop, lineFloor = ui.h - insets.bottom - 100;
+  const colTop = insets.top + 92, colMax = ui.h - insets.bottom - colBottom - colTop, lineFloor = ui.h - insets.bottom - (rowShown ? 136 : 100);
   const avoid = useMemo(() => [
     { x: 0, y: 0, w: ui.w, h: insets.top + 96 },
     { x: 0, y: lineFloor, w: ui.w, h: ui.h - lineFloor },
@@ -313,8 +327,8 @@ export default function Stage() {
             onContentSizeChange={(_, h) => setListH((l) => (l.night === h ? l : { ...l, night: h }))}>
             <Pressable onPress={onBackTap} testID="night-side-tap-area" accessible={false}>
               <Zoom k={TINGLE} width={colWidth}>
-                <NightSide acid={acid} heading={false} bright={bright} activeId={id} showAcid={!peek && (acidUnlocked || secretHour)} onSelect={pick} onRevealAcid={revealAcid}
-                  faded={closedSide === "night" && peek} secretHour={secretHour && !acidUnlocked} nowSleep={nowSleep} sleepMins={sleepMins} setSleepMins={setSleepMins} sleepLeft={sleepMode.left} />
+                <NightSide heading={false} bright={bright} activeId={id} onSelect={pick} onRevealAcid={revealAcid}
+                  faded={closedSide === "night" && peek} nowSleep={nowSleep} sleepMins={sleepMins} setSleepMins={setSleepMins} sleepLeft={sleepMode.left} />
               </Zoom>
             </Pressable>
           </ScrollView>
@@ -324,7 +338,7 @@ export default function Stage() {
             onContentSizeChange={(_, h) => setListH((l) => (l.wake === h ? l : { ...l, wake: h }))}>
             <Pressable onPress={onBackTap} testID="wake-side-tap-area" accessible={false}>
               <Zoom k={TINGLE} width={colWidth}>
-                <WakeSide acid={acid} heading={false} activeId={id} onSelect={pick} faded={closedSide === "morning"} bloom={bloom} showSecret={secretHour && !acidUnlocked && !peek} unlocked={acidUnlocked && !peek} />
+                <WakeSide heading={false} activeId={id} onSelect={pick} faded={closedSide === "morning"} bloom={bloom} />
               </Zoom>
             </Pressable>
           </ScrollView>
@@ -344,7 +358,7 @@ export default function Stage() {
         {/* Round 303: create a sleep countdown, pause effects and noise, cycle through zones (Round 308), full screen, set a gentle wakeup alarm (Round 308). Round 299: Round 289: Round 288: Round 287: every bottom control sits under one "options" link; tapping it again or outside closes the panel */}
         {optsOpen && <Pressable style={StyleSheet.absoluteFill} onPress={() => setOptsOpen(false)} testID="modal-options-backdrop" accessibilityLabel="close the options" />}
         {optsOpen && (
-          <OptionsPanel bottom={insets.bottom + 100}>
+          <OptionsPanel bottom={insets.bottom + 100} maxHeight={ui.h - insets.bottom - 100 - insets.top - 8}>
             {/* Round 272: a second tap turns the countdown off; starting it switches rotate and the alarm off */}
             <SleepCorner big={panelBig} on={nowSleep} mins={sleepMins} setMins={setSleepMins}
               onPress={() => { awake.stop(); journey.stop(); setAboutN(0); if (nowSleep) leaveMilkyway(); else { if (awake.alarm) awake.setAlarm(""); if (morningSide) goSide("milkyway"); else setIndex(idx("milkyway")); } }} />
@@ -355,14 +369,16 @@ export default function Stage() {
               onPress={() => { if (!journey.on) { awake.stop(); awake.setAlarm(""); setJourneyEnded(false); } journey.toggle(); }} />
             <ModeItem label="full screen" active={full} big={panelBig} color="#c2510f" beat testID="keep-button"
               a11y={full ? "full screen is on. tap again to return." : "full screen: fill the whole screen. tap again to return."} onPress={() => setFull((f) => !f)} />
-            {/* Round 313 + 314 ("activate everything" -> "activate secrets"): activate secrets, for this visit; glows slowly while on (one breath every 5 s, steady with reduced motion) */}
-            <ModeItem label="activate secrets" active={override} big={panelBig} color="#c2510f" glow pace={2500} glowId="activate-secrets-glow" testID="activate-secrets-button" onPress={() => setOverride((o) => !o)}
-              a11y={override ? "activate secrets is on: every mode and the secret modes are open. tap to let the sky decide again." : "activate secrets: open every mode on both sides, and the secret modes, day or night."} />
             <AwakeCorner big={panelBig} awake={awake} />
+            {/* Round 313/314/325 ("activate everything" -> "activate secrets" -> "secrets", now last): for this visit, 5 minutes at a time;
+                glows slowly while on (one breath every 5 s, steady with reduced motion); toggling keeps the current side's list open */}
+            <ModeItem label="secrets" active={override} big={panelBig} color="#c2510f" glow pace={2500} glowId="activate-secrets-glow" testID="activate-secrets-button" onPress={() => { setOptsSide(here); setOverride((o) => !o); }}
+              a11y={override ? "secrets is on: the secret modes show above the options link and every mode is open. tap to let the sky decide again." : "secrets: show the secret modes above the options link and open every mode on both sides, day or night, for 5 minutes."} />
             {/* Round 305: how the sundial is placed, with "reset to timezone" / "use my location" */}
             <SunPlace />
           </OptionsPanel>
         )}
+        {rowShown && <SecretRow activeId={id} acid={acid} onSelect={pick} bottom={insets.bottom + 94} small={narrow} leaving={secretsGoing && !skyHour} />}
         <View style={[st.markWrap, { bottom: insets.bottom + 54 }]} pointerEvents="box-none">
           <OptionsLink open={optsOpen} glow={nowSleep || !!awake.alarm} override={override} bright={bright} onPress={() => setOptsOpen((o) => !o)} />
         </View>
@@ -372,7 +388,7 @@ export default function Stage() {
             labels' line and reaches to above their middles (the NHS link is always below it); drawn after the links so a tap near
             the arc's ends reaches the sun or moon */}
         <SkyArc moon={moon} left={Math.max(24, arcEnds.l)} right={Math.max(24, arcEnds.r)} base={insets.top + 40} bright={bright}
-          secret={secretPeek} onSecret={toggleSecret} />
+          secret={secretPeek || override} renew={override} onSecret={toggleSecret} />
         <View style={[st.markWrap, { bottom: insets.bottom + 10 }]} pointerEvents="box-none">
           <Press style={[st.mark, bright ? st.markBright : null]} onPress={showAbout} onLongPress={() => engine.toggleBeat()}
             testID="eigengrau-mark" label="eigengrau: show the about text">

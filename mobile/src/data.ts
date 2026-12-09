@@ -13,7 +13,6 @@ export const EFFECTS: Mode[] = [
   { id: "phosphenes", name: "Phosphenes" },
   { id: "apnoea", name: "Sleep Apnoea" },
   { id: "rbd", name: "RBD" },
-  { id: "mayday", name: "Mayday" },
   // Round 324: the braindance secret mode (website braindance.js): its sound is the secret beat
   { id: "braindance", name: "braindance" },
   { id: "milkyway", name: "Sleep" },
@@ -24,8 +23,8 @@ export const EFFECTS: Mode[] = [
   { id: "chorus", name: "Dawn Chorus" },
   { id: "madeit", name: "You Made It" },
 ];
-// Round 291: AFX is gone from the app; the acid secret now reveals Mayday only
-export const ACID_MODES = ["mayday", "braindance"];
+// Round 325: braindance is the one secret mode
+export const ACID_MODES = ["braindance"];
 // Round 262: Morning Walk, Kettle and Open Window are gone; the list ends on You Made It
 export const MORNING_MODES = ["morning", "stillwater", "hypnopompia", "inertia", "chorus", "madeit"];
 export const idx = (id: string) => EFFECTS.findIndex((e) => e.id === id);
