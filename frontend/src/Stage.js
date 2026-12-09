@@ -388,13 +388,13 @@ export const Stage = () => {
       if (st) st.style.transform = "";
     }
   }, [safety.stopped, effect.id]);
-  useHiddenTriggers({
-    onAcid: () => {
-      if (sleep) return;
-      setAcidUnlocked(true);
-      secret.reveal();
-    },
-  });
+  const startAcid = () => {
+    if (sleep) return;
+    setAcidUnlocked(true);
+    secret.reveal();
+  };
+  useHiddenTriggers({ onAcid: startAcid });
+  const acid = { on: secret.raving, toggle: () => (secret.raving ? secret.calm() : startAcid()) };
 
   useEffect(() => { rave.on = secret.raving; }, [secret.raving]);
   useEffect(() => {
@@ -521,15 +521,15 @@ export const Stage = () => {
       {/* Round 223: no more menu: sleep options down the left, wake options down the right */}
       {/* owner: only one side's options at a time, never both */}
       {((!wakeUi && sides.night && !peek) || peekSide === "night") && <aside className="side side-night" data-testid="side-night" aria-label="Sleep options" data-closing={sideClosing || undefined} onPointerMove={sideMove} onPointerLeave={sideGo}>
-        <ModeList activeId={effect.id} faded={closedSide === "night" && peek} showAcid={!peek && (acidUnlocked || secretHour || secretPeek || override)} secretHour={(secretHour || secretPeek || override) && !acidUnlocked} onSelect={(i) => (wakeUi && peekSide === "night" && closedSide !== "night" && EFFECTS[i].id !== "eigengrau" && !ACID_MODES.includes(EFFECTS[i].id) ? crossPick("night", i) : pickMode(i))} />
+        <ModeList acid={acid} activeId={effect.id} faded={closedSide === "night" && peek} showAcid={!peek && (acidUnlocked || secretHour || secretPeek || override)} secretHour={(secretHour || secretPeek || override) && !acidUnlocked} onSelect={(i) => (wakeUi && peekSide === "night" && closedSide !== "night" && EFFECTS[i].id !== "eigengrau" && !ACID_MODES.includes(EFFECTS[i].id) ? crossPick("night", i) : pickMode(i))} />
         {!peek && (sleep || effect.id === "milkyway") && <SleepPanel sleep={sleep} live={nowSleep} mins={sleepMins} setMins={setSleepMins} leftMs={nowSleep ? sleepMode.left : sleepLeft} onToggle={() => { if (!sleepOn) awake.setAlarm(""); setSleepOn((s) => !s); }} />}
       </aside>}
       <aside className="side side-wake" data-testid="side-wake" aria-label={wakeUi ? "Wake options" : "Morning modes"} data-closing={sideClosing || undefined} onPointerMove={sideMove} onPointerLeave={sideGo}>
         {!wakeUi && !peek && <DawnNote sync={sync} show={!safety.stopped} />}
-        {peekSide === "morning" && <MorningList activeId={effect.id} faded={closedSide === "morning"} showSecret={closedSide !== "morning" && (secretHour || secretPeek || acidUnlocked || override)} onSelect={(i) => (closedSide === "morning" || morningSide || EFFECTS[i].id === "eigengrau" || ACID_MODES.includes(EFFECTS[i].id) ? pickMode(i) : crossPick("morning", i))} />}
+        {peekSide === "morning" && <MorningList acid={acid} activeId={effect.id} faded={closedSide === "morning"} showSecret={closedSide !== "morning" && (secretHour || secretPeek || acidUnlocked || override)} onSelect={(i) => (closedSide === "morning" || morningSide || EFFECTS[i].id === "eigengrau" || ACID_MODES.includes(EFFECTS[i].id) ? pickMode(i) : crossPick("morning", i))} />}
         {wakeUi && !peek && <>
           {/* Round 262: no "more..." on the morning side; the list ends with You Made It */}
-          <MorningList activeId={effect.id} showSecret={secretHour || secretPeek || acidUnlocked || override} onSelect={(i) => (morningSide || EFFECTS[i].id === "eigengrau" || ACID_MODES.includes(EFFECTS[i].id) ? pickMode(i) : goSide(EFFECTS[i].id))} />
+          <MorningList acid={acid} activeId={effect.id} showSecret={secretHour || secretPeek || acidUnlocked || override} onSelect={(i) => (morningSide || EFFECTS[i].id === "eigengrau" || ACID_MODES.includes(EFFECTS[i].id) ? pickMode(i) : goSide(EFFECTS[i].id))} />
         </>}
       </aside>
       {/* Round 237: both side links always show, identical slim white; tap to show that side's options */}

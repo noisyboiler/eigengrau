@@ -1121,3 +1121,6 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 - Round 317 (Dec 2026, website): night tab title "sunrise in Xh Ym: eigengrau". Your Night Lines waiting for user wording.
 - Round 318 (Dec 2026, website): sleepless / sunrise-wakened links open their lists on mouse hover (160ms intent), stay open; touch unchanged.
 - Round 319 (Dec 2026, website): side lists close ~0.5s after mouse leaves link+list (fade), like options.
+- Round 320 (Dec 2026, website): beats 78 -> 70 BPM; kick 0.9 -> 0.54, bass 0.45 -> 0.27 (40% quieter low end).
+- Round 321 (Dec 2026, website): "acid" item in secret lists (toggle rave); flash rate 1.25/s, colour steps 2.5/s (reduced motion 0.33/s, 2/s).
+- Round 322 (Dec 2026, website): quiet AFX-style rumble in beats (gain 0.06, ~12 dB under bassline).

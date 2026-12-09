@@ -21,6 +21,7 @@ import { LegalPanel } from "@/src/components/Panels";
 import { ModeItem, Press } from "@/src/components/ui";
 import { SideLinks, type Side } from "@/src/components/SideSwitch";
 import { SkyArc } from "@/src/components/SkyArc";
+import { RaveLayer } from "@/src/components/Rave";
 import { TINGLE, Zoom } from "@/src/components/Tingle";
 import { storage } from "@/src/utils/storage";
 import { fonts, makeStyles } from "@/src/theme";
@@ -239,6 +240,10 @@ export default function Stage() {
     setPeek(false); setOptsSide(here); setSecretPeek(true);
   };
   const revealAcid = () => { setAcidUnlocked(true); setRaving(true); };
+  // Round 321 (website Stage startAcid / acid item): "acid" in the secret list starts the rave (never during a sleep countdown),
+  // picking it again while it runs stops it; otherwise it ends by itself after 8 s
+  const [raveN, setRaveN] = useState(0);
+  const acid = { on: raving, toggle: () => { if (raving) { setRaving(false); return; } if (nowSleep) return; setAcidUnlocked(true); setRaveN((n) => n + 1); setRaving(true); } };
   const col = (right: boolean) => [st.col, { top: insets.top + 92, bottom: insets.bottom + colBottom, width: colWidth }, right ? { right: 12 } : { left: 12 }];
   // Round 317: what "you own your time" must never cover: the open lists (with their notes), the NHS link / statuses,
   // the sundial, its time label and the top links (the top band), and the options link and mark (the bottom band)
@@ -268,6 +273,7 @@ export default function Stage() {
       }} />
       {/* Round 261: moon darkening for night modes, but not Eigengrau */}
       <MoonVeil opacity={!morningSide && id !== "eigengrau" ? 0.45 * (1 - moon.lit) : 0} />
+      {raving && <RaveLayer key={raveN} />}
       {wakeFade > 0 && <Lift key={wakeFade} ms={7000} color="#050508" testID="morning-fade" />}
       <AlarmDim on={awake.waiting} />
       <Pressable style={StyleSheet.absoluteFill} onPress={onBackTap} testID="stage-tap-layer" accessibilityLabel="double-tap to switch between night and morning" />
@@ -279,7 +285,7 @@ export default function Stage() {
             onContentSizeChange={(_, h) => setListH((l) => (l.night === h ? l : { ...l, night: h }))}>
             <Pressable onPress={onBackTap} testID="night-side-tap-area" accessible={false}>
               <Zoom k={TINGLE} width={colWidth}>
-                <NightSide heading={false} bright={bright} activeId={id} showAcid={!peek && (acidUnlocked || secretHour)} onSelect={pick} onRevealAcid={revealAcid}
+                <NightSide acid={acid} heading={false} bright={bright} activeId={id} showAcid={!peek && (acidUnlocked || secretHour)} onSelect={pick} onRevealAcid={revealAcid}
                   faded={closedSide === "night" && peek} secretHour={secretHour && !acidUnlocked} nowSleep={nowSleep} sleepMins={sleepMins} setSleepMins={setSleepMins} sleepLeft={sleepMode.left} />
               </Zoom>
             </Pressable>
@@ -290,7 +296,7 @@ export default function Stage() {
             onContentSizeChange={(_, h) => setListH((l) => (l.wake === h ? l : { ...l, wake: h }))}>
             <Pressable onPress={onBackTap} testID="wake-side-tap-area" accessible={false}>
               <Zoom k={TINGLE} width={colWidth}>
-                <WakeSide heading={false} activeId={id} onSelect={pick} faded={closedSide === "morning"} bloom={bloom} showSecret={secretHour && !acidUnlocked && !peek} unlocked={acidUnlocked && !peek} />
+                <WakeSide acid={acid} heading={false} activeId={id} onSelect={pick} faded={closedSide === "morning"} bloom={bloom} showSecret={secretHour && !acidUnlocked && !peek} unlocked={acidUnlocked && !peek} />
               </Zoom>
             </Pressable>
           </ScrollView>

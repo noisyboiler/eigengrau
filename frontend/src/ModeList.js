@@ -44,7 +44,15 @@ const BeatItem = ({ where }) => {
   );
 };
 
-export const ModeList = ({ activeId, showAcid, secretHour, onSelect, faded }) => {
+// Round 321: "acid" sits with the secret modes; picking it starts the acid rave (like typing "acid"), again stops it
+const AcidItem = ({ where, acid }) => (
+  <li><button type="button" className="ml-item ml-secret" aria-pressed={acid.on} data-active={acid.on} onClick={acid.toggle}
+    title={acid.on ? "acid: stop the acid rave" : "acid: start the acid rave (or type acid)"}
+    aria-label={acid.on ? "acid is on: tap to stop the acid rave" : "acid: start the acid rave, a colourful flashing effect"} data-testid={`${where}-acid-item`}>
+    <span className="ml-dot" />acid</button></li>
+);
+
+export const ModeList = ({ activeId, showAcid, secretHour, onSelect, faded, acid }) => {
   useActiveInView(activeId);
   return (
   <nav className="hud hud-modes" aria-label="Modes" data-testid="mode-list" data-faded={faded || undefined}>
@@ -55,6 +63,7 @@ export const ModeList = ({ activeId, showAcid, secretHour, onSelect, faded }) =>
         <li key={e.id}><Item e={e} i={i} activeId={activeId} onSelect={onSelect} faded={faded && e.id !== "eigengrau"} className={secretHour && ACID_MODES.includes(e.id) ? "ml-item ml-secret" : "ml-item"} /></li>
       )))}
       {showAcid && !faded && <BeatItem where="night" />}
+      {showAcid && !faded && acid && <AcidItem where="night" acid={acid} />}
     </ul>
     {/* the START / wake up button is placed over this slot (it's fixed so it stays above the stopped screen) */}
     <div className="wake-slot" aria-hidden="true" data-testid="wake-slot" />
@@ -74,7 +83,7 @@ export const NhsLink = ({ activeId }) => (NHS[activeId] ? (
 const EIG = EFFECTS.findIndex((e) => e.id === "eigengrau");
 
 // Round 182: the right-hand "morning modes" list
-export const MorningList = ({ activeId, onSelect, onSleep, showSecret, faded }) => {
+export const MorningList = ({ activeId, onSelect, onSleep, showSecret, faded, acid }) => {
   useActiveInView(activeId, ".hud-morning");
   return (
   <nav className="hud hud-morning" aria-label="Morning modes" data-testid="morning-list" data-faded={faded || undefined}>
@@ -91,6 +100,7 @@ export const MorningList = ({ activeId, onSelect, onSleep, showSecret, faded }) 
         <li key={e.id}><Item e={e} i={i} activeId={activeId} onSelect={onSelect} className="ml-item ml-secret" /></li>
       ) : null))}
       {showSecret && !faded && <BeatItem where="morning" />}
+      {showSecret && !faded && acid && <AcidItem where="morning" acid={acid} />}
     </ul>
     {onSleep && <button type="button" className="fs-link morning-sleep" onClick={onSleep} data-testid="morning-sleep-button">sleep</button>}
   </nav>

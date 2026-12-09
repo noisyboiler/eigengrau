@@ -177,6 +177,8 @@ html, body, #root { height: 100%; background: #0a0a0c; overflow: hidden; }
 @keyframes rave-out { 0%, 85% { opacity: 1; } 100% { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) {
   .stage.is-raving .stage-canvas, .rave-flash { animation-duration: 3s; }
+  /* Round 321: reduced motion keeps the colour steps under 3 a second too (9 steps over 4.5 s = 2 a second) */
+  .rave-flash { animation-duration: 3s, 4.5s; }
 }
 .label.label-flash { animation: name-flash 1.2s ease-out both; }
 .label-flash .label-name { animation: name-glow 1.2s ease-out both; }

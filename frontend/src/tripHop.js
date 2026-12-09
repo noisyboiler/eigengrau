@@ -2,7 +2,9 @@ import { useEffect, useState } from "react";
 import { audioStop, getAudio } from "@/audio";
 
 // Round 224: an original, site-made slow trip-hop beat (B key): heavy kick, dusty snare, deep sub, dark pad, vinyl crackle
-const BPM = 78;
+// Round 320: about 10% slower (was 78 BPM) and the low end about 40% quieter (kick 0.9 -> 0.54, bass 0.45 -> 0.27)
+const BPM = 70;
+const LOW = 0.6;
 const RISE = 75;
 const MAX = 0.55;
 const rand = (a, b) => a + Math.random() * (b - a);
@@ -21,7 +23,7 @@ const kick = (ctx, bus, t) => {
   o.frequency.setValueAtTime(110, t);
   o.frequency.exponentialRampToValueAtTime(38, t + 0.35);
   g.gain.setValueAtTime(0.0001, t);
-  g.gain.exponentialRampToValueAtTime(0.9, t + 0.008);
+  g.gain.exponentialRampToValueAtTime(0.9 * LOW, t + 0.008);
   g.gain.exponentialRampToValueAtTime(0.0001, t + 0.7);
   o.connect(g).connect(bus);
   o.start(t); o.stop(t + 0.75);
@@ -60,7 +62,7 @@ const bass = (ctx, bus, t, f, len) => {
   o.frequency.value = f; o2.frequency.value = f * 2; o2.detune.value = 4;
   lp.type = "lowpass"; lp.frequency.value = 260;
   g.gain.setValueAtTime(0.0001, t);
-  g.gain.linearRampToValueAtTime(0.45, t + 0.06);
+  g.gain.linearRampToValueAtTime(0.45 * LOW, t + 0.06);
   g.gain.setTargetAtTime(0.0001, t + len * 0.8, 0.12);
   o.connect(g); o2.connect(lp).connect(g); g.connect(bus);
   o.start(t); o2.start(t); o.stop(t + len + 0.5); o2.stop(t + len + 0.5);
@@ -80,6 +82,37 @@ const pad = (ctx, bus, t, f, len) => {
   });
 };
 
+// Round 322: an original AFX / braindance-style rumble under the beat: a low, slightly wobbly, glitchy drone.
+// Kept quiet (gain 0.06, about 11 dB under the 0.27 bassline): detuned saw + square an octave below the root, a wobbling low-pass,
+// a slow pitch drift, and random 1/32 stutters (gating) on some sixteenths. All generated here; nothing sampled.
+const RUMBLE = 0.06;
+const rumble = (ctx, bus, t, f, len, step) => {
+  const o = ctx.createOscillator(), o2 = ctx.createOscillator(), lp = ctx.createBiquadFilter(), g = ctx.createGain(), gate = ctx.createGain();
+  o.type = "sawtooth"; o2.type = "square";
+  o.frequency.value = f / 2; o2.frequency.value = f / 2; o2.detune.value = rand(-14, -8);
+  lp.type = "lowpass"; lp.frequency.value = 120; lp.Q.value = 1.5;
+  const wob = ctx.createOscillator(), wobAmt = ctx.createGain();
+  wob.frequency.value = rand(0.9, 1.8); wobAmt.gain.value = 55;
+  wob.connect(wobAmt).connect(lp.frequency);
+  const drift = ctx.createOscillator(), driftAmt = ctx.createGain();
+  drift.frequency.value = 0.23; driftAmt.gain.value = 12;
+  drift.connect(driftAmt); driftAmt.connect(o.detune); driftAmt.connect(o2.detune);
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.linearRampToValueAtTime(RUMBLE, t + 0.4);
+  g.gain.setValueAtTime(RUMBLE, t + len - 0.5);
+  g.gain.linearRampToValueAtTime(0.0001, t + len + 0.2);
+  gate.gain.setValueAtTime(1, t);
+  for (let i = 1; i < 16; i++) {
+    if (Math.random() < 0.28) {
+      const at = t + i * step;
+      gate.gain.setValueAtTime(rand(0.15, 0.4), at);
+      gate.gain.setValueAtTime(1, at + step / 2);
+    }
+  }
+  o.connect(lp); o2.connect(lp); lp.connect(g).connect(gate).connect(bus);
+  [o, o2, wob, drift].forEach((n) => { n.start(t); n.stop(t + len + 0.3); });
+};
+
 const schedule = () => {
   const { ctx } = getAudio();
   const beat = 60 / BPM, step = beat / 4;
@@ -90,7 +123,7 @@ const schedule = () => {
       if (i === 0 || i === 7 || i === 10) kick(ctx, st.drums, t);
       if (i === 4 || i === 12) snare(ctx, st.drums, st.verb, t + step * 0.05);
       if (i % 2 === 0 || Math.random() < 0.25) hat(ctx, st.drums, t + swing, i % 4 === 2 ? 0.12 : 0.06);
-      if (i === 0) { bass(ctx, st.music, t, ROOTS[bar % 4], beat * 2.5); pad(ctx, st.music, t, ROOTS[bar % 4], beat * 4); }
+      if (i === 0) { bass(ctx, st.music, t, ROOTS[bar % 4], beat * 2.5); pad(ctx, st.music, t, ROOTS[bar % 4], beat * 4); rumble(ctx, st.music, t, ROOTS[bar % 4], beat * 4, step); }
       if (i === 11) bass(ctx, st.music, t, ROOTS[bar % 4] * (bar % 2 ? 1.5 : 1.19), beat * 1);
     }
     st.next += step;

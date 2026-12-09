@@ -1866,3 +1866,23 @@ Add these seven morning modes to the morning modes list, after good morning and 
   - Default (stated to user): on arrival the open side's list still shows as before; it only starts closing like this once the mouse has been over it and left.
   - Faded lists close the same way. Touch screens: tap still opens and closes.
   - Also confirm the one unconfirmed Round 318 check (by day with activate secrets on, hovering wakened shows Mayday and beats) by waiting for the fade-in.
+
+## Round 320 (website and iPhone app)
+- User: "lower the bass on the beats mode and slow it down slightly"
+  - The secret "beats" (B key / beats item): bass noticeably lower - default about 40% quieter low end (kick and bassline), rest of the beat unchanged.
+  - Slightly slower - default about 10% slower tempo.
+  - Keep the gentle rise (audible within ~4 s, full over ~75 s) and the 4 s fade-out. Same targets on website and app so they sound alike.
+
+## Round 321 (website, then iPhone app)
+- User (about the acid secret, seen on live site, Mac Chrome): "show on list when select "activate secrets""
+  - Add an "acid" item to the secret modes list, alongside Mayday and beats. Picking it starts the acid rave effect (the same as typing "acid"); picking it again stops it.
+  - It shows whenever the secret list shows: activate secrets on, the S key, the hourly reveal, and the app's long-press on the sundial.
+  - Typing "acid" keeps working as before.
+  - Keep the 3-flashes-per-second safety rule for the acid effect.
+
+## Round 322 (website, then iPhone app)
+- User: "add an afx braindance style rumble to the beats mode, but keep it quiet"
+  - Add an original rumble layer to the secret "beats", in the spirit of AFX / braindance (e.g. a low, slightly wobbly, glitchy rumble). Original generated sound only - no copying or sampling of any real tracks.
+  - Keep it quiet: it sits under the beat, below the bassline level (0.27), so the bass stays lower than before Round 320.
+  - Tempo (70 BPM), the rest of the beat, the gentle rise (~4 s audible, ~75 s full) and the 4 s fade-out unchanged.
+  - App: the app's beat is re-made from the website's beat (mobile/tools/sound/beat.py), so it follows once the website is done.
