@@ -302,7 +302,51 @@ export const Stage = () => {
     window.addEventListener("keydown", onKey, true);
     return () => window.removeEventListener("keydown", onKey, true);
   }, [anyOpen]);
+  // Round 318: with a mouse, hovering a side link opens that side's list (no click); it stays open after the mouse leaves
+  const hoverAt = useRef(0);
+  const hoverIntent = useRef(0);
+  const hoverSide = (side) => (e) => {
+    if (e.pointerType !== "mouse" || safety.stopped) return;
+    sideStay(e);
+    // a short pause before opening, so passing over a link on the way to the sundial's sun or moon doesn't open it
+    clearTimeout(hoverIntent.current);
+    hoverIntent.current = setTimeout(() => openSide(side), 160);
+  };
+  // Round 319: like options, a list closes gently about half a second after the mouse leaves both its link and the list
+  const sideLeave = useRef(0);
+  const [sideClosing, setSideClosing] = useState(false);
+  const sidePending = useRef(false);
+  const sideStay = (e) => { if (e.pointerType !== "mouse") return; clearTimeout(sideLeave.current); sidePending.current = false; setSideClosing(false); };
+  const sideGo = (e) => {
+    if (e.pointerType !== "mouse") return;
+    clearTimeout(sideLeave.current);
+    sidePending.current = true;
+    sideLeave.current = setTimeout(() => {
+      setSideClosing(true);
+      sideLeave.current = setTimeout(() => { sidePending.current = false; setOptsSide(null); setPeek(null); setSideClosing(false); }, 350);
+    }, 450);
+  };
+  // the side column is taller than its list: only the list itself (and its panel) keeps it open
+  const sideMove = (e) => {
+    if (e.pointerType !== "mouse") return;
+    if (e.target.closest(".hud, .sleep-panel")) { if (sidePending.current) sideStay(e); } else if (!sidePending.current) sideGo(e);
+  };
+  const hoverOff = (e) => { clearTimeout(hoverIntent.current); sideGo(e); };
+  useEffect(() => () => { clearTimeout(hoverIntent.current); clearTimeout(sideLeave.current); }, []);
+  const openSide = (side) => {
+    hoverAt.current = Date.now();
+    window.dispatchEvent(new Event("about:hide"));
+    if (closedSide === side) { setOptsSide(null); setPeek(side); return; }
+    if ((side === "morning") === wakeUi) { setPeek(null); setOptsSide(side); return; }
+    setOptsSide(null); setPeek(side);
+  };
+  const justHovered = () => Date.now() - hoverAt.current < 2000;
+  const clickPeek = () => { clearTimeout(hoverIntent.current); window.dispatchEvent(new Event("about:hide")); if (justHovered() && peek) return; togglePeek(); };
+  const crossPick = (side, i) => { setPeek(null); setOptsSide(side); goSide(EFFECTS[i].id); };
   const tapSide = (side) => {
+    clearTimeout(hoverIntent.current);
+    window.dispatchEvent(new Event("about:hide"));
+    if (justHovered() && (peekSide === side || ((side === "morning") === wakeUi && optsSide === side))) return;
     setPeek(null);
     if ((side === "morning") === wakeUi) { setOptsSide((o) => (o === side ? null : side)); return; }
     setOptsSide(side);
@@ -476,13 +520,13 @@ export const Stage = () => {
       </footer>
       {/* Round 223: no more menu: sleep options down the left, wake options down the right */}
       {/* owner: only one side's options at a time, never both */}
-      {((!wakeUi && sides.night && !peek) || peekSide === "night") && <aside className="side side-night" data-testid="side-night" aria-label="Sleep options">
-        <ModeList activeId={effect.id} faded={closedSide === "night" && peek} showAcid={!peek && (acidUnlocked || secretHour || secretPeek || override)} secretHour={(secretHour || secretPeek || override) && !acidUnlocked} onSelect={pickMode} />
+      {((!wakeUi && sides.night && !peek) || peekSide === "night") && <aside className="side side-night" data-testid="side-night" aria-label="Sleep options" data-closing={sideClosing || undefined} onPointerMove={sideMove} onPointerLeave={sideGo}>
+        <ModeList activeId={effect.id} faded={closedSide === "night" && peek} showAcid={!peek && (acidUnlocked || secretHour || secretPeek || override)} secretHour={(secretHour || secretPeek || override) && !acidUnlocked} onSelect={(i) => (wakeUi && peekSide === "night" && closedSide !== "night" && EFFECTS[i].id !== "eigengrau" && !ACID_MODES.includes(EFFECTS[i].id) ? crossPick("night", i) : pickMode(i))} />
         {!peek && (sleep || effect.id === "milkyway") && <SleepPanel sleep={sleep} live={nowSleep} mins={sleepMins} setMins={setSleepMins} leftMs={nowSleep ? sleepMode.left : sleepLeft} onToggle={() => { if (!sleepOn) awake.setAlarm(""); setSleepOn((s) => !s); }} />}
       </aside>}
-      <aside className="side side-wake" data-testid="side-wake" aria-label={wakeUi ? "Wake options" : "Morning modes"}>
+      <aside className="side side-wake" data-testid="side-wake" aria-label={wakeUi ? "Wake options" : "Morning modes"} data-closing={sideClosing || undefined} onPointerMove={sideMove} onPointerLeave={sideGo}>
         {!wakeUi && !peek && <DawnNote sync={sync} show={!safety.stopped} />}
-        {peekSide === "morning" && <MorningList activeId={effect.id} faded={closedSide === "morning"} onSelect={(i) => (closedSide === "morning" || EFFECTS[i].id === "eigengrau" ? pickMode(i) : goSide(EFFECTS[i].id))} />}
+        {peekSide === "morning" && <MorningList activeId={effect.id} faded={closedSide === "morning"} showSecret={closedSide !== "morning" && (secretHour || secretPeek || acidUnlocked || override)} onSelect={(i) => (closedSide === "morning" || morningSide || EFFECTS[i].id === "eigengrau" || ACID_MODES.includes(EFFECTS[i].id) ? pickMode(i) : crossPick("morning", i))} />}
         {wakeUi && !peek && <>
           {/* Round 262: no "more..." on the morning side; the list ends with You Made It */}
           <MorningList activeId={effect.id} showSecret={secretHour || secretPeek || acidUnlocked || override} onSelect={(i) => (morningSide || EFFECTS[i].id === "eigengrau" || ACID_MODES.includes(EFFECTS[i].id) ? pickMode(i) : goSide(EFFECTS[i].id))} />
@@ -491,20 +535,20 @@ export const Stage = () => {
       {/* Round 237: both side links always show, identical slim white; tap to show that side's options */}
       <div className="side-switch side-switch-left" data-testid="side-switch-left">
         {closedSide === "night"
-          ? <button type="button" className="safety-stop side-switch-btn" data-stopped="false" data-faded="true" aria-expanded={peek} onClick={togglePeek}
+          ? <button type="button" className="safety-stop side-switch-btn" data-stopped="false" data-faded="true" aria-expanded={peek} onClick={clickPeek} onPointerEnter={hoverSide("night")} onPointerLeave={hoverOff}
               aria-label="sleepless: the sleepless modes rest in daylight; show them faded" data-testid="sleepless-switch-button"><span className="ml-label">sleepless</span></button>
-          : <button type="button" className="safety-stop side-switch-btn" data-stopped="false" aria-expanded={!wakeUi && opts}
-              onClick={() => tapSide("night")} aria-label="sleepless: show the sleepless modes" data-testid="sleepless-switch-button"><span className="ml-label">sleepless</span></button>}
+          : <button type="button" className="safety-stop side-switch-btn" data-stopped="false" aria-expanded={(!wakeUi && opts) || peekSide === "night"}
+              onClick={() => tapSide("night")} onPointerEnter={hoverSide("night")} onPointerLeave={hoverOff} aria-label="sleepless: show the sleepless modes" data-testid="sleepless-switch-button"><span className="ml-label">sleepless</span></button>}
         {!morningSide && <NhsLink activeId={effect.id} />}
       </div>
       <div className="side-switch" data-testid="side-switch">
         {safety.stopped
           ? <SafetyStop stopped={safety.stopped} onToggle={safety.toggle} checked={safety.checked} />
           : closedSide === "morning"
-            ? <button type="button" className="safety-stop side-switch-btn sunrise-btn" data-stopped="false" aria-expanded={peek} onClick={togglePeek}
+            ? <button type="button" className="safety-stop side-switch-btn sunrise-btn" data-stopped="false" aria-expanded={peek} onClick={clickPeek} onPointerEnter={hoverSide("morning")} onPointerLeave={hoverOff}
                 aria-label="sunrise: the wakened modes open an hour before sunrise; show them faded" data-testid="sunrise-button"><span className="ml-label">sunrise</span></button>
             : <button type="button" className="safety-stop side-switch-btn" data-stopped="false" aria-expanded={(wakeUi && opts) || peekSide === "morning"}
-              onClick={() => tapSide("morning")} aria-label="wakened: show the morning modes" data-testid="morning-switch-button"><span className="ml-label">wakened</span></button>}
+              onClick={() => tapSide("morning")} onPointerEnter={hoverSide("morning")} onPointerLeave={hoverOff} aria-label="wakened: show the morning modes" data-testid="morning-switch-button"><span className="ml-label">wakened</span></button>}
       </div>
       <AboutMark />
       <HomeScreenHint />

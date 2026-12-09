@@ -1,0 +1,32 @@
+{
+  "summary": "Round 318 (sleepless/sunrise/wakened lists open on mouse hover). Frontend only, run against the public URL, with the time set through window.__sunShift (midday rise+4h, night rise-4h, both-open rise-30m; all away from the secret first 30s). Most of the hover behaviour works: hover opens the right list in about 200-300ms, it stays open after the mouse leaves, hovering the other link switches lists (only one shows at a time), and aria-expanded is right. Faded lists show their notes ('opens an hour before sunset' / 'opens an hour before sunrise'). Faded items can't be picked; Eigengrau can. In the both-open hour, picking good morning moves to morning and picking Insomnia from the sleepless list moves to dream. A click right after hovering keeps the list open, and a later click toggles or switches side as before. A quick pass under 150ms doesn't open a list. Touch taps are unchanged. The sundial shows sky-time at rise±2m and set±2m at all 4 sizes, and hovering the sun or moon never opened a list (0 overlap). Regressions pass: options rollover r312 mouse 24/24 and touch 7/7, Esc order r313_esc 11/11, S peek / Mayday / B (r313 regress). Found 2 real bugs: (1) the pending 160ms hover timer isn't cancelled when the link is clicked; (2) the hover-peeked wakened list never shows secret modes or beats.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "Stage.js tapSide/clickPeek + hoverSide", "issue": "A normal quick mouse click (move onto the link and click within 160ms, which is what Playwright's .click() does) leaves the hover-intent timer running. It then fires openSide() after the click and overrides what the click did. Repro A: at night with activate secrets on, click wakened. It moves to good morning, but the list shown is the peek MorningList (Stage.js line 506, no showSecret), so Mayday and morning-beat-item are missing. This makes r313_activate '[night on] wakened shows morning list, mayday, beat' fail; it passed in iteration_248. Repro B: at night with the sleepless list open, a quick click on sleepless closes it and the list reopens 160ms later, so a fast click can't close it.", "selector": "[data-testid=morning-switch-button], [data-testid=sleepless-switch-button]", "priority": "HIGH"},
+      {"component": "Peek MorningList (Stage.js line 506)", "issue": "The hover-peeked wakened list never gets showSecret. With activate secrets on by day (sides both true, Eigengrau, so wakeUi=false), hovering wakened shows the morning list without Mayday or beats. The sleepless hover does show Mayday. The same happens in the both-open hour during the secret hour or after an S peek.", "selector": "[data-testid=morning-list] [data-testid=mode-list-item-mayday]", "priority": "MEDIUM"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "First visit while the about text is up (about 15.5s)", "issues": ["body[data-about=on] sets the list children to opacity 0 (App.css line 1471). Hovering or clicking a side link during that time sets aria-expanded=true and is-opts, but nothing appears. This already happened with clicks. With hover it is more noticeable because users will hover the corner links straight away. Consider hiding the about text (about:hide) when a side list is opened by hover or click, as the options link already does."]}
+    ]
+  },
+  "test_report_links": ["/app/tests/r318_hover_sides.py", "/app/tests/r318_quickpass.py", "/app/tests/r318_fastclick.py", "/app/tests/r312_hover.py", "/app/tests/r313_esc.py", "/app/tests/r313_activate.py"],
+  "action_items": [
+    "In tapSide() and clickPeek(), first clearTimeout(hoverIntent.current) (or treat a click while the intent is pending as the hover-open and skip the toggle). Otherwise the delayed hover overrides the click. Re-run r318_fastclick.py (A and B should pass) and r313_activate.py night.",
+    "Pass showSecret={secretHour || secretPeek || acidUnlocked || override} (unless faded) to the peek MorningList at Stage.js line 506, so Mayday and beats show when hovering wakened with activate secrets on.",
+    "Optional: opening a side list (hover or click) should dismiss the about text, which otherwise hides the lists (opacity 0)."
+  ],
+  "critical_code_review_comments": [
+    "The hoverIntent timer is not cleared by onClick, and openSide() runs with stale closure values (wakeUi, closedSide from the render where the hover started). After a click starts goSide(), the delayed openSide can pick the peek branch.",
+    "Stage.js is 536 lines and the onSelect inline ternaries on lines 501, 506 and 509 are hard to follow. Pull them out into named handlers."
+  ],
+  "updated_files": ["/app/tests/r318_hover_sides.py", "/app/tests/r318_quickpass.py", "/app/tests/r318_fastclick.py"],
+  "success_rate": {"backend": "N/A", "frontend": "about 95% (r318_hover_sides 79/80 checks; fastclick 1/3; regressions all pass apart from the known unreliable r313 'Esc with list open' check and the fast-click regression above)"},
+  "flaky_tests": ["r318_hover_sides 'quick pass (<150ms) does not open' failed once when 5 browsers ran in parallel: CPU load pushed Playwright's enter-to-leave time past 160ms. It passes when run alone (enter-to-leave about 55ms). Run the suites one after another."],
+  "seed_data_creation": "none",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Run `python3 /app/tests/r318_hover_sides.py [night|day|both|touch|sundial]`, one suite at a time (the quick-pass check is sensitive to timing). open_pg clicks about-text by default because lists stay at opacity 0 while the about text shows. st() checks real visibility through the ul's ancestors. r318_fastclick.py reproduces the hover-timer-vs-click bug. r313_activate '[night on] wakened...' fails until that bug is fixed. Its 'Esc with list open' check is still unreliable; use r313_esc.py.",
+  "rca of the issue": "hoverSide sets hoverIntent = setTimeout(openSide, 160) on pointerenter, and only pointerleave clears it. A click within 160ms of entering runs tapSide/clickPeek first, then the timer fires openSide(side). By then the click has changed the state: the side was toggled closed, or goSide was started (wakeUi still false during the gentle move). So openSide reopens the list or sets peekSide='morning', and the peek MorningList without showSecret replaces the own-side list. Fix: clear the timer in the click handlers."
+}

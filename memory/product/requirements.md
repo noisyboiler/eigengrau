@@ -1851,3 +1851,18 @@ Add these seven morning modes to the morning modes list, after good morning and 
   - Default (stated to user): between sunset and sunrise, the open tab's title reads e.g. "sunrise in 3h 12m: eigengrau", updated every minute. By day it is "you own your time: eigengrau". The page's saved title (what search engines read) stays "you own your time: eigengrau".
 - User: "App Time Line: Show "you own your time" in the iPhone app too, as its about text fades" (app; mirror website Round 316: fade in ~2.5 s, stay ~8 s, fade out ~2.5 s, no flashing, never covers lists/options/sundial; app about text still shows on first open only)
 - User: "Your Night Lines: Add a few more of your own lines that take turns after the about text" (WAITING for the user's own lines - do not invent any)
+
+## Round 318 (website)
+- User: "make the sleepless and sunririse modes show on hover and not click"
+  - Desktop/mouse: moving the mouse onto the top-left "sleepless" link or the top-right "sunrise"/"wakened" link opens that side's mode list, no click needed (like options in Round 312).
+  - Default (stated to user): the list stays open after the mouse moves away, as it does after a click today, so the earlier rule "keep sleepless mode option open from first arrive" still holds. Hovering the other link switches sides. Only one side's list shows at a time.
+  - Faded (closed-side) lists still open faded with their "opens an hour before..." note; activate secrets still works.
+  - Touch screens: a tap still opens them.
+  - Builder: keep the sundial sun/moon hover-for-time working near the links at sunrise/sunset, and report any clash.
+
+## Round 319 (website) - replaces Round 318's "stays open" default
+- User: "list close after hover leaves, just like options"
+  - Desktop/mouse: a sleepless or sunrise/wakened list now closes gently about half a second after the mouse leaves both the link and the list, exactly like options (Round 312). Moving from the link down into the list must not close it.
+  - Default (stated to user): on arrival the open side's list still shows as before; it only starts closing like this once the mouse has been over it and left.
+  - Faded lists close the same way. Touch screens: tap still opens and closes.
+  - Also confirm the one unconfirmed Round 318 check (by day with activate secrets on, hovering wakened shows Mayday and beats) by waiting for the fade-in.

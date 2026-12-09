@@ -1119,3 +1119,5 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 - Round 315 (Dec 2026, website): home title "you own your time: eigengrau" (also og/twitter title, kept while running); meta description starts "You own your time."
 - Round 316 (Dec 2026, website): "you own your time" faint line after the about text fades (~8 s, avoids UI).
 - Round 317 (Dec 2026, website): night tab title "sunrise in Xh Ym: eigengrau". Your Night Lines waiting for user wording.
+- Round 318 (Dec 2026, website): sleepless / sunrise-wakened links open their lists on mouse hover (160ms intent), stay open; touch unchanged.
+- Round 319 (Dec 2026, website): side lists close ~0.5s after mouse leaves link+list (fade), like options.

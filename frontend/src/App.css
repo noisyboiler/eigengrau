@@ -1620,3 +1620,6 @@ body[data-about="fade"] .stage .hud:is(.hud-modes, .hud-morning) > * { animation
 @keyframes your-time { 0% { opacity: 0; } 19% { opacity: 1; } 81% { opacity: 1; } 100% { opacity: 0; } }
 .stage.is-bright ~ .your-time, body:has(.stage.is-bright) .your-time { color: rgba(40,30,20,0.32); text-shadow: none; }
 @media (prefers-reduced-motion: reduce) { .your-time { animation-timing-function: linear; } }
+
+/* Round 319: a side list fades out gently after the mouse leaves its link and the list */
+.stage .side[data-closing] :is(.hud-modes, .hud-morning, .sleep-panel) { animation: modal-sheet-out 0.35s ease both; }
