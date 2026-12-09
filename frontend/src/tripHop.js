@@ -158,7 +158,7 @@ export const startBeat = () => {
   crackle.buffer = cb; crackle.loop = true;
   const cg = ctx.createGain(); cg.gain.value = 0.2;
   crackle.connect(cg).connect(bus); crackle.start();
-  st = { bus, drums, music, verb, fb, noise, crackle, next: ctx.currentTime + 0.1, step: 0 };
+  st = { bus, drums, music, verb, fb, noise, crackle, next: ctx.currentTime + 0.1, t0: ctx.currentTime + 0.1, step: 0 };
   st.timer = setInterval(schedule, 60);
   window.__beatOn = true;
   window.__beatGain = () => st?.bus.gain.value ?? 0;
@@ -191,3 +191,8 @@ export const useBeatOn = () => {
   }, []);
   return on;
 };
+
+// Round 324: where the beat is, in sixteenths since it started (braindance's visuals move with it)
+export const beatSteps = () => (st ? (getAudio().ctx.currentTime - st.t0) / (60 / BPM / 4) : null);
+export const KICK_STEPS = [0, 7, 10];
+export { BPM as BEAT_BPM };

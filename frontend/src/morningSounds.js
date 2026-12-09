@@ -71,15 +71,15 @@ const BUILD = {
     const os = pad(ctx, lp, [110, 164.8, 220, 277.2], 0.018, "sawtooth");
     return { nodes: os };
   },
-  chorus(ctx, bus) {
+  chorus(ctx, bus, key = "__chorusVoices") {
     const pans = Array.from({ length: 10 }, (_, i) => { const p = ctx.createStereoPanner(); p.pan.value = -0.9 + i * 0.2; p.connect(bus); return p; });
     const start = performance.now();
-    window.__chorusVoices = 0;
+    window[key] = 0;
     let timer;
     const sing = () => {
       const el = performance.now() - start;
       const n = el < 6000 ? 0 : Math.min(10, Math.floor((el - 6000) / 9000) + 1);
-      window.__chorusVoices = n;
+      window[key] = n;
       if (n > 0 && live(ctx)) {
         const i = Math.floor(Math.random() * n);
         CALLS[i % CALLS.length](ctx, pans[i], ctx.currentTime + 0.05);
@@ -87,7 +87,7 @@ const BUILD = {
       timer = setTimeout(sing, n ? rand(2600, 4200) / n : 1000);
     };
     timer = setTimeout(sing, 1000);
-    return { nodes: [], stop: () => { clearTimeout(timer); window.__chorusVoices = 0; } };
+    return { nodes: [], stop: () => { clearTimeout(timer); window[key] = 0; } };
   },
   // Round 215: a new soft dream music each visit: random root and scale, slow bell-like tones over a low drone
   dreaming(ctx, bus) {
@@ -147,4 +147,27 @@ export const useMorningSounds = (id, on) => {
       setTimeout(() => { b.nodes.forEach((x) => { try { x.stop(); } catch { /* stopped */ } }); bus.disconnect(); }, 1500);
     };
   }, [id, on]);
+};
+
+// Round 324: as the gentle wakeup alarm rises, soft Dawn Chorus birdsong fades in alongside, over the same "rise over" time
+export const useAlarmBirds = (on, riseSecs) => {
+  useEffect(() => {
+    if (!on) return;
+    const { ctx, out } = getAudio();
+    const now = ctx.currentTime;
+    const bus = ctx.createGain();
+    bus.gain.setValueAtTime(0.0001, now);
+    bus.gain.linearRampToValueAtTime(0.5, now + Math.max(5, riseSecs));
+    bus.connect(out);
+    const b = BUILD.chorus(ctx, bus, "__alarmBirdVoices");
+    window.__alarmBirds = true;
+    return () => {
+      b.stop();
+      window.__alarmBirds = false;
+      const t = ctx.currentTime;
+      bus.gain.cancelScheduledValues(t);
+      bus.gain.setTargetAtTime(0, t, 4);
+      setTimeout(() => bus.disconnect(), 20000);
+    };
+  }, [on]); // eslint-disable-line react-hooks/exhaustive-deps
 };

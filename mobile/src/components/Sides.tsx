@@ -23,14 +23,14 @@ export const useBeatOn = () => {
 };
 export const BeatItem = ({ where, big, color = SECRET_GOLD }: { where: string; big?: number; color?: string }) => {
   const on = useBeatOn();
-  return <ModeItem label="beats" active={on} big={big} color={color} onPress={() => engine.toggleBeat()} testID={`${where}-beat-item`}
+  return <ModeItem secret label="beats" active={on} big={big} color={color} onPress={() => engine.toggleBeat()} testID={`${where}-beat-item`}
     a11y={on ? "beats is on: tap to fade the trip-hop beat out" : "beats: slowly bring in the trip-hop beat"} />;
 };
 
 // Round 321 (website ModeList AcidItem): "acid" sits with the secret modes; picking it starts the acid rave, again stops it
 export type Acid = { on: boolean; toggle: () => void };
 const AcidItem = ({ where, acid }: { where: string; acid: Acid }) => (
-  <ModeItem label="acid" active={acid.on} color={SECRET_GOLD} onPress={acid.toggle} testID={`${where}-acid-item`}
+  <ModeItem secret label="acid" active={acid.on} color={SECRET_GOLD} onPress={acid.toggle} testID={`${where}-acid-item`}
     a11y={acid.on ? "acid is on: tap to stop the acid rave" : "acid: start the acid rave, a colourful flashing effect"} />
 );
 
@@ -59,7 +59,7 @@ const List = ({ title, ids, activeId, onSelect, testID, onLongTitle, bright, hea
           // Round 300: Eigengrau is never faded, and always works
           const off = faded && id !== "eigengrau";
           const item = <ModeItem key={id} label={EFFECTS[i].name} active={!off && id === activeId} onPress={() => { if (!off) onSelect(i); }} testID={id === "eigengrau" && eigId ? eigId : `mode-list-item-${id}`}
-            color={gold.includes(id) ? SECRET_GOLD : undefined} a11y={off ? `${EFFECTS[i].name}: ${note}` : undefined} />;
+            color={gold.includes(id) ? SECRET_GOLD : undefined} secret={gold.includes(id)} a11y={off ? `${EFFECTS[i].name}: ${note}` : undefined} />;
           if (off) return <View key={id} style={st.faded} accessibilityState={{ disabled: true }}>{item}</View>;
           return gold.includes(id) ? <SecretIn key={id}>{item}</SecretIn> : item;
         })}

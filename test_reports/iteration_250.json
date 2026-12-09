@@ -1,0 +1,29 @@
+{
+  "summary": "Round 324 (braindance secret mode, Acid Squelch, Dawn Chorus alarm birds). Frontend only, using Chromium with --autoplay-policy=no-user-gesture-required on the public URL, with window.__sunShift for night and day. New suite /app/tests/r324_braindance.py: 64/64 checks pass. (1) Braindance shows in the .side list with Mayday, beats and acid, by night (mode-list) and by day (morning-list). It appears through the S key, 'activate secrets' (the label is right) and the hourly reveal at :00:02. Picking it sets effect-flash=braindance and __beatOn=true. Picking dream afterwards stops the beat. If B was already on, the beat keeps playing after leaving braindance. Mayday can still be picked. Cycle through zones with activate secrets on visited 17 modes and never braindance or mayday. Braindance can be picked from a list opened by hover. (2) Flash safety, measured at about 15fps headless: whole-canvas mean luminance is about 0.035, with an absolute range of about 0.007, far below the WCAG 0.1 threshold. Normal motion: at most 3 opposing swings of 10% or more (relative) in any 1s, re-arranging about 4.5 times a second (sixteenths at 70 BPM). Reduced motion: 1 swing, re-arranging about 1.1 times a second (once a beat), with smaller jumps. (3) Acid: typing 'acid' sets __squelchOn=true with the rave-overlay. Rave and squelch end together about 7.5-8s later. Clicking night-acid-item turns it on and a second click turns both off. With wait-button (pause effects and noise) on, the rave shows but the squelch stays off. (4) Alarm birds: at day/Eigengrau, the alarm moved to good morning, and __alarmBirds=true with __chorusVoices=1 while __awakeEndsAt was set. Birds stopped when the scaled rise ended (about 30s). On Dawn Chorus mode the alarm fires but there are no birds. With pause on there are no birds. (5) Pressed beats and acid pills show rgb(18,15,42) text on rgb(255,231,163), which passes the 4.5:1 contrast check. Regressions: r313_activate regress+night 18/19 (only the known unreliable Esc check fails); r318_fastclick 3/3; Round 319 hover lists and the options rollover pass in the new t_hover. r312_hover.py and r318_hover_sides.py are out of date (see context). No page errors.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Acid rave over an open side list", "issues": ["During the rave, list items that aren't active (white text, and the pale-gold 'beats' secret item) sit straight on the bright cyan, green and pink rave and are hard to read. Only active pills are readable. This was already the case before this round and is minor."]}
+    ]
+  },
+  "test_report_links": ["/app/tests/r324_braindance.py", "/app/tests/r313_activate.py", "/app/tests/r318_fastclick.py"],
+  "action_items": [
+    "No blocking issues. Optional: in useBraindance, if the user stops the beat with B during braindance and then turns it on again, leaving braindance still stops it (the 'mine' flag is captured once). Consider re-checking ownership on B toggles.",
+    "Optional: useAlarmBirds' cleanup calls BUILD.chorus().stop(), which sets the shared window.__chorusVoices to 0. Dawn Chorus mode visuals read the same global (morningModes.js:91), so switching to Dawn Chorus while the rise is running can briefly zero its voice count. Consider a separate counter for alarm birds.",
+    "Optional: update the outdated tests: r312_hover.py still waits for [data-testid=override-button] (renamed to activate-everything-button), and r318_hover_sides.py 'list stays open after mouse leaves' contradicts the Round 319 gentle close."
+  ],
+  "critical_code_review_comments": [
+    "useAlarmBirds is keyed on awake.on, so the birds also play on a manual wake-up rise, not only the alarm. That fits 'gentle wakeup' but should be confirmed as intended.",
+    "Stage.js is 565 lines and keeps growing with hook wiring (lines 373-387). Consider grouping the audio hooks into one useModeAudio(effect, flags) hook.",
+    "braindance draw() runs Math.max(...KICK_STEPS.filter()) and calls hash() thousands of times per frame. This is fine on desktop but may cost FPS on low-end mobile."
+  ],
+  "updated_files": ["/app/tests/r324_braindance.py"],
+  "success_rate": {"backend": "N/A", "frontend": "100% of Round 324 checks (64/64); regressions pass apart from the known unreliable r313 Esc check and the outdated r312/r318 hover scripts"},
+  "seed_data_creation": "none (localStorage alarm is set only in test browser contexts)",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Run `python3 /app/tests/r324_braindance.py [lists|flash|acid|alarm|hourly|cycle|mutedalarm|hover]` one suite at a time, because the alarm tests wait for a safe second within the minute. The alarm tests use the ALARM_INIT init script (in-page local HH:MM plus __awakeScale=0.05), then __alarmNow=true and __alarmCheck(). The flash suite samples a 64x36 downscale of canvas-experience each animation frame for 8s. Note that S peek closes on Esc (secretPeek resets when opts closes), so use activate secrets when the list needs to persist.",
+  "rca of the issue": "n/a, no new bugs found"
+}

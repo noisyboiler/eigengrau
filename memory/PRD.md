@@ -1125,3 +1125,4 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 - Round 321 (Dec 2026, website): "acid" item in secret lists (toggle rave); flash rate 1.25/s, colour steps 2.5/s (reduced motion 0.33/s, 2/s).
 - Round 322 (Dec 2026, website): quiet AFX-style rumble in beats (gain 0.06, ~12 dB under bassline).
 - Round 323 (Dec 2026, website): "wakened" renamed "sunrise" everywhere (link, aria, mode pages "Sunrise modes", README).
+- Round 324 (Dec 2026, website): braindance secret mode (beat-synced glitch visuals, starts beats), acid squelch with the rave, alarm birdsong rise.

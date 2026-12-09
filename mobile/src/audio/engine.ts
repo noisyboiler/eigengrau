@@ -25,6 +25,13 @@ export const SOUNDS: Record<string, number> = {
   beat: require("../../assets/sound/beat.m4a"),
   lullaby: require("../../assets/sound/lullaby.m4a"),
   dawn: require("../../assets/sound/dawn.m4a"),
+  // Round 324 (tools/sound/secret.py, from the website's acidSquelch.js and morningSounds.js): four acid squelch patterns
+  // for the acid rave, and the gentle wakeup alarm's birdsong (voices joining from ~6 s, every 9 s, up to 10)
+  acid_0: require("../../assets/sound/acid_0.m4a"),
+  acid_1: require("../../assets/sound/acid_1.m4a"),
+  acid_2: require("../../assets/sound/acid_2.m4a"),
+  acid_3: require("../../assets/sound/acid_3.m4a"),
+  alarmbirds: require("../../assets/sound/alarmbirds.m4a"),
 };
 const DRIPS: Record<string, number[]> = {
   tap: [require("../../assets/sound/drip_tap_0.m4a"), require("../../assets/sound/drip_tap_1.m4a"), require("../../assets/sound/drip_tap_2.m4a")],
@@ -125,6 +132,12 @@ class Engine {
   beatFns = new Set<() => void>();
   onBeat(f: () => void) { this.beatFns.add(f); return () => { this.beatFns.delete(f); }; }
   beatOn() { return !!this.layers.find((x) => x.name === "beat" && !x.kill); }
+  // Round 324: where the beat recording is (seconds into its loop), so braindance's visuals keep time with it
+  beatPos() {
+    const l = this.layers.find((x) => x.name === "beat" && !x.kill);
+    if (!l) return null;
+    try { return l.player.isLoaded && l.player.playing ? l.player.currentTime : (now() - l.born) / 1000; } catch { return null; }
+  }
   toggleBeat() { return this.beatOn() ? this.stopBeat() : this.startBeat(); }
   startBeat() {
     if (this.beatOn()) return;
@@ -147,6 +160,34 @@ class Engine {
     if (s < 4) return Math.max(0.0001, Q * (s / 4));
     return Math.min(1, Q + (1 - Q) * ((s - 4) / (R - 4)));
   }
+
+  // Round 324: the acid squelch plays with the acid rave (a random one of four patterns, 8 s); stopping fades it in 0.3 s
+  startSquelch() {
+    this.stopSquelch();
+    const l = this.add(`acid_${Math.floor(Math.random() * 4)}`, false, 1, 100, { level: 1 });
+    setTimeout(() => { if (!l.kill) { l.target = 0; l.kill = true; l.rate = 10; } }, 9000);
+  }
+  stopSquelch() { this.layers.filter((x) => x.name.startsWith("acid_") && !x.kill).forEach((l) => { l.target = 0; l.kill = true; l.rate = 1 / 0.3; }); }
+  squelchOn() { return this.layers.some((x) => x.name.startsWith("acid_") && !x.kill); }
+  // Round 324: the alarm's birdsong rises from silent to 0.5 over the alarm's own rise time (with the music's rise on top,
+  // as on the website, where it joins "out"); after the 120 s recording the Dawn Chorus mode's own loop carries on
+  birdsTimer: any = null;
+  startAlarmBirds(riseSecs: number) {
+    if (this.layers.some((x) => x.name.startsWith("alarmbirds") && !x.kill)) return;
+    const rate = 0.5 / Math.max(5, riseSecs);
+    const intro = this.add("alarmbirds", false, 0.5, rate);
+    this.birdsTimer = setTimeout(() => {
+      if (intro.kill) return;
+      this.add("chorus", true, 0.5, rate, { level: intro.level, name: "alarmbirds-loop" });
+      intro.target = 0; intro.kill = true; intro.rate = Math.max(intro.level, 0.01) / 2;
+    }, 118000);
+  }
+  // fades out over about 12 s
+  stopAlarmBirds() {
+    clearTimeout(this.birdsTimer);
+    this.layers.filter((x) => x.name.startsWith("alarmbirds") && !x.kill).forEach((l) => { l.target = 0; l.kill = true; l.rate = Math.max(l.level, 0.01) / 12; });
+  }
+  alarmBirdsOn() { return this.layers.some((x) => x.name.startsWith("alarmbirds") && !x.kill); }
 
   // one-shots: the SLEEP lullaby (straight to the speakers, past the fade) and the dawn birdsong
   playOnce(name: "lullaby" | "dawn", gain = 1, direct = false) {

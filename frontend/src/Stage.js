@@ -3,7 +3,7 @@ import { ColourBloom } from "@/ColourBloom";
 import { AboutMark, AboutText, showAbout } from "@/About";
 import { SafetyStop, useSafetyStop } from "@/SafetyStop";
 import { ModeList, MorningList, NhsLink, NowSleepLink, hasNhs } from "@/ModeList";
-import { useMorningSounds } from "@/morningSounds";
+import { useAlarmBirds, useMorningSounds } from "@/morningSounds";
 import { KindLine } from "@/KindLine";
 import { AwakeCorner, useAwake } from "@/Awake";
 import { useDoubleTap } from "@/doubleTap";
@@ -35,6 +35,8 @@ import { pointer, rave } from "@/vessels";
 import { useHum } from "@/useHum";
 import { getAudio, setMuted } from "@/audio";
 import { useMayday } from "@/mayday";
+import { useBraindance } from "@/braindance";
+import { useAcidSquelch } from "@/acidSquelch";
 import { useAmbientBeat } from "@/ambientBeat";
 
 import { useHiddenTriggers } from "@/useHiddenTriggers";
@@ -369,6 +371,10 @@ export const Stage = () => {
   useCanvasEffect(canvasRef, effect, pressureRef, speedRef, fishRef, stoppedRef);
   useHum(hum && !silent);
   useMayday(effect.id === "mayday" && acidUnlocked);
+  useBraindance(effect.id === "braindance" && acidUnlocked && !safety.stopped);
+  useAcidSquelch(secret.raving && !muted && !safety.stopped);
+  // the alarm's birdsong joins the rise unless Dawn Chorus is already singing
+  useAlarmBirds(awake.on && !muted && effect.id !== "chorus", awake.mins * 60 * (window.__awakeScale || 1));
   // Exploding Head Syndrome keeps the music (Round 171), steady, but no hum
   useAmbientBeat(!silent || effect.id === "exploding", 0);
   useTinnitus(effect.id === "paralysis");

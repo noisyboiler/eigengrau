@@ -27,7 +27,8 @@ import { storage } from "@/src/utils/storage";
 import { fonts, makeStyles } from "@/src/theme";
 
 const AMBIENT = ["eigengrau", "dream", "parasomnia", "phosphenes", "milkyway"];
-const soundFor = (id: string) => (AMBIENT.includes(id) ? "eigengrau" : id);
+// Round 324: braindance's sound is the secret beat (started below), so the mode itself is silent
+const soundFor = (id: string) => (id === "braindance" ? null : AMBIENT.includes(id) ? "eigengrau" : id);
 
 export default function Stage() {
   const st = useStyles();
@@ -164,6 +165,14 @@ export default function Stage() {
   const toMorning = () => { journey.stop(); if (!morningSide && sidesRef.current.morning) goSide("morning"); else leaveMilkyway(); };
   // the wake alarm also lifts "pause", so the music can rise
   const awake = useAwake(false, () => { setWait(false); setJourneyEnded(false); toMorning(); });
+  // Round 324 (website useAlarmBirds): as the gentle wakeup alarm rises, Dawn Chorus birdsong fades in over the same rise time;
+  // not while Dawn Chorus already plays or while paused; it fades out over about 12 s after the rise
+  const alarmBirds = awake.on && !wait && id !== "chorus";
+  useEffect(() => {
+    if (!alarmBirds) return;
+    engine.startAlarmBirds(awake.mins * 60);
+    return () => engine.stopAlarmBirds();
+  }, [alarmBirds]); // eslint-disable-line react-hooks/exhaustive-deps
   // Round 287 (website Round 284): setting an alarm gently turns off the sleep countdown and rotate
   useEffect(() => { if (awake.waiting) { journey.stop(); leaveMilkyway(); } }, [awake.waiting]); // eslint-disable-line react-hooks/exhaustive-deps
   awakeOn.current = awake.on;
@@ -178,6 +187,25 @@ export default function Stage() {
     storage.getItem("eigengrau-wait", false).then((w) => { engine.setMuted(!!w, true); if (Platform.OS !== "web") engine.start(); });
   }, []);
   useEffect(() => { engine.setMuted(wait); }, [wait]);
+  // Round 324 (website braindance.js useBraindance): picking braindance turns on the secret beat; leaving stops it, if braindance
+  // started it. Its visuals follow the beat recording's position (re-sent every 2 s; the WebView counts the sixteenths between)
+  const brain = id === "braindance" && acidUnlocked;
+  useEffect(() => {
+    if (!brain) return;
+    const mine = !engine.beatOn();
+    if (mine) engine.startBeat();
+    const v = visual.current;
+    const sync = () => { const pos = engine.beatPos(); v?.send({ t: "beat", on: pos !== null, pos: pos ?? 0 }); };
+    sync();
+    const iv = setInterval(sync, 2000);
+    return () => { clearInterval(iv); v?.send({ t: "beat", on: false }); if (mine && engine.beatOn()) engine.stopBeat(); };
+  }, [brain]);
+  // Round 324 (website useAcidSquelch): the acid squelch plays with the acid rave, silent while pause effects and noise is on
+  useEffect(() => {
+    if (!raving || wait) return;
+    engine.startSquelch();
+    return () => engine.stopSquelch();
+  }, [raving, wait]);
   useEffect(() => { engine.setMode(soundFor(id)); }, [id]);
   // Round 267: when the sleep countdown ends the sound fades to silence, but the player keeps running silently,
   // so iOS keeps the app alive in the background and a wake alarm can still go off on a locked phone

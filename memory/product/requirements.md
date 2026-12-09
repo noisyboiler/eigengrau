@@ -1892,3 +1892,13 @@ Add these seven morning modes to the morning modes list, after good morning and 
   - The top-right link reads "sunrise" at all times: by day, at night, and with activate secrets on (replacing "wakened").
   - Default (stated to user): everywhere visitors see the morning side named "wakened" it becomes "sunrise" - link, hover and screen-reader text, the faded-list note, mode search pages' "wakened modes" headings ("sunrise modes"), README.
   - Its look stays as now: soft amber at night when that side is closed, normal by day.
+
+## Round 324 (website, then iPhone app)
+- User: "Braindance Secret Mode: Make a new secret mode with skittering, glitchy visuals that move with the beat"
+  - New secret mode "braindance", next to Mayday, beats and acid; it shows wherever the secret list shows (activate secrets, S key, hourly reveal, app long-press). Cycle skips it like the other secrets.
+  - Default (stated to user): picking it turns on the secret beats (70 BPM, with the rumble) and the skittering, glitchy visuals move in time with it.
+  - Safety: strictly at or below 3 flashes per second; reduced motion = gentler version.
+- User: "Acid Squelch Sound: Add an original, squelchy acid-line sound that plays along with the acid rave"
+  - Original generated acid-line squelch (no copying/sampling), starts and ends with the acid rave (~8 s), whether typed or picked from the list. Silent while "pause effects and noise" is on.
+- User: "Dawn Chorus Alarm: Let the gentle wakeup alarm rise with soft birdsong from the Dawn Chorus mode"
+  - When the gentle wakeup alarm rises, soft birdsong from the Dawn Chorus mode fades in alongside the music, following the same "rise over" time.

@@ -64,9 +64,10 @@ export const Pill = ({ label, onPress, testID, icon, active }: { label: string; 
 };
 
 // pace: ms per half breath (Round 313 activate secrets: 2500, one breath every 5 s)
-export const ModeItem = ({ label, active, onPress, testID, big, color, a11y, glow, beat, pace, glowId }: { label: string; active: boolean; onPress: () => void; testID: string; big?: number; color?: string; a11y?: string; glow?: boolean; beat?: boolean; pace?: number; glowId?: string }) => {
+// secret (Round 324): a gold secret item; when active its pill keeps the dark, readable ink (website .ml-secret[data-active])
+export const ModeItem = ({ label, active, onPress, testID, big, color, a11y, glow, beat, pace, glowId, secret }: { label: string; active: boolean; onPress: () => void; testID: string; big?: number; color?: string; a11y?: string; glow?: boolean; beat?: boolean; pace?: number; glowId?: string; secret?: boolean }) => {
   const st = useStyles();
-  const text = <Text style={[st.itemText, big ? { fontSize: big, lineHeight: Math.round(big * 1.25) } : null, color ? { color } : null, active && st.itemTextOn, active && color ? { color: colors.sleepOrangeActive } : null]}>{label}</Text>;
+  const text = <Text style={[st.itemText, big ? { fontSize: big, lineHeight: Math.round(big * 1.25) } : null, color ? { color } : null, active && st.itemTextOn, active && color && !secret ? { color: colors.sleepOrangeActive } : null]}>{label}</Text>;
   return (
     <Press style={[st.item, active && st.itemOn]} onPress={onPress} testID={testID} label={a11y ?? label}>
       {active && beat && <Heartbeat />}

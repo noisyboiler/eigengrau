@@ -1625,3 +1625,5 @@ body[data-about="fade"] .stage .hud:is(.hud-modes, .hud-morning) > * { animation
 
 /* Round 319: a side list fades out gently after the mouse leaves its link and the list */
 .stage .side[data-closing] :is(.hud-modes, .hud-morning, .sleep-panel) { animation: modal-sheet-out 0.35s ease both; }
+/* Round 324: an active secret item (beats, acid) keeps dark text on its gold pill */
+.stage .ml-item.ml-secret[data-active="true"] { color: var(--sh-ink); }
