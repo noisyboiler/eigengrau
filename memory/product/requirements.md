@@ -1886,3 +1886,9 @@ Add these seven morning modes to the morning modes list, after good morning and 
   - Keep it quiet: it sits under the beat, below the bassline level (0.27), so the bass stays lower than before Round 320.
   - Tempo (70 BPM), the rest of the beat, the gentle rise (~4 s audible, ~75 s full) and the 4 s fade-out unchanged.
   - App: the app's beat is re-made from the website's beat (mobile/tools/sound/beat.py), so it follows once the website is done.
+
+## Round 323 (website and iPhone app)
+- User: "change "wakend" to "sunrise""
+  - The top-right link reads "sunrise" at all times: by day, at night, and with activate secrets on (replacing "wakened").
+  - Default (stated to user): everywhere visitors see the morning side named "wakened" it becomes "sunrise" - link, hover and screen-reader text, the faded-list note, mode search pages' "wakened modes" headings ("sunrise modes"), README.
+  - Its look stays as now: soft amber at night when that side is closed, normal by day.

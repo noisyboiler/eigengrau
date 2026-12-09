@@ -546,9 +546,9 @@ export const Stage = () => {
           ? <SafetyStop stopped={safety.stopped} onToggle={safety.toggle} checked={safety.checked} />
           : closedSide === "morning"
             ? <button type="button" className="safety-stop side-switch-btn sunrise-btn" data-stopped="false" aria-expanded={peek} onClick={clickPeek} onPointerEnter={hoverSide("morning")} onPointerLeave={hoverOff}
-                aria-label="sunrise: the wakened modes open an hour before sunrise; show them faded" data-testid="sunrise-button"><span className="ml-label">sunrise</span></button>
+                aria-label="sunrise: the sunrise modes open an hour before sunrise; show them faded" data-testid="sunrise-button"><span className="ml-label">sunrise</span></button>
             : <button type="button" className="safety-stop side-switch-btn" data-stopped="false" aria-expanded={(wakeUi && opts) || peekSide === "morning"}
-              onClick={() => tapSide("morning")} onPointerEnter={hoverSide("morning")} onPointerLeave={hoverOff} aria-label="wakened: show the morning modes" data-testid="morning-switch-button"><span className="ml-label">wakened</span></button>}
+              onClick={() => tapSide("morning")} onPointerEnter={hoverSide("morning")} onPointerLeave={hoverOff} aria-label="sunrise: show the sunrise modes" data-testid="morning-switch-button"><span className="ml-label">sunrise</span></button>}
       </div>
       <AboutMark />
       <HomeScreenHint />

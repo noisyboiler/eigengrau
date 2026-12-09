@@ -618,3 +618,10 @@
 - **Measured**: solo renders: rumble RMS -31.0 dB, bassline -18.3 dB -> rumble 12.7 dB under the bassline; 82% of the rumble's energy under 60 Hz, 98% under 150 Hz. Whole loop vs Round 320: <60 Hz -23.64 -> -23.24 dB (+0.4, the rumble), 60-150 Hz -19.24 -> -19.27, 150 Hz-1 kHz -30.07 -> -29.99, 1 kHz+ -38.56 -> -38.43, RMS -17.61 -> -17.52, peak -4.21 -> -4.10 dBFS. Seam: last->first sample step 0.005 (p99 0.028); looped twice, the join's 2nd difference 0.023 vs p99.9 0.045 elsewhere (no click). iOS export OK (--no-bytecode).
 - **Rebuild**: PLAYWRIGHT_BROWSERS_PATH=/pw-browsers FFMPEG=<imageio-ffmpeg binary> BEAT_GAIN=1.27 python3 tools/sound/beat.py 70 0.6 36
 - **Files modified**: mobile/tools/sound/beat.py, mobile/assets/sound/beat.m4a
+
+## Iteration — Round 323: the top-right link reads "sunrise" at all times
+- **Commit**: 3398800bf595d070298f1f2dc02f8895733d191c (working copy on top)
+- **Date**: 2026-12-09T01:00:04Z
+- **Changes**: SideSwitch: the open morning link's label/name "wakened" -> "sunrise" (screen reader "sunrise: show/hide the options"); the closed (night) one keeps its amber look, its screen-reader text now "sunrise: the sunrise modes open an hour before sunrise; show them faded / hide them". testIDs unchanged (side-link-morning when open, sunrise-button when closed). The faded-list note was already "opens an hour before sunrise"; no other visible "wakened" left (comments only). Website not yet changed at the time.
+- **Checked**: 320x568, 390x844, 1024x1366, 1366x1024 at day, sunrise, night and night + activate secrets: always "sunrise"; amber rgba(253,214,150,0.92) only at night when closed, white 0.92 otherwise; inside the screen; the arc ends exactly over the label's middle; sun/moon never touch either label. iOS export OK (--no-bytecode).
+- **Files modified**: mobile/src/components/SideSwitch.tsx

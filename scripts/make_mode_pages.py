@@ -209,7 +209,7 @@ def page(m):
 <p><a class="try" href="/?mode={m['id']}" data-testid="mode-page-open-link">Open the {H(m['name'])} mode</a></p>
 <p>Eigengrau is an artistic experience, not medical advice. Some modes use flashing light (never more than 3 flashes per second) and sudden sounds.</p>
 <h2>Sleepless modes</h2><ul class="others">{link(MODES)}</ul>
-<h2>Wakened modes</h2><ul class="others">{link(MORNING)}</ul>
+<h2>Sunrise modes</h2><ul class="others">{link(MORNING)}</ul>
 <footer><a href="/">Eigengrau</a> · a voluntary sleep health portal, free, with no advertising · legal &amp; privacy on the <a href="/">home page</a></footer>
 </main>
 </body>
