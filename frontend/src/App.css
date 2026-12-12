@@ -1637,3 +1637,6 @@ body[data-about="fade"] .stage .hud:is(.hud-modes, .hud-morning) > * { animation
 .stage .hud-bottom .secret-row .ml-item { font-size: 0.78rem; letter-spacing: 0.12em; padding: 0.35rem 0.7rem; white-space: nowrap; }
 @media (max-width: 640px) { .stage .hud-bottom .secret-row { bottom: 86px; } .stage .hud-bottom .secret-row ul { gap: 0.2rem 0.15rem; } .stage .hud-bottom .secret-row .ml-item { font-size: 0.66rem; letter-spacing: 0.06em; padding: 0.3rem 0.4rem; } }
 @media (max-height: 460px) { .stage .hud-bottom .secret-row { bottom: 112px; } }
+/* Round 327: the footer secrets row dims slowly and evenly over its 5 minutes (staying readable), then fades away */
+.stage .hud-bottom .secret-row[data-dimming] ul { animation: secret-dim var(--dim-secs, 300s) linear both; }
+@keyframes secret-dim { from { opacity: 1; } to { opacity: 0.45; } }

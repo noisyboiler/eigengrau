@@ -133,7 +133,7 @@ window.eg = (m) => {
     case "pause": paused = !!m.on; break;
     case "snap": snap(); break;
     // Round 324: where the app's beat recording is, so braindance skitters in time with it
-    case "beat": window.__beatClock = m.on ? { pos: m.pos, at: performance.now() } : null; break;
+    case "beat": window.__beatClock = m.on ? { pos: m.pos, age: m.age || 0, at: performance.now() } : null; break;
     default: break;
   }
 };

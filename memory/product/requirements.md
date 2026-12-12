@@ -1921,3 +1921,10 @@ Add these seven morning modes to the morning modes list, after good morning and 
   - They keep their faded look and the "opens an hour before ..." note, so visitors still see what the sky would choose.
   - Picking a faded mode plays it and doesn't bounce the visitor back; the site only moves them at the next real sunrise/sunset change, as now.
   - Cycle through zones still follows the sky unless "secrets" is on.
+
+## Round 327 (website, then iPhone app)
+- User: "Braindance Colour Burst: Let braindance break into bright, fractured colour once the beat reaches full volume"
+  - When the secret beat reaches full volume (~75 s after it starts), braindance's visuals change gradually into bright, fractured colour.
+  - Safety: the change into colour is gradual (no sudden jump); stays at or below 3 flashes per second; avoid saturated red flashes; reduced motion = gentler, softer colour.
+- User: "Secrets Fade Countdown: Let the gold row dim slowly over its 5 minutes, so visitors sense time running out"
+  - The footer secrets row dims slowly and evenly over its 5 minutes, staying readable, then fades away as now. Revealing again (S key, long-press, secrets option) restarts at full brightness.

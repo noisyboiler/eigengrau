@@ -30,13 +30,19 @@ const AcidItem = ({ where, acid, big }: { where: string; acid: Acid; big?: numbe
 
 // Round 325 (website SecretRow): the secret modes (braindance, beats, acid) sit in a small gold row just above the options
 // link, never in the main lists; it eases in over 1.2 s and, after its 5 minutes, fades away (leaving)
-export const SecretRow = ({ activeId, acid, onSelect, bottom, small, leaving }: { activeId: string; acid: Acid; onSelect: (i: number) => void; bottom: number; small: boolean; leaving: boolean }) => {
+// Round 327: over its 5 minutes (dimSecs) the row dims slowly and evenly to 45%, staying readable; the hourly reveal (0) doesn't dim
+export const SecretRow = ({ activeId, acid, onSelect, bottom, small, leaving, dimSecs }: { activeId: string; acid: Acid; onSelect: (i: number) => void; bottom: number; small: boolean; leaving: boolean; dimSecs: number }) => {
   const st = useStyles();
   const o = useRef(new Animated.Value(0)).current;
+  const dim = useRef(new Animated.Value(1)).current;
   useEffect(() => { Animated.timing(o, { toValue: leaving ? 0 : 1, duration: 1200, easing: Easing.inOut(Easing.ease), useNativeDriver: false }).start(); }, [o, leaving]);
+  useEffect(() => {
+    dim.setValue(1);
+    if (dimSecs) Animated.timing(dim, { toValue: 0.45, duration: dimSecs * 1000, easing: Easing.linear, useNativeDriver: false }).start();
+  }, [dim, dimSecs]);
   const big = small ? 13 : 15;
   return (
-    <Animated.View style={[st.row, { bottom, opacity: o }]} pointerEvents={leaving ? "none" : "box-none"} testID="secret-row" accessibilityLabel="Secret modes">
+    <Animated.View style={[st.row, { bottom, opacity: Animated.multiply(o, dim) }]} pointerEvents={leaving ? "none" : "box-none"} testID="secret-row" accessibilityLabel="Secret modes">
       {ACID_MODES.map((id) => { const i = EFFECTS.findIndex((e) => e.id === id); return (
         <ModeItem key={id} secret label={EFFECTS[i].name} big={big} color={SECRET_GOLD} active={id === activeId} onPress={() => onSelect(i)} testID={`secret-row-${id}`} />
       ); })}

@@ -10,6 +10,15 @@ export const beatSteps = () => {
   const c = window.__beatClock;
   return c ? (c.pos + (performance.now() - c.at) / 1000) / STEP : null;
 };
+// Round 327 (website tripHop beatBurst): 0 until the beat is at full volume (~75 s), then up to 1 over the next 20 s;
+// the age comes from the app (seconds since the beat started); window.__beatScale shortens it for testing
+const RISE = 75;
+export const beatBurst = () => {
+  const c = window.__beatClock;
+  if (!c) return 0;
+  const age = c.age + (performance.now() - c.at) / 1000, k = window.__beatScale || 1;
+  return Math.max(0, Math.min(1, (age - RISE * k) / (20 * k)));
+};
 export const startBeat = () => {};
 export const stopBeat = () => {};
 export const toggleBeat = () => {};

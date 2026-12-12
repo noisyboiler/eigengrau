@@ -53,8 +53,8 @@ const AcidItem = ({ where, acid }) => (
 );
 
 // Round 325: the secret modes show in a small row in the footer, not in the main lists
-export const SecretRow = ({ activeId, acid, onSelect }) => (
-  <nav className="secret-row" aria-label="Secret modes" data-testid="secret-row">
+export const SecretRow = ({ activeId, acid, onSelect, dimSecs }) => (
+  <nav className="secret-row" aria-label="Secret modes" data-testid="secret-row" data-dimming={!!dimSecs || undefined} style={dimSecs ? { "--dim-secs": `${dimSecs}s` } : undefined}>
     <ul>
       {ACID_MODES.map((id) => { const i = EFFECTS.findIndex((e) => e.id === id); return (
         <li key={id}><Item e={EFFECTS[i]} i={i} activeId={activeId} onSelect={onSelect} className="ml-item ml-secret" testId={`secret-row-${id}`} /></li>

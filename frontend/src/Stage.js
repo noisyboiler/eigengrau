@@ -299,6 +299,9 @@ export const Stage = () => {
     return () => clearTimeout(t);
   }, [override, secretPeek]);
   const secretsShown = override || secretPeek || secretHour;
+  // Round 327: the row dims slowly over its 5 minutes; revealing again restarts it at full brightness
+  const [revealAt, setRevealAt] = useState(0);
+  useEffect(() => { if (override || secretPeek) setRevealAt(Date.now()); }, [override, secretPeek]);
   useEffect(() => { setOptsSide((o) => (o === uiSide ? o : null)); }, [uiSide]);
   // Round 313: toggling activate secrets keeps the current side's list open
   useEffect(() => { setOptsSide(uiSide); }, [override]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -489,7 +492,7 @@ export const Stage = () => {
           aria-label={modalOpen ? "options: hide the options" : "options: create a sleep countdown, pause effects and noise, cycle through zones, full screen, set a gentle wakeup alarm, secrets"}
           data-testid="modal-options-link"><span className="ml-label">options</span></button>
         <CycleTimer journey={journey} hidden={modalOpen} />
-        {secretsShown && !modalOpen && <SecretRow activeId={effect.id} acid={acid} onSelect={pickMode} />}
+        {secretsShown && !modalOpen && <SecretRow key={revealAt} activeId={effect.id} acid={acid} onSelect={pickMode} dimSecs={override || secretPeek ? 300 * (window.__secretScale || 1) : 0} />}
         <div className="modal-sheet" data-testid="modal-options-panel" onPointerEnter={hoverOpen} onPointerLeave={hoverLeave}>
         <div className="title-stack">
           {/* Round 270: a second tap turns the countdown off; the button keeps its size */}

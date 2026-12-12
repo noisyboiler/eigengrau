@@ -195,4 +195,11 @@ export const useBeatOn = () => {
 // Round 324: where the beat is, in sixteenths since it started (braindance's visuals move with it)
 export const beatSteps = () => (st ? (getAudio().ctx.currentTime - st.t0) / (60 / BPM / 4) : null);
 export const KICK_STEPS = [0, 7, 10];
+// Round 327: 0 until the beat reaches full volume (~75 s), then rises gently to 1 over the next 20 s
+export const beatBurst = () => {
+  const s = beatSteps();
+  if (s === null || !st) return 0;
+  const age = s * (60 / BPM / 4), full = RISE * (window.__beatScale || 1);
+  return Math.max(0, Math.min(1, (age - full) / (20 * (window.__beatScale || 1))));
+};
 export { BPM as BEAT_BPM };

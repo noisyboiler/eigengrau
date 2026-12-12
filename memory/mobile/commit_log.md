@@ -658,3 +658,11 @@
 - **Changes**: Sides List: faded items press onSelect, keep 0.32 look (0.7 when playing), active pill shown, no disabled state; screen-reader label "<name>[, playing]: opens an hour before …" as a button. index: the gentle move off a closed side only runs when sides.night/sides.morning change (real sunrise/sunset or secrets switching off).
 - **Checked**: 320x568, 390x844, 1024x1366, 1366x1024, night (pick still water from the faded sunrise list) and day (pick Insomnia from the faded sleepless list): after 20 s still playing (visual mode unchanged), wrapper 0.7 vs others 0.32, note shown, role button, no aria-disabled. Real sunrise (07:57 London) with Insomnia playing from the open list: moved to good morning when the sleepless side closed. iOS export OK.
 - **Files modified**: mobile/app/index.tsx, mobile/src/components/Sides.tsx
+
+## Iteration — Round 327: braindance colour burst, secrets row dims over 5 minutes
+- **Commit**: e221405642e68d446e46d23877657cc2b989d3d8 (working copy on top)
+- **Date**: 2026-12-12T12:49:57Z
+- **Web reference**: frontend working copy braindance.js (beatBurst, safeHue, shards), tripHop.js (beatBurst), ModeList.js/Stage.js/App.css (SecretRow dimSecs, revealAt key)
+- **Changes**: engine.beatAge(); braindance beat sync message carries age; tools/visual/visual.js stores it in __beatClock; tripHopShim.js beatBurst (75 s full + 20 s ramp, __beatScale for tests); visualHtml.ts rebuilt (website braindance burst). SecretRow dimSecs: linear 1 -> 0.45 over 300 s (x __secretScale) multiplied with the fade; keyed by revealAt (secrets / long press / long press while on); hourly reveal not dimmed.
+- **Checked**: 1280x720 (website size) normal lum 0.0397 -> 0.0868, reduced 0.0401 -> 0.0481, 0 whole flashes, worst tile 0.25/s, max frame jump 0.008 (at 5x speed). 390x844 normal 0.068 -> 0.125, tile 0.17/s, jump 0.013; 1024x1366 0.043 -> 0.104, tile 0.25/s. Row dim at 1/10 scale: 0.96, 0.81, 0.63, 0.48 at 2/10/20/28 s; long press back to 0.96; hourly stays 1. iOS export OK.
+- **Files modified**: mobile/app/index.tsx, mobile/src/audio/engine.ts, mobile/src/components/Sides.tsx, mobile/src/visual/visualHtml.ts, mobile/tools/visual/{visual.js,tripHopShim.js}

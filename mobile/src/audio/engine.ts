@@ -137,6 +137,8 @@ class Engine {
     if (!l) return null;
     try { return l.player.isLoaded && l.player.playing ? l.player.currentTime : (now() - l.born) / 1000; } catch { return null; }
   }
+  // Round 327: how long the beat has been playing (braindance's colour burst starts once it is at full volume, ~75 s)
+  beatAge() { return this.beatOn() && this.beatAt ? (now() - this.beatAt) / 1000 : null; }
   toggleBeat() { return this.beatOn() ? this.stopBeat() : this.startBeat(); }
   startBeat() {
     if (this.beatOn()) return;

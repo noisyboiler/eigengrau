@@ -126,6 +126,9 @@ export default function Stage() {
     const t = setTimeout(() => setSecretsGoing(true), 300000 * ((globalThis as any).__secretScale || 1));
     return () => clearTimeout(t);
   }, [override, secretPeek, secretsRenew]);
+  // Round 327: revealing again (secrets, the long press, or a long press while on) restarts the row at full brightness
+  const [revealAt, setRevealAt] = useState(0);
+  useEffect(() => { if (override || secretPeek) setRevealAt(Date.now()); }, [override, secretPeek, secretsRenew]);
   useEffect(() => {
     if (!secretsGoing) return;
     const t = setTimeout(() => { setOverride(false); setSecretPeek(false); }, 1200);
@@ -208,7 +211,7 @@ export default function Stage() {
     const mine = !engine.beatOn();
     if (mine) engine.startBeat();
     const v = visual.current;
-    const sync = () => { const pos = engine.beatPos(); v?.send({ t: "beat", on: pos !== null, pos: pos ?? 0 }); };
+    const sync = () => { const pos = engine.beatPos(); v?.send({ t: "beat", on: pos !== null, pos: pos ?? 0, age: engine.beatAge() ?? 0 }); };
     sync();
     const iv = setInterval(sync, 2000);
     return () => { clearInterval(iv); v?.send({ t: "beat", on: false }); if (mine && engine.beatOn()) engine.stopBeat(); };
@@ -379,7 +382,7 @@ export default function Stage() {
             <SunPlace />
           </OptionsPanel>
         )}
-        {rowShown && <SecretRow activeId={id} acid={acid} onSelect={pick} bottom={insets.bottom + 94} small={narrow} leaving={secretsGoing && !skyHour} />}
+        {rowShown && <SecretRow key={revealAt} dimSecs={override || secretPeek ? 300 * ((globalThis as any).__secretScale || 1) : 0} activeId={id} acid={acid} onSelect={pick} bottom={insets.bottom + 94} small={narrow} leaving={secretsGoing && !skyHour} />}
         <View style={[st.markWrap, { bottom: insets.bottom + 54 }]} pointerEvents="box-none">
           <OptionsLink open={optsOpen} glow={nowSleep || !!awake.alarm} override={override} bright={bright} onPress={() => setOptsOpen((o) => !o)} />
         </View>
