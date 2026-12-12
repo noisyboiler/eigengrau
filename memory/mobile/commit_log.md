@@ -650,3 +650,11 @@
   - SkyArc screen-reader action: "keep the secret modes for 5 more minutes" while secrets is on.
 - **Checked**: 320x568, 390x844, 844x390, 568x320, 1024x1366, 1366x1024, night (01:20) and day (13:20): no secret items in any list; options order ends awake, secrets, sun place; row on screen, not overlapping options, eigengrau mark, lists, NHS link or statuses, with cycle through zones running too; picked braindance not in lists, its pill ink rgb(18,15,42). Timing at 1/100 scale: long press renews, row fades then gone, braindance beat still playing, secrets glow off, sunrise side faded again at night. Long press without secrets: shows then hides. Hourly reveal (01:59:52, 13:59:52) shows the row for 30 s. iOS export OK (--no-bytecode). The app has no cycle timer (website-only), so nothing to avoid there.
 - **Files modified**: mobile/app/index.tsx, mobile/src/{data.ts,audio/engine.ts,components/Sides.tsx,components/Controls.tsx,components/SkyArc.tsx,visual/visualHtml.ts}, mobile/tools/visual/harness.js; deleted mobile/assets/sound/mayday.m4a
+
+## Iteration — Round 326: faded modes can be picked and played
+- **Commit**: d81df7f8fa93757f0e08011ad14c95ab5997ed4f (working copy on top)
+- **Date**: 2026-12-12T12:00:35Z
+- **Web reference**: frontend working copy ModeList.js (Item always onSelect, no aria-disabled), App.css (faded 0.32, active faded 0.7), Stage.js (side-closed move effect deps [sides.night, sides.morning])
+- **Changes**: Sides List: faded items press onSelect, keep 0.32 look (0.7 when playing), active pill shown, no disabled state; screen-reader label "<name>[, playing]: opens an hour before …" as a button. index: the gentle move off a closed side only runs when sides.night/sides.morning change (real sunrise/sunset or secrets switching off).
+- **Checked**: 320x568, 390x844, 1024x1366, 1366x1024, night (pick still water from the faded sunrise list) and day (pick Insomnia from the faded sleepless list): after 20 s still playing (visual mode unchanged), wrapper 0.7 vs others 0.32, note shown, role button, no aria-disabled. Real sunrise (07:57 London) with Insomnia playing from the open list: moved to good morning when the sleepless side closed. iOS export OK.
+- **Files modified**: mobile/app/index.tsx, mobile/src/components/Sides.tsx

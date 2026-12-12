@@ -1128,3 +1128,4 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 - Round 324 (Dec 2026, website): braindance secret mode (beat-synced glitch visuals, starts beats), acid squelch with the rave, alarm birdsong rise.
 - Round 325 (Dec 2026, website): "secrets" option (bottom of options); secret modes in a footer row (not main lists); auto-off after 5 min.
 - Round 325 (Dec 2026, website): Mayday removed completely; typing "acid" just starts the rave; footer row = braindance, beats, acid.
+- Round 326 (Dec 2026, website): faded modes can be picked; only real sunrise/sunset changes move the visitor.

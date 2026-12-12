@@ -262,11 +262,12 @@ export const Stage = () => {
   const secretHour = useSecretHour();
   useSecretChime(secretHour, muted || awake.waiting);
   // Round 298: when the sky hides the side being shown, move gently to the other side (the countdown and secret modes are on no side)
+  // Round 326: only at a real sunrise/sunset change, so a mode picked from a faded list keeps playing
   useEffect(() => {
     if (effect.id === "milkyway" || effect.id === "eigengrau" || ACID_MODES.includes(effect.id)) return;
     if (morningSide && !sides.morning) goSide("eigengrau");
     else if (!morningSide && !sides.night) goSide("morning");
-  }, [sides, morningSide, effect.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [sides.night, sides.morning]); // eslint-disable-line react-hooks/exhaustive-deps
   const moon = useMoonSync();
   // Round 237: tapping a side link shows that side's options; tap again (or Esc) to hide
   // Round 242: the arrival side's options open on arrival (Round 298: by day that is the wakened side)
@@ -532,12 +533,12 @@ export const Stage = () => {
       {/* Round 223: no more menu: sleep options down the left, wake options down the right */}
       {/* owner: only one side's options at a time, never both */}
       {((!wakeUi && sides.night && !peek) || peekSide === "night") && <aside className="side side-night" data-testid="side-night" aria-label="Sleep options" data-closing={sideClosing || undefined} onPointerMove={sideMove} onPointerLeave={sideGo}>
-        <ModeList activeId={effect.id} faded={closedSide === "night" && peek} onSelect={(i) => (wakeUi && peekSide === "night" && closedSide !== "night" && EFFECTS[i].id !== "eigengrau" && !ACID_MODES.includes(EFFECTS[i].id) ? crossPick("night", i) : pickMode(i))} />
+        <ModeList activeId={effect.id} faded={closedSide === "night" && peek} onSelect={(i) => (wakeUi && peekSide === "night" && EFFECTS[i].id !== "eigengrau" && !ACID_MODES.includes(EFFECTS[i].id) ? crossPick("night", i) : pickMode(i))} />
         {!peek && (sleep || effect.id === "milkyway") && <SleepPanel sleep={sleep} live={nowSleep} mins={sleepMins} setMins={setSleepMins} leftMs={nowSleep ? sleepMode.left : sleepLeft} onToggle={() => { if (!sleepOn) awake.setAlarm(""); setSleepOn((s) => !s); }} />}
       </aside>}
       <aside className="side side-wake" data-testid="side-wake" aria-label={wakeUi ? "Wake options" : "Morning modes"} data-closing={sideClosing || undefined} onPointerMove={sideMove} onPointerLeave={sideGo}>
         {!wakeUi && !peek && <DawnNote sync={sync} show={!safety.stopped} />}
-        {peekSide === "morning" && <MorningList activeId={effect.id} faded={closedSide === "morning"} onSelect={(i) => (closedSide === "morning" || morningSide || EFFECTS[i].id === "eigengrau" || ACID_MODES.includes(EFFECTS[i].id) ? pickMode(i) : crossPick("morning", i))} />}
+        {peekSide === "morning" && <MorningList activeId={effect.id} faded={closedSide === "morning"} onSelect={(i) => (morningSide || EFFECTS[i].id === "eigengrau" || ACID_MODES.includes(EFFECTS[i].id) ? pickMode(i) : crossPick("morning", i))} />}
         {wakeUi && !peek && <>
           {/* Round 262: no "more..." on the morning side; the list ends with You Made It */}
           <MorningList activeId={effect.id} onSelect={(i) => (morningSide || EFFECTS[i].id === "eigengrau" || ACID_MODES.includes(EFFECTS[i].id) ? pickMode(i) : goSide(EFFECTS[i].id))} />

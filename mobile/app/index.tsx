@@ -166,11 +166,12 @@ export default function Stage() {
   useEffect(() => { if (legalOpen || journeyEnded) setTimeLine(null); }, [legalOpen, journeyEnded]);
   const journey = useJourney({ effectId: id, setIndex, goSide, mins: rotateMins, sides, onEnd: () => setJourneyEnded(true) });
   // Round 298: when the sky closes the side being shown, move gently to the open side (the countdown and secret modes are on no side)
+  // Round 326: only when sunrise/sunset (or secrets switching off) actually changes the sides, so a mode picked from a faded list keeps playing
   useEffect(() => {
     if (id === "milkyway" || id === "eigengrau" || ACID_MODES.includes(id)) return;
     if (morningSide && !sides.morning) goSide("eigengrau");
     else if (!morningSide && !sides.night) goSide("morning");
-  }, [sides, morningSide, id]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [sides.night, sides.morning]); // eslint-disable-line react-hooks/exhaustive-deps
   // "awake" (and its alarm) also brings up the morning side with the usual fade, leaving Milky Way behind
   const awakeOn = useRef(false);
   // Round 298: the alarm only crosses to the morning side once the sky has opened it

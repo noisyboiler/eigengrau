@@ -58,7 +58,7 @@ export const Bloom = ({ at, from, children }: { at?: number; from: number; child
   return <Animated.View style={{ opacity: o }} testID={fresh ? "wake-bloom" : undefined}>{children}</Animated.View>;
 };
 
-// Round 298: a side the sky has closed shows faded (seen, never picked), with a quiet note of when it opens
+// Round 298: a side the sky has closed shows faded, with a quiet note of when it opens (Round 326: its modes can still be picked)
 const List = ({ title, ids, activeId, onSelect, testID, onLongTitle, bright, heading = true, faded, note, eigId }: { heading?: boolean; bright?: boolean; title: string; ids: string[]; activeId: string; onSelect: (i: number) => void; testID: string; onLongTitle?: () => void; faded?: boolean; note?: string; eigId?: string }) => {
   const st = useStyles();
   return (
@@ -70,9 +70,10 @@ const List = ({ title, ids, activeId, onSelect, testID, onLongTitle, bright, hea
           const i = EFFECTS.findIndex((e) => e.id === id);
           // Round 300: Eigengrau is never faded, and always works
           const off = faded && id !== "eigengrau";
-          const item = <ModeItem key={id} label={EFFECTS[i].name} active={!off && id === activeId} onPress={() => { if (!off) onSelect(i); }} testID={id === "eigengrau" && eigId ? eigId : `mode-list-item-${id}`}
-            a11y={off ? `${EFFECTS[i].name}: ${note}` : undefined} />;
-          return off ? <View key={id} style={st.faded} accessibilityState={{ disabled: true }}>{item}</View> : item;
+          // Round 326: faded modes can be picked and played too (still a button for screen readers); the playing one is a little brighter
+          const item = <ModeItem key={id} label={EFFECTS[i].name} active={id === activeId} onPress={() => onSelect(i)} testID={id === "eigengrau" && eigId ? eigId : `mode-list-item-${id}`}
+            a11y={off ? `${EFFECTS[i].name}${id === activeId ? ", playing" : ""}: ${note}` : undefined} />;
+          return off ? <View key={id} style={id === activeId ? st.fadedOn : st.faded}>{item}</View> : item;
         })}
       </View>
     </View>
@@ -135,6 +136,7 @@ const useStyles = makeStyles((c) => ({
   listBright: { backgroundColor: c.brightBg },
   label: { ...TITLE, paddingLeft: 10, paddingVertical: 6 },
   faded: { opacity: 0.32 },
+  fadedOn: { opacity: 0.7 },
   fadedNote: { fontFamily: fonts.sans, fontSize: 11, letterSpacing: 1.5, color: "rgba(255,255,255,0.72)", paddingHorizontal: 10, paddingTop: 4, paddingBottom: 8 },
   nhs: { color: c.pearl, opacity: 0.85, fontSize: 13, paddingLeft: 10, paddingVertical: 8, textDecorationLine: "none" },
   rotate: { gap: 8 },

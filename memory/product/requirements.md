@@ -1914,3 +1914,10 @@ Add these seven morning modes to the morning modes list, after good morning and 
   - "secrets" still opens every normal mode on both sides while on, as "activate secrets" did.
 - User (Round 325 addition): "remove mayday"
   - Remove the Mayday secret mode completely (website and app): from the secrets footer row, the S key, the hourly reveal, the app long-press, the JS-free/search pages and README. Typing "acid" just starts the acid rave (it no longer unlocks Mayday). The footer secrets become beats, acid and braindance.
+
+## Round 326 (website, then iPhone app)
+- User: "allow the user to select and use the modes even when they are greyed out"
+  - Replaces Round 298's "look but don't touch": every mode in a faded (greyed-out) list can now be picked and used, day or night.
+  - They keep their faded look and the "opens an hour before ..." note, so visitors still see what the sky would choose.
+  - Picking a faded mode plays it and doesn't bounce the visitor back; the site only moves them at the next real sunrise/sunset change, as now.
+  - Cycle through zones still follows the sky unless "secrets" is on.

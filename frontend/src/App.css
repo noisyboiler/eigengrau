@@ -1557,8 +1557,10 @@ body[data-about="fade"] .stage .hud:is(.hud-modes, .hud-morning) > * { animation
 .stage .ml-item.ml-secret { color: rgba(253,230,138,0.82); animation: ml-secret-in 1.5s ease-out both; }
 @keyframes ml-secret-in { from { opacity: 0; } to { opacity: 1; } }
 /* Round 298: the side the sky has closed shows faded and can't be picked; "sunrise" waits on the right of the sundial at night */
-.stage .side .ml-item[data-faded] { opacity: 0.32; cursor: default; }
-.stage .side .ml-item[data-faded]:hover { opacity: 0.32; }
+.stage .side .ml-item[data-faded] { opacity: 0.32; cursor: pointer; transition: opacity 0.3s ease; }
+/* Round 326: faded modes can be picked; they brighten a little on hover, and the playing one stays a little brighter */
+.stage .side .ml-item[data-faded]:hover, .stage .side .ml-item[data-faded]:focus-visible { opacity: 0.6; }
+.stage .side .ml-item[data-faded][data-active="true"] { opacity: 0.7; }
 .stage .side .ml-item.ml-secret[data-faded] { animation: none; }
 .stage .side .ml-secret-note { margin: 0.4rem 0 0; white-space: normal; max-width: 15rem; }
 .stage .side :is(.hud-modes, .hud-morning)[data-faded] .ml-dot { opacity: 0.4; }

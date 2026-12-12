@@ -18,8 +18,8 @@ const NHS = {
 };
 
 const Item = ({ e, i, activeId, onSelect, className = "ml-item", label, style, title, ariaLabel, faded, testId }) => (
-  <button className={className} style={style} title={title} aria-label={ariaLabel} data-active={e.id === activeId} aria-current={e.id === activeId} onClick={() => !faded && onSelect(i)}
-    aria-disabled={faded || undefined} tabIndex={faded ? -1 : undefined} data-faded={faded || undefined}
+  <button className={className} style={style} title={title} aria-label={ariaLabel} data-active={e.id === activeId} aria-current={e.id === activeId} onClick={() => onSelect(i)}
+    data-faded={faded || undefined}
     data-testid={testId || `mode-list-item-${e.id}`}>
     <span className="ml-dot" />{label || e.name}
   </button>
