@@ -666,3 +666,25 @@
 - **Changes**: engine.beatAge(); braindance beat sync message carries age; tools/visual/visual.js stores it in __beatClock; tripHopShim.js beatBurst (75 s full + 20 s ramp, __beatScale for tests); visualHtml.ts rebuilt (website braindance burst). SecretRow dimSecs: linear 1 -> 0.45 over 300 s (x __secretScale) multiplied with the fade; keyed by revealAt (secrets / long press / long press while on); hourly reveal not dimmed.
 - **Checked**: 1280x720 (website size) normal lum 0.0397 -> 0.0868, reduced 0.0401 -> 0.0481, 0 whole flashes, worst tile 0.25/s, max frame jump 0.008 (at 5x speed). 390x844 normal 0.068 -> 0.125, tile 0.17/s, jump 0.013; 1024x1366 0.043 -> 0.104, tile 0.25/s. Row dim at 1/10 scale: 0.96, 0.81, 0.63, 0.48 at 2/10/20/28 s; long press back to 0.96; hourly stays 1. iOS export OK.
 - **Files modified**: mobile/app/index.tsx, mobile/src/audio/engine.ts, mobile/src/components/Sides.tsx, mobile/src/visual/visualHtml.ts, mobile/tools/visual/{visual.js,tripHopShim.js}
+
+## Iteration — Round 329: store readiness (App Store + Google Play)
+- **Commit**: d30e614673c86f4665af87ff9e0992a523d4f89f (working copy on top)
+- **Date**: 2026-12-16T09:43:51Z
+- **Changes**:
+  - app.json: android.package com.emergent.closedeyesvisuals.fuhvjy -> life.eigengrau.app (matches iOS); ios.buildNumber "1", android.versionCode 1 (version 1.0.0).
+  - Location: expo-location plugin configured (it was auto-applied with generic "Allow $(PRODUCT_NAME)..." strings, a motion string and a precise-location string): one honest optional message for WhenInUse/Always keys, motionUsagePermission false (pod motion code off), full-accuracy off, no background location, no location foreground service. infoPlist NSLocationWhenInUseUsageDescription moved into the plugin.
+  - Android permissions: explicit list now coarse + fine location (expo-audio adds FOREGROUND_SERVICE + FOREGROUND_SERVICE_MEDIA_PLAYBACK + MODIFY_AUDIO_SETTINGS); WAKE_LOCK dropped (unused); blockedPermissions RECORD_AUDIO, ACCESS_BACKGROUND_LOCATION, FOREGROUND_SERVICE_LOCATION, SYSTEM_ALERT_WINDOW, READ/WRITE_EXTERNAL_STORAGE, USE_BIOMETRIC, USE_FINGERPRINT.
+  - New plugins/withoutLocationServices.js removes expo-location's two foregroundServiceType="location" services from the Android manifest.
+  - ios.privacyManifests: no tracking, no collected data; UserDefaults CA92.1, FileTimestamp 0A2A.1/3B52.1/C617.1, SystemBootTime 35F9.1, DiskSpace E174.1/85F4.1 (prebuild had produced no PrivacyInfo.xcprivacy before).
+  - engine.ts keepAlive(): Android only, the mode loop player setActiveForLockScreen(true, {title: eigengrau, artist: eigengrau.life}) so expo-audio's mediaPlayback foreground service (media notification) keeps sound going with the screen off.
+  - yarn add expo-asset@~58.0.18 (expo-doctor: missing peer of expo-audio).
+- **Checked**: npx expo config introspect; prebuild (temp copy /tmp/pb) Android manifest + build.gradle (applicationId/namespace life.eigengrau.app, versionCode 1) and iOS Info.plist/PrivacyInfo.xcprivacy/Podfile.properties (motion off); expo-doctor 19/20 (only SDK patch/minor version drift left); iOS export OK; web preview loads.
+- **Files modified**: mobile/app.json, mobile/package.json, mobile/src/audio/engine.ts, mobile/plugins/withoutLocationServices.js (new)
+
+## Iteration — Round 330: shorter about text; store builds load paintings from eigengrau.life
+- **Commit**: d30e614673c86f4665af87ff9e0992a523d4f89f (working copy on top)
+- **Date**: 2026-12-16T09:47:21Z
+- **Changes**: data.ts ABOUT = "Eigengrau is a peaceful, atmospheric experience for those who cannot sleep." (the "dreamlike interactive space" sentence gone; screen readers read the same Text). api.ts: LIVE_SITE https://eigengrau.life; SITE = live when EXPO_PUBLIC_BACKEND_URL is missing, or is a preview address (preview.emergentagent.com / emergent.host / emergent.sh) in a release build (!__DEV__); otherwise the env value (preview/dev unchanged).
+- **Run-time files from the site**: only /eyelid/rel1.jpg ... /eyelid/rel50.jpg (Eyelid Hallucinations, via the visuals WebView/iframe <base href=SITE>). Everything else (sounds, fonts, icons, visuals code) is bundled. All 50 return 200 image/jpeg from eigengrau.life.
+- **Checked**: iOS export (release) bundle contains SITE logic resolving to https://eigengrau.life; web preview iframe base is still the preview address; about text shows the one sentence with Mind + legal & privacy below.
+- **Files modified**: mobile/src/api.ts, mobile/src/data.ts

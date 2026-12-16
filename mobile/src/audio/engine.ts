@@ -77,6 +77,7 @@ class Engine {
     }
     this.started = true;
     this.layers.forEach((l) => l.player.play());
+    this.keepAlive();
     this.timer = setInterval(() => this.tick(), 100);
     AppState.addEventListener("change", (s) => { if (s === "active") this.layers.forEach((l) => !l.player.playing && l.target > 0 && l.player.play()); });
   }
@@ -118,6 +119,15 @@ class Engine {
     if (this.mode) { this.mode.target = 0; this.mode.kill = true; this.mode.rate = 0.5; }
     this.mode = this.add(want, true, target, 0.5);
     this.lastPos = 0;
+    this.keepAlive();
+  }
+
+  // Round 329 (store readiness): Android only keeps sound going with the screen off through expo-audio's media-playback
+  // foreground service (with its media notification), which runs while one player is active for the lock screen;
+  // the mode's own loop (always playing, silent for paused modes) takes that role
+  private keepAlive() {
+    if (Platform.OS !== "android" || !this.started || !this.mode) return;
+    try { this.mode.player.setActiveForLockScreen(true, { title: "eigengrau", artist: "eigengrau.life" }, { showSeekForward: false, showSeekBackward: false }); } catch { /* no media session */ }
   }
 
   setLayer(name: "hum", on: boolean) {

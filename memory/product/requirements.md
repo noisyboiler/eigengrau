@@ -1934,3 +1934,15 @@ Add these seven morning modes to the morning modes list, after good morning and 
   - On the share image (og-image.jpg, used by LinkedIn/Facebook/X previews), change only the gold line "A quiet place for nights when you can't sleep." from the italic serif to a technology-style font.
   - Default (stated to user): a clean monospace (e.g. IBM Plex Mono or JetBrains Mono), same gold colour, same words. "eigengrau" and "EIGENGRAU.LIFE" unchanged. Keep 1200×630.
   - Re-make it with scripts/make_share_card.py.
+
+## Round 329 (iPhone/Android app) - store readiness
+- User: "submit to apple and all other app stores" (the user submits through Emergent's Publish flow and their own Apple/Google sign-in; we prepare the app)
+- Decision (best judgement, user said proceed): change the Android app ID from the placeholder com.emergent.closedeyesvisuals.fuhvjy to life.eigengrau.app, matching iOS, before the first Android build (no Android build exists yet).
+- Check app.json for store readiness: name, icons (incl. Android adaptive icon), splash, permission messages, background audio, only the permissions actually used. Do not edit eas.json.
+
+## Round 330 (website and iPhone app)
+- User: "remove all intro copy starting fro "this""
+  - The about text becomes only: "Eigengrau is a peaceful, atmospheric experience for those who cannot sleep."
+  - Removed: "This is a dreamlike interactive space that turns your strange experiences of sleeplessness into something to explore and not to be afraid of anymore."
+  - Default (stated to user): the charity line and legal & privacy link under it stay. Apply everywhere the about text appears (about card, JavaScript-free page, mode search pages if used, README, app).
+- App store readiness follow-up (from Round 329): the app's Eyelid paintings load from the preview address (EXPO_PUBLIC_BACKEND_URL). For store builds they should load from the live site https://eigengrau.life so they keep working.

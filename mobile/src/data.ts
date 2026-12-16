@@ -66,7 +66,7 @@ export const CHARITY_LINES: Record<string, string> = {
 };
 
 export const ABOUT =
-  "Eigengrau is a peaceful, atmospheric experience for those who cannot sleep. This is a dreamlike interactive space that turns your strange experiences of sleeplessness into something to explore and not to be afraid of anymore.";
+  "Eigengrau is a peaceful, atmospheric experience for those who cannot sleep.";
 export const DEFAULT_LINE = "The night is over. You made it. Be gentle with yourself today.";
 export const OWNER_EMAIL = "noisyboiler@googlemail.com";
 
