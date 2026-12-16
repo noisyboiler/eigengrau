@@ -1928,3 +1928,9 @@ Add these seven morning modes to the morning modes list, after good morning and 
   - Safety: the change into colour is gradual (no sudden jump); stays at or below 3 flashes per second; avoid saturated red flashes; reduced motion = gentler, softer colour.
 - User: "Secrets Fade Countdown: Let the gold row dim slowly over its 5 minutes, so visitors sense time running out"
   - The footer secrets row dims slowly and evenly over its 5 minutes, staying readable, then fades away as now. Revealing again (S key, long-press, secrets option) restarts at full brightness.
+
+## Round 328 (website share card)
+- User: "make the font of "a quiet place..." more technology"
+  - On the share image (og-image.jpg, used by LinkedIn/Facebook/X previews), change only the gold line "A quiet place for nights when you can't sleep." from the italic serif to a technology-style font.
+  - Default (stated to user): a clean monospace (e.g. IBM Plex Mono or JetBrains Mono), same gold colour, same words. "eigengrau" and "EIGENGRAU.LIFE" unchanged. Keep 1200×630.
+  - Re-make it with scripts/make_share_card.py.
