@@ -56,7 +56,7 @@ export default function Stage() {
   const [optsOpen, setOptsOpen] = useState(false);
   const [arcEnds, setArcEnds] = useState({ l: 70, r: 64 });
   const showAbout = () => { setOptsOpen(false); setAboutFirst(false); setAboutN(Date.now()); };
-  // Round 317: "you own your time" follows the about text as it goes, but not when options closed it
+  // Round 317: the faint line ("look away", Round 331) follows the about text as it goes, but not when options closed it
   const [timeLine, setTimeLine] = useState<{ x: number; y: number } | null>(null);
   const aboutSpot = useRef<{ x: number; y: number } | null>(null), aboutWas = useRef(false), byOptions = useRef(false);
   const optsNow = useRef(optsOpen);
@@ -291,7 +291,7 @@ export default function Stage() {
   const [raveN, setRaveN] = useState(0);
   const acid = { on: raving, toggle: () => { if (raving) { setRaving(false); return; } if (nowSleep) return; setAcidUnlocked(true); setRaveN((n) => n + 1); setRaving(true); } };
   const col = (right: boolean) => [st.col, { top: insets.top + 92, bottom: insets.bottom + colBottom, width: colWidth }, right ? { right: 12 } : { left: 12 }];
-  // Round 317: what "you own your time" must never cover: the open lists (with their notes), the NHS link / statuses,
+  // Round 317: what the faint line ("look away") must never cover: the open lists (with their notes), the NHS link / statuses,
   // the sundial, its time label and the top links (the top band), and the options link and mark (the bottom band)
   const [listH, setListH] = useState({ night: 0, wake: 0 });
   const [statusBox, setStatusBox] = useState<Box | null>(null);

@@ -1131,3 +1131,5 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 - Round 326 (Dec 2026, website): faded modes can be picked; only real sunrise/sunset changes move the visitor.
 - Round 327 (Dec 2026, website): braindance colour burst after beat full volume (gradual 20s, no reds); secrets row dims over 5 min.
 - Round 328 (Dec 2026): share card gold line in IBM Plex Mono; background capture hides the "you own your time" line.
+- Round 330 (Dec 2026, website): about text is only "Eigengrau is a peaceful, atmospheric experience for those who cannot sleep." (no-JS page, mode pages, README).
+- Round 331 (Dec 2026, website): "you own your time" -> "look away" (faint line, day/saved title, og/twitter title, description, README).

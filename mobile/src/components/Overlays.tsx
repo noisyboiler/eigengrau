@@ -78,7 +78,7 @@ export const PaintingName = ({ p, top }: { p: { n: number; at: number } | null; 
 
 // Round 264: small quiet links (charity spotlight, legal & privacy) sit under the about text, tappable while it shows
 // Round 269: `instant` (first open only) shows it at once, with no fade-in
-// onSpot (Round 317): reports the centre of the about words, so "you own your time" can appear where they were
+// onSpot (Round 317): reports the centre of the about words, so "look away" (Round 331, was "you own your time") can appear where they were
 export const AboutText = ({ n, beside, children, instant, onDone, onSpot }: { n: number; beside?: { left: number; top: number; small: boolean; right?: number }; children?: ReactNode; instant?: boolean; onDone?: () => void; onSpot?: (p: { x: number; y: number }) => void }) => {
   const st = useStyles();
   const box = useRef({ x: 0, y: 0 }), words = useRef({ x: 0, y: 0, width: 0, height: 0 });
@@ -105,7 +105,7 @@ export const AboutText = ({ n, beside, children, instant, onDone, onSpot }: { n:
   );
 };
 
-// Round 317 (website About.js YourTime, Round 316): as the about text goes, "you own your time" fades in faintly where it was
+// Round 317 (website About.js YourTime, Round 316): as the about text goes, "look away" (Round 331, was "you own your time") fades in faintly where it was
 // (2.5 s in, ~8 s, 2.5 s out; no flashing). It never sits over anything in `avoid`: if the spot is taken it tries lower down
 // (24 pt steps), else it is skipped; if something opens over it later (a list), it goes
 export type Box = { x: number; y: number; w: number; h: number };
@@ -136,7 +136,7 @@ export const TimeLine = ({ at, avoid, width, floor, bright, onDone }: { at: { x:
   return (
     <Animated.Text pointerEvents="none" numberOfLines={1} testID="your-time-line" accessibilityElementsHidden importantForAccessibility="no"
       onLayout={(e) => { if (!size) setSize({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height }); }}
-      style={[st.yourTime, bright && st.yourTimeBright, spot ? { left: spot.x, top: spot.y } : { left: 0, top: -200 }, { opacity: spot ? o : 0 }]}>you own your time</Animated.Text>
+      style={[st.yourTime, bright && st.yourTimeBright, spot ? { left: spot.x, top: spot.y } : { left: 0, top: -200 }, { opacity: spot ? o : 0 }]}>look away</Animated.Text>
   );
 };
 

@@ -174,7 +174,7 @@ export const DawnNote = ({ sync, show }) => {
 };
 
 // Round 317: at night the open tab's title shows the time to sunrise; by day (and in the saved page) it is the home title
-export const HOME_TITLE = "you own your time: eigengrau";
+export const HOME_TITLE = "look away: eigengrau";
 export const useTabTitle = () => {
   useEffect(() => {
     const tick = () => {

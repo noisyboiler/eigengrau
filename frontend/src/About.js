@@ -8,7 +8,7 @@ import { AboutSoundLine } from "@/SoundHint";
 
 const SHOW_MS = 15500; // Round 277: on screen for 13 s, then a gentle 2.5 s fade
 
-// Round 316: as the about text fades, "you own your time" fades in faintly where it was, then away; never over the UI
+// Round 316: as the about text fades, "look away" (Round 331) fades in faintly where it was, then away; never over the UI
 const AVOID = ".side .ml-item, .side .ml-faded-note, .dawn-note, .sky-time, .side-switch, .sky-arc, .hud-bottom .modal-link, .hud-bottom[data-modal=open] .modal-sheet, .sound-hint, .nhs-mode-link, .eigengrau-mark";
 const clashes = (el) => {
   const r = el.getBoundingClientRect();
@@ -31,7 +31,7 @@ const YourTime = ({ at, onDone }) => {
     return () => { clearInterval(iv); clearTimeout(t); };
   }, [onDone]); // eslint-disable-line react-hooks/exhaustive-deps
   return createPortal(
-    <p ref={ref} className="your-time" aria-hidden="true" style={{ left: at.x, top: at.y }} data-testid="your-time-line">you own your time</p>,
+    <p ref={ref} className="your-time" aria-hidden="true" style={{ left: at.x, top: at.y }} data-testid="your-time-line">look away</p>,
     document.body,
   );
 };
@@ -110,7 +110,7 @@ export const AboutText = ({ muted, modeId }) => {
   return createPortal(
     <div key={n} className="about-copy" data-instant={first} data-first={first} role="status" data-testid="about-copy">
       <p ref={measure} onClick={dismiss} title="tap to close" data-testid="about-text">
-        Eigengrau is a peaceful, atmospheric experience for those who cannot sleep. This is a dreamlike interactive space that turns your strange experiences of sleeplessness into something to explore and not to be afraid of anymore.
+        Eigengrau is a peaceful, atmospheric experience for those who cannot sleep.
       </p>
       {/* Round 264: the charity spotlight and legal & privacy live here now, small and quiet */}
       <AboutSoundLine muted={muted} />

@@ -688,3 +688,10 @@
 - **Run-time files from the site**: only /eyelid/rel1.jpg ... /eyelid/rel50.jpg (Eyelid Hallucinations, via the visuals WebView/iframe <base href=SITE>). Everything else (sounds, fonts, icons, visuals code) is bundled. All 50 return 200 image/jpeg from eigengrau.life.
 - **Checked**: iOS export (release) bundle contains SITE logic resolving to https://eigengrau.life; web preview iframe base is still the preview address; about text shows the one sentence with Mind + legal & privacy below.
 - **Files modified**: mobile/src/api.ts, mobile/src/data.ts
+
+## Iteration — Round 331: faint line reads "look away"
+- **Commit**: dab1b8a26ed0baa68ffb8fc8be18686093b88949 (working copy on top)
+- **Date**: 2026-12-16T09:49:08Z
+- **Changes**: Overlays.tsx YourTime text "you own your time" -> "look away" (testID your-time-line unchanged; the line is hidden from screen readers as before, so there is no spoken text to change); comments in Overlays.tsx / index.tsx updated. Timing (2.5 s in, 8 s, 2.5 s out) and placement unchanged.
+- **Checked**: web preview first open: "look away" fades in where the about words were (left of the open list); iOS export OK.
+- **Files modified**: mobile/src/components/Overlays.tsx, mobile/app/index.tsx (comments)
