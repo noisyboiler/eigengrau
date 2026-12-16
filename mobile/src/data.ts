@@ -67,6 +67,8 @@ export const CHARITY_LINES: Record<string, string> = {
 
 export const ABOUT =
   "Eigengrau is a peaceful, atmospheric experience for those who cannot sleep.";
+// Round 332: shown on two lines, breaking after the comma (screen readers still get ABOUT as one sentence)
+export const ABOUT_LINES = ["Eigengrau is a peaceful,", "atmospheric experience for those who cannot sleep."];
 export const DEFAULT_LINE = "The night is over. You made it. Be gentle with yourself today.";
 export const OWNER_EMAIL = "noisyboiler@googlemail.com";
 

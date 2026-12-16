@@ -110,7 +110,10 @@ export const AboutText = ({ muted, modeId }) => {
   return createPortal(
     <div key={n} className="about-copy" data-instant={first} data-first={first} role="status" data-testid="about-copy">
       <p ref={measure} onClick={dismiss} title="tap to close" data-testid="about-text">
-        Eigengrau is a peaceful, atmospheric experience for those who cannot sleep.
+        {/* Round 332: shown on two lines, read as one sentence */}
+        <span className="sr-only">Eigengrau is a peaceful, atmospheric experience for those who cannot sleep.</span>
+        <span aria-hidden="true" className="about-line" data-testid="about-text-line-1">Eigengrau is a peaceful,</span>
+        <span aria-hidden="true" className="about-line" data-testid="about-text-line-2">atmospheric experience for those who cannot sleep.</span>
       </p>
       {/* Round 264: the charity spotlight and legal & privacy live here now, small and quiet */}
       <AboutSoundLine muted={muted} />

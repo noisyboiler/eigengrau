@@ -1954,3 +1954,7 @@ Add these seven morning modes to the morning modes list, after good morning and 
     - the daytime browser tab title, now "look away: eigengrau" (night still "sunrise in …: eigengrau"), plus og:title / twitter:title;
     - the start of the home page meta description ("Look away. …");
     - README.
+
+## Round 332 (website and iPhone app)
+- User: "line break after "peacful""
+  - About card text shows on two lines: "Eigengrau is a peaceful," / "atmospheric experience for those who cannot sleep." (break after the comma). Website about card and app about text. The plain search pages keep it as one sentence. Screen readers read it as one sentence.

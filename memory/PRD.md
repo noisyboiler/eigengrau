@@ -1133,3 +1133,5 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 - Round 328 (Dec 2026): share card gold line in IBM Plex Mono; background capture hides the "you own your time" line.
 - Round 330 (Dec 2026, website): about text is only "Eigengrau is a peaceful, atmospheric experience for those who cannot sleep." (no-JS page, mode pages, README).
 - Round 331 (Dec 2026, website): "you own your time" -> "look away" (faint line, day/saved title, og/twitter title, description, README).
+
+- Dec 2026 Round 332 (website): the about card shows on two lines with the break after "peaceful,"; screen readers get one sentence; the plain search pages keep one sentence. Checked at phone, small phone, sideways, tablet, laptop and desktop sizes.

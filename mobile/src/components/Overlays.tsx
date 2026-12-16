@@ -1,7 +1,7 @@
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { Animated, Easing, Platform, Pressable, StyleSheet, Text, TextInput, View, useWindowDimensions } from "react-native";
 import { Feather } from "@expo/vector-icons";
-import { ABOUT, DEFAULT_LINE } from "@/src/data";
+import { ABOUT, ABOUT_LINES, DEFAULT_LINE } from "@/src/data";
 import { useStored } from "@/src/hooks/useStored";
 import { colors, fonts, makeStyles } from "@/src/theme";
 import { Press } from "./ui";
@@ -99,7 +99,8 @@ export const AboutText = ({ n, beside, children, instant, onDone, onSpot }: { n:
     <Animated.View pointerEvents="box-none" style={[st.about, beside && [st.aboutBeside, { left: beside.left, top: beside.top }, beside.right != null && { right: beside.right }], { opacity: o }]} testID="about-copy"
       onLayout={(e) => { box.current = e.nativeEvent.layout; report(); }}>
       <Text pointerEvents="none" style={[st.aboutText, beside && st.aboutTextBeside, beside?.small && st.aboutSmall]}
-        onLayout={(e) => { words.current = e.nativeEvent.layout; report(); }}>{ABOUT}</Text>
+        accessibilityLabel={ABOUT} testID="about-words"
+        onLayout={(e) => { words.current = e.nativeEvent.layout; report(); }}>{ABOUT_LINES.join("\n")}</Text>
       {children}
     </Animated.View>
   );

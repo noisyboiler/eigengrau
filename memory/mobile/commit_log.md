@@ -695,3 +695,10 @@
 - **Changes**: Overlays.tsx YourTime text "you own your time" -> "look away" (testID your-time-line unchanged; the line is hidden from screen readers as before, so there is no spoken text to change); comments in Overlays.tsx / index.tsx updated. Timing (2.5 s in, 8 s, 2.5 s out) and placement unchanged.
 - **Checked**: web preview first open: "look away" fades in where the about words were (left of the open list); iOS export OK.
 - **Files modified**: mobile/src/components/Overlays.tsx, mobile/app/index.tsx (comments)
+
+## Iteration — Round 332: about text on two lines
+- **Commit**: b8537b38eb79651682f796beada522de5e6a6a99 (working copy on top)
+- **Date**: 2026-12-16T14:43:04Z
+- **Changes**: data.ts ABOUT_LINES ["Eigengrau is a peaceful,", "atmospheric experience for those who cannot sleep."]; Overlays.tsx AboutText renders them joined with a line break, accessibilityLabel = ABOUT (one sentence), testID about-words. Mirrors website About.js (sr-only sentence + two aria-hidden lines).
+- **Checked**: iPad 1024x1366 / 1366x1024 and 430x932: exactly the two lines. 390x844 (4 lines), 375x667 and 320x568 (5 lines): the text sits in the narrow column beside the open list, so each line also wraps, the break after the comma kept; no overlap with the list, options or statuses. aria-label is the full sentence. iOS export OK.
+- **Files modified**: mobile/src/data.ts, mobile/src/components/Overlays.tsx
