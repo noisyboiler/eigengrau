@@ -1991,3 +1991,7 @@ Add these seven morning modes to the morning modes list, after good morning and 
 - User: "move legal and privacy to the footer"
   - The "legal & privacy" link moves from under the about text to the footer at the bottom of the screen, small and faint, always reachable (not only while the about text shows). The charity line stays under the about text.
   - Must stay clear of options, the eigengrau mark, the secrets row and the cycle timer at all sizes.
+
+## Round 338: low swarming beat
+User's words: "puta litttlemore base on th ebotto" then "add low level beat that swarmas"
+Read as: in the secret "beats" mode, add a quiet, low-level original bass beat that swarms (a low, shifting, layered pulse underneath), giving a little more bass at the bottom end. It should stay quiet and sit under the existing 70 BPM beat and rumble. Use only original, generated audio. Website first; the iPhone app is mirrored afterwards.

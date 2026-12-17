@@ -113,6 +113,43 @@ const rumble = (ctx, bus, t, f, len, step) => {
   [o, o2, wob, drift].forEach((n) => { n.start(t); n.stop(t + len + 0.3); });
 };
 
+// Round 338: a low swarming beat: four quiet sine/triangle voices around the root, each slightly detuned and drifting,
+// each pulsing softly on its own shifting sixteenth pattern and slowly panning, so together they swarm under the beat.
+// Kept quiet (total peak about 0.05, under the 0.06 rumble and the 0.27 bassline); low-passed at 150 Hz. All generated here.
+const SWARM = 0.05;
+const swarm = (ctx, bus, t, f, len, step) => {
+  const lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 150; lp.Q.value = 0.9;
+  const sg = ctx.createGain();
+  sg.gain.setValueAtTime(0.0001, t);
+  sg.gain.linearRampToValueAtTime(1, t + 0.3);
+  sg.gain.setValueAtTime(1, t + len - 0.3);
+  sg.gain.linearRampToValueAtTime(0.0001, t + len + 0.2);
+  lp.connect(sg).connect(bus);
+  const voices = [[1, "sine"], [1, "triangle"], [2, "sine"], [1.5, "sine"]];
+  voices.forEach(([m, type], vi) => {
+    const o = ctx.createOscillator(), g = ctx.createGain(), pan = ctx.createStereoPanner();
+    o.type = type;
+    o.frequency.value = f * m;
+    o.detune.setValueAtTime(rand(-18, 18), t);
+    o.detune.linearRampToValueAtTime(rand(-18, 18), t + len);
+    pan.pan.setValueAtTime(rand(-0.6, 0.6), t);
+    pan.pan.linearRampToValueAtTime(rand(-0.6, 0.6), t + len);
+    const peak = (SWARM / voices.length) * 1.6 * (vi === 3 ? 0.5 : 1);
+    g.gain.setValueAtTime(0.0001, t);
+    // off-beat sixteenths mostly, so it moves around the kick rather than doubling it
+    for (let i = 0; i < 16; i++) {
+      if (i === 0 || i === 7 || i === 10) continue;
+      if (Math.random() < 0.3) {
+        const at = t + i * step + rand(0, step * 0.15);
+        g.gain.setTargetAtTime(peak * rand(0.5, 1), at, 0.02);
+        g.gain.setTargetAtTime(0.0001, at + step * rand(0.6, 1.6), 0.07);
+      }
+    }
+    o.connect(g).connect(pan).connect(lp);
+    o.start(t); o.stop(t + len + 0.4);
+  });
+};
+
 const schedule = () => {
   const { ctx } = getAudio();
   const beat = 60 / BPM, step = beat / 4;
@@ -123,7 +160,7 @@ const schedule = () => {
       if (i === 0 || i === 7 || i === 10) kick(ctx, st.drums, t);
       if (i === 4 || i === 12) snare(ctx, st.drums, st.verb, t + step * 0.05);
       if (i % 2 === 0 || Math.random() < 0.25) hat(ctx, st.drums, t + swing, i % 4 === 2 ? 0.12 : 0.06);
-      if (i === 0) { bass(ctx, st.music, t, ROOTS[bar % 4], beat * 2.5); pad(ctx, st.music, t, ROOTS[bar % 4], beat * 4); rumble(ctx, st.music, t, ROOTS[bar % 4], beat * 4, step); }
+      if (i === 0) { bass(ctx, st.music, t, ROOTS[bar % 4], beat * 2.5); pad(ctx, st.music, t, ROOTS[bar % 4], beat * 4); rumble(ctx, st.music, t, ROOTS[bar % 4], beat * 4, step); swarm(ctx, st.music, t, ROOTS[bar % 4], beat * 4, step); }
       if (i === 11) bass(ctx, st.music, t, ROOTS[bar % 4] * (bar % 2 ? 1.5 : 1.19), beat * 1);
     }
     st.next += step;
