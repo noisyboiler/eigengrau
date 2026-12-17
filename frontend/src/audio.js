@@ -1,6 +1,15 @@
 let shared = null;
 export const audioStop = { on: false };
 
+const VOL_KEY = "eigengrau-volume";
+export const loadVolume = () => { const v = Number(sessionStorage.getItem(VOL_KEY) ?? 1); return v >= 0 && v <= 1 ? v : 1; };
+export const setVolume = (v) => {
+  sessionStorage.setItem(VOL_KEY, String(v));
+  const { ctx, vol } = getAudio();
+  vol.gain.cancelScheduledValues(ctx.currentTime);
+  vol.gain.setTargetAtTime(v * v, ctx.currentTime, 0.08);
+};
+
 export const getAudio = () => {
   if (!shared) {
     const ctx = new (window.AudioContext || window.webkitAudioContext)();
@@ -12,13 +21,16 @@ export const getAudio = () => {
     limiter.attack.value = 0.002;
     limiter.release.value = 0.15;
     const mute = ctx.createGain();
-    out.connect(limiter).connect(mute).connect(ctx.destination);
+    // Round 333: the story book volume slider, separate from pause effects and noise
+    const vol = ctx.createGain();
+    vol.gain.value = loadVolume() ** 2;
+    out.connect(limiter).connect(mute).connect(vol).connect(ctx.destination);
     const rec = ctx.createMediaStreamDestination ? ctx.createMediaStreamDestination() : null;
     if (rec) out.connect(rec);
     const keepAlive = () => !audioStop.on && ctx.state === "suspended" && ctx.resume().catch(() => {});
     ctx.addEventListener("statechange", keepAlive);
     document.addEventListener("visibilitychange", keepAlive);
-    shared = { ctx, out, rec, post: limiter, mute };
+    shared = { ctx, out, rec, post: limiter, mute, vol };
   }
   if (!audioStop.on && shared.ctx.state === "suspended") shared.ctx.resume().catch(() => {});
   return shared;

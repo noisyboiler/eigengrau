@@ -828,6 +828,14 @@ html:has(.stage.is-black), html:has(.stage.is-black) body, html:has(.stage.is-bl
 .awake-panel { position: absolute; right: calc(100% + 12px); bottom: 0; width: 220px; padding: 0.7rem 0.9rem 0.6rem; border-radius: 0.9rem; z-index: 50;
   background: rgba(14,10,16,0.92); border: 1px solid rgba(232,137,74,0.3); backdrop-filter: blur(14px); display: flex; flex-direction: column; gap: 0.55rem; animation: made-it-fade 0.25s ease-out; }
 @keyframes made-it-fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.story-book { position: static; display: flex; justify-content: center; pointer-events: auto; }
+.stage .hud-bottom .modal-sheet .story-panel { position: absolute; right: auto; bottom: auto; left: 50%; top: 50%; translate: -50% -50%; width: min(250px, calc(100vw - 40px)); display: flex; flex-direction: column; gap: 0.45rem; text-align: left; z-index: 100; background: rgba(14,10,16,0.97); box-shadow: 0 10px 40px rgba(0,0,0,0.6); }
+.story-a { color: rgba(255,236,214,0.95); font-size: 0.9rem; text-decoration: underline; text-underline-offset: 3px; pointer-events: auto; transition: color 0.2s ease; }
+.story-a:hover, .story-a:focus-visible { color: #fde68a; }
+.story-note { display: inline-block; width: 100%; font-size: 0.7rem; color: rgba(229,231,235,0.6); }
+.story-vol-label { margin-top: 0.3rem; }
+.story-close { align-self: center; margin-top: 0.15rem; padding: 0.2rem 0.8rem; font-size: 0.72rem; letter-spacing: 0.08em; color: rgba(229,231,235,0.75); background: none; border: 1px solid rgba(232,137,74,0.35); border-radius: 999px; cursor: pointer; transition: color 0.2s ease, border-color 0.2s ease; }
+.story-close:hover, .story-close:focus-visible { color: #fde68a; border-color: #fde68a; }
 .awake-sub { font-size: 0.68rem; letter-spacing: 0.08em; text-transform: uppercase; color: rgba(255,220,190,0.8); }
 .awake-slider > span:first-child { background: rgba(232,137,74,0.2); }
 .awake-slider > span:first-child > span { background: #e8894a; }

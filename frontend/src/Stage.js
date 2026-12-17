@@ -6,6 +6,7 @@ import { ModeList, MorningList, NhsLink, NowSleepLink, SecretRow, hasNhs } from 
 import { useAlarmBirds, useMorningSounds } from "@/morningSounds";
 import { KindLine } from "@/KindLine";
 import { AwakeCorner, useAwake } from "@/Awake";
+import { StoryBook } from "@/StoryBook";
 import { useDoubleTap } from "@/doubleTap";
 import { HomeScreenHint } from "@/HomeScreenHint";
 import { stopBeat, toggleBeat } from "@/tripHop";
@@ -489,7 +490,7 @@ export const Stage = () => {
         {/* Round 284: every bottom control sits under one "options" link */}
         <button type="button" className="modal-link" aria-expanded={modalOpen} onPointerEnter={hoverOpen} onPointerLeave={hoverLeave}
           onClick={() => setModalOpen((o) => (o && Date.now() - hover.current.at < 800 ? true : !o))}
-          aria-label={modalOpen ? "options: hide the options" : "options: create a sleep countdown, pause effects and noise, cycle through zones, full screen, set a gentle wakeup alarm, secrets"}
+          aria-label={modalOpen ? "options: hide the options" : "options: create a sleep countdown, pause effects and noise, cycle through zones, full screen, set a gentle wakeup alarm, story book, secrets"}
           data-testid="modal-options-link"><span className="ml-label">options</span></button>
         <CycleTimer journey={journey} hidden={modalOpen} />
         {secretsShown && !modalOpen && <SecretRow key={revealAt} activeId={effect.id} acid={acid} onSelect={pickMode} dimSecs={override || secretPeek ? 300 * (window.__secretScale || 1) : 0} />}
@@ -526,6 +527,7 @@ export const Stage = () => {
         <div className="bottom-right">
           <AwakeCorner awake={awake} />
         </div>
+        <StoryBook />
         {/* Round 325: "secrets" sits at the bottom of the options list */}
         <button type="button" className="ml-item now-sleep-link keep-link override-link secrets-link" aria-pressed={override} onClick={() => setOverride((o) => !o)}
           title="secrets: show the secret modes in the footer and open every mode on both sides, for 5 minutes. tap again to let the sky decide."

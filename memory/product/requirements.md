@@ -1958,3 +1958,9 @@ Add these seven morning modes to the morning modes list, after good morning and 
 ## Round 332 (website and iPhone app)
 - User: "line break after "peacful""
   - About card text shows on two lines: "Eigengrau is a peaceful," / "atmospheric experience for those who cannot sleep." (break after the comma). Website about card and app about text. The plain search pages keep it as one sentence. Screen readers read it as one sentence.
+
+## Round 333 (website, then iPhone app)
+- User: "create a story book option that links to audiable and nosy cow and have a seperate slider volume"
+  - New "story book" option in the options panel. It opens a small panel with links to Audible and Nosy Crow ("nosy cow" read as Nosy Crow, the UK children's publisher), opening in a new tab. Defaults (stated to user): UK sites (audible.co.uk, nosycrow.com), pointing at their sleep / stories-aloud sections if a stable link exists, otherwise their home pages. Builder: check every link opens.
+  - "separate slider volume": default (stated to user) a volume slider in that panel for Eigengrau's own sound, so it can sit quietly under a story playing in another tab or app. It's separate from pause effects and noise, and it's remembered for the visit.
+  - Links only - no Audible or Nosy Crow audio is copied or embedded.

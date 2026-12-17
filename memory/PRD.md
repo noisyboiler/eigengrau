@@ -1135,3 +1135,5 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 - Round 331 (Dec 2026, website): "you own your time" -> "look away" (faint line, day/saved title, og/twitter title, description, README).
 
 - Dec 2026 Round 332 (website): the about card shows on two lines with the break after "peaceful,"; screen readers get one sentence; the plain search pages keep one sentence. Checked at phone, small phone, sideways, tablet, laptop and desktop sizes.
+
+- Dec 2026 Round 333 (website): "story book" option in options (StoryBook.js): links to https://www.audible.co.uk/ep/sleep-for-members and https://nosycrow.com/stories-aloud-free-audiobooks/ (new tab), plus an eigengrau volume slider (audio.js vol gain after mute; sessionStorage eigengrau-volume). The alarm tune is not affected.
