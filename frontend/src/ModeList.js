@@ -14,6 +14,7 @@ const NHS = {
   apnoea: ["sleep apnoea", "https://www.nhs.uk/conditions/sleep-apnoea/"],
   rbd: ["night terrors and nightmares", "https://www.nhs.uk/conditions/night-terrors/"],
   pruritus: ["itchy skin", "https://www.nhs.uk/symptoms/itchy-skin/"],
+  distraction: ["how to get to sleep", "https://www.nhs.uk/live-well/sleep-and-tiredness/how-to-get-to-sleep/"],
   exploding: ["sleep problems", "https://www.nhs.uk/every-mind-matters/mental-health-issues/sleep/"],
 };
 

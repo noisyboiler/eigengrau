@@ -86,6 +86,13 @@ MODES = [
          mode="The RBD mode shows the body acting out its dreams in big, sudden jolts.",
          urgent="If you or a partner are getting hurt at night, see a GP, and make the bedroom safer in the meantime.",
          nhs=("night terrors and nightmares", "https://www.nhs.uk/conditions/night-terrors/")),
+    dict(id="distraction", slug="distraction", name="distraction", search="background noise to help you fall asleep",
+         lede="Mind racing in a silent room? Sometimes you just need a distraction to let your brain flip into sleep.",
+         what="Gentle, steady background sound gives a busy mind something easy to rest on, and it softens sudden noises that might wake you. Many people fall asleep more easily to rain, a fan or the murmur of a café than to silence.",
+         feel="The room is too quiet, every thought feels loud, and sleep keeps slipping away.",
+         mode="The distraction mode is a slowly shifting mix of everyday background noises: rain on a window, a soft café murmur, distant traffic and a fan hum, all made by the site itself, over a calm rainy window.",
+         tips=["Keep the sound low and steady, quieter than a normal conversation.", "Use a sleep countdown so the sound fades out once you are asleep."],
+         nhs=("how to get to sleep", "https://www.nhs.uk/live-well/sleep-and-tiredness/how-to-get-to-sleep/")),
 ]
 
 # Round 296: the wakened (morning) modes get pages too

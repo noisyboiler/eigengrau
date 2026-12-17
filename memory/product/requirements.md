@@ -1964,3 +1964,9 @@ Add these seven morning modes to the morning modes list, after good morning and 
   - New "story book" option in the options panel. It opens a small panel with links to Audible and Nosy Crow ("nosy cow" read as Nosy Crow, the UK children's publisher), opening in a new tab. Defaults (stated to user): UK sites (audible.co.uk, nosycrow.com), pointing at their sleep / stories-aloud sections if a stable link exists, otherwise their home pages. Builder: check every link opens.
   - "separate slider volume": default (stated to user) a volume slider in that panel for Eigengrau's own sound, so it can sit quietly under a story playing in another tab or app. It's separate from pause effects and noise, and it's remembered for the visit.
   - Links only - no Audible or Nosy Crow audio is copied or embedded.
+
+## Round 334 (website, then iPhone app)
+- User: "create a "distraction" mode that has background noises"
+  - Context, user's earlier words: "some people just need a distraction to let their brains flip mode into sleep."
+  - New mode "distraction" in the sleepless list (after RBD). Cycle through zones includes it. It gets its own plain search page like the other modes.
+  - Defaults (stated to user): a slowly shifting mix of everyday background noises - rain on a window, a soft café murmur, distant traffic and a fan hum - all original/generated, no recordings copied. No train sounds (the train was removed earlier). A calm, simple visual to match. No flashing.

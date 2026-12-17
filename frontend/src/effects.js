@@ -11,6 +11,7 @@ import { parasomnia } from "@/parasomnia";
 import { phosphenes } from "@/phosphenes";
 import { morning } from "@/morning";
 import { stillwater } from "@/stillwater";
+import { distraction } from "@/distraction";
 import { NEW_MORNING } from "@/morningModes";
 
 const rand = (a, b) => a + Math.random() * (b - a);
@@ -160,7 +161,7 @@ const eigengrauFine = {
   },
 };
 
-export const EFFECTS = [eigengrauFine, eyelid, dream, paralysis, hypnagogic, exploding, pruritus, parasomnia, phosphenes, apnoea, rbd, braindance, milkyway, morning, stillwater, ...NEW_MORNING];
+export const EFFECTS = [eigengrauFine, eyelid, dream, paralysis, hypnagogic, exploding, pruritus, parasomnia, phosphenes, apnoea, rbd, distraction, braindance, milkyway, morning, stillwater, ...NEW_MORNING];
 // Round 325: Mayday removed; braindance is the one secret mode
 export const ACID_MODES = ["braindance"];
 export const MORNING_MODES = ["morning", "stillwater", ...NEW_MORNING.map((e) => e.id)];

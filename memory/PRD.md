@@ -1137,3 +1137,5 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 - Dec 2026 Round 332 (website): the about card shows on two lines with the break after "peaceful,"; screen readers get one sentence; the plain search pages keep one sentence. Checked at phone, small phone, sideways, tablet, laptop and desktop sizes.
 
 - Dec 2026 Round 333 (website): "story book" option in options (StoryBook.js): links to https://www.audible.co.uk/ep/sleep-for-members and https://nosycrow.com/stories-aloud-free-audiobooks/ (new tab), plus an eigengrau volume slider (audio.js vol gain after mute; sessionStorage eigengrau-volume). The alarm tune is not affected.
+
+- Dec 2026 Round 334 (website): new sleepless mode "distraction" after RBD (distraction.js visual: rainy window, soft lights, no flashing; distractionSounds.js: generated rain, café murmur + clinks, distant traffic + passing cars, fan hum, each layer drifting every 20-40s). Mode page /modes/distraction.html (18 pages), no-JS list, sitemap, README.

@@ -1,0 +1,18 @@
+{
+  "summary": "Round 334 distraction mode tested with Playwright at 1920x800, 390x844 and 844x390, plus static checks. All 8 requested items pass. (1) The sleepless list order ends ...apnoea, rbd, distraction. Clicking distraction gives data-active=true and shows nhs-mode-link with the exact how-to-get-to-sleep URL. (2) After a gesture, window.__distraction has gain nodes rain, cafe, traffic and fan (live values e.g. 0.035/0.107/0.131/0.080). It becomes null after switching to RBD or Eigengrau and is an object again on return. (3) /?mode=distraction opens it as the active mode. (4) Over 120 frames the canvas mean luminance stayed between 12.37 and 12.40 with a max frame step of 0.0136/255, so nothing flashes. (5) With window.__journeyMs=1200, rotate-button ran eigengrau, eyelid, dream, paralysis, hypnagogic, exploding, pruritus, parasomnia, phosphenes, apnoea, rbd, distraction, morning... and __distraction was live during the distraction step. (6) /modes/distraction.html has the exact title. Other mode pages (rbd, insomnia) link to it, the no-JS home section lists it with its NHS link, and sitemap.xml includes it. (7) wait-button toggles aria-pressed true/false, and the mode keeps running and goes through the mute node. The story-volume-slider moves (100 to 98, sessionStorage 0.98) while distraction plays. story-book-close closes the panel. (8) Layouts: no horizontal scroll and the distraction item is not covered at any size. At 844x390 the list scrolls inside .side-night (scrollHeight 303 vs clientHeight 146), auto-scrolls to the active item, and Eigengrau is still reachable and clickable. No console errors.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {"ui_bugs": [], "integration_issues": [], "design_issues": []},
+  "test_report_links": [],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "distractionSounds.js: each rain drop builds a new BufferSource, BiquadFilter and Gain every 60-260ms. These are garbage-collected after the 0.08s source ends, so this is fine, but a shared filter would be lighter on low-end phones.",
+    "distractionSounds.js cleanup: the bus fades out over about 0.8s, and sources stop and the bus disconnects after 5s. Switching quickly back and forth can briefly stack several fading buses. This is harmless.",
+    "The ?mode=distraction deep link is not written back to the URL when the mode is picked from the list. This matches the other modes."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A", "frontend": "100%"},
+  "seed_data_creation": "none",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Flow: click about-text, then modal-options-link for the options (wait-button, rotate-button, story-book-button). Set window.__journeyMs to speed up the cycle. window.__distraction exposes the layer gains. The 844x390 sleepless list scrolls inside .side-night."
+}

@@ -27,6 +27,7 @@ import { hypno, useExplodingHead, useHypnagogia } from "@/hypnoSounds";
 import { usePruritus } from "@/pruritusSounds";
 import { useApnoea } from "@/apnoeaSounds";
 import { useRbdThud } from "@/rbdSounds";
+import { useDistraction } from "@/distractionSounds";
 import { useEyelidChoir } from "@/eyelidChoir";
 import { useSleepModeCountdown } from "@/SleepModeCountdown";
 import { useSecret } from "@/SecretLink";
@@ -394,6 +395,7 @@ export const Stage = () => {
   useBirdSounds(effect.id === "stillwater" && !safety.stopped);
   useMorningSounds(effect.id, morningSide && !safety.stopped);
   useRbdThud(effect.id === "rbd" && !sleep);
+  useDistraction(effect.id === "distraction" && !sleep);
   useEyelidChoir(effect.id === "eyelid" && !sleep);
   useEffect(() => {
     // RBD snaps back level when stopped mid-jolt

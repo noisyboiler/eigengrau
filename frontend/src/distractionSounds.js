@@ -1,0 +1,135 @@
+import { useEffect } from "react";
+import { getAudio, audioStop } from "@/audio";
+
+const rand = (a, b) => a + Math.random() * (b - a);
+
+const noiseBuffer = (ctx, secs = 6) => {
+  const len = Math.floor(ctx.sampleRate * secs);
+  const b = ctx.createBuffer(2, len, ctx.sampleRate);
+  for (let c = 0; c < 2; c++) {
+    const d = b.getChannelData(c);
+    let brown = 0;
+    for (let i = 0; i < len; i++) {
+      const wht = Math.random() * 2 - 1;
+      brown = (brown + 0.02 * wht) / 1.02;
+      // channel 0 white, channel 1 brown
+      d[i] = c === 0 ? wht : brown * 3.5;
+    }
+  }
+  return b;
+};
+
+const loop = (ctx, buf, chan) => {
+  const s = ctx.createBufferSource();
+  s.buffer = buf;
+  s.loop = true;
+  s.loopStart = rand(0, 2);
+  const split = ctx.createChannelSplitter(2);
+  const g = ctx.createGain();
+  s.connect(split);
+  split.connect(g, chan);
+  s.start(ctx.currentTime, rand(0, 5));
+  return { src: s, node: g };
+};
+
+const filt = (ctx, type, f, q = 0.7) => { const b = ctx.createBiquadFilter(); b.type = type; b.frequency.value = f; b.Q.value = q; return b; };
+
+// Round 334: four generated layers (nothing recorded); each layer's level drifts slowly so the mix keeps shifting
+export const LEVELS = { rain: 0.05, cafe: 0.16, traffic: 0.2, fan: 0.12 };
+
+export const useDistraction = (on) => {
+  useEffect(() => {
+    if (!on) return;
+    const { ctx, out } = getAudio();
+    const buf = noiseBuffer(ctx);
+    const bus = ctx.createGain();
+    bus.gain.setValueAtTime(0, ctx.currentTime);
+    bus.gain.linearRampToValueAtTime(1, ctx.currentTime + 4);
+    bus.connect(out);
+    const srcs = [];
+    const timers = [];
+    const layer = (name) => { const g = ctx.createGain(); g.gain.value = LEVELS[name] * 0.7; g.connect(bus); return g; };
+    const L = { rain: layer("rain"), cafe: layer("cafe"), traffic: layer("traffic"), fan: layer("fan") };
+
+    // rain on a window: soft hiss plus small drops tapping the glass
+    const hiss = loop(ctx, buf, 0); srcs.push(hiss.src);
+    hiss.node.connect(filt(ctx, "highpass", 900)).connect(filt(ctx, "lowpass", 5200)).connect(L.rain);
+    const drop = () => {
+      if (!audioStop.on && ctx.state === "running") {
+        const t = ctx.currentTime + 0.02;
+        const s = ctx.createBufferSource(); s.buffer = buf;
+        const g = ctx.createGain();
+        g.gain.setValueAtTime(rand(0.4, 1.2), t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + rand(0.02, 0.06));
+        s.connect(filt(ctx, "bandpass", rand(2200, 6000), 3)).connect(g).connect(L.rain);
+        s.start(t, rand(0, 5), 0.08);
+      }
+      timers.push(setTimeout(drop, rand(60, 260)));
+    };
+    drop();
+
+    // café murmur: noise through moving vowel-like bands, rising and falling at a talking pace
+    const babble = loop(ctx, buf, 0); srcs.push(babble.src);
+    const voice = ctx.createGain(); voice.gain.value = 0.5;
+    [[350, 700], [800, 1300], [1800, 2600]].forEach(([lo, hi]) => {
+      const bp = filt(ctx, "bandpass", (lo + hi) / 2, 4);
+      babble.node.connect(bp).connect(voice);
+      const move = () => { bp.frequency.setTargetAtTime(rand(lo, hi), ctx.currentTime, 0.08); timers.push(setTimeout(move, rand(90, 220))); };
+      move();
+    });
+    voice.connect(filt(ctx, "lowpass", 3000)).connect(L.cafe);
+    const talk = () => { voice.gain.setTargetAtTime(rand(0.25, 0.75), ctx.currentTime, 0.12); timers.push(setTimeout(talk, rand(180, 420))); };
+    talk();
+    const clink = () => {
+      if (!audioStop.on && ctx.state === "running") {
+        const t = ctx.currentTime + 0.02;
+        const o = ctx.createOscillator(); o.type = "sine"; o.frequency.value = rand(2400, 3600);
+        const g = ctx.createGain();
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.linearRampToValueAtTime(rand(0.08, 0.16), t + 0.005);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.6);
+        o.connect(g).connect(L.cafe); o.start(t); o.stop(t + 0.7);
+      }
+      timers.push(setTimeout(clink, rand(9000, 26000)));
+    };
+    timers.push(setTimeout(clink, rand(5000, 12000)));
+
+    // distant traffic: a low rumble, with a car swelling past now and then
+    const road = loop(ctx, buf, 1); srcs.push(road.src);
+    const roadLp = filt(ctx, "lowpass", 220);
+    const car = ctx.createGain(); car.gain.value = 0.45;
+    road.node.connect(roadLp).connect(car).connect(L.traffic);
+    const pass = () => {
+      const t = ctx.currentTime, len = rand(6, 12);
+      car.gain.setTargetAtTime(rand(0.8, 1.1), t, len / 4);
+      car.gain.setTargetAtTime(0.4, t + len / 2, len / 4);
+      roadLp.frequency.setTargetAtTime(rand(380, 600), t, len / 4);
+      roadLp.frequency.setTargetAtTime(220, t + len / 2, len / 4);
+      timers.push(setTimeout(pass, rand(9000, 24000)));
+    };
+    timers.push(setTimeout(pass, rand(3000, 8000)));
+
+    // fan hum: steady soft air with a low motor tone
+    const air = loop(ctx, buf, 1); srcs.push(air.src);
+    air.node.connect(filt(ctx, "bandpass", 420, 0.5)).connect(L.fan);
+    const motor = ctx.createOscillator(); motor.frequency.value = 100;
+    const mg = ctx.createGain(); mg.gain.value = 0.05;
+    motor.connect(mg).connect(L.fan); motor.start(); srcs.push(motor);
+
+    // the mix shifts: each layer drifts to a new level over 20 to 40 seconds
+    const drift = () => {
+      Object.entries(L).forEach(([n, g]) => g.gain.setTargetAtTime(LEVELS[n] * rand(0.35, 1), ctx.currentTime, rand(7, 13)));
+      timers.push(setTimeout(drift, rand(20000, 40000)));
+    };
+    drift();
+    window.__distraction = L;
+
+    return () => {
+      timers.forEach(clearTimeout);
+      bus.gain.cancelScheduledValues(ctx.currentTime);
+      bus.gain.setTargetAtTime(0, ctx.currentTime, 0.8);
+      window.__distraction = null;
+      setTimeout(() => { srcs.forEach((s) => { try { s.stop(); } catch (e) { /* already stopped */ } }); bus.disconnect(); }, 5000);
+    };
+  }, [on]);
+};
