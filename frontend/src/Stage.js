@@ -28,6 +28,7 @@ import { usePruritus } from "@/pruritusSounds";
 import { useApnoea } from "@/apnoeaSounds";
 import { useRbdThud } from "@/rbdSounds";
 import { useDistraction } from "@/distractionSounds";
+import { DistractionMix } from "@/DistractionMix";
 import { useEyelidChoir } from "@/eyelidChoir";
 import { useSleepModeCountdown } from "@/SleepModeCountdown";
 import { useSecret } from "@/SecretLink";
@@ -395,7 +396,7 @@ export const Stage = () => {
   useBirdSounds(effect.id === "stillwater" && !safety.stopped);
   useMorningSounds(effect.id, morningSide && !safety.stopped);
   useRbdThud(effect.id === "rbd" && !sleep);
-  useDistraction(effect.id === "distraction" && !sleep);
+  useDistraction(effect.id === "distraction");
   useEyelidChoir(effect.id === "eyelid" && !sleep);
   useEffect(() => {
     // RBD snaps back level when stopped mid-jolt
@@ -559,6 +560,7 @@ export const Stage = () => {
           : <button type="button" className="safety-stop side-switch-btn" data-stopped="false" aria-expanded={(!wakeUi && opts) || peekSide === "night"}
               onClick={() => tapSide("night")} onPointerEnter={hoverSide("night")} onPointerLeave={hoverOff} aria-label="sleepless: show the sleepless modes" data-testid="sleepless-switch-button"><span className="ml-label">sleepless</span></button>}
         {!morningSide && <NhsLink activeId={effect.id} />}
+        {effect.id === "distraction" && <DistractionMix />}
       </div>
       <div className="side-switch" data-testid="side-switch">
         {safety.stopped

@@ -15,6 +15,7 @@ import { useSleepModeCountdown } from "@/src/hooks/useSleep";
 import { useStored } from "@/src/hooks/useStored";
 import { Scaled, useUiScale } from "@/src/hooks/useUiScale";
 import { NhsLink, NightSide, SecretRow, WakeSide } from "@/src/components/Sides";
+import { StoryBook } from "@/src/components/Distraction";
 import { AboutLinks, AwakeCorner, OptionsLink, OptionsPanel, RotateCorner, SleepCorner, SleepPanel, SunPlace } from "@/src/components/Controls";
 import { AboutText, AlarmDim, type Box, JourneyEnd, KindLine, Lift, MoonVeil, PaintingName, TimeLine } from "@/src/components/Overlays";
 import { LegalPanel } from "@/src/components/Panels";
@@ -28,7 +29,8 @@ import { fonts, makeStyles } from "@/src/theme";
 
 const AMBIENT = ["eigengrau", "dream", "parasomnia", "phosphenes", "milkyway"];
 // Round 324: braindance's sound is the secret beat (started below), so the mode itself is silent
-const soundFor = (id: string) => (id === "braindance" ? null : AMBIENT.includes(id) ? "eigengrau" : id);
+// Round 334: distraction has no mode loop of its own; its four noises play from the engine
+const soundFor = (id: string) => (id === "braindance" || id === "distraction" ? null : AMBIENT.includes(id) ? "eigengrau" : id);
 
 export default function Stage() {
   const st = useStyles();
@@ -223,6 +225,19 @@ export default function Stage() {
     return () => engine.stopSquelch();
   }, [raving, wait]);
   useEffect(() => { engine.setMode(soundFor(id)); }, [id]);
+  // Round 334/335 (website useDistraction): distraction's noises play while it is the mode, and keep playing under a sleep
+  // countdown started from it (whichever is quieter wins in the engine); the 30 minute sleep fade starts with them
+  // (worked out during render, so going from distraction into the countdown never stops and restarts the noises)
+  const carry = useRef({ prev: id, on: false });
+  if (carry.current.prev !== id) carry.current = { prev: id, on: id === "milkyway" && carry.current.prev === "distraction" };
+  const distracting = id === "distraction" || (nowSleep && carry.current.on);
+  useEffect(() => {
+    if (!distracting) return;
+    engine.startDistraction();
+    return () => engine.stopDistraction();
+  }, [distracting]);
+  // Round 333: the wakeup alarm rises at full volume, whatever the story book's Eigengrau volume
+  useEffect(() => { engine.alarmFull = awake.on; }, [awake.on]);
   // Round 267: when the sleep countdown ends the sound fades to silence, but the player keeps running silently,
   // so iOS keeps the app alive in the background and a wake alarm can still go off on a locked phone
   useEffect(() => { if (sleepMode.done) engine.rampOut(0, 20); }, [sleepMode.done]);
@@ -274,6 +289,8 @@ export default function Stage() {
     // Round 300: Eigengrau can be picked from either list (even a faded one), day or night, and stays on the open side
     if (EFFECTS[i].id === "eigengrau") { setPeek(false); setOptsSide(sides.night ? "night" : "morning"); setIndex(i); showAbout(); return; }
     if (ACID_MODES.includes(EFFECTS[i].id)) setAcidUnlocked(true);
+    // Round 335: picking distraction again while it plays restarts its 30 minute sleep fade
+    if (EFFECTS[i].id === "distraction" && id === "distraction") engine.restartFade();
     // choosing "Eigengrau" also surfaces the about text, as tapping the eigengrau mark does;
     // Round 276: any other mode closes it, so small phones are never blocked
     if (EFFECTS[i].id === "eigengrau") showAbout(); else { setAboutFirst(false); setAboutN(0); }
@@ -361,8 +378,9 @@ export default function Stage() {
         )}
         {/* Round 303: create a sleep countdown, pause effects and noise, cycle through zones (Round 308), full screen, set a gentle wakeup alarm (Round 308). Round 299: Round 289: Round 288: Round 287: every bottom control sits under one "options" link; tapping it again or outside closes the panel */}
         {optsOpen && <Pressable style={StyleSheet.absoluteFill} onPress={() => setOptsOpen(false)} testID="modal-options-backdrop" accessibilityLabel="close the options" />}
+        {/* Round 335: the options panel stays below the sundial and the side links (it scrolls on short screens such as 320 x 568) */}
         {optsOpen && (
-          <OptionsPanel bottom={insets.bottom + 100} maxHeight={ui.h - insets.bottom - 100 - insets.top - 8}>
+          <OptionsPanel bottom={insets.bottom + 100} maxHeight={ui.h - insets.bottom - 100 - colTop + 4}>
             {/* Round 272: a second tap turns the countdown off; starting it switches rotate and the alarm off */}
             <SleepCorner big={panelBig} on={nowSleep} mins={sleepMins} setMins={setSleepMins}
               onPress={() => { awake.stop(); journey.stop(); setAboutN(0); if (nowSleep) leaveMilkyway(); else { if (awake.alarm) awake.setAlarm(""); if (morningSide) goSide("milkyway"); else setIndex(idx("milkyway")); } }} />
@@ -374,6 +392,8 @@ export default function Stage() {
             <ModeItem label="full screen" active={full} big={panelBig} color="#c2510f" beat testID="keep-button"
               a11y={full ? "full screen is on. tap again to return." : "full screen: fill the whole screen. tap again to return."} onPress={() => setFull((f) => !f)} />
             <AwakeCorner big={panelBig} awake={awake} />
+            {/* Round 333: story book, between the wakeup alarm and secrets */}
+            <StoryBook big={panelBig} />
             {/* Round 313/314/325 ("activate everything" -> "activate secrets" -> "secrets", now last): for this visit, 5 minutes at a time;
                 glows slowly while on (one breath every 5 s, steady with reduced motion); toggling keeps the current side's list open */}
             <ModeItem label="secrets" active={override} big={panelBig} color="#c2510f" glow pace={2500} glowId="activate-secrets-glow" testID="activate-secrets-button" onPress={() => { setOptsSide(here); setOverride((o) => !o); }}

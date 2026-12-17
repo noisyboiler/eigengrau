@@ -2,6 +2,7 @@ import { type ReactNode, useEffect, useRef, useState } from "react";
 import { engine } from "@/src/audio/engine";
 import { Animated, Easing, Text, View } from "react-native";
 import { ACID_MODES, EFFECTS, MORNING_MODES, NHS } from "@/src/data";
+import { DistractionMix } from "@/src/components/Distraction";
 import { fonts, makeStyles } from "@/src/theme";
 import { LinkText, ModeItem, Press, TITLE } from "./ui";
 import { DawnNote, SleepPanel } from "./Controls";
@@ -90,7 +91,10 @@ const List = ({ title, ids, activeId, onSelect, testID, onLongTitle, bright, hea
 // otherwise under the top-left MODES link); "really important", so never hidden in "more..."
 export const NhsLink = ({ id, size = 14 }: { id: string; size?: number }) => {
   const st = useStyles();
-  return NHS[id] ? <LinkText label={`NHS: ${NHS[id][0]} ↗`} url={NHS[id][1]} testID="nhs-mode-link" style={[st.nhs, { fontSize: size }]} /> : null;
+  if (!NHS[id]) return null;
+  const link = <LinkText label={`NHS: ${NHS[id][0]} ↗`} url={NHS[id][1]} testID="nhs-mode-link" style={[st.nhs, { fontSize: size }]} />;
+  // Round 335: distraction's "mix" sits just under its NHS link
+  return id === "distraction" ? <View>{link}<DistractionMix /></View> : link;
 };
 export type NightProps = {
   heading?: boolean; bright?: boolean; activeId: string; onSelect: (i: number) => void; onRevealAcid: () => void;
@@ -106,7 +110,8 @@ export const NightSide = (p: NightProps) => {
     <View style={st.side} testID="side-night">
       <List bright={p.bright} heading={p.heading} title="sleepless modes" ids={ids} activeId={p.activeId} onSelect={p.onSelect} testID="mode-list" onLongTitle={p.onRevealAcid}
         faded={p.faded} note="opens an hour before sunset" />
-      {!p.faded && <NhsLink id={p.activeId} size={17} />}
+      {/* Round 335: a mode picked from a faded list plays, so its NHS link (and distraction's mix) show there too */}
+      <NhsLink id={p.activeId} size={17} />
       {/* Round 264: no "more..."; only the Milky Way countdown and the sunrise note stay under the list */}
       {!p.faded && p.nowSleep && <SleepPanel sleep={false} live mins={p.sleepMins} setMins={p.setSleepMins} leftMs={p.sleepLeft} onToggle={() => {}} />}
       {!p.faded && <DawnNote />}

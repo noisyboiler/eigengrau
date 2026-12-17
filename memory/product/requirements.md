@@ -1970,3 +1970,11 @@ Add these seven morning modes to the morning modes list, after good morning and 
   - Context, user's earlier words: "some people just need a distraction to let their brains flip mode into sleep."
   - New mode "distraction" in the sleepless list (after RBD). Cycle through zones includes it. It gets its own plain search page like the other modes.
   - Defaults (stated to user): a slowly shifting mix of everyday background noises - rain on a window, a soft café murmur, distant traffic and a fan hum - all original/generated, no recordings copied. No train sounds (the train was removed earlier). A calm, simple visual to match. No flashing.
+
+## Round 335 (website, then iPhone app)
+- User: "Noise Mixer: Let visitors turn each of distraction's four noises up or down to build their own mix"
+  - While distraction plays, a small "mix" control opens four sliders: rain, café, traffic, fan. Remembered for the visit. The gentle drift continues around each chosen level; a slider at zero silences that noise.
+- User: "Distraction Sleep Fade: Let distraction's noises slowly soften over 30 minutes, easing a busy mind into quiet"
+  - Defaults (stated to user): on by default - from when distraction starts, all its noises soften slowly to silence over 30 minutes. An on/off switch for the fade sits in the mix panel. Re-picking distraction restarts it. If a sleep countdown is also running, whichever is quieter wins.
+- User: "App Distraction Mode: Give the iPhone app distraction and story book, so phone users get them too"
+  - App mirrors website Rounds 333-335 (story book panel with Audible and Nosy Crow links and Eigengrau volume slider; distraction mode with its noises, visual, mixer and 30-minute fade) once the website is done.

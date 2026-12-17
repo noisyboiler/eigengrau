@@ -13,6 +13,8 @@ export const EFFECTS: Mode[] = [
   { id: "phosphenes", name: "Phosphenes" },
   { id: "apnoea", name: "Sleep Apnoea" },
   { id: "rbd", name: "RBD" },
+  // Round 334: background noises to let the mind drift (rain on a window, café murmur, distant traffic, fan)
+  { id: "distraction", name: "distraction" },
   // Round 324: the braindance secret mode (website braindance.js): its sound is the secret beat
   { id: "braindance", name: "braindance" },
   { id: "milkyway", name: "Sleep" },
@@ -40,6 +42,7 @@ export const NHS: Record<string, [string, string]> = {
   phosphenes: ["floaters and flashes", "https://www.nhs.uk/symptoms/floaters-and-flashes-in-the-eyes/"],
   apnoea: ["sleep apnoea", "https://www.nhs.uk/conditions/sleep-apnoea/"],
   rbd: ["night terrors and nightmares", "https://www.nhs.uk/conditions/night-terrors/"],
+  distraction: ["how to get to sleep", "https://www.nhs.uk/live-well/sleep-and-tiredness/how-to-get-to-sleep/"],
   pruritus: ["itchy skin", "https://www.nhs.uk/symptoms/itchy-skin/"],
   exploding: ["sleep problems", "https://www.nhs.uk/every-mind-matters/mental-health-issues/sleep/"],
 };

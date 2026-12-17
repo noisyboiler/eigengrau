@@ -702,3 +702,16 @@
 - **Changes**: data.ts ABOUT_LINES ["Eigengrau is a peaceful,", "atmospheric experience for those who cannot sleep."]; Overlays.tsx AboutText renders them joined with a line break, accessibilityLabel = ABOUT (one sentence), testID about-words. Mirrors website About.js (sr-only sentence + two aria-hidden lines).
 - **Checked**: iPad 1024x1366 / 1366x1024 and 430x932: exactly the two lines. 390x844 (4 lines), 375x667 and 320x568 (5 lines): the text sits in the narrow column beside the open list, so each line also wraps, the break after the comma kept; no overlap with the list, options or statuses. aria-label is the full sentence. iOS export OK.
 - **Files modified**: mobile/src/data.ts, mobile/src/components/Overlays.tsx
+
+## Iteration — Rounds 333-335: story book, distraction mode, noise mixer, 30-minute sleep fade
+- **Commit**: 7c9d57aa2c494bb6c73ce13d3016a1a97575ca23 (working copy on top)
+- **Date**: 2026-12-17T08:08:28Z
+- **Web reference**: StoryBook.js, audio.js (setVolume v^2), distraction.js, distractionSounds.js, DistractionMix.js, ModeList.js (NHS link), effects.js order, Stage.js
+- **Changes**:
+  - Story book (src/components/Distraction.tsx StoryBook) in options between the alarm and secrets: Sheet "story book" / "listen to a story", Audible + Nosy Crow links (Linking.openURL), Eigengrau volume slider (engine.setVolume, session only, heard as v^2 on every layer, drips and chime; engine.alarmFull = awake.on keeps the rising alarm at full), close button.
+  - Distraction mode (data.ts after RBD, NHS "how to get to sleep"); visualHtml.ts rebuilt (website distraction.js). Sounds: tools/sound/distraction.py renders d_rain/d_cafe/d_traffic/d_fan.m4a (90 s seamless loops, website recipe, at 2x LEVELS); engine startDistraction/stopDistraction: 4 noise layers, drift 0.35-1 every 20-40 s, mix 0-100 (x2 = %), fade (1-p)^2 over 30 min (__distractionFadeScale), volume x min(out, fd); at silence players pause; restartFade on re-pick / fade on. soundFor(distraction) = null (silent keep-alive loop).
+  - Under a sleep countdown started from distraction the noises carry on (index.tsx carry ref).
+  - Mix (DistractionMix) under the NHS link (NhsLink now also under a faded list, since faded modes play): 4 sliders with "off" at 0, fade switch with status text, close.
+  - Options panel maxHeight now keeps it below the sundial/side links (at 320x568 its first row used to sit under them and taps missed).
+- **Checked**: night list order ends RBD, distraction; mixer values, cafe 0 -> off/volume 0, traffic 200%; fade at 1/250 scale: softens, "faded to silence", players paused, switch off -> playing, on -> restart; re-pick restart; story volume 28% -> layers x0.078, alarmFull -> full; countdown from distraction keeps noises; layouts 320x568/390x844/1024x1366/1366x1024 night+day all panels on screen; sleep panel controls inside the screen (reachable by scrolling the list at 320); distraction visual lum 0.061, max frame jump 0.0009, 0 flashes. iOS export OK.
+- **Files**: mobile/app/index.tsx, mobile/src/{data.ts,audio/engine.ts,components/Distraction.tsx (new),components/Sides.tsx,visual/visualHtml.ts}, mobile/tools/sound/distraction.py (new), mobile/assets/sound/d_*.m4a (new)

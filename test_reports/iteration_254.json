@@ -1,0 +1,21 @@
+{
+  "summary": "Round 335 Noise Mixer and Distraction Sleep Fade tested with Playwright (frontend only) at 1920x800, 390x844 and 844x390. All 8 requested items pass. (1) distraction-mix-button sits under nhs-mode-link (y 64 then 92) only in distraction mode; it is gone in rbd and eyelid. (2) The panel opens with 4 Radix sliders. Each defaults to aria-valuenow 50, shown as '100%'. End gives '200%', Home gives 'off', and clicking at 75% gives '150%'. (3) Rain set to 0 makes __distraction.rain.gain.value 0 (it was 0.032). sessionStorage eigengrau-distraction-mix = {rain:0,cafe:50,traffic:50,fan:100}. After a reload and re-picking distraction, cafe still shows 'off' with gain 0. (4) With __distractionFadeScale=0.01, fd falls 0.69 -> 0.15 -> 0.028 -> 0 over about 18s. The status reads 'softening to silence, 1 min left', then 'faded to silence'. At normal scale it reads '30 min left'. (5) mix-fade-switch off: status 'sleep fade off', fd=1, g=1, sessionStorage 'off'; this persists after reload. Turning it on again restarts fd at about 0.87 after 1.5s, i.e. from full. (6) Going to rbd and back restarts the fade (fd 0.15 -> 0.89). (7) A real sleep countdown was started in milkyway via sleep-panel-toggle (dispatch_event), then distraction was picked. In 10 samples c fell from 0.83 to 0, and g = min(1, fd/max(c,1e-4)) held every time (g=1 while the countdown was quieter). (8) The panel closes with distraction-mix-close and with an outside tap. It fits inside the viewport at all 3 sizes with no internal scroll. wait-button and the story book open/close still work. No console errors.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {"ui_bugs": [], "integration_issues": [], "design_issues": [
+    {"screen": "distraction mix panel, 1920x800 and 390x844", "issues": ["The open panel overlaps the faded sleepless mode list behind it. Eigengrau shows just under the mix button, and items are partly covered. The panel is opaque, so this is readable but looks a little crowded. Optional."]}
+  ]},
+  "test_report_links": [],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "distractionSounds.js: the fade clock (startedAt) starts as soon as the distraction effect mounts. That includes while the about card is still showing or wait/mute is on. This matches 'from when distraction starts', but the user may lose some fade time before hearing anything.",
+    "Once fd reaches 0, all sources and timers (rain drops every 60-260ms, babble filters) keep running silently until the mode changes. Optionally stop the drop/clink schedulers once the fade has finished, to save CPU on phones left on overnight.",
+    "The ?mode=distraction query is removed from the URL after load, so a reload returns to Eigengrau. The mix is still remembered when distraction is picked again. This is existing behaviour.",
+    "In milkyway, sleep-panel-toggle is covered by canvas-experience for real pointer clicks at 1920x800 after the options sheet is closed. Playwright had to use dispatch_event. This is outside this round's scope, but worth checking."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A", "frontend": "100%"},
+  "seed_data_creation": "none",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Useful hooks: window.__distractionFadeScale (0.01 = 18s), window.__sleepFadeScale, window.__distractionFade {fd,c,g}, window.__distraction (layer gains). Dismiss the about card via about-text. To run a sleep countdown alongside distraction: modal-options-link -> mode-list-item-milkyway -> click outside -> sleep-countdown -> sleep-panel-toggle (dispatch_event) -> mode-list-item-distraction (dispatch_event)."
+}

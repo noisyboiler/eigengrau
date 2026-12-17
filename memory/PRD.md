@@ -1139,3 +1139,6 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 - Dec 2026 Round 333 (website): "story book" option in options (StoryBook.js): links to https://www.audible.co.uk/ep/sleep-for-members and https://nosycrow.com/stories-aloud-free-audiobooks/ (new tab), plus an eigengrau volume slider (audio.js vol gain after mute; sessionStorage eigengrau-volume). The alarm tune is not affected.
 
 - Dec 2026 Round 334 (website): new sleepless mode "distraction" after RBD (distraction.js visual: rainy window, soft lights, no flashing; distractionSounds.js: generated rain, café murmur + clinks, distant traffic + passing cars, fan hum, each layer drifting every 20-40s). Mode page /modes/distraction.html (18 pages), no-JS list, sitemap, README.
+
+- Dec 2026 Round 335 (website): distraction mix panel (DistractionMix.js, "mix" under the NHS link): four sliders (sessionStorage eigengrau-distraction-mix, 50 = original level), and the 30 min sleep fade switch (on by default, sessionStorage eigengrau-distraction-fade), with fade gain = min(1, fade / countdown level) so the quieter one wins. Distraction keeps playing during a sleep countdown.
+- Round 335 follow-up: the sleep countdown panel on the sleepless side now opens to the right (it was off-screen on the left); rain drops and clinks stop being generated once the distraction fade is silent.

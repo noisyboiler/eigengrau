@@ -31,7 +31,17 @@ export const SOUNDS: Record<string, number> = {
   acid_2: require("../../assets/sound/acid_2.m4a"),
   acid_3: require("../../assets/sound/acid_3.m4a"),
   alarmbirds: require("../../assets/sound/alarmbirds.m4a"),
+  // Round 334 (tools/sound/distraction.py, from the website's distractionSounds.js): distraction's four noises, one loop
+  // each (rendered at the mixer's 200%) so they can be mixed separately
+  d_rain: require("../../assets/sound/d_rain.m4a"),
+  d_cafe: require("../../assets/sound/d_cafe.m4a"),
+  d_traffic: require("../../assets/sound/d_traffic.m4a"),
+  d_fan: require("../../assets/sound/d_fan.m4a"),
 };
+export const NOISES = ["rain", "cafe", "traffic", "fan"] as const;
+export type Noise = (typeof NOISES)[number];
+const FADE_MS = 30 * 60000;
+const rand = (a: number, b: number) => a + Math.random() * (b - a);
 const DRIPS: Record<string, number[]> = {
   tap: [require("../../assets/sound/drip_tap_0.m4a"), require("../../assets/sound/drip_tap_1.m4a"), require("../../assets/sound/drip_tap_2.m4a")],
   gutter: [require("../../assets/sound/drip_gutter_0.m4a"), require("../../assets/sound/drip_gutter_1.m4a"), require("../../assets/sound/drip_gutter_2.m4a")],
@@ -43,7 +53,7 @@ const CHIME = require("../../assets/sound/chime.wav");
 const LOOP_SECS = 120;
 const TIMELINE = EVENTS as Record<string, { t: number; k: string; strong?: boolean }[]>;
 
-type Layer = { name: string; player: AudioPlayer; level: number; target: number; rate: number; kill: boolean; born: number; direct?: boolean; gain?: number };
+type Layer = { name: string; player: AudioPlayer; level: number; target: number; rate: number; kill: boolean; born: number; direct?: boolean; gain?: number; noise?: Noise };
 type Ramp = { from: number; to: number; t0: number; t1: number };
 
 const now = () => Date.now();
@@ -67,6 +77,65 @@ class Engine {
   onEvent: ((e: { k: string; strong?: boolean }) => void) | null = null;
   drip: { players: AudioPlayer[]; timer: any; vol: number; bus: Ramp } | null = null;
 
+  // Round 333 (website audio.js setVolume): the story book's "Eigengrau volume", for this session; it turns down only the
+  // app's own sound (heard as v squared, like the website's gain), separate from pause; the wakeup alarm (alarmFull, while
+  // it rises) plays at full volume
+  vol = 1;
+  alarmFull = false;
+  setVolume(v: number) { this.vol = Math.max(0, Math.min(1, v)); this.tick(); }
+  private volNow() { return this.alarmFull ? 1 : this.vol * this.vol; }
+
+  // Round 334/335 (website distractionSounds.js): distraction's noises; each drifts to a new loudness (0.35-1) every
+  // 20-40 s around the visitor's mix (0-100, 50 = the original level, 100 = twice, 0 = off; kept for the session).
+  // The sleep fade (on by default) softens them all to silence over 30 minutes from when distraction starts,
+  // faster at first ((1 - p)^2); under a sleep countdown whichever is quieter wins. At silence the players pause.
+  mix: Record<Noise, number> = { rain: 50, cafe: 50, traffic: 50, fan: 50 };
+  fade = true;
+  dStart = 0;
+  dDrift: Record<Noise, number> = { rain: 0.7, cafe: 0.7, traffic: 0.7, fan: 0.7 };
+  dTimer: any = null;
+  dSilent = false;
+  dFns = new Set<() => void>();
+  onDistraction(f: () => void) { this.dFns.add(f); return () => { this.dFns.delete(f); }; }
+  private dEmit() { this.dFns.forEach((f) => f()); }
+  fadeMs() { return FADE_MS * (((globalThis as any).__distractionFadeScale as number) || 1); }
+  fadeLeft() { return this.dStart ? Math.max(0, this.fadeMs() - (now() - this.dStart)) : this.fadeMs(); }
+  private fadeAt(t = now()) {
+    if (!this.fade || !this.dStart) return 1;
+    const p = Math.min(1, (t - this.dStart) / this.fadeMs());
+    return (1 - p) ** 2;
+  }
+  distractionOn() { return !!this.dStart; }
+  private noiseAim(n: Noise, secs: number, l = this.layers.find((x) => x.noise === n && !x.kill)) {
+    if (!l) return;
+    l.target = this.dDrift[n] * this.mix[n] / 100;
+    l.rate = Math.max(0.002, Math.abs(l.target - l.level) / secs);
+  }
+  startDistraction() {
+    if (this.dStart) return;
+    this.dStart = now();
+    this.dSilent = false;
+    NOISES.forEach((n) => { this.dDrift[n] = 0.7; const l = this.add(`d_${n}`, true, 0, 1, { noise: n }); this.noiseAim(n, 4, l); });
+    const drift = () => {
+      NOISES.forEach((n) => { this.dDrift[n] = rand(0.35, 1); this.noiseAim(n, rand(14, 26)); });
+      this.dTimer = setTimeout(drift, rand(20000, 40000));
+    };
+    this.dTimer = setTimeout(drift, rand(8000, 16000));
+    this.dEmit();
+  }
+  stopDistraction() {
+    if (!this.dStart) return;
+    clearTimeout(this.dTimer);
+    this.dStart = 0;
+    this.layers.filter((x) => x.noise && !x.kill).forEach((l) => { if (this.dSilent) l.level = 0; l.target = 0; l.kill = true; l.rate = Math.max(l.level, 0.01) / 2.5; });
+    this.dSilent = false;
+    this.dEmit();
+  }
+  // re-picking distraction (or turning the fade back on) starts the 30 minutes again
+  restartFade() { if (this.dStart) this.dStart = now(); this.tick(); this.dEmit(); }
+  setMix(n: Noise, v: number) { this.mix = { ...this.mix, [n]: v }; this.noiseAim(n, 0.25); this.dEmit(); }
+  setFade(on: boolean) { this.fade = on; if (on) this.restartFade(); else { this.tick(); this.dEmit(); } }
+
   starting = false;
   async start() {
     if (this.started || this.starting) return;
@@ -79,13 +148,13 @@ class Engine {
     this.layers.forEach((l) => l.player.play());
     this.keepAlive();
     this.timer = setInterval(() => this.tick(), 100);
-    AppState.addEventListener("change", (s) => { if (s === "active") this.layers.forEach((l) => !l.player.playing && l.target > 0 && l.player.play()); });
+    AppState.addEventListener("change", (s) => { if (s === "active") this.layers.forEach((l) => !l.player.playing && l.target > 0 && !(l.noise && this.dSilent) && l.player.play()); });
   }
 
   // web needs a tap before sound may start
   unlock() {
     if (!this.started) this.start();
-    this.layers.forEach((l) => { if (!l.player.playing) l.player.play(); });
+    this.layers.forEach((l) => { if (!l.player.playing && !(l.noise && this.dSilent)) l.player.play(); });
   }
 
   out(t = now()) {
@@ -243,7 +312,7 @@ class Engine {
       let p = players.find((x) => !x.playing);
       if (!p || players.length < 4) { p = createAudioPlayer(src, { keepAudioSessionActive: true }); players.push(p); } else p.replace(src);
       d.vol = c.volume;
-      p.volume = c.volume * rampAt(d.bus) * this.out() * this.hushAt();
+      p.volume = c.volume * rampAt(d.bus) * this.out() * this.hushAt() * this.volNow();
       p.seekTo(0).catch(() => {});
       p.play();
       const wait = c.interval * (1 + (Math.random() * 2 - 1) * c.variation * 0.5);
@@ -273,7 +342,7 @@ class Engine {
     const v = this.out() * this.hushAt();
     if (!this.started || this.muted || v < 0.05 || AppState.currentState !== "active") return;
     if (!this.chimePlayer) this.chimePlayer = createAudioPlayer(CHIME, { keepAudioSessionActive: true });
-    this.chimePlayer.volume = Math.min(1, v);
+    this.chimePlayer.volume = Math.min(1, v) * this.volNow();
     this.chimePlayer.seekTo(0).catch(() => {});
     this.chimePlayer.play();
     this.chimes += 1;
@@ -283,6 +352,15 @@ class Engine {
     const t = now();
     const out = this.out(t);
     const hush = this.hushAt(t);
+    const sv = this.volNow();
+    const fd = this.fadeAt(t);
+    // Round 335: at silence the noise players stop (saving battery); turning the fade off plays them again
+    const silent = !!this.dStart && fd === 0;
+    if (silent !== this.dSilent) {
+      this.dSilent = silent;
+      this.layers.filter((x) => x.noise && !x.kill).forEach((l) => { try { if (silent) l.player.pause(); else if (this.started) l.player.play(); } catch { /* released */ } });
+      this.dEmit();
+    }
     const dt = 0.1;
     for (const l of [...this.layers]) {
       if (l.level < l.target) l.level = Math.min(l.target, l.level + l.rate * dt);
@@ -290,8 +368,8 @@ class Engine {
       let v = l.level * (l.gain ?? 1);
       if (l.name === "beat" && !l.kill) v = this.beatLevel();
       if (l === this.mode) v *= this.trim;
-      v *= l.direct ? 1 : out;
-      try { l.player.volume = Math.max(0, Math.min(1, v)) * hush; } catch { /* released */ }
+      v *= l.direct ? 1 : l.noise ? Math.min(out, fd) : out;
+      try { l.player.volume = Math.max(0, Math.min(1, v)) * hush * sv; } catch { /* released */ }
       if (l.kill && l.level <= 0) {
         this.layers = this.layers.filter((x) => x !== l);
         try { l.player.pause(); l.player.remove(); } catch { /* released */ }

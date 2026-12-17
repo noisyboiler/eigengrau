@@ -36,6 +36,31 @@ const filt = (ctx, type, f, q = 0.7) => { const b = ctx.createBiquadFilter(); b.
 
 // Round 334: four generated layers (nothing recorded); each layer's level drifts slowly so the mix keeps shifting
 export const LEVELS = { rain: 0.05, cafe: 0.16, traffic: 0.2, fan: 0.12 };
+export const NOISES = ["rain", "cafe", "traffic", "fan"];
+
+// Round 335: the visitor's mix (slider 0-100, 50 = the original level, 100 = twice) and the 30 minute sleep fade
+const MIX_KEY = "eigengrau-distraction-mix", FADE_KEY = "eigengrau-distraction-fade";
+export const FADE_MS = 30 * 60000;
+const readMix = () => {
+  const base = { rain: 50, cafe: 50, traffic: 50, fan: 50 };
+  try { return { ...base, ...JSON.parse(sessionStorage.getItem(MIX_KEY) || "{}") }; } catch (e) { return base; }
+};
+export const store = { mix: readMix(), fade: sessionStorage.getItem(FADE_KEY) !== "off", startedAt: 0, subs: new Set(), apply: null, tick: null };
+const emit = () => store.subs.forEach((f) => f());
+export const setMix = (n, v) => {
+  store.mix = { ...store.mix, [n]: v };
+  sessionStorage.setItem(MIX_KEY, JSON.stringify(store.mix));
+  store.apply?.(n, 0.25);
+  emit();
+};
+export const setFade = (on) => {
+  store.fade = on;
+  sessionStorage.setItem(FADE_KEY, on ? "on" : "off");
+  if (on && store.startedAt) store.startedAt = Date.now();
+  store.tick?.();
+  emit();
+};
+export const fadeMs = () => FADE_MS * (window.__distractionFadeScale || 1);
 
 export const useDistraction = (on) => {
   useEffect(() => {
@@ -45,17 +70,20 @@ export const useDistraction = (on) => {
     const bus = ctx.createGain();
     bus.gain.setValueAtTime(0, ctx.currentTime);
     bus.gain.linearRampToValueAtTime(1, ctx.currentTime + 4);
-    bus.connect(out);
+    const fadeG = ctx.createGain();
+    bus.connect(fadeG).connect(out);
     const srcs = [];
     const timers = [];
-    const layer = (name) => { const g = ctx.createGain(); g.gain.value = LEVELS[name] * 0.7; g.connect(bus); return g; };
+    let silent = false;
+    const drifted = { rain: 0.7, cafe: 0.7, traffic: 0.7, fan: 0.7 };
+    const layer = (name) => { const g = ctx.createGain(); g.gain.value = LEVELS[name] * 0.7 * store.mix[name] / 50; g.connect(bus); return g; };
     const L = { rain: layer("rain"), cafe: layer("cafe"), traffic: layer("traffic"), fan: layer("fan") };
 
     // rain on a window: soft hiss plus small drops tapping the glass
     const hiss = loop(ctx, buf, 0); srcs.push(hiss.src);
     hiss.node.connect(filt(ctx, "highpass", 900)).connect(filt(ctx, "lowpass", 5200)).connect(L.rain);
     const drop = () => {
-      if (!audioStop.on && ctx.state === "running") {
+      if (!audioStop.on && !silent && ctx.state === "running") {
         const t = ctx.currentTime + 0.02;
         const s = ctx.createBufferSource(); s.buffer = buf;
         const g = ctx.createGain();
@@ -81,7 +109,7 @@ export const useDistraction = (on) => {
     const talk = () => { voice.gain.setTargetAtTime(rand(0.25, 0.75), ctx.currentTime, 0.12); timers.push(setTimeout(talk, rand(180, 420))); };
     talk();
     const clink = () => {
-      if (!audioStop.on && ctx.state === "running") {
+      if (!audioStop.on && !silent && ctx.state === "running") {
         const t = ctx.currentTime + 0.02;
         const o = ctx.createOscillator(); o.type = "sine"; o.frequency.value = rand(2400, 3600);
         const g = ctx.createGain();
@@ -117,15 +145,34 @@ export const useDistraction = (on) => {
     motor.connect(mg).connect(L.fan); motor.start(); srcs.push(motor);
 
     // the mix shifts: each layer drifts to a new level over 20 to 40 seconds
+    store.apply = (n, tc) => L[n].gain.setTargetAtTime(LEVELS[n] * drifted[n] * store.mix[n] / 50, ctx.currentTime, tc);
     const drift = () => {
-      Object.entries(L).forEach(([n, g]) => g.gain.setTargetAtTime(LEVELS[n] * rand(0.35, 1), ctx.currentTime, rand(7, 13)));
+      NOISES.forEach((n) => { drifted[n] = rand(0.35, 1); store.apply(n, rand(7, 13)); });
       timers.push(setTimeout(drift, rand(20000, 40000)));
     };
     drift();
+
+    // whichever is quieter wins: the countdown already turns down everything, so this only adds what more is needed
+    store.startedAt = Date.now();
+    store.tick = () => {
+      const p = Math.min(1, (Date.now() - store.startedAt) / fadeMs());
+      const fd = store.fade ? (1 - p) ** 2 : 1;
+      silent = fd === 0;
+      const c = out.gain.value;
+      const g = Math.min(1, fd / Math.max(c, 1e-4));
+      fadeG.gain.setTargetAtTime(g, ctx.currentTime, 0.6);
+      window.__distractionFade = { fd, c, g };
+    };
+    store.tick();
+    const fadeId = setInterval(store.tick, 1000);
     window.__distraction = L;
+    emit();
 
     return () => {
       timers.forEach(clearTimeout);
+      clearInterval(fadeId);
+      store.apply = null; store.tick = null; store.startedAt = 0;
+      emit();
       bus.gain.cancelScheduledValues(ctx.currentTime);
       bus.gain.setTargetAtTime(0, ctx.currentTime, 0.8);
       window.__distraction = null;

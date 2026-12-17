@@ -834,6 +834,11 @@ html:has(.stage.is-black), html:has(.stage.is-black) body, html:has(.stage.is-bl
 .story-a:hover, .story-a:focus-visible { color: #fde68a; }
 .story-note { display: inline-block; width: 100%; font-size: 0.7rem; color: rgba(229,231,235,0.6); }
 .story-vol-label { margin-top: 0.3rem; }
+.dmix { position: relative; pointer-events: auto; }
+.dmix-btn { background: none; border: 0; padding: 0; cursor: pointer; margin-top: 0.4rem; display: inline-block; }
+.stage .dmix .dmix-panel { position: absolute; right: auto; bottom: auto; left: 0; top: calc(100% + 8px); width: min(240px, calc(100vw - 40px)); display: flex; flex-direction: column; gap: 0.55rem; text-align: left; z-index: 10004; background: rgba(14,10,16,0.97); box-shadow: 0 10px 40px rgba(0,0,0,0.6); max-height: calc(100vh - 120px); max-height: calc(100dvh - 120px); overflow-y: auto; }
+.dmix-row { display: flex; flex-direction: column; gap: 0.3rem; }
+.dmix-fade { display: flex; align-items: center; gap: 0.6rem; margin-top: 0.2rem; }
 .story-close { align-self: center; margin-top: 0.15rem; padding: 0.2rem 0.8rem; font-size: 0.72rem; letter-spacing: 0.08em; color: rgba(229,231,235,0.75); background: none; border: 1px solid rgba(232,137,74,0.35); border-radius: 999px; cursor: pointer; transition: color 0.2s ease, border-color 0.2s ease; }
 .story-close:hover, .story-close:focus-visible { color: #fde68a; border-color: #fde68a; }
 .awake-sub { font-size: 0.68rem; letter-spacing: 0.08em; text-transform: uppercase; color: rgba(255,220,190,0.8); }
@@ -1124,6 +1129,7 @@ body:has(.about-copy) .kind-line * { pointer-events: none !important; }
 .stage .side .sleep-panel .spn-time { padding-left: 0 !important; padding-right: 0 !important; margin-left: 0 !important; align-self: flex-start; }
 .stage .side-night .sleep-panel { align-items: flex-start; text-align: left; }
 .stage .side-night .sleep-panel .spn-label { align-self: flex-start; margin-left: 0; padding-left: 0; }
+.stage .side-night .sleep-panel[data-open="true"] .spn-controls { right: auto; left: calc(100% + 0.6rem); }
 /* Round 239: sleep and wake back in the bottom corners, always on, never fade */
 .stage.is-idle .awake-corner, .stage.is-idle .awake-corner[data-on="true"], .stage.is-idle .now-sleep-link, .stage.is-idle .title-stack { opacity: 1 !important; pointer-events: auto !important; visibility: visible !important; }
 .stage.is-idle .hud.hud-bottom { opacity: 1 !important; transform: none !important; pointer-events: none !important; }
