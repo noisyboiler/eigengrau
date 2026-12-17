@@ -7,6 +7,7 @@ import { useAlarmBirds, useMorningSounds } from "@/morningSounds";
 import { KindLine } from "@/KindLine";
 import { AwakeCorner, useAwake } from "@/Awake";
 import { StoryBook } from "@/StoryBook";
+import { LegalLink } from "@/Legal";
 import { useDoubleTap } from "@/doubleTap";
 import { HomeScreenHint } from "@/HomeScreenHint";
 import { stopBeat, toggleBeat } from "@/tripHop";
@@ -572,6 +573,8 @@ export const Stage = () => {
               onClick={() => tapSide("morning")} onPointerEnter={hoverSide("morning")} onPointerLeave={hoverOff} aria-label="sunrise: show the sunrise modes" data-testid="morning-switch-button"><span className="ml-label">sunrise</span></button>}
       </div>
       <AboutMark />
+      {/* Round 337: legal & privacy, small and faint in the footer, always reachable */}
+      <div className="legal-foot" data-testid="legal-foot"><LegalLink /></div>
       <HomeScreenHint />
       {welcome && <div className="welcome-fade" data-testid="welcome-fade" aria-hidden="true" onAnimationEnd={() => setWelcome(false)} />}
     </main>

@@ -1142,3 +1142,5 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 
 - Dec 2026 Round 335 (website): distraction mix panel (DistractionMix.js, "mix" under the NHS link): four sliders (sessionStorage eigengrau-distraction-mix, 50 = original level), and the 30 min sleep fade switch (on by default, sessionStorage eigengrau-distraction-fade), with fade gain = min(1, fade / countdown level) so the quieter one wins. Distraction keeps playing during a sleep countdown.
 - Round 335 follow-up: the sleep countdown panel on the sleepless side now opens to the right (it was off-screen on the left); rain drops and clinks stop being generated once the distraction fade is silent.
+
+- Dec 2026 Round 336 (website): plain /privacy.html and /support.html (scripts/make_info_pages.py, mode-page style, no JS), linked from the legal panel and the mode-page footers, in the sitemap. Round 337: the legal & privacy link moved from the about card to a faint fixed bottom-right footer link (.legal-foot), always reachable.

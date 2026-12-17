@@ -125,9 +125,10 @@ export const Btn = ({ label, onPress, testID, soft, disabled }: { label: string;
   );
 };
 
-export const LinkText = ({ label, url, testID, style }: { label: string; url: string; testID: string; style?: any }) => {
+export const LinkText = ({ label, url, testID, style, a11y }: { label: string; url: string; testID: string; style?: any; a11y?: string }) => {
   const st = useStyles();
-  return <Text style={[st.link, style]} onPress={() => Linking.openURL(url)} testID={testID} suppressHighlighting>{label}</Text>;
+  return <Text style={[st.link, style]} onPress={() => Linking.openURL(url)} testID={testID} suppressHighlighting
+    accessibilityRole="link" accessibilityLabel={a11y} accessibilityHint={a11y ? "opens in your browser" : undefined}>{label}</Text>;
 };
 
 export const Range = ({ value, min, max, step, onChange, testID }: { value: number; min: number; max: number; step: number; onChange: (v: number) => void; testID: string }) => (

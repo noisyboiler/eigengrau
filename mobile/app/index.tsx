@@ -18,7 +18,7 @@ import { NhsLink, NightSide, SecretRow, WakeSide } from "@/src/components/Sides"
 import { StoryBook } from "@/src/components/Distraction";
 import { AboutLinks, AwakeCorner, OptionsLink, OptionsPanel, RotateCorner, SleepCorner, SleepPanel, SunPlace } from "@/src/components/Controls";
 import { AboutText, AlarmDim, type Box, JourneyEnd, KindLine, Lift, MoonVeil, PaintingName, TimeLine } from "@/src/components/Overlays";
-import { LegalPanel } from "@/src/components/Panels";
+import { LegalPanel, PolicyLinks } from "@/src/components/Panels";
 import { ModeItem, Press } from "@/src/components/ui";
 import { SideLinks, type Side } from "@/src/components/SideSwitch";
 import { SkyArc } from "@/src/components/SkyArc";
@@ -400,6 +400,11 @@ export default function Stage() {
               a11y={override ? "secrets is on: the secret modes show above the options link and every mode is open. tap to let the sky decide again." : "secrets: show the secret modes above the options link and open every mode on both sides, day or night, for 5 minutes."} />
             {/* Round 305: how the sundial is placed, with "reset to timezone" / "use my location" */}
             <SunPlace />
+            {/* Round 336: legal & privacy, the privacy policy and support are always reachable here too */}
+            <View style={st.optLegal}>
+              <Text style={st.optLegalLink} onPress={() => setLegalOpen(true)} testID="options-legal-link" accessibilityRole="button" suppressHighlighting>legal &amp; privacy</Text>
+              <PolicyLinks where="options" center />
+            </View>
           </OptionsPanel>
         )}
         {rowShown && <SecretRow key={revealAt} dimSecs={override || secretPeek ? 300 * ((globalThis as any).__secretScale || 1) : 0} activeId={id} acid={acid} onSelect={pick} bottom={insets.bottom + 94} small={narrow} leaving={secretsGoing && !skyHour} />}
@@ -433,6 +438,8 @@ export default function Stage() {
 
 const useStyles = makeStyles((c) => ({
   root: { flex: 1, backgroundColor: c.surface, overflow: "hidden" },
+  optLegal: { alignItems: "center", marginTop: -4 },
+  optLegalLink: { fontFamily: fonts.sans, fontSize: 13, color: "rgba(255,255,255,0.7)", textDecorationLine: "underline", paddingVertical: 8 },
   black: { backgroundColor: c.black },
   col: { position: "absolute" },
   colInner: { paddingBottom: 12 },

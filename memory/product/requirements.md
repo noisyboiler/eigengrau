@@ -1978,3 +1978,16 @@ Add these seven morning modes to the morning modes list, after good morning and 
   - Defaults (stated to user): on by default - from when distraction starts, all its noises soften slowly to silence over 30 minutes. An on/off switch for the fade sits in the mix panel. Re-picking distraction restarts it. If a sleep countdown is also running, whichever is quieter wins.
 - User: "App Distraction Mode: Give the iPhone app distraction and story book, so phone users get them too"
   - App mirrors website Rounds 333-335 (story book panel with Audible and Nosy Crow links and Eigengrau volume slider; distraction mode with its noises, visual, mixer and 30-minute fade) once the website is done.
+
+## Round 336 (website, then iPhone app)
+- User: "Store Privacy Page: Add a plain privacy and support page at eigengrau.life that Apple and Google can link to"
+  - Two plain, readable pages that load directly (no redirect, no JavaScript needed), in Eigengrau's calm style:
+    - Privacy policy: covers the website AND the iPhone/Android app accurately (what each really does: website analytics and UK GDPR wording as in legal & privacy; settings kept on the device; location optional for the sundial and kept on the device, timezone fallback; the app loads Eyelid paintings from eigengrau.life so the device's address reaches the site; no accounts, payments, ads or donations; how to contact). Check the app code so the app part is true.
+    - Support: how to get help with Eigengrau (contact using the email already in the legal footer), a few short answers (e.g. sound not starting, alarm needs the page/app open), plus the NHS/999/111 line and the four charities.
+  - Link both from the website's legal & privacy panel. Report the exact addresses for App Store Connect and Google Play.
+  - App: Apple also wants the privacy policy reachable inside the app - add a link to it from the app's legal & privacy text once the page exists.
+
+## Round 337 (website, next round after 336)
+- User: "move legal and privacy to the footer"
+  - The "legal & privacy" link moves from under the about text to the footer at the bottom of the screen, small and faint, always reachable (not only while the about text shows). The charity line stays under the about text.
+  - Must stay clear of options, the eigengrau mark, the secrets row and the cycle timer at all sizes.

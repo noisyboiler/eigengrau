@@ -3,13 +3,12 @@ import { createPortal } from "react-dom";
 import { Info } from "lucide-react";
 import { AudioToggle } from "@/AudioToggle";
 import { CharityFooter } from "@/CharityFooter";
-import { LegalLink } from "@/Legal";
 import { AboutSoundLine } from "@/SoundHint";
 
 const SHOW_MS = 15500; // Round 277: on screen for 13 s, then a gentle 2.5 s fade
 
 // Round 316: as the about text fades, "look away" (Round 331) fades in faintly where it was, then away; never over the UI
-const AVOID = ".side .ml-item, .side .ml-faded-note, .dawn-note, .sky-time, .side-switch, .sky-arc, .hud-bottom .modal-link, .hud-bottom[data-modal=open] .modal-sheet, .sound-hint, .nhs-mode-link, .eigengrau-mark";
+const AVOID = ".side .ml-item, .side .ml-faded-note, .dawn-note, .sky-time, .side-switch, .sky-arc, .hud-bottom .modal-link, .hud-bottom[data-modal=open] .modal-sheet, .sound-hint, .nhs-mode-link, .eigengrau-mark, .legal-foot";
 const clashes = (el) => {
   const r = el.getBoundingClientRect();
   return [...document.querySelectorAll(AVOID)].some((o) => {
@@ -115,11 +114,10 @@ export const AboutText = ({ muted, modeId }) => {
         <span aria-hidden="true" className="about-line" data-testid="about-text-line-1">Eigengrau is a peaceful,</span>
         <span aria-hidden="true" className="about-line" data-testid="about-text-line-2">atmospheric experience for those who cannot sleep.</span>
       </p>
-      {/* Round 264: the charity spotlight and legal & privacy live here now, small and quiet */}
+      {/* Round 264 / 337: the charity spotlight lives here; legal & privacy moved to the footer */}
       <AboutSoundLine muted={muted} />
       <div className="about-links" data-testid="about-links">
         <CharityFooter inline />
-        <LegalLink />
       </div>
     </div>,
     document.body,

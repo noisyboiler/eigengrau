@@ -1,0 +1,23 @@
+{
+  "summary": "Rounds 336-337 tested (frontend only); all 8 items pass. (1) /privacy.html and /support.html return 200 text/html with no redirect. With java_script_enabled=False they render, show data-testid privacy-page/support-page and have the titles 'privacy: eigengrau' / 'support: eigengrau'. Neither scrolls sideways at 390px. (2) The privacy page has every required item: G-WBPD43XXSK, local storage, optional location with timezone fallback, app has no analytics, settings kept on the phone, location optional on the phone, Eyelid paintings from eigengrau.life (IP reaches hosting), no accounts/payments/donations/ads, the contact email and an ico.org.uk link. (3) The support page has contact-email-link (mailto:noisyboiler@googlemail.com), the short answers (sound not starting, alarm needs page/app open), the 999/111 line, an NHS link, the four charities and support-privacy-link (/privacy.html). (4) legal-link is no longer inside about-links; it sits in the fixed legal-foot at bottom-right. charity-footer is still under the about text. (5) Tested at 1920x800, 1280x720, 390x844, 320x568, 844x390 and 820x1180, in six states: about showing, about dismissed, 10s idle, options open, cycling (cycle-timer visible) and secret row after typing 'beats'. In every case legal-link was in view, opacity 1, and the top element at its centre. Its box never overlapped modal-options-link, eigengrau-mark, secret-row items, cycle-timer, the open modal-options-panel, charity-footer or the bottom-right controls. (6) legal-link opens legal-panel. legal-privacy-page-link (/privacy.html) and legal-support-page-link (/support.html) have target=_blank; a real click opened privacy.html in a new tab. Esc and legal-close-button both close the panel. (7) All 18 /modes/*.html pages link to /privacy.html and /support.html. sitemap.xml lists both. (8) No console errors or page errors.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "all sizes, legal-foot", "issues": ["legal-link is rgba(229,231,235,0.32) at 0.58-0.62rem, which is below WCAG AA contrast. The brief asked for small and faint, so this is intended; it brightens on hover/focus. Optional: raise it to about 0.45 alpha for legibility."]}
+    ]
+  },
+  "test_report_links": ["/app/tests/legal_foot_check.py"],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "Legal.js keeps a full inline privacy section, which partly duplicates privacy.html (made by make_info_pages.py). The two texts already differ: the panel leaves out the app, Google Fonts and session storage. Consider shortening the panel to a summary plus the links, so the policy has one source of truth.",
+    "privacy.html uses data-testid contact-email-link twice (Who we are, Your rights). This is harmless, but a strict test locator would need .first."
+  ],
+  "updated_files": ["/app/tests/legal_foot_check.py"],
+  "success_rate": {"backend": "N/A", "frontend": "100%"},
+  "seed_data_creation": "none",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "/app/tests/legal_foot_check.py holds CHECK_JS, a JS overlap/top-element check for legal-link. Load it in browser_automation with ns={}; exec(open(path).read(), ns). States: dismiss the about card via about-text; open options via modal-options-link; start cycling via rotate-button, then close options with modal-options-link; type 'beats' to reveal secret-row."
+}

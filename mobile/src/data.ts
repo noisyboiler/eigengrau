@@ -73,6 +73,9 @@ export const ABOUT =
 // Round 332: shown on two lines, breaking after the comma (screen readers still get ABOUT as one sentence)
 export const ABOUT_LINES = ["Eigengrau is a peaceful,", "atmospheric experience for those who cannot sleep."];
 export const DEFAULT_LINE = "The night is over. You made it. Be gentle with yourself today.";
+// Round 336: the plain privacy policy and support pages on the live site (also given to App Store Connect and Google Play)
+export const PRIVACY_URL = "https://eigengrau.life/privacy.html";
+export const SUPPORT_URL = "https://eigengrau.life/support.html";
 export const OWNER_EMAIL = "noisyboiler@googlemail.com";
 
 export const fmtLeft = (ms: number) => {
