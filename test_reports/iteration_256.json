@@ -1,0 +1,17 @@
+{
+  "summary": "Round 339 (sunset/sunrise calendar) tested, frontend only, on 17 Dec 2026 ~12:00Z. Everything in the request passes. (1) In options, sun-calendar-button sits after awake-corner and before story-book-button in DOM order. (2) The panel shows the place and both times. With Europe/London it showed 'United Kingdom', sunset Thu 15:53 and sunrise Fri 08:03; timeanddate gives about 15:52 and 08:03, so within 1-2 min. With the clock set to 20:00Z it rolled on to Fri sunset and Sat sunrise. (3) With geolocation set to 40.71,-74.01 and a reload, it showed 'your location', sunset 21:31Z (16:31 EST) and sunrise 12:16Z (07:16 EST), which match the real NY times. With 78.22N in December (polar night) it shows the sun-calendar-none message. (4) The download is named eigengrau-sunset-sunrise.ics. It is a valid VCALENDAR with 2 VEVENTs, 'sunset · eigengrau' and 'sunrise · eigengrau'. DTSTART is in UTC Z and matches the shown times, DTEND is +15 min, and the commas in DESCRIPTION are escaped. (5) Both Google links go to calendar.google.com/calendar/render?action=TEMPLATE with correct dates=start/end Z, and the sunset link has target=_blank. (6) Opening the panel and downloading sends no requests to the backend or any other host. The only request was the existing GA scroll event (google-analytics.com), which is not caused by this feature. (7) The close button and an outside tap both close the panel, and the options sheet stays open. At 1920x800, 390x844, 320x568 and 844x390 the panel, download, close and Google links are fully in view and are the top element. The options sheet fits with no inner scroll, there is no sideways scroll, and there are no console or page errors.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {"ui_bugs": [], "integration_issues": [], "design_issues": []},
+  "test_report_links": [],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "Minor: near midsummer at polar latitudes (polar day), sunTimes returns synthetic [transit-12h, transit+12h] values. nextSunPair would then show made-up sunset/sunrise times instead of the 'none' message. Consider having sunTimes flag polar day, or skipping those days in nextSunPair.",
+    "Minor: times show weekday + time only (e.g. 'Thu 3:53 PM'). That is fine within a 2-day window."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A", "frontend": "100%"},
+  "seed_data_creation": "none",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Use a fresh browser.new_context(timezone_id=..., geolocation=..., permissions=['geolocation'], accept_downloads=True) inside browser_automation via page.context.browser. With geolocation, reload once so the saved location is used. Flow: about-text, then modal-options-link, then sun-calendar-button. Set the time with p.clock.install(time=datetime). Earlier rounds: iteration_252-255."
+}

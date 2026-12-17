@@ -1995,3 +1995,8 @@ Add these seven morning modes to the morning modes list, after good morning and 
 ## Round 338: low swarming beat
 User's words: "puta litttlemore base on th ebotto" then "add low level beat that swarmas"
 Read as: in the secret "beats" mode, add a quiet, low-level original bass beat that swarms (a low, shifting, layered pulse underneath), giving a little more bass at the bottom end. It should stay quiet and sit under the existing 70 BPM beat and rumble. Use only original, generated audio. Website first; the iPhone app is mirrored afterwards.
+
+## Round 339: add sunrise and sunset to your calendar
+User's words: "link calendas to sunrise and sunset". When offered choices, the user picked: "Let visitors add tonight's sunset and tomorrow's sunrise to their own calendar (a one-tap calendar file for Apple, Google or Outlook, with no sign-in)".
+Placement (default; the user didn't pick one): in options, near "set a gentle wakeup alarm".
+Times must come from the same sundial source (exact location if allowed, otherwise the timezone city). No accounts, no sign-in, and no data sent anywhere. Website first; the iPhone app is mirrored afterwards.

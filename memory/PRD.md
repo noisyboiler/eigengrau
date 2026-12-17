@@ -1146,3 +1146,5 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 - Dec 2026 Round 336 (website): plain /privacy.html and /support.html (scripts/make_info_pages.py, mode-page style, no JS), linked from the legal panel and the mode-page footers, in the sitemap. Round 337: the legal & privacy link moved from the about card to a faint fixed bottom-right footer link (.legal-foot), always reachable.
 
 - Dec 2026 Round 338 (website): low swarming beat under the beats secret (tripHop.js swarm(): 4 sine/triangle voices at root, root, 2x, 1.5x; ±18 cent drifting detune, slow pan, random off-beat sixteenth pulses avoiding the kick steps; total peak ~0.05 under the 0.06 rumble; low-pass 150 Hz).
+
+- Dec 2026 Round 339 (website): "add sunset & sunrise to calendar" in options after the alarm (SunCalendar.js): next sunset + following sunrise from sunSync placeCoords/sunTimes; .ics download (2 VEVENTs, UTC, 15 min, transparent) and Google Calendar template links; no data sent to us.

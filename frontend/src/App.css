@@ -834,6 +834,8 @@ html:has(.stage.is-black), html:has(.stage.is-black) body, html:has(.stage.is-bl
 .story-a:hover, .story-a:focus-visible { color: #fde68a; }
 .story-note { display: inline-block; width: 100%; font-size: 0.7rem; color: rgba(229,231,235,0.6); }
 .story-vol-label { margin-top: 0.3rem; }
+.sun-cal-time { text-decoration: none; }
+.sun-cal-get { align-self: stretch; color: #fde68a; border-color: rgba(253,230,138,0.5); }
 .dmix { position: relative; pointer-events: auto; }
 .dmix-btn { background: none; border: 0; padding: 0; cursor: pointer; margin-top: 0.4rem; display: inline-block; }
 .stage .dmix .dmix-panel { position: absolute; right: auto; bottom: auto; left: 0; top: calc(100% + 8px); width: min(240px, calc(100vw - 40px)); display: flex; flex-direction: column; gap: 0.55rem; text-align: left; z-index: 10004; background: rgba(14,10,16,0.97); box-shadow: 0 10px 40px rgba(0,0,0,0.6); max-height: calc(100vh - 120px); max-height: calc(100dvh - 120px); overflow-y: auto; }

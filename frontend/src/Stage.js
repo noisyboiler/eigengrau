@@ -7,6 +7,7 @@ import { useAlarmBirds, useMorningSounds } from "@/morningSounds";
 import { KindLine } from "@/KindLine";
 import { AwakeCorner, useAwake } from "@/Awake";
 import { StoryBook } from "@/StoryBook";
+import { SunCalendar } from "@/SunCalendar";
 import { LegalLink } from "@/Legal";
 import { useDoubleTap } from "@/doubleTap";
 import { HomeScreenHint } from "@/HomeScreenHint";
@@ -494,7 +495,7 @@ export const Stage = () => {
         {/* Round 284: every bottom control sits under one "options" link */}
         <button type="button" className="modal-link" aria-expanded={modalOpen} onPointerEnter={hoverOpen} onPointerLeave={hoverLeave}
           onClick={() => setModalOpen((o) => (o && Date.now() - hover.current.at < 800 ? true : !o))}
-          aria-label={modalOpen ? "options: hide the options" : "options: create a sleep countdown, pause effects and noise, cycle through zones, full screen, set a gentle wakeup alarm, story book, secrets"}
+          aria-label={modalOpen ? "options: hide the options" : "options: create a sleep countdown, pause effects and noise, cycle through zones, full screen, set a gentle wakeup alarm, add sunset & sunrise to calendar, story book, secrets"}
           data-testid="modal-options-link"><span className="ml-label">options</span></button>
         <CycleTimer journey={journey} hidden={modalOpen} />
         {secretsShown && !modalOpen && <SecretRow key={revealAt} activeId={effect.id} acid={acid} onSelect={pickMode} dimSecs={override || secretPeek ? 300 * (window.__secretScale || 1) : 0} />}
@@ -531,6 +532,7 @@ export const Stage = () => {
         <div className="bottom-right">
           <AwakeCorner awake={awake} />
         </div>
+        <SunCalendar />
         <StoryBook />
         {/* Round 325: "secrets" sits at the bottom of the options list */}
         <button type="button" className="ml-item now-sleep-link keep-link override-link secrets-link" aria-pressed={override} onClick={() => setOverride((o) => !o)}
