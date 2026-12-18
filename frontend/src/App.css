@@ -1675,3 +1675,17 @@ body[data-about="fade"] .stage .hud:is(.hud-modes, .hud-morning) > * { animation
 /* Round 327: the footer secrets row dims slowly and evenly over its 5 minutes (staying readable), then fades away */
 .stage .hud-bottom .secret-row[data-dimming] ul { animation: secret-dim var(--dim-secs, 300s) linear both; }
 @keyframes secret-dim { from { opacity: 1; } to { opacity: 0.45; } }
+
+/* Round 345: a smaller, more compact options panel (about 25% smaller text), sub-panels included */
+.stage .hud-bottom .modal-sheet .ns-sleep { font-size: 0.9rem !important; }
+.stage .hud-bottom .modal-sheet { gap: 0.55rem 1.1rem; padding: 0.8rem 1.1rem 0.85rem; }
+.stage .hud-bottom .modal-sheet .ml-item { padding: 0.2rem 0.45rem !important; gap: 0.4rem; }
+.stage .hud-bottom .modal-sheet :is(.sleep-length, .awake-timer, .awake-alarm-line, .rotate-pace, .sun-place, .sun-place button) { font-size: 0.6rem !important; }
+.stage .hud-bottom .modal-sheet :is(.story-panel, .awake-panel, .sleep-length-panel, .rotate-pace-menu) { zoom: 0.82; }
+@media (max-width: 640px), (max-height: 560px) {
+  .stage .hud-bottom .modal-sheet .ns-sleep { font-size: 0.8rem !important; }
+  .stage .hud-bottom .modal-sheet { gap: 0.45rem 1rem; padding: 0.7rem 0.95rem 0.75rem; }
+  .stage .hud-bottom .modal-sheet .ml-item { padding: 0.3rem 0.5rem !important; }
+}
+@media (max-height: 560px) and (min-width: 641px) and (max-width: 780px) { .stage .hud-bottom .modal-sheet .ns-sleep { font-size: 0.72rem !important; } }
+@media (max-width: 640px), (max-height: 560px) { .stage .hud-bottom .modal-sheet :is(.sleep-length, .rotate-pace, .awake-timer, .awake-alarm-line) { padding-top: 0.3rem !important; padding-bottom: 0.3rem !important; } }

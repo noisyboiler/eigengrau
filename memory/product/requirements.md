@@ -2023,3 +2023,7 @@ Mirror website Rounds 338–341 into the Expo app: the low swarming beat under b
 ## Round 344: add "and"
 User's words: "add "and" following "peaceful" and before "atmospheric""
 Sentence becomes "Eigengrau is a peaceful and atmospheric experience for those who cannot sleep". About card: line 1 "Eigengrau is a peaceful", line 2 "and atmospheric experience for those who cannot sleep" (no full stop). Also update the no-JavaScript page and the 18 mode pages (via the generator script), and the iPhone app's about text.
+
+## Round 345: smaller options panel
+User's words: "reduce the size of the options when rolled over"
+When the options panel opens, its items (create a sleep countdown, pause effects and noise, cycle through zones, full screen, set a gentle wakeup alarm, add sunset & sunrise to calendar, story book, secrets) should be noticeably smaller (default: about 25% smaller text and a more compact panel). The panel must stay easy to read and tap on phones. Website.

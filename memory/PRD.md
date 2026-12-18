@@ -1153,3 +1153,4 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 - Dec 2026 Round 341 (website): removed the comma after "peaceful" in the about text.
 - Dec 2026 Round 342 (website): the calendar option also offers the next full and new moon (moon.js nextMoonEvents, same mean synodic cycle as the sundial); .ics now eigengrau-sun-and-moon.ics with 4 events; short-landscape panels lay out in two columns. The no-JS page and 18 mode pages use the comma-free sentence (generator edited).
 - Dec 2026 Round 344 (website): about text "Eigengrau is a peaceful" / "and atmospheric experience for those who cannot sleep"; no-JS page and 18 mode pages updated via generator.
+- Dec 2026 Round 345 (website): options panel about 25% smaller (item text 19.2->14.4px desktop, 16.8->12.8px phones), tighter gaps/padding, sub-panels (countdown, calendar, story book, alarm, pace) zoom 0.82; phone taps kept >=21-24px.
