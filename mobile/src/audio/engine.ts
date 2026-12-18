@@ -40,6 +40,8 @@ export const SOUNDS: Record<string, number> = {
   // Round 347: gentle waves and a crackling fire (same tooling, from the website's generators)
   d_waves: require("../../assets/sound/d_waves.m4a"),
   d_fire: require("../../assets/sound/d_fire.m4a"),
+  // Round 353 (tools/sound/shimmer.py, from the website's fullMoonShimmer.js): the full-moon shimmer, at the site's level
+  shimmer: require("../../assets/sound/shimmer.m4a"),
 };
 export const NOISES = ["rain", "cafe", "traffic", "fan", "waves", "fire"] as const;
 export type Noise = (typeof NOISES)[number];
@@ -206,6 +208,15 @@ class Engine {
     const l = this.layers.find((x) => x.name === name && !x.kill);
     if (on && !l) this.add(name, true, 1, 0.2);
     else if (!on && l) { l.target = 0; l.kill = true; l.rate = 0.5; }
+  }
+
+  // Round 353 (website useFullMoonShimmer): on full-moon nights a faint silvery shimmer joins the music, fading in over
+  // 10 s (the website's linear ramp) and out over about 3 s (its 1 s time constant); under "out" like the music
+  shimmerOn() { return !!this.layers.find((x) => x.name === "shimmer" && !x.kill); }
+  setShimmer(on: boolean) {
+    const l = this.layers.find((x) => x.name === "shimmer" && !x.kill);
+    if (on && !l) this.add("shimmer", true, 1, 0.1);
+    else if (!on && l) { l.target = 0; l.kill = true; l.rate = Math.max(l.level, 0.01) / 3; }
   }
 
   // Round 224: the trip-hop beat starts very quietly and rises over 75 s

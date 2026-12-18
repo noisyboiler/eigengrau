@@ -227,6 +227,11 @@ export default function Stage() {
     return () => engine.stopSquelch();
   }, [raving, wait]);
   useEffect(() => { engine.setMode(soundFor(id)); }, [id]);
+  // Round 353 (website Stage useFullMoonShimmer): a faint shimmer over the music on full-moon nights (same rule as the silver
+  // glow), only while the music plays (not the quiet modes or after the Sleep countdown) and only on the sleepless side
+  const shimmer = moon.name === "full moon" && here === "night" && !MORNING_MODES.includes(id) && !["paralysis", "hypnagogic", "exploding"].includes(id) && !sleepMode.done;
+  useEffect(() => { engine.setShimmer(shimmer); }, [shimmer]);
+  useEffect(() => () => engine.setShimmer(false), []);
   // Round 334/335 (website useDistraction): distraction's noises play while it is the mode, and keep playing under a sleep
   // countdown started from it (whichever is quieter wins in the engine); the 30 minute sleep fade starts with them
   // (worked out during render, so going from distraction into the countdown never stops and restarts the noises)
@@ -249,6 +254,12 @@ export default function Stage() {
     return () => { engine.onEvent = null; };
   }, []);
   useEffect(() => { visual.current?.send({ t: "mode", id }); }, [id]);
+  // Round 353 (website distraction.js): the visuals follow the Distraction mix (waves above 100% lean to the shore, fire to firelight)
+  useEffect(() => {
+    const sync = () => visual.current?.send({ t: "mix", mix: engine.mix });
+    sync();
+    return engine.onDistraction(sync);
+  }, []);
   useEffect(() => { visual.current?.send({ t: "rave", on: raving }); }, [raving]);
   // Round 309: the beat keeps playing on both sides (it is no longer stopped on the wakened side)
   useEffect(() => { if (!acidUnlocked && ACID_MODES.includes(id)) setIndex(0); }, [acidUnlocked, id]);

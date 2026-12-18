@@ -2063,3 +2063,9 @@ User's words: "slowly fade in and out the charity links. start off. keep the pag
 - It then slowly fades in, stays a while, slowly fades out, and repeats (defaults: first appears after the about text has gone, about 20 s visible, about 40 s hidden, with each fade taking several seconds). Each time it returns it may show the next charity.
 - Gentle only, with no flashing. With reduced motion it simply appears and disappears softly. It must stay reachable for screen readers.
 - Website, then the iPhone app.
+
+## Round 353: Distraction scenes and full-moon sound
+User's words: "Distraction Scenes: Let the rainy window turn to a shoreline or firelight as waves or fire grow louder" and "Full Moon Sound: Add a faint, silvery shimmer to the music on full-moon nights"
+- Distraction: the rainy-window visual gently blends towards a dark shoreline as the waves slider rises, and towards warm firelight as the fire slider rises, following the mix. Slow, calm changes with no flashing. Original visuals only.
+- Full moon: on full-moon nights (same rule as the silver glow), a faint, silvery shimmer is added to the music. Generated sound only, and quiet.
+- Website first, then the iPhone app.

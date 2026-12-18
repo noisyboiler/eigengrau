@@ -3,6 +3,7 @@ import { EFFECTS, MORNING_MODES } from "@/effects";
 import { createVessels, drawVessels, rave as raveFlag } from "@/vessels";
 import { hypno } from "@/hypnoSounds";
 import { makeBird, drawBird } from "@/birdsong";
+import { store as distractionStore } from "@/distractionSounds";
 
 const $ = (id) => document.getElementById(id);
 const stage = $("stage"), canvas = $("cv"), fish = $("fish");
@@ -134,6 +135,8 @@ window.eg = (m) => {
     case "snap": snap(); break;
     // Round 324: where the app's beat recording is, so braindance skitters in time with it
     case "beat": window.__beatClock = m.on ? { pos: m.pos, age: m.age || 0, at: performance.now() } : null; break;
+    // Round 353: the app's Distraction mix (0-100, 50 = 100%), so the rainy window leans to the shore or the fire
+    case "mix": distractionStore.mix = { ...distractionStore.mix, ...m.mix }; break;
     default: break;
   }
 };

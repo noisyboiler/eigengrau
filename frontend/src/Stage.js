@@ -39,6 +39,7 @@ import { EFFECTS, ACID_MODES, MORNING_MODES } from "@/effects";
 import { useCanvasEffect } from "@/useCanvasEffect";
 import { pointer, rave } from "@/vessels";
 import { useHum } from "@/useHum";
+import { useFullMoonShimmer } from "@/fullMoonShimmer";
 import { getAudio, setMuted } from "@/audio";
 import { useBraindance } from "@/braindance";
 import { useAcidSquelch } from "@/acidSquelch";
@@ -384,6 +385,7 @@ export const Stage = () => {
   stoppedRef.current = safety.stopped;
   useCanvasEffect(canvasRef, effect, pressureRef, speedRef, fishRef, stoppedRef);
   useHum(hum && !silent);
+  useFullMoonShimmer(hum && !silent && !morningSide && moon.phase.name === "full moon");
   useBraindance(effect.id === "braindance" && acidUnlocked && !safety.stopped);
   useAcidSquelch(secret.raving && !muted && !safety.stopped);
   // the alarm's birdsong joins the rise unless Dawn Chorus is already singing
