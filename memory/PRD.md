@@ -1150,3 +1150,4 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 - Dec 2026 Round 339 (website): "add sunset & sunrise to calendar" in options after the alarm (SunCalendar.js): next sunset + following sunrise from sunSync placeCoords/sunTimes; .ics download (2 VEVENTs, UTC, 15 min, transparent) and Google Calendar template links; no data sent to us.
 
 - Dec 2026 Round 340 (website): about text has no full stop; the charity spotlight moved out of the about card into a faint fixed bottom-left footer line (.charity-foot, ellipsis on narrow screens, full text in its title), opposite legal & privacy.
+- Dec 2026 Round 341 (website): removed the comma after "peaceful" in the about text.

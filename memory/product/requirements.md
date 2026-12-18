@@ -2006,3 +2006,7 @@ User's words: "move legal and terms info to the footer, not in the middle of the
 - About text becomes: "Eigengrau is a peaceful, atmospheric experience for those who cannot sleep" (no full stop). The line break after "peaceful," stays.
 - On first visit, nothing legal, terms or charity should sit in the middle of the page under the about text. The "legal & privacy" link stays in the footer. Move the charity line ("Mind offers information and support…") into the footer area too, small and faint, clear of options, the eigengrau mark, the secrets row and the cycle timer at all sizes.
 - Website first; the iPhone app is mirrored afterwards.
+
+## Round 341: remove the comma
+User's words: "remove the coma after peacful"
+About text becomes: "Eigengrau is a peaceful atmospheric experience for those who cannot sleep" (no comma, no full stop). Keep the line break after "peaceful". Website first; the iPhone app is mirrored afterwards.
