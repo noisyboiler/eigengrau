@@ -2000,3 +2000,9 @@ Read as: in the secret "beats" mode, add a quiet, low-level original bass beat t
 User's words: "link calendas to sunrise and sunset". When offered choices, the user picked: "Let visitors add tonight's sunset and tomorrow's sunrise to their own calendar (a one-tap calendar file for Apple, Google or Outlook, with no sign-in)".
 Placement (default; the user didn't pick one): in options, near "set a gentle wakeup alarm".
 Times must come from the same sundial source (exact location if allowed, otherwise the timezone city). No accounts, no sign-in, and no data sent anywhere. Website first; the iPhone app is mirrored afterwards.
+
+## Round 340: tidy the first-visit text
+User's words: "move legal and terms info to the footer, not in the middle of the page when first join" and "remove the full stop after "sleep""
+- About text becomes: "Eigengrau is a peaceful, atmospheric experience for those who cannot sleep" (no full stop). The line break after "peaceful," stays.
+- On first visit, nothing legal, terms or charity should sit in the middle of the page under the about text. The "legal & privacy" link stays in the footer. Move the charity line ("Mind offers information and support…") into the footer area too, small and faint, clear of options, the eigengrau mark, the secrets row and the cycle timer at all sizes.
+- Website first; the iPhone app is mirrored afterwards.

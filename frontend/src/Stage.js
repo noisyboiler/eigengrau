@@ -9,6 +9,7 @@ import { AwakeCorner, useAwake } from "@/Awake";
 import { StoryBook } from "@/StoryBook";
 import { SunCalendar } from "@/SunCalendar";
 import { LegalLink } from "@/Legal";
+import { CharityFooter } from "@/CharityFooter";
 import { useDoubleTap } from "@/doubleTap";
 import { HomeScreenHint } from "@/HomeScreenHint";
 import { stopBeat, toggleBeat } from "@/tripHop";
@@ -577,6 +578,8 @@ export const Stage = () => {
       <AboutMark />
       {/* Round 337: legal & privacy, small and faint in the footer, always reachable */}
       <div className="legal-foot" data-testid="legal-foot"><LegalLink /></div>
+      {/* Round 340: the charity spotlight, small and faint in the footer's left corner */}
+      <div className="charity-foot" data-testid="charity-foot"><CharityFooter inline /></div>
       <HomeScreenHint />
       {welcome && <div className="welcome-fade" data-testid="welcome-fade" aria-hidden="true" onAnimationEnd={() => setWelcome(false)} />}
     </main>

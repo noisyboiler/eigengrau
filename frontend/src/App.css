@@ -1285,6 +1285,14 @@ body:has(.about-copy) .kind-line * { pointer-events: none !important; }
 .stage .legal-foot .legal-link:hover, .stage .legal-foot .legal-link:focus-visible { color: #fde68a; text-decoration: underline; text-underline-offset: 3px; }
 .stage.is-bright .legal-foot .legal-link { color: rgba(40,24,12,0.5); }
 @media (max-width: 640px) { .stage .legal-foot { right: 10px; bottom: 9px; } .stage .legal-foot .legal-link { font-size: 0.58rem; } }
+.stage .charity-foot { position: fixed; left: 18px; bottom: 22px; z-index: 10002; max-width: calc(50vw - 90px); pointer-events: auto; opacity: 1 !important; visibility: visible !important; }
+.stage .charity-foot .charity-footer.cf-inline { display: block; font-size: 0.62rem; line-height: 1.5; letter-spacing: 0.03em; color: rgba(229,231,235,0.42); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.stage .charity-foot .charity-footer a { color: rgba(229,231,235,0.55); margin-right: 0.35rem; text-decoration-color: rgba(229,231,235,0.18); padding: 6px 0; }
+.stage .charity-foot .charity-footer a:hover, .stage .charity-foot .charity-footer a:focus-visible { color: #fde68a; }
+.stage .charity-foot .cf-line { color: inherit; font-style: italic; }
+.stage.is-bright .charity-foot .charity-footer { color: rgba(40,24,12,0.5); }
+.stage.is-bright .charity-foot .charity-footer a { color: rgba(40,24,12,0.6); }
+@media (max-width: 640px) { .stage .charity-foot { left: 10px; bottom: 9px; max-width: calc(50vw - 80px); } .stage .charity-foot .charity-footer.cf-inline { font-size: 0.58rem; } }
 @media (max-width: 640px), (max-height: 460px) { .about-copy .about-links { background: rgba(12,10,26,0.82); border-radius: 0.8rem; padding: 0.55rem 0.9rem; margin-top: 0.5rem; } }
 @media (max-height: 460px) and (min-width: 600px) { .about-copy { align-items: flex-end; justify-content: flex-start; } .about-copy .about-links { max-width: min(30rem, calc(100vw - 400px)); margin-top: 0.4rem; } }
 /* Round 263: rotate, between wait and keep */
