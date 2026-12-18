@@ -55,7 +55,7 @@
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/adaptive-icon.png",
-        "backgroundColor": "#232323"
+        "backgroundColor": "#16171B"
       },
       "package": "life.eigengrau.app",
       "permissions": [
@@ -87,7 +87,7 @@
           "image": "./assets/images/splash-image.png",
           "imageWidth": 200,
           "resizeMode": "contain",
-          "backgroundColor": "#232323"
+          "backgroundColor": "#16171B"
         }
       ],
       "expo-font",

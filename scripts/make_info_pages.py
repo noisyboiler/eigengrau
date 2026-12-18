@@ -25,7 +25,8 @@ def page(slug, title, desc, body):
 <meta name="description" content="{H(desc)}" />
 <link rel="canonical" href="{url}" />
 <meta name="theme-color" content="#16161d" />
-<link rel="icon" href="/favicon.ico" />
+<link rel="icon" href="/favicon.ico?v=354" />
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=354" />
 <script type="application/ld+json">{ld}</script>
 <style>{STYLE}</style>
 </head>

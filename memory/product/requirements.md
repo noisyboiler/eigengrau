@@ -2069,3 +2069,8 @@ User's words: "Distraction Scenes: Let the rainy window turn to a shoreline or f
 - Distraction: the rainy-window visual gently blends towards a dark shoreline as the waves slider rises, and towards warm firelight as the fire slider rises, following the mix. Slow, calm changes with no flashing. Original visuals only.
 - Full moon: on full-moon nights (same rule as the silver glow), a faint, silvery shimmer is added to the music. Generated sound only, and quiet.
 - Website first, then the iPhone app.
+
+## Round 354: Eigengrau logo
+User's words: "create an eigengrau logo and use it". From three options, the user picked: "circle with sun".
+Logo image (thin dotted elliptical orbit with a glowing pale-gold sun on it, on eigengrau dark grey): https://static.prod-images.emergentagent.com/jobs/6cd28061-31c8-433b-8032-7111da7ac44e/images/203c87c34b6e664fe789dc2eded909a2be134fb8ae16842ef3c0e28a3cbb1ee8.jpeg
+Use it (default, the user didn't specify placement) as: the browser tab icon/favicon and home-screen icons, the iPhone/iPad app icon and splash, and on the social share image (og-image). The footer "eigengrau" text mark stays as text. Crop or size it so the circle and sun read clearly at small sizes.

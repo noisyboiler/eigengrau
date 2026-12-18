@@ -94,3 +94,7 @@ On full-moon nights (from the sundial's own moon, when it is more than 97% lit),
 ## Footer
 
 One quiet line at the bottom of the screen: the charity spotlight on the left (hidden on arrival; about 3 seconds after the about text has gone it fades in over 6 seconds, stays about 20 seconds, fades out over 6 seconds, rests hidden about 40 seconds, then returns with the next charity; with reduced motion the fades are a soft 1.5 seconds; screen readers can always reach it), the **eigengrau** mark in the centre, and **options** then **notices** in the bottom-right corner. Rolling over options (or tapping it on touch screens) opens the options panel just above that corner.
+
+## Logo
+
+The "circle with sun" logo (a thin tilted orbit with a glowing pale-gold sun on it, on eigengrau dark grey) is the browser tab icon, the home-screen icons and part of the share image. `scripts/make_icons.py` redraws it crisply for each size from the orbit fitted to the original: large icons keep the dotted back half of the orbit, and the 16, 32 and 48 px favicons use a solid, bolder orbit and a bigger sun so they still read. The original is kept at `frontend/public/eigengrau-logo.jpg` (with a clean 1024 px redraw at `eigengrau-logo-mark.png`) for the app. The footer "eigengrau" stays as text.

@@ -181,7 +181,7 @@ def page(m):
 <meta property="og:title" content="{H(title)}" />
 <meta property="og:description" content="{H(desc)}" />
 <meta property="og:url" content="{url}" />
-<meta property="og:image" content="{SITE}/og-image.jpg" />
+<meta property="og:image" content="{SITE}/og-image.jpg?v=354" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:image:alt" content="{H(CARD_ALT)}" />
@@ -190,10 +190,11 @@ def page(m):
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="{H(title)}" />
 <meta name="twitter:description" content="{H(desc)}" />
-<meta name="twitter:image" content="{SITE}/og-image.jpg" />
+<meta name="twitter:image" content="{SITE}/og-image.jpg?v=354" />
 <meta name="twitter:image:alt" content="{H(CARD_ALT)}" />
 <meta name="theme-color" content="#16161d" />
-<link rel="icon" href="/favicon.ico" />
+<link rel="icon" href="/favicon.ico?v=354" />
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=354" />
 <script type="application/ld+json">{ld}</script>
 <style>{STYLE}</style>
 </head>
