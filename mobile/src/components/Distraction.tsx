@@ -58,10 +58,10 @@ export const DistractionMix = () => {
   return (
     <View testID="distraction-mix">
       <Press style={st.mixBtn} onPress={() => setOpen(true)} testID="distraction-mix-button" hitSlop={8}
-        label="mix: turn each distraction noise up or down, and the 30 minute sleep fade">
+        label="mix: turn each Distraction noise up or down, and the 30 minute sleep fade">
         <Text style={st.mix}>mix</Text>
       </Press>
-      <Sheet open={open} onClose={() => setOpen(false)} title="distraction mix" testID="distraction-mix-panel">
+      <Sheet open={open} onClose={() => setOpen(false)} title="Distraction mix" testID="distraction-mix-panel">
         {NOISES.map((n) => (
           <View key={n} style={st.row}>
             <Text style={st.sub}>{LABEL[n]} <Text style={st.b} testID={`mix-value-${n}`}>{engine.mix[n] ? `${engine.mix[n] * 2}%` : "off"}</Text></Text>

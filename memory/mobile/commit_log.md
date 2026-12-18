@@ -741,3 +741,10 @@
 - **Changes**: data.ts ABOUT "Eigengrau is a peaceful and atmospheric experience for those who cannot sleep" (screen-reader label), ABOUT_LINES ["Eigengrau is a peaceful", "and atmospheric experience for those who cannot sleep"]. Overlays.tsx aboutTextBeside 17/27 (was 19/30) so line 2 stays one line beside the list on iPad (phones keep the 15/23 small style).
 - **Checked**: 320x568 (5 lines in the narrow column beside the list, inside, no overlap), 390, 430, 768x1024, 1024x1366 and 1366x1024 (exactly 2 lines). iOS export OK.
 - **Files**: mobile/src/data.ts, mobile/src/components/Overlays.tsx
+
+## Iteration — "Distraction" capitalised; compact options panel (website Round 345)
+- **Commit**: ddf565897476fab06c4cf598ba9f25cdf19f7bb4 (working copy on top)
+- **Date**: 2026-12-18T01:03:17Z
+- **Changes**: data.ts mode name "Distraction" (list, cycle, nameOf everywhere); Distraction.tsx mix sheet title "Distraction mix" and the mix button's screen-reader label. index.tsx panelBig x0.75 (iPad 24 -> 18, phones 22 -> 16, 320 wide 17 -> 13). Controls.tsx optInner gap 10 -> 6, optPanel padding 16/22 -> 12/16, awakeTimer sub-lines 11 -> 10 (padding 6 -> 5). Option rows keep their 32 pt minimum height.
+- **Checked**: 320x568 (panel scrolls a little, as before; all rows 32 pt), 390x844 (no scroll, 454 tall, was 560), 1024x1366 / 1366x1024 (647 tall). iOS export OK.
+- **Files**: mobile/src/data.ts, mobile/src/components/Distraction.tsx, mobile/src/components/Controls.tsx, mobile/app/index.tsx

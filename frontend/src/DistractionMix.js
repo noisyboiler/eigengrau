@@ -22,9 +22,9 @@ export const DistractionMix = () => {
   return (
     <div ref={ref} className="dmix" data-testid="distraction-mix">
       <button type="button" className="help-link dmix-btn" aria-expanded={open} onClick={() => setOpen((o) => !o)}
-        aria-label="mix: turn each distraction noise up or down, and the 30 minute sleep fade" data-testid="distraction-mix-button">mix</button>
+        aria-label="mix: turn each Distraction noise up or down, and the 30 minute sleep fade" data-testid="distraction-mix-button">mix</button>
       {open && (
-        <div className="awake-panel dmix-panel" role="group" aria-label="distraction mix" data-testid="distraction-mix-panel">
+        <div className="awake-panel dmix-panel" role="group" aria-label="Distraction mix" data-testid="distraction-mix-panel">
           {NOISES.map((n) => (
             <label key={n} className="dmix-row">
               <span className="awake-sub">{LABEL[n]} <b data-testid={`mix-value-${n}`}>{store.mix[n] ? `${store.mix[n] * 2}%` : "off"}</b></span>

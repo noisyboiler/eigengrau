@@ -286,8 +286,9 @@ const useStyles = makeStyles((c) => ({
   optTextOn: { color: "#fff" },
   optTextBright: { color: "rgba(40,24,12,0.82)", textShadowColor: "rgba(255,240,220,0.4)" },
   optWrap: { position: "absolute", left: 0, right: 0, alignItems: "center" },
-  optInner: { alignItems: "center", gap: 10 },
-  optPanel: { paddingVertical: 16, paddingHorizontal: 22, borderRadius: 18, backgroundColor: "rgba(12,12,18,0.96)", borderWidth: 1, borderColor: "rgba(255,255,255,0.1)", maxWidth: "94%" },
+  // Round 345: a more compact panel (smaller gaps and padding)
+  optInner: { alignItems: "center", gap: 6 },
+  optPanel: { paddingVertical: 12, paddingHorizontal: 16, borderRadius: 18, backgroundColor: "rgba(12,12,18,0.96)", borderWidth: 1, borderColor: "rgba(255,255,255,0.1)", maxWidth: "94%" },
   sleepCorner: { alignItems: "center", gap: 2 },
   alarmLine: { paddingTop: 0 },
   paces: { flexDirection: "row", gap: 10, flexWrap: "wrap", marginVertical: 8 },
@@ -313,7 +314,8 @@ const useStyles = makeStyles((c) => ({
   b: { fontFamily: fonts.sansHeavy, color: c.pearl },
   scale: { flexDirection: "row", justifyContent: "space-between" },
   awake: { alignItems: "center", gap: 2 },
-  awakeTimer: { fontFamily: fonts.sans, fontSize: 11, letterSpacing: 0.6, color: c.wakeTimer, paddingVertical: 6, paddingHorizontal: 4 },
+  // Round 345: a little smaller with the more compact options panel
+  awakeTimer: { fontFamily: fonts.sans, fontSize: 10, letterSpacing: 0.6, color: c.wakeTimer, paddingVertical: 5, paddingHorizontal: 4 },
   awakeB: { fontFamily: fonts.sansBold, color: c.wakeTimerBold },
   alarmChip: { flexDirection: "row", alignItems: "center", gap: 8, minHeight: 34, paddingVertical: 6, paddingHorizontal: 12, borderRadius: 999, borderWidth: 1, borderColor: "rgba(232,137,74,0.3)", backgroundColor: "rgba(14,10,16,0.5)", alignSelf: "flex-start" },
   alarmChipOn: { borderColor: "rgba(232,137,74,0.6)" },

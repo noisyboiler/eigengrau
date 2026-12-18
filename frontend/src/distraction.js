@@ -6,7 +6,7 @@ const LIGHTS = ["38,70%,62%", "28,80%,58%", "200,40%,65%", "45,60%,70%", "12,70%
 // Round 334: a rainy window at night, soft blurred lights beyond it, drops sliding slowly down; nothing flashes
 export const distraction = {
   id: "distraction",
-  name: "distraction",
+  name: "Distraction",
   subtitle: "Background noises to let your mind drift: rain on a window, a café murmur, distant traffic and a fan",
   init(w, h) {
     const lights = Array.from({ length: 14 }, () => ({ x: rand(0, w), y: rand(h * 0.35, h * 0.95), r: rand(30, 110), hue: LIGHTS[Math.floor(rand(0, LIGHTS.length))], ph: rand(0, 6.3), sp: rand(0.03, 0.08), dx: rand(-4, 4) }));

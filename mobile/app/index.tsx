@@ -283,7 +283,8 @@ export default function Stage() {
   // Round 325: with the secret row showing (it sits just above the options link) the lists end above it
   const rowShown = secretsShown && !optsOpen;
   const colBottom = rowShown ? 134 : 98;
-  const panelBig = narrow ? Math.min(22, Math.floor(ui.w / 18)) : 24;
+  // Round 345 (website): option text about 25% smaller (24 -> 18 on iPad, 22 -> 16 or less on phones)
+  const panelBig = Math.round(0.75 * (narrow ? Math.min(22, Math.floor(ui.w / 18)) : 24));
   const colWidth = Math.min((ui.w - 36) / 2, colW * TINGLE);
   const pick = (i: number) => {
     journey.stop();

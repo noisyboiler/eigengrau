@@ -14,7 +14,7 @@ export const EFFECTS: Mode[] = [
   { id: "apnoea", name: "Sleep Apnoea" },
   { id: "rbd", name: "RBD" },
   // Round 334: background noises to let the mind drift (rain on a window, café murmur, distant traffic, fan)
-  { id: "distraction", name: "distraction" },
+  { id: "distraction", name: "Distraction" },
   // Round 324: the braindance secret mode (website braindance.js): its sound is the secret beat
   { id: "braindance", name: "braindance" },
   { id: "milkyway", name: "Sleep" },

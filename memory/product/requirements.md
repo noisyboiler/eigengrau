@@ -2027,3 +2027,7 @@ Sentence becomes "Eigengrau is a peaceful and atmospheric experience for those w
 ## Round 345: smaller options panel
 User's words: "reduce the size of the options when rolled over"
 When the options panel opens, its items (create a sleep countdown, pause effects and noise, cycle through zones, full screen, set a gentle wakeup alarm, add sunset & sunrise to calendar, story book, secrets) should be noticeably smaller (default: about 25% smaller text and a more compact panel). The panel must stay easy to read and tap on phones. Website.
+
+## Round 346: capital D
+User's words: "replace "distraction" with "Distraction""
+Wherever the mode name appears (sleepless list, cycle, mix panel title, mode page, tab title, screen-reader labels), write it as "Distraction", on the website, the plain mode page and the iPhone app.
