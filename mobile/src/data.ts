@@ -69,10 +69,11 @@ export const CHARITY_LINES: Record<string, string> = {
 };
 
 export const ABOUT =
-  "Eigengrau is a peaceful atmospheric experience for those who cannot sleep";
+  "Eigengrau is a peaceful and atmospheric experience for those who cannot sleep";
 // Round 332: shown on two lines, breaking after "peaceful" (screen readers still get ABOUT as one sentence);
 // Rounds 340/341/343: no full stop after "sleep" and no comma after "peaceful"
-export const ABOUT_LINES = ["Eigengrau is a peaceful", "atmospheric experience for those who cannot sleep"];
+// Round 344: "and" starts the second line
+export const ABOUT_LINES = ["Eigengrau is a peaceful", "and atmospheric experience for those who cannot sleep"];
 export const DEFAULT_LINE = "The night is over. You made it. Be gentle with yourself today.";
 // Round 336: the plain privacy policy and support pages on the live site (also given to App Store Connect and Google Play)
 export const PRIVACY_URL = "https://eigengrau.life/privacy.html";

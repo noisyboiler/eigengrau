@@ -221,7 +221,8 @@ const useStyles = makeStyles((c) => ({
   painting: { position: "absolute", left: 84, right: 84, alignItems: "center" },
   paintingText: { fontFamily: fonts.serifItalic, fontSize: 13, letterSpacing: 1.2, color: colors.pearl },
   aboutBeside: { right: 16, alignItems: "flex-start" },
-  aboutTextBeside: { textAlign: "left" },
+  // Round 344: a touch smaller beside a list, so the longer second line ("and atmospheric …") stays one line on iPad
+  aboutTextBeside: { textAlign: "left", fontSize: 17, lineHeight: 27 },
   aboutSmall: { fontSize: 15, lineHeight: 23 },
   aboutText: { fontFamily: fonts.sans, fontSize: 19, lineHeight: 30, textAlign: "center", color: "rgba(236,230,255,0.88)", textShadowColor: "rgba(0,0,0,0.9)", textShadowRadius: 20 },
   note: { position: "absolute", left: 0, fontFamily: fonts.serif, fontSize: 17, color: c.note },

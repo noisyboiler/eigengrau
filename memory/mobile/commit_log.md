@@ -734,3 +734,10 @@
   - Options link label lists the calendar and story book; legal text mentions the calendar file is made on the phone.
 - **Checked**: 320x568, 375x667, 390x844, 430x932, 1024x1366, 1366x1024 night+day: footer on screen, no overlap with mark, options, secrets row, lists, NHS, statuses; calendar panel times (Fri 3:53 PM / Sat 8:03 AM London) and .ics download valid; legal panel opens from the footer. iOS export OK.
 - **Files**: mobile/app/index.tsx, mobile/src/{data.ts,hooks/useSky.ts,components/Controls.tsx,components/Panels.tsx,components/SunCalendar.tsx (new)}, mobile/tools/sound/beat.py, mobile/assets/sound/beat.m4a
+
+## Iteration — Round 344 (app part): about text "… peaceful" / "and atmospheric …"
+- **Commit**: f2ad271ba8c6e802d8265608e571a611a2a95cf7 (working copy on top)
+- **Date**: 2026-12-18T00:44:17Z
+- **Changes**: data.ts ABOUT "Eigengrau is a peaceful and atmospheric experience for those who cannot sleep" (screen-reader label), ABOUT_LINES ["Eigengrau is a peaceful", "and atmospheric experience for those who cannot sleep"]. Overlays.tsx aboutTextBeside 17/27 (was 19/30) so line 2 stays one line beside the list on iPad (phones keep the 15/23 small style).
+- **Checked**: 320x568 (5 lines in the narrow column beside the list, inside, no overlap), 390, 430, 768x1024, 1024x1366 and 1366x1024 (exactly 2 lines). iOS export OK.
+- **Files**: mobile/src/data.ts, mobile/src/components/Overlays.tsx

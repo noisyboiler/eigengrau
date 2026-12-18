@@ -2019,3 +2019,7 @@ User's words: "Moon Phase Events: Add the next full and new moon to the calendar
 ## Round 343 (iPhone app): app catch-up
 User's words: "App Catch Up: Give the iPhone app the new wording, clean footer, calendar option and swarming beat"
 Mirror website Rounds 338–341 into the Expo app: the low swarming beat under beats, the sunset & sunrise calendar option, the charity line and legal & privacy moved out of the middle into the footer, and the about text "Eigengrau is a peaceful" / "atmospheric experience for those who cannot sleep" with no comma or full stop.
+
+## Round 344: add "and"
+User's words: "add "and" following "peaceful" and before "atmospheric""
+Sentence becomes "Eigengrau is a peaceful and atmospheric experience for those who cannot sleep". About card: line 1 "Eigengrau is a peaceful", line 2 "and atmospheric experience for those who cannot sleep" (no full stop). Also update the no-JavaScript page and the 18 mode pages (via the generator script), and the iPhone app's about text.
