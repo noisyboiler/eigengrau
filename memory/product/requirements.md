@@ -2031,3 +2031,20 @@ When the options panel opens, its items (create a sleep countdown, pause effects
 ## Round 346: capital D
 User's words: "replace "distraction" with "Distraction""
 Wherever the mode name appears (sleepless list, cycle, mix panel title, mode page, tab title, screen-reader labels), write it as "Distraction", on the website, the plain mode page and the iPhone app.
+
+## Round 347: waves, fire and full-moon glow
+User's words: "App Moon Events: Give the iPhone app the full and new moon in its calendar option too", "More Distraction Noises: Add gentle waves and a crackling fire to the Distraction mixer", "Full Moon Night Mode: Let Eigengrau glow a little silver on full-moon nights, gently marking the date"
+- Distraction: add two new original/generated sounds, gentle waves and a crackling fire, each with its own slider in the mix panel (same 0–200% range, included in the 30-minute fade). No copied recordings.
+- Full moon: on full-moon nights (using the sundial's moon), Eigengrau glows a little silver, gently. No flashing.
+- Website first. Then the iPhone app mirrors the moon events in its calendar option (from Round 342), and these two changes.
+
+## Round 348: comma after peaceful
+User's words: "put a comma after peaceful"
+Sentence becomes "Eigengrau is a peaceful, and atmospheric experience for those who cannot sleep". About card: line 1 "Eigengrau is a peaceful,", line 2 "and atmospheric experience for those who cannot sleep" (no full stop). Also update the no-JavaScript page, the 18 mode pages (via the generator) and the iPhone app.
+
+## Round 349: full stop, smaller options, options beside eigengrau
+User's words: "put a full stop after "sleep" and make the options even smaller" and "move the options button to the right of eigengrau"
+- About text: "Eigengrau is a peaceful," / "and atmospheric experience for those who cannot sleep." (with full stop).
+- Options panel even smaller again (default: about another 20% smaller), still readable and tappable on phones.
+- The "options" link moves from above the eigengrau mark to sit to the right of the eigengrau mark, on the same line, staying clear of the charity line, legal & privacy, the secrets row and the cycle timer at all sizes.
+- Website first, then the iPhone app mirrors it.

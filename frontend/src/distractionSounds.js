@@ -35,14 +35,14 @@ const loop = (ctx, buf, chan) => {
 const filt = (ctx, type, f, q = 0.7) => { const b = ctx.createBiquadFilter(); b.type = type; b.frequency.value = f; b.Q.value = q; return b; };
 
 // Round 334: four generated layers (nothing recorded); each layer's level drifts slowly so the mix keeps shifting
-export const LEVELS = { rain: 0.05, cafe: 0.16, traffic: 0.2, fan: 0.12 };
-export const NOISES = ["rain", "cafe", "traffic", "fan"];
+export const LEVELS = { rain: 0.05, cafe: 0.16, traffic: 0.2, fan: 0.12, waves: 0.22, fire: 0.36 };
+export const NOISES = ["rain", "cafe", "traffic", "fan", "waves", "fire"];
 
 // Round 335: the visitor's mix (slider 0-100, 50 = the original level, 100 = twice) and the 30 minute sleep fade
 const MIX_KEY = "eigengrau-distraction-mix", FADE_KEY = "eigengrau-distraction-fade";
 export const FADE_MS = 30 * 60000;
 const readMix = () => {
-  const base = { rain: 50, cafe: 50, traffic: 50, fan: 50 };
+  const base = { rain: 50, cafe: 50, traffic: 50, fan: 50, waves: 50, fire: 50 };
   try { return { ...base, ...JSON.parse(sessionStorage.getItem(MIX_KEY) || "{}") }; } catch (e) { return base; }
 };
 export const store = { mix: readMix(), fade: sessionStorage.getItem(FADE_KEY) !== "off", startedAt: 0, subs: new Set(), apply: null, tick: null };
@@ -75,9 +75,9 @@ export const useDistraction = (on) => {
     const srcs = [];
     const timers = [];
     let silent = false;
-    const drifted = { rain: 0.7, cafe: 0.7, traffic: 0.7, fan: 0.7 };
+    const drifted = { rain: 0.7, cafe: 0.7, traffic: 0.7, fan: 0.7, waves: 0.7, fire: 0.7 };
     const layer = (name) => { const g = ctx.createGain(); g.gain.value = LEVELS[name] * 0.7 * store.mix[name] / 50; g.connect(bus); return g; };
-    const L = { rain: layer("rain"), cafe: layer("cafe"), traffic: layer("traffic"), fan: layer("fan") };
+    const L = Object.fromEntries(NOISES.map((n) => [n, layer(n)]));
 
     // rain on a window: soft hiss plus small drops tapping the glass
     const hiss = loop(ctx, buf, 0); srcs.push(hiss.src);
@@ -144,8 +144,50 @@ export const useDistraction = (on) => {
     const mg = ctx.createGain(); mg.gain.value = 0.05;
     motor.connect(mg).connect(L.fan); motor.start(); srcs.push(motor);
 
-    // the mix shifts: each layer drifts to a new level over 20 to 40 seconds
+    // Round 347: gentle waves: low surf swelling in and drawing back every 7 to 12 seconds, a little foam at each crest
+    const surf = loop(ctx, buf, 1); srcs.push(surf.src);
+    const surfLp = filt(ctx, "lowpass", 380);
+    const swell = ctx.createGain(); swell.gain.value = 0.15;
+    surf.node.connect(surfLp).connect(swell).connect(L.waves);
+    const foam = loop(ctx, buf, 0); srcs.push(foam.src);
+    const foamG = ctx.createGain(); foamG.gain.value = 0;
+    foam.node.connect(filt(ctx, "bandpass", 2400, 0.6)).connect(foamG).connect(L.waves);
+    const wave = () => {
+      const t = ctx.currentTime, len = rand(7, 12), up = len * rand(0.35, 0.45);
+      swell.gain.setTargetAtTime(rand(0.7, 1), t, up / 3);
+      swell.gain.setTargetAtTime(0.15, t + up, (len - up) / 3);
+      surfLp.frequency.setTargetAtTime(rand(700, 1000), t, up / 3);
+      surfLp.frequency.setTargetAtTime(380, t + up, (len - up) / 3);
+      foamG.gain.setTargetAtTime(rand(0.05, 0.09), t + up * 0.8, 0.5);
+      foamG.gain.setTargetAtTime(0, t + up + 0.6, (len - up) / 4);
+      timers.push(setTimeout(wave, len * 1000));
+    };
+    wave();
+
+    // Round 347: a crackling fire: a soft low roar with small crackles in clusters and the odd louder pop
+    const roar = loop(ctx, buf, 1); srcs.push(roar.src);
+    const roarG = ctx.createGain(); roarG.gain.value = 0.35;
+    roar.node.connect(filt(ctx, "bandpass", 260, 0.7)).connect(roarG).connect(L.fire);
+    const crackle = () => {
+      if (!audioStop.on && !silent && ctx.state === "running") {
+        const n = Math.random() < 0.2 ? Math.floor(rand(3, 8)) : 1;
+        for (let i = 0; i < n; i++) {
+          const t = ctx.currentTime + 0.02 + i * rand(0.01, 0.06);
+          const pop = Math.random() < 0.06;
+          const s = ctx.createBufferSource(); s.buffer = buf;
+          const g = ctx.createGain();
+          g.gain.setValueAtTime(pop ? rand(1.4, 2) : rand(0.3, 1), t);
+          g.gain.exponentialRampToValueAtTime(0.001, t + (pop ? rand(0.03, 0.06) : rand(0.004, 0.015)));
+          s.connect(filt(ctx, "bandpass", pop ? rand(700, 1500) : rand(1800, 5000), pop ? 1.5 : 2.5)).connect(g).connect(L.fire);
+          s.start(t, rand(0, 5), 0.08);
+        }
+      }
+      timers.push(setTimeout(crackle, rand(40, 380)));
+    };
+    crackle();
+
     store.apply = (n, tc) => L[n].gain.setTargetAtTime(LEVELS[n] * drifted[n] * store.mix[n] / 50, ctx.currentTime, tc);
+    // the mix shifts: each layer drifts to a new level over 20 to 40 seconds
     const drift = () => {
       NOISES.forEach((n) => { drifted[n] = rand(0.35, 1); store.apply(n, rand(7, 13)); });
       timers.push(setTimeout(drift, rand(20000, 40000)));

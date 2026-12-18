@@ -13,7 +13,7 @@ const LINKS = [
   { id: "audible", name: "Audible", note: "bedtime stories and sleep", href: "https://www.audible.co.uk/ep/sleep-for-members" },
   { id: "nosy-crow", name: "Nosy Crow", note: "Stories Aloud, free", href: "https://nosycrow.com/stories-aloud-free-audiobooks/" },
 ];
-const LABEL: Record<Noise, string> = { rain: "rain", cafe: "café", traffic: "traffic", fan: "fan" };
+const LABEL: Record<Noise, string> = { rain: "rain", cafe: "café", traffic: "traffic", fan: "fan", waves: "waves", fire: "fire" };
 
 export const StoryBook = ({ big }: { big?: number }) => {
   const st = useStyles();

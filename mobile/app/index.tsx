@@ -20,6 +20,7 @@ import { AwakeCorner, Footer, OptionsLink, OptionsPanel, RotateCorner, SleepCorn
 import { AboutText, AlarmDim, type Box, JourneyEnd, KindLine, Lift, MoonVeil, PaintingName, TimeLine } from "@/src/components/Overlays";
 import { LegalPanel } from "@/src/components/Panels";
 import { SunCalendar } from "@/src/components/SunCalendar";
+import { FullMoonGlow } from "@/src/components/FullMoon";
 import { ModeItem, Press } from "@/src/components/ui";
 import { SideLinks, type Side } from "@/src/components/SideSwitch";
 import { SkyArc } from "@/src/components/SkyArc";
@@ -282,9 +283,12 @@ export default function Stage() {
   // Round 287: with the controls under "options", the lists can run down to just above the link
   // Round 325: with the secret row showing (it sits just above the options link) the lists end above it
   const rowShown = secretsShown && !optsOpen;
-  const colBottom = rowShown ? 134 : 98;
+  // Round 349: the secrets row now sits just above the eigengrau line, under the lists' usual end
+  const colBottom = 98;
+  const [pairW, setPairW] = useState(230);
   // Round 345 (website): option text about 25% smaller (24 -> 18 on iPad, 22 -> 16 or less on phones)
-  const panelBig = Math.round(0.75 * (narrow ? Math.min(22, Math.floor(ui.w / 18)) : 24));
+  // Round 349: about 20% smaller again (iPad 18 -> 14, phones 16 -> 13, never under 11)
+  const panelBig = Math.max(11, Math.round(0.6 * (narrow ? Math.min(22, Math.floor(ui.w / 18)) : 24)));
   const colWidth = Math.min((ui.w - 36) / 2, colW * TINGLE);
   const pick = (i: number) => {
     journey.stop();
@@ -314,7 +318,7 @@ export default function Stage() {
   // the sundial, its time label and the top links (the top band), and the options link and mark (the bottom band)
   const [listH, setListH] = useState({ night: 0, wake: 0 });
   const [statusBox, setStatusBox] = useState<Box | null>(null);
-  const colTop = insets.top + 92, colMax = ui.h - insets.bottom - colBottom - colTop, lineFloor = ui.h - insets.bottom - (rowShown ? 136 : 100);
+  const colTop = insets.top + 92, colMax = ui.h - insets.bottom - colBottom - colTop, lineFloor = ui.h - insets.bottom - 100;
   const avoid = useMemo(() => [
     { x: 0, y: 0, w: ui.w, h: insets.top + 96 },
     { x: 0, y: lineFloor, w: ui.w, h: ui.h - lineFloor },
@@ -337,6 +341,8 @@ export default function Stage() {
       }} />
       {/* Round 261: moon darkening for night modes, but not Eigengrau */}
       <MoonVeil opacity={!morningSide && id !== "eigengrau" ? 0.45 * (1 - moon.lit) : 0} />
+      {/* Round 347: full-moon nights glow a little silver on the sleepless side (never the sunrise side) */}
+      {moon.name === "full moon" && here === "night" && <Scaled pointerEvents="none"><FullMoonGlow top={insets.top + 76} width={ui.w} /></Scaled>}
       {raving && <RaveLayer key={raveN} />}
       {wakeFade > 0 && <Lift key={wakeFade} ms={7000} color="#050508" testID="morning-fade" />}
       <AlarmDim on={awake.waiting} />
@@ -381,7 +387,7 @@ export default function Stage() {
         {optsOpen && <Pressable style={StyleSheet.absoluteFill} onPress={() => setOptsOpen(false)} testID="modal-options-backdrop" accessibilityLabel="close the options" />}
         {/* Round 335: the options panel stays below the sundial and the side links (it scrolls on short screens such as 320 x 568) */}
         {optsOpen && (
-          <OptionsPanel bottom={insets.bottom + 100} maxHeight={ui.h - insets.bottom - 100 - colTop + 4}>
+          <OptionsPanel bottom={insets.bottom + 58} maxHeight={ui.h - insets.bottom - 58 - colTop + 4}>
             {/* Round 272: a second tap turns the countdown off; starting it switches rotate and the alarm off */}
             <SleepCorner big={panelBig} on={nowSleep} mins={sleepMins} setMins={setSleepMins}
               onPress={() => { awake.stop(); journey.stop(); setAboutN(0); if (nowSleep) leaveMilkyway(); else { if (awake.alarm) awake.setAlarm(""); if (morningSide) goSide("milkyway"); else setIndex(idx("milkyway")); } }} />
@@ -405,10 +411,7 @@ export default function Stage() {
             <SunPlace />
           </OptionsPanel>
         )}
-        {rowShown && <SecretRow key={revealAt} dimSecs={override || secretPeek ? 300 * ((globalThis as any).__secretScale || 1) : 0} activeId={id} acid={acid} onSelect={pick} bottom={insets.bottom + 94} small={narrow} leaving={secretsGoing && !skyHour} />}
-        <View style={[st.markWrap, { bottom: insets.bottom + 54 }]} pointerEvents="box-none">
-          <OptionsLink open={optsOpen} glow={nowSleep || !!awake.alarm} override={override} bright={bright} onPress={() => setOptsOpen((o) => !o)} />
-        </View>
+        {rowShown && <SecretRow key={revealAt} dimSecs={override || secretPeek ? 300 * ((globalThis as any).__secretScale || 1) : 0} activeId={id} acid={acid} onSelect={pick} bottom={insets.bottom + 54} small={narrow} leaving={secretsGoing && !skyHour} />}
         <SideLinks open={opts ? here : null} bright={bright} top={insets.top + 54} onTap={tapSide} onLongSleepless={revealAcid} closed={closedSide} peek={peek} bloom={bloom}
           onEnds={(k, d) => setArcEnds((e) => (Math.abs(e[k] - d) < 1 ? e : { ...e, [k]: d }))} />
         {/* Round 260/268: the real sun or moon on a faint sundial arc. Round 295 (website Round 294): it sits just above the top
@@ -416,14 +419,19 @@ export default function Stage() {
             the arc's ends reaches the sun or moon */}
         <SkyArc moon={moon} left={Math.max(24, arcEnds.l)} right={Math.max(24, arcEnds.r)} base={insets.top + 40} bright={bright}
           secret={secretPeek || override} renew={override} onSecret={toggleSecret} />
+        {/* Round 349 (website): "options" sits on the eigengrau line, just to the right of the mark; the pair is centred and,
+            on phones, a little smaller so the charity line and legal & privacy keep clear of it */}
         <View style={[st.markWrap, { bottom: insets.bottom + 10 }]} pointerEvents="box-none">
-          <Press style={[st.mark, bright ? st.markBright : null]} onPress={showAbout} onLongPress={() => engine.toggleBeat()}
-            testID="eigengrau-mark" label="eigengrau: show the about text">
-            <Text style={[st.markText, aboutN > 0 && st.markOn]}>eigengrau</Text>
-          </Press>
+          <View style={st.markRow} onLayout={(e) => { const w = Math.round(e.nativeEvent.layout.width); if (w !== pairW) setPairW(w); }} testID="eigengrau-line">
+            <Press style={[st.mark, narrow && st.markNarrow, bright ? st.markBright : null]} onPress={showAbout} onLongPress={() => engine.toggleBeat()}
+              testID="eigengrau-mark" label="eigengrau: show the about text">
+              <Text style={[st.markText, narrow && st.markTextNarrow, aboutN > 0 && st.markOn]}>eigengrau</Text>
+            </Press>
+            <OptionsLink open={optsOpen} glow={nowSleep || !!awake.alarm} override={override} bright={bright} small={narrow} onPress={() => setOptsOpen((o) => !o)} />
+          </View>
         </View>
-        {/* Round 340/343: the charity line (left) and legal & privacy (right), small and faint in the footer, beside the mark */}
-        <Footer onLegal={() => setLegalOpen(true)} bottom={insets.bottom + 12} width={ui.w / 2 - 78} bright={bright} />
+        {/* Round 340/343: the charity line (left) and legal & privacy (right), small and faint in the footer, beside that line */}
+        <Footer onLegal={() => setLegalOpen(true)} bottom={insets.bottom + 12} width={Math.max(40, (ui.w - pairW) / 2 - 16)} bright={bright} stack={ui.w < 400} />
       </Scaled>
       {timeLine && (
         <Scaled pointerEvents="none"><TimeLine at={timeLine} avoid={avoid} width={ui.w} floor={lineFloor - 8} bright={bright} onDone={() => setTimeLine(null)} /></Scaled>
@@ -450,6 +458,9 @@ const useStyles = makeStyles((c) => ({
   row: { position: "absolute", left: 0, right: 0, alignItems: "center" },
   rowInner: { flexDirection: "row", gap: 0, alignItems: "flex-start" },
   markWrap: { position: "absolute", left: 0, right: 0, alignItems: "center" },
+  markRow: { flexDirection: "row", alignItems: "center" },
+  markNarrow: { paddingHorizontal: 6 },
+  markTextNarrow: { fontSize: 11, letterSpacing: 2.6 },
   mark: { paddingVertical: 10, paddingHorizontal: 16, borderRadius: 999, minHeight: 40, justifyContent: "center" },
   markBright: { backgroundColor: c.brightBg },
   markText: { fontFamily: fonts.sans, fontSize: 12, letterSpacing: 3.4, color: c.mark },

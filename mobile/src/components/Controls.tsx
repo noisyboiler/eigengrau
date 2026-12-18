@@ -78,7 +78,7 @@ export const AwakeCorner = ({ awake, big = 25 }: { awake: Awake; big?: number })
 // Round 287 (website Rounds 284-285): one "options" link at the bottom centre opens a solid dark panel holding every
 // bottom control. It glows faintly and slowly while a countdown or alarm is set (a 4 s swell each way, never a flash).
 // Round 305/313: while secrets (Round 325, was activate secrets) is on it glows too, one slow breath every 5 s (steady with reduced motion)
-export const OptionsLink = ({ open, glow, bright, onPress, override }: { open: boolean; glow: boolean; bright: boolean; onPress: () => void; override?: boolean }) => {
+export const OptionsLink = ({ open, glow, bright, onPress, override, small }: { small?: boolean; open: boolean; glow: boolean; bright: boolean; onPress: () => void; override?: boolean }) => {
   const st = useStyles();
   const g = useRef(new Animated.Value(0)).current;
   const on = glow || !!override, half = override ? 2500 : 4000;
@@ -98,10 +98,10 @@ export const OptionsLink = ({ open, glow, bright, onPress, override }: { open: b
   }, [on, half, g]);
   const halo = { opacity: g.interpolate({ inputRange: [0, 1], outputRange: [0, 0.55] }) };
   return (
-    <Press onPress={onPress} style={st.optLink} testID="modal-options-link"
+    <Press onPress={onPress} style={[st.optLink, small && st.optLinkSmall]} testID="modal-options-link"
       label={open ? "options: hide the options" : `options: create a sleep countdown, pause effects and noise, cycle through zones, full screen, set a gentle wakeup alarm, add sunset & sunrise to calendar, story book, secrets${glow ? ". a countdown or alarm is set" : ""}${override ? ". secrets is on" : ""}`}>
       <Animated.View pointerEvents="none" style={[st.optHalo, halo]} testID={on ? "modal-options-glow" : undefined} />
-      <Text style={[st.optText, (open || on) && st.optTextOn, bright && st.optTextBright]}>options</Text>
+      <Text style={[st.optText, small && st.optTextSmall, (open || on) && st.optTextOn, bright && st.optTextBright]}>options</Text>
     </Press>
   );
 };
@@ -252,7 +252,8 @@ const spotReady = storage.getItem("eigengrau-charity-visit", 0).then((n) => {
 // Round 340/343 (website charity-foot + legal-foot): nothing legal or charity sits under the about text any more. The charity
 // line is small and faint in the footer's left corner (one line, cut short to stay clear of the eigengrau mark; screen
 // readers get it whole) and "legal & privacy" in the right corner, always reachable
-export const Footer = ({ onLegal, bottom, width, bright }: { onLegal: () => void; bottom: number; width: number; bright: boolean }) => {
+// stack: on narrow phones "legal & privacy" takes two short lines so it keeps clear of the options link
+export const Footer = ({ onLegal, bottom, width, bright, stack }: { onLegal: () => void; bottom: number; width: number; bright: boolean; stack?: boolean }) => {
   const st = useStyles();
   const [[name, href, id], setSpot] = useState(spot);
   useEffect(() => { spotReady.then(setSpot); }, []);
@@ -267,7 +268,7 @@ export const Footer = ({ onLegal, bottom, width, bright }: { onLegal: () => void
       </View>
       <View style={[st.legalFoot, { bottom }]} pointerEvents="box-none">
         <Press onPress={onLegal} testID="legal-link" label="legal & privacy, with the privacy policy and support" style={st.legalPress}>
-          <Text style={[st.legalText, bright && st.footBright]}>legal &amp; privacy</Text>
+          <Text style={[st.legalText, stack && st.legalStack, bright && st.footBright]}>{stack ? "legal &\nprivacy" : "legal & privacy"}</Text>
         </Press>
       </View>
     </>
@@ -279,7 +280,9 @@ const useStyles = makeStyles((c) => ({
   place: { flexDirection: "row", flexWrap: "wrap", justifyContent: "center", alignItems: "center", columnGap: 12, marginTop: 2, alignSelf: "stretch" },
   placeText: { fontFamily: fonts.sans, fontSize: 11, letterSpacing: 1.1, color: "rgba(255,255,255,0.55)", textAlign: "center" },
   placeBtn: { fontFamily: fonts.sans, fontSize: 11, letterSpacing: 1.1, color: "rgba(255,255,255,0.85)", textDecorationLine: "underline", paddingVertical: 10, paddingHorizontal: 4 },
-  optLink: { paddingVertical: 8, paddingHorizontal: 14, alignItems: "center", justifyContent: "center", minHeight: 36 },
+  optLink: { paddingVertical: 8, paddingHorizontal: 14, alignItems: "center", justifyContent: "center", minHeight: 40 },
+  optLinkSmall: { paddingHorizontal: 6 },
+  optTextSmall: { fontSize: 9, letterSpacing: 1.8 },
   optHalo: { position: "absolute", left: 4, right: 4, top: 6, bottom: 6, borderRadius: 999, backgroundColor: "rgba(255,196,140,0.35)",
     shadowColor: "#ffc48c", shadowOpacity: 0.9, shadowRadius: 12, shadowOffset: { width: 0, height: 0 } },
   optText: { fontFamily: fonts.sans, fontSize: 11, fontWeight: "400", letterSpacing: 3.3, textTransform: "uppercase", color: "rgba(255,255,255,0.86)", textShadowColor: "rgba(0,0,0,0.7)", textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 3 },
@@ -287,8 +290,8 @@ const useStyles = makeStyles((c) => ({
   optTextBright: { color: "rgba(40,24,12,0.82)", textShadowColor: "rgba(255,240,220,0.4)" },
   optWrap: { position: "absolute", left: 0, right: 0, alignItems: "center" },
   // Round 345: a more compact panel (smaller gaps and padding)
-  optInner: { alignItems: "center", gap: 6 },
-  optPanel: { paddingVertical: 12, paddingHorizontal: 16, borderRadius: 18, backgroundColor: "rgba(12,12,18,0.96)", borderWidth: 1, borderColor: "rgba(255,255,255,0.1)", maxWidth: "94%" },
+  optInner: { alignItems: "center", gap: 4 },
+  optPanel: { paddingVertical: 10, paddingHorizontal: 14, borderRadius: 18, backgroundColor: "rgba(12,12,18,0.96)", borderWidth: 1, borderColor: "rgba(255,255,255,0.1)", maxWidth: "94%" },
   sleepCorner: { alignItems: "center", gap: 2 },
   alarmLine: { paddingTop: 0 },
   paces: { flexDirection: "row", gap: 10, flexWrap: "wrap", marginVertical: 8 },
@@ -303,6 +306,7 @@ const useStyles = makeStyles((c) => ({
   legalPress: { minHeight: 36, justifyContent: "center", paddingHorizontal: 6 },
   legalText: { fontFamily: fonts.sans, fontSize: 10, letterSpacing: 0.8, color: "rgba(229,231,235,0.45)" },
   footBright: { color: "rgba(40,24,12,0.55)" },
+  legalStack: { textAlign: "right", lineHeight: 13 },
   spn: { gap: 4, alignSelf: "stretch" },
   spnLabel: { fontFamily: fonts.sans, fontSize: 10, letterSpacing: 3, textTransform: "uppercase", color: c.mist },
   spnTime: { fontFamily: fonts.sans, fontSize: 38, color: "rgba(244,239,255,0.55)", letterSpacing: -0.5, fontVariant: ["tabular-nums"] },
@@ -315,7 +319,7 @@ const useStyles = makeStyles((c) => ({
   scale: { flexDirection: "row", justifyContent: "space-between" },
   awake: { alignItems: "center", gap: 2 },
   // Round 345: a little smaller with the more compact options panel
-  awakeTimer: { fontFamily: fonts.sans, fontSize: 10, letterSpacing: 0.6, color: c.wakeTimer, paddingVertical: 5, paddingHorizontal: 4 },
+  awakeTimer: { fontFamily: fonts.sans, fontSize: 9, letterSpacing: 0.6, color: c.wakeTimer, paddingVertical: 5, paddingHorizontal: 4 },
   awakeB: { fontFamily: fonts.sansBold, color: c.wakeTimerBold },
   alarmChip: { flexDirection: "row", alignItems: "center", gap: 8, minHeight: 34, paddingVertical: 6, paddingHorizontal: 12, borderRadius: 999, borderWidth: 1, borderColor: "rgba(232,137,74,0.3)", backgroundColor: "rgba(14,10,16,0.5)", alignSelf: "flex-start" },
   alarmChipOn: { borderColor: "rgba(232,137,74,0.6)" },

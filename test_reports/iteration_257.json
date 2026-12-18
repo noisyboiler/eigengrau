@@ -1,0 +1,27 @@
+{
+  "summary": "Round 347 tested (frontend only, Playwright, 18 Dec 2026 ~01:10Z, a waxing gibbous night). Waves and fire layers, the 6-slider mix, the fade and the full-moon glow all work. (1) window.__distraction has gain nodes rain, cafe, traffic, fan, waves, fire. Analyser RMS: waves 0.034, fire 0.016 (others 0.013-0.026), all above 0.003. (2) The mix panel has 6 sliders, each 100% by default. Home on waves/fire shows 'off' with gain 0. End on rain shows 200%. sessionStorage eigengrau-distraction-mix = {rain:100,...,waves:0,fire:0}. After coming back to /?mode=distraction: 200%,100%,100%,100%,off,off with waves/fire gain 0. Raising waves again gives gain 0.30. An outside tap closes the panel. (3) With __distractionFadeScale=0.01, fd goes 0.69 -> 0.37 -> 0.15 -> 0.028 -> 0 in about 16s, and the status reads 'faded to silence'. An analyser on the fade gain's output (after the bus that carries all 6 layers) fell 0.0147 -> 0.0016 -> 0.0002 -> 0. (4) While the panel is open, side-night has visibility hidden and opacity 0. The waves/fire/rain slider thumbs are the top element. After distraction-mix-close it is visible again and data-dmix-open is removed. (5) With the moonShift init script the moon is 'full moon', and full-moon-glow plus full-moon-note ('full moon tonight') show in distraction and Eigengrau. With no shift (waxing gibbous) there is no glow. Picking good morning via sunrise-button gives is-morning with no glow and no note. (6) The glow is pointer-events none, z-index 1, animations full-moon-in + full-moon-breathe. Opacity over 12s ranged 0.70-0.96 with a max step of 0.009 per 200ms, so no flashing. With reduced motion only full-moon-in plays (1 iteration) and opacity stays at 1. (7) At 1280x720, 390x844 and 844x390 the note does not overlap the NHS link, the mix link or side-night, there is no sideways scroll and no console or page errors. One minor regression at 844x390: with 6 rows the mix panel no longer fits (scrollHeight 309 vs clientHeight 268), so the close button starts below the panel's visible area and needs an inner scroll. The outside tap still closes it.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "DistractionMix panel at 844x390 (landscape phone)", "issue": "With 6 sliders the panel is taller than its max-height of calc(100dvh - 120px) (309 vs 268px). It scrolls inside, and distraction-mix-close starts hidden below the visible area (elementFromPoint at the close button returns eigengrau-mark). With 4 sliders it fit with no scroll (iteration_254).", "selector": "[data-testid=distraction-mix-panel]", "priority": "LOW"}
+    ],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [],
+  "action_items": [
+    "Optional: make the mix panel fit at 844x390 with 6 rows, e.g. 2 slider columns or tighter row gaps in landscape (max-height:420px), or put the close button in a sticky header",
+    "Nit: in distractionSounds.js the comment '// the mix shifts: each layer drifts...' (line 147) now sits above the waves block. Move it down to the drift() code."
+  ],
+  "critical_code_review_comments": [
+    "distractionSounds.js: the 30-minute fade only covers the distraction bus. Three other GainNodes that feed the shared 'out' node (the app's existing ambient sound) keep playing after fd=0. That matches the request (all distraction layers fade) and was the same before this round, but the switch's aria-label says 'soften every noise to silence'.",
+    "moon.js FullMoonGlow re-checks only on the 60s moon interval, which is fine. The glow is purely CSS, which is cheap."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A", "frontend": "97%"},
+  "seed_data_creation": "none",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "?mode= is removed from the URL, so a page.reload() opens Eigengrau. Use page.goto(base+'?mode=distraction') again. To reach a morning mode at night: click about-text, then sunrise-button, then mode-list-item-morning. For a full moon, set the __moonShift init script from the review request. To tap the master output, patch AudioNode.prototype.connect in an init script and record edges. The fade gain is the node that the bus (the destination of __distraction.rain) connects to.",
+  "rca of the issue": "Minor 844x390 overflow: Round 347 added 2 rows (waves, fire) to a panel whose max-height is viewport-bound, so it now scrolls inside in landscape."
+}

@@ -38,3 +38,9 @@ export const MoonVeil = ({ moon, show }) => (
   <div className="moon-veil" aria-hidden="true" data-testid="moon-veil" style={{ opacity: moon.on && show ? 0.45 * moon.depth : 0 }} />
 );
 
+// Round 347: on full-moon nights the screen glows a little silver, very slowly breathing, and the date is marked faintly
+export const FullMoonGlow = ({ moon, show }) => (moon.phase.name === "full moon" && show ? (
+  <div className="full-moon-glow" data-testid="full-moon-glow">
+    <span className="full-moon-note" data-testid="full-moon-note">full moon tonight</span>
+  </div>
+) : null);

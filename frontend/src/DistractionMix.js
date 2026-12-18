@@ -3,7 +3,7 @@ import { NOISES, store, setMix, setFade, fadeMs } from "@/distractionSounds";
 import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
 
-const LABEL = { rain: "rain", cafe: "café", traffic: "traffic", fan: "fan" };
+const LABEL = { rain: "rain", cafe: "café", traffic: "traffic", fan: "fan", waves: "waves", fire: "fire" };
 
 // Round 335: the distraction mix panel: four noise sliders and the 30 minute sleep fade switch
 export const DistractionMix = () => {
@@ -11,6 +11,8 @@ export const DistractionMix = () => {
   const [, redraw] = useReducer((x) => x + 1, 0);
   const ref = useRef(null);
   useEffect(() => { store.subs.add(redraw); const id = setInterval(redraw, 1000); return () => { store.subs.delete(redraw); clearInterval(id); }; }, []);
+  // the sleepless list steps aside while the mix is open, so the two never overlap
+  useEffect(() => { document.documentElement.toggleAttribute("data-dmix-open", open); return () => document.documentElement.removeAttribute("data-dmix-open"); }, [open]);
   useEffect(() => {
     if (!open) return;
     const away = (e) => { if (!ref.current?.contains(e.target)) setOpen(false); };
@@ -33,7 +35,7 @@ export const DistractionMix = () => {
             </label>
           ))}
           <div className="dmix-fade">
-            <Switch checked={store.fade} onCheckedChange={setFade} aria-label="sleep fade: soften every noise to silence over 30 minutes" data-testid="mix-fade-switch" />
+            <Switch checked={store.fade} onCheckedChange={setFade} aria-label="sleep fade: soften every Distraction noise to silence over 30 minutes" data-testid="mix-fade-switch" />
             <span className="awake-sub" data-testid="mix-fade-status">
               {!store.fade ? "sleep fade off" : left > 0 ? `softening to silence, ${mins} min left` : "faded to silence"}
             </span>

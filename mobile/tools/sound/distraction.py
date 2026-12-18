@@ -6,10 +6,14 @@
 #                  every 9-26 s (first after 5-12 s)
 #   d_traffic.m4a  distant traffic: low rumble (low-pass 220), a car swelling past every 9-24 s (first after 3-8 s)
 #   d_fan.m4a      fan hum: soft air (band-pass 420) and a low 100 Hz motor tone
+#   d_waves.m4a    (Round 347) gentle waves: low surf (brown noise, low-pass 380 opening to 700-1000 Hz) swelling in and drawing
+#                  back every 7-12 s, a little foam (band-pass 2400) at each crest
+#   d_fire.m4a     (Round 347) a crackling fire: a soft low roar (band-pass 260) with small crackles every 40-380 ms, in
+#                  clusters of 3-7 one time in five, and the odd louder pop (6%)
 # Each is rendered at twice the website's level (LEVELS x 2 = the mixer's 200%), so the app plays it at
 # drift (0.35-1, a new value every 20-40 s) x mix/100 (slider 0-100, 50 = the website's level). LOOP s long, with the
 # last 3 s cross-faded into the start so the loop has no seam. Usage:
-#   PLAYWRIGHT_BROWSERS_PATH=/pw-browsers FFMPEG=<ffmpeg> python3 tools/sound/distraction.py
+#   PLAYWRIGHT_BROWSERS_PATH=/pw-browsers FFMPEG=<ffmpeg> [ONLY=waves,fire] python3 tools/sound/distraction.py
 import asyncio, base64, math, os, subprocess, wave
 import numpy as np
 from playwright.async_api import async_playwright
@@ -17,7 +21,8 @@ from playwright.async_api import async_playwright
 SR, LOOP, XF = 32000, 90, 3
 FF = os.environ.get("FFMPEG", "ffmpeg")
 SND = "/app/mobile/assets/sound"
-LEVELS = {"rain": 0.05, "cafe": 0.16, "traffic": 0.2, "fan": 0.12}
+LEVELS = {"rain": 0.05, "cafe": 0.16, "traffic": 0.2, "fan": 0.12, "waves": 0.22, "fire": 0.36}
+ONLY = [n for n in os.environ.get("ONLY", "").split(",") if n]
 
 JS = r"""
 async ([SR, secs, which, level]) => {
@@ -58,6 +63,31 @@ async ([SR, secs, which, level]) => {
       car.gain.setTargetAtTime(rand(0.8, 1.1), t, n / 4); car.gain.setTargetAtTime(0.4, t + n / 2, n / 4);
       lp.frequency.setTargetAtTime(rand(380, 600), t, n / 4); lp.frequency.setTargetAtTime(220, t + n / 2, n / 4);
     }
+  } else if (which === "waves") {
+    const surfLp = filt("lowpass", 380), swell = ctx.createGain(); swell.gain.value = 0.15;
+    loop(1).connect(surfLp).connect(swell).connect(L);
+    const foamG = ctx.createGain(); foamG.gain.value = 0;
+    loop(0).connect(filt("bandpass", 2400, 0.6)).connect(foamG).connect(L);
+    for (let t = 0; t < secs; ) {
+      const len = rand(7, 12), up = len * rand(0.35, 0.45);
+      swell.gain.setTargetAtTime(rand(0.7, 1), t, up / 3); swell.gain.setTargetAtTime(0.15, t + up, (len - up) / 3);
+      surfLp.frequency.setTargetAtTime(rand(700, 1000), t, up / 3); surfLp.frequency.setTargetAtTime(380, t + up, (len - up) / 3);
+      foamG.gain.setTargetAtTime(rand(0.05, 0.09), t + up * 0.8, 0.5); foamG.gain.setTargetAtTime(0, t + up + 0.6, (len - up) / 4);
+      t += len;
+    }
+  } else if (which === "fire") {
+    const roarG = ctx.createGain(); roarG.gain.value = 0.35;
+    loop(1).connect(filt("bandpass", 260, 0.7)).connect(roarG).connect(L);
+    for (let t0 = 0.02; t0 < secs; t0 += rand(0.04, 0.38)) {
+      const n = Math.random() < 0.2 ? Math.floor(rand(3, 8)) : 1;
+      for (let i = 0; i < n; i++) {
+        const t = t0 + i * rand(0.01, 0.06), pop = Math.random() < 0.06;
+        const s = ctx.createBufferSource(); s.buffer = buf; const g = ctx.createGain();
+        g.gain.setValueAtTime(pop ? rand(1.4, 2) : rand(0.3, 1), t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + (pop ? rand(0.03, 0.06) : rand(0.004, 0.015)));
+        s.connect(filt("bandpass", pop ? rand(700, 1500) : rand(1800, 5000), pop ? 1.5 : 2.5)).connect(g).connect(L); s.start(t, rand(0, 5), 0.08);
+      }
+    }
   } else {
     loop(1).connect(filt("bandpass", 420, 0.5)).connect(L);
     const m = ctx.createOscillator(); m.frequency.value = 100; const mg = ctx.createGain(); mg.gain.value = 0.05; m.connect(mg).connect(L); m.start();
@@ -82,6 +112,7 @@ async def main():
         b = await p.chromium.launch()
         pg = await b.new_page(); await pg.goto("about:blank")
         for n, lv in LEVELS.items():
+            if ONLY and n not in ONLY: continue
             y = np.frombuffer(base64.b64decode(await pg.evaluate(JS, [SR, LOOP + XF, n, lv * 2])), dtype="<f4").astype(np.float64)
             k, N = LOOP * SR, XF * SR
             r = np.arange(N) / N

@@ -748,3 +748,22 @@
 - **Changes**: data.ts mode name "Distraction" (list, cycle, nameOf everywhere); Distraction.tsx mix sheet title "Distraction mix" and the mix button's screen-reader label. index.tsx panelBig x0.75 (iPad 24 -> 18, phones 22 -> 16, 320 wide 17 -> 13). Controls.tsx optInner gap 10 -> 6, optPanel padding 16/22 -> 12/16, awakeTimer sub-lines 11 -> 10 (padding 6 -> 5). Option rows keep their 32 pt minimum height.
 - **Checked**: 320x568 (panel scrolls a little, as before; all rows 32 pt), 390x844 (no scroll, 454 tall, was 560), 1024x1366 / 1366x1024 (647 tall). iOS export OK.
 - **Files**: mobile/src/data.ts, mobile/src/components/Distraction.tsx, mobile/src/components/Controls.tsx, mobile/app/index.tsx
+
+## Iteration — Rounds 342/347/348 (app): moon events, waves + fire, full-moon glow, comma back
+- **Commit**: f102825eb1103d5640077182fd51bd3766a778cf (working copy on top)
+- **Date**: 2026-12-18T01:27:11Z
+- **Changes**:
+  - useSky nextMoonEvents (website moon.js); SunCalendar: calendarEvents (sun first, then full/new moon by time), "add all N" .ics (eigengrau-sun-and-moon.ics; moon events without LOCATION), Google link per event, moon times with date; sheet title "sun & moon".
+  - tools/sound/distraction.py: waves + fire (website generators; ONLY=waves,fire), d_waves.m4a (rms -27.1) / d_fire.m4a (-30.5) vs rain -28.1, cafe -29.9; engine NOISES + mix/drift for waves, fire (in the 30-min fade); mix panel labels.
+  - FullMoon.tsx FullMoonGlow (svg radial silver from the top, 8 s fade in, 24 s breathe 1-0.7, reduced motion single fade, "full moon tonight" at top+76) shown when moon.name === "full moon" (lit > 0.97) and here === "night".
+  - About: "Eigengrau is a peaceful," / "and atmospheric experience for those who cannot sleep"; label with the comma.
+- **Checked**: 320x568, 390x844, 1024x1366 full-moon night (24 Dec 2026): glow 0.45 at 4 s, 0.985 at 10 s, breathing 0.70-0.93, note clear of links/lists/sundial; day/sunrise side and non-full night: none; reduced motion steady 1. Calendar 4 events + valid .ics. 6 noises at 0.348 each; waves/fire sliders; "OFF" at 0. About 2 lines on iPad. iOS export OK.
+- **Note**: in the web preview the paintings are blocked (preview dev server sends Cross-Origin-Resource-Policy: same-origin since a recent website change); eigengrau.life sends none and native WebView loads them same-origin.
+- **Files**: mobile/app/index.tsx, mobile/src/{data.ts,hooks/useSky.ts,audio/engine.ts,components/SunCalendar.tsx,components/Distraction.tsx,components/FullMoon.tsx (new)}, mobile/tools/sound/distraction.py, mobile/assets/sound/d_waves.m4a, d_fire.m4a (new)
+
+## Iteration — Round 349 (app): full stop back, options panel 20% smaller, options beside the mark
+- **Commit**: f102825eb1103d5640077182fd51bd3766a778cf (working copy on top)
+- **Date**: 2026-12-18T01:33:48Z
+- **Changes**: data.ts about line 2 ends "sleep."; index.tsx panelBig = max(11, round(0.6 x base)) (iPad 14, 390 13, 375 12, 320 11), options panel now sits at bottom+58; mark + OptionsLink in one centred row at bottom+10 (testID eigengrau-line; narrow: mark 11/2.6 pad 6, options 9/1.8 pad 6, both 40 tall); secrets row moved to bottom+54 and lists always end at bottom+98; Footer charity width = (ui.w - pair width)/2 - 16 (onLayout), "legal &\nprivacy" stacked under 400 wide. Controls.tsx optInner gap 4, optPanel padding 10/14, awakeTimer 9.
+- **Checked**: 320x568, 375x667, 390x844, 430x932, 1024x1366, 1366x1024, night + day, with and without the secrets row: no overlaps between mark, options, charity, legal, secrets row, lists, NHS, statuses; all on screen; option rows 32 pt (45 on iPad); panel scrolls only at 320x568. iOS export OK.
+- **Files**: mobile/app/index.tsx, mobile/src/components/Controls.tsx, mobile/src/data.ts

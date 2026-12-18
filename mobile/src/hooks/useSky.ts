@@ -219,6 +219,12 @@ export const moonPhase = (now = Date.now()) => {
   const name = lit < 0.03 ? NAMES[0] : lit > 0.97 ? NAMES[4] : lit >= 0.4 && lit <= 0.6 ? NAMES[waxing ? 2 : 6] : lit < 0.4 ? NAMES[waxing ? 1 : 7] : NAMES[waxing ? 3 : 5];
   return { age, lit, name };
 };
+// Round 342/347 (website moon.nextMoonEvents): the next full and new moon from the same cycle the sundial's moon uses
+export const nextMoonEvents = (now = Date.now()) => {
+  const { age } = moonPhase(now);
+  const half = SYNODIC / 2;
+  return { full: now + ((age < half ? half : SYNODIC + half) - age) * DAY, new: now + (SYNODIC - age) * DAY };
+};
 export const useMoon = () => {
   const [phase, setPhase] = useState(() => moonPhase());
   useEffect(() => {

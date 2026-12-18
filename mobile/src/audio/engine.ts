@@ -37,8 +37,11 @@ export const SOUNDS: Record<string, number> = {
   d_cafe: require("../../assets/sound/d_cafe.m4a"),
   d_traffic: require("../../assets/sound/d_traffic.m4a"),
   d_fan: require("../../assets/sound/d_fan.m4a"),
+  // Round 347: gentle waves and a crackling fire (same tooling, from the website's generators)
+  d_waves: require("../../assets/sound/d_waves.m4a"),
+  d_fire: require("../../assets/sound/d_fire.m4a"),
 };
-export const NOISES = ["rain", "cafe", "traffic", "fan"] as const;
+export const NOISES = ["rain", "cafe", "traffic", "fan", "waves", "fire"] as const;
 export type Noise = (typeof NOISES)[number];
 const FADE_MS = 30 * 60000;
 const rand = (a: number, b: number) => a + Math.random() * (b - a);
@@ -89,10 +92,10 @@ class Engine {
   // 20-40 s around the visitor's mix (0-100, 50 = the original level, 100 = twice, 0 = off; kept for the session).
   // The sleep fade (on by default) softens them all to silence over 30 minutes from when distraction starts,
   // faster at first ((1 - p)^2); under a sleep countdown whichever is quieter wins. At silence the players pause.
-  mix: Record<Noise, number> = { rain: 50, cafe: 50, traffic: 50, fan: 50 };
+  mix: Record<Noise, number> = { rain: 50, cafe: 50, traffic: 50, fan: 50, waves: 50, fire: 50 };
   fade = true;
   dStart = 0;
-  dDrift: Record<Noise, number> = { rain: 0.7, cafe: 0.7, traffic: 0.7, fan: 0.7 };
+  dDrift: Record<Noise, number> = { rain: 0.7, cafe: 0.7, traffic: 0.7, fan: 0.7, waves: 0.7, fire: 0.7 };
   dTimer: any = null;
   dSilent = false;
   dFns = new Set<() => void>();

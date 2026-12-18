@@ -661,6 +661,12 @@ html:has(.stage.is-black), html:has(.stage.is-black) body, html:has(.stage.is-bl
   .stage.is-bright .hud.hud-modes { top: 4.3rem; }
 }
 /* Round 186: moon veil (deeper nights toward new moon), dawn countdown, location note */
+.full-moon-glow { position: absolute; inset: 0; z-index: 1; pointer-events: none; background: radial-gradient(ellipse 80% 60% at 50% 0%, rgba(214,222,240,0.10), rgba(214,222,240,0.035) 45%, transparent 75%); animation: full-moon-in 8s ease both, full-moon-breathe 24s ease-in-out 8s infinite; }
+.full-moon-note { position: absolute; left: 50%; top: 66px; transform: translateX(-50%); font-size: 0.62rem; letter-spacing: 0.3em; text-transform: lowercase; color: rgba(214,222,240,0.5); white-space: nowrap; text-shadow: 0 0 12px rgba(214,222,240,0.35); }
+@keyframes full-moon-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes full-moon-breathe { 0%, 100% { opacity: 1; } 50% { opacity: 0.7; } }
+@media (prefers-reduced-motion: reduce) { .full-moon-glow { animation: full-moon-in 8s ease both; } }
+@media (max-width: 640px) { .full-moon-note { top: 58px; font-size: 0.56rem; } }
 .moon-veil { position: absolute; inset: 0; z-index: 1; background: #000004; pointer-events: none; transition: opacity 6s ease; }
 .dawn-note { position: fixed; top: 38px; left: 50%; transform: translateX(-50%); z-index: 11; margin: 0; font-size: 0.72rem; letter-spacing: 0.08em;
   color: rgba(253,230,138,0.55); pointer-events: none; white-space: nowrap; animation: soft-in 3s ease both; }
@@ -843,7 +849,13 @@ html:has(.stage.is-black), html:has(.stage.is-black) body, html:has(.stage.is-bl
 .dmix { position: relative; pointer-events: auto; }
 .dmix-btn { background: none; border: 0; padding: 0; cursor: pointer; margin-top: 0.4rem; display: inline-block; }
 .stage .dmix .dmix-panel { position: absolute; right: auto; bottom: auto; left: 0; top: calc(100% + 8px); width: min(240px, calc(100vw - 40px)); display: flex; flex-direction: column; gap: 0.55rem; text-align: left; z-index: 10004; background: rgba(14,10,16,0.97); box-shadow: 0 10px 40px rgba(0,0,0,0.6); max-height: calc(100vh - 120px); max-height: calc(100dvh - 120px); overflow-y: auto; }
+html[data-dmix-open] .stage .side-night { opacity: 0 !important; visibility: hidden !important; pointer-events: none !important; }
 .dmix-row { display: flex; flex-direction: column; gap: 0.3rem; }
+@media (max-height: 560px) and (min-width: 560px) {
+  .stage .dmix .dmix-panel { position: fixed; left: 50%; top: 64px; translate: -50% 0; width: min(460px, calc(100vw - 40px)); display: grid; grid-template-columns: 1fr 1fr; gap: 0.45rem 1.1rem; }
+  .stage .dmix .dmix-panel .dmix-fade { grid-column: 1 / -1; }
+  .stage .dmix .dmix-panel .story-close { grid-column: 1 / -1; justify-self: center; }
+}
 .dmix-fade { display: flex; align-items: center; gap: 0.6rem; margin-top: 0.2rem; }
 .story-close { align-self: center; margin-top: 0.15rem; padding: 0.2rem 0.8rem; font-size: 0.72rem; letter-spacing: 0.08em; color: rgba(229,231,235,0.75); background: none; border: 1px solid rgba(232,137,74,0.35); border-radius: 999px; cursor: pointer; transition: color 0.2s ease, border-color 0.2s ease; }
 .story-close:hover, .story-close:focus-visible { color: #fde68a; border-color: #fde68a; }
@@ -1689,3 +1701,30 @@ body[data-about="fade"] .stage .hud:is(.hud-modes, .hud-morning) > * { animation
 }
 @media (max-height: 560px) and (min-width: 641px) and (max-width: 780px) { .stage .hud-bottom .modal-sheet .ns-sleep { font-size: 0.72rem !important; } }
 @media (max-width: 640px), (max-height: 560px) { .stage .hud-bottom .modal-sheet :is(.sleep-length, .rotate-pace, .awake-timer, .awake-alarm-line) { padding-top: 0.3rem !important; padding-bottom: 0.3rem !important; } }
+
+/* Round 349: the options link sits on the eigengrau line, just to its right; the panel is about 20% smaller again */
+.stage .hud-bottom .modal-link { left: calc(50% + 46px); bottom: 22px; transform: none; }
+@media (max-width: 640px) {
+  .eigengrau-mark { left: calc(50% - 34px); }
+  .stage .hud-bottom .modal-link { left: calc(50% + 8px); bottom: 14px; font-size: 0.62rem; letter-spacing: 0.22em; }
+  .stage .hud-bottom .modal-link:hover, .stage .hud-bottom .modal-link:focus-visible, .stage .hud-bottom .modal-link[aria-expanded="true"] { letter-spacing: 0.26em; }
+}
+@media (max-width: 420px) {
+  .stage .legal-foot { max-width: 52px; bottom: 6px; }
+  .stage .legal-foot .legal-link { display: inline-block; white-space: normal; line-height: 1.25; text-align: right; padding: 4px 2px; }
+  .stage .charity-foot { max-width: calc(50vw - 98px); }
+}
+.stage .hud-bottom .modal-sheet .ns-sleep { font-size: 0.72rem !important; }
+.stage .hud-bottom .modal-sheet { gap: 0.42rem 0.9rem; padding: 0.65rem 0.9rem 0.7rem; }
+.stage .hud-bottom .modal-sheet :is(.sleep-length, .awake-timer, .awake-alarm-line, .rotate-pace, .sun-place, .sun-place button) { font-size: 0.56rem !important; }
+.stage .hud-bottom .modal-sheet :is(.story-panel, .awake-panel, .sleep-length-panel, .rotate-pace-menu) { zoom: 0.7; }
+@media (max-width: 640px), (max-height: 560px) {
+  .stage .hud-bottom .modal-sheet .ns-sleep { font-size: 0.68rem !important; }
+  .stage .hud-bottom .modal-sheet { gap: 0.3rem 0.85rem; padding: 0.6rem 0.8rem 0.65rem; }
+  .stage .hud-bottom .modal-sheet .ml-item { padding: 0.36rem 0.45rem !important; }
+  .stage .hud-bottom .modal-sheet :is(.story-panel, .awake-panel, .sleep-length-panel, .rotate-pace-menu) { zoom: 0.78; }
+}
+@media (max-height: 560px) and (min-width: 641px) and (max-width: 780px) { .stage .hud-bottom .modal-sheet .ns-sleep { font-size: 0.64rem !important; } }
+@media (max-width: 640px) { .stage .charity-foot { max-width: calc(50vw - 98px); } }
+@media (max-width: 640px), (max-height: 560px) { .stage .hud-bottom .modal-sheet .ml-item { padding: 0.3rem 0.45rem !important; } .stage .hud-bottom .modal-sheet { gap: 0.18rem 0.85rem; } }
+@media (max-height: 340px) { .stage .hud-bottom .modal-sheet { gap: 0.05rem 0.7rem; padding: 0.4rem 0.7rem 0.45rem; } .stage .hud-bottom .modal-sheet .ml-item { padding: 0.24rem 0.4rem !important; } }

@@ -18,7 +18,7 @@ import { enterFull, exitFull, fullElement, onFullChange } from "@/fullscreen";
 import { CycleTimer, JourneyEnd, RotatePace, useJourney } from "@/Journey";
 import { DawnNote, sidesOpen, useSecretHour, useSides, useSunSync, useTabTitle } from "@/sunSync";
 import { SkyArc } from "@/SkyArc";
-import { MoonVeil, useMoonSync } from "@/moon";
+import { FullMoonGlow, MoonVeil, useMoonSync } from "@/moon";
 import { useBirdSounds } from "@/birdSounds";
 import { SleepFade, SleepLength, SleepPanel } from "@/SleepFade";
 import { DawnGlow } from "@/Dawn";
@@ -483,6 +483,7 @@ export const Stage = () => {
       {dawn > 0 && !sleep && <DawnGlow key={`dawn-${dawn}`} onDone={endDawn} />}
       {/* Round 261: moon sync is always on; Eigengrau keeps its lighter grain */}
       <MoonVeil moon={moon} show={!morningSide && effect.id !== "eigengrau"} />
+      <FullMoonGlow moon={moon} show={!morningSide} />
       <SkyArc moon={moon} />
       <JourneyEnd on={journeyEnded} onDone={() => setJourneyEnded(false)} />
       {/* Round 278: once an alarm is set, the picture and sound fade down to nothing until it rises */}

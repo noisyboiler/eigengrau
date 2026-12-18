@@ -109,9 +109,9 @@ export const AboutText = ({ muted, modeId }) => {
     <div key={n} className="about-copy" data-instant={first} data-first={first} role="status" data-testid="about-copy">
       <p ref={measure} onClick={dismiss} title="tap to close" data-testid="about-text">
         {/* Round 332: shown on two lines, read as one sentence */}
-        <span className="sr-only">Eigengrau is a peaceful and atmospheric experience for those who cannot sleep</span>
-        <span aria-hidden="true" className="about-line" data-testid="about-text-line-1">Eigengrau is a peaceful</span>
-        <span aria-hidden="true" className="about-line" data-testid="about-text-line-2">and atmospheric experience for those who cannot sleep</span>
+        <span className="sr-only">Eigengrau is a peaceful, and atmospheric experience for those who cannot sleep.</span>
+        <span aria-hidden="true" className="about-line" data-testid="about-text-line-1">Eigengrau is a peaceful,</span>
+        <span aria-hidden="true" className="about-line" data-testid="about-text-line-2">and atmospheric experience for those who cannot sleep.</span>
       </p>
       {/* Round 340: the charity spotlight and legal & privacy live in the footer now */}
       <AboutSoundLine muted={muted} />
