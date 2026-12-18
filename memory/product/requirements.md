@@ -2056,3 +2056,10 @@ The footer link "legal & privacy" (and its panel title and screen-reader label) 
 ## Round 351: options beside notices
 User's words: "move "options" next to "notices""
 "options" moves from beside the eigengrau mark to the bottom-right corner, just to the left of "notices", on the same line. The eigengrau mark goes back to the centre. The panel still opens from "options" (rollover on desktop, tap on touch) and must stay on screen. Keep clear of the charity line, the secrets row and the cycle timer at all sizes. Website, then the iPhone app.
+
+## Round 352: charity line fades in and out
+User's words: "slowly fade in and out the charity links. start off. keep the page clean and smart."
+- The footer charity line starts hidden on arrival.
+- It then slowly fades in, stays a while, slowly fades out, and repeats (defaults: first appears after the about text has gone, about 20 s visible, about 40 s hidden, with each fade taking several seconds). Each time it returns it may show the next charity.
+- Gentle only, with no flashing. With reduced motion it simply appears and disappears softly. It must stay reachable for screen readers.
+- Website, then the iPhone app.

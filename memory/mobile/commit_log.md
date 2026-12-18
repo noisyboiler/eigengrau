@@ -781,3 +781,10 @@
 - **Changes**: index.tsx mark centred alone again (onLayout width -> markW; charity width (ui.w - markW)/2 - 16); OptionsLink passed into Footer's new options slot, rendered in the right-corner row before "notices" (testID corner-links); under 360 wide both corner links are tighter (padding 4, options letter-spacing 1.2). Controls.tsx optWrap now right-aligned (left/right 10, flex-end) so the panel opens above the corner.
 - **Checked**: 320x568, 375x667, 390x844, 1024x1366, 1366x1024: mark centred (0 offset), no overlaps between mark, options, notices, charity, secrets row, lists; panel fully on screen above the corner (scrolls only at 320x568). iOS export OK.
 - **Files**: mobile/app/index.tsx, mobile/src/components/Controls.tsx
+
+## Iteration — Round 352 (app): the charity line fades in and out
+- **Commit**: 80c925eb557dd429dd80f4b4b4e53015a80dbe3e (working copy on top)
+- **Date**: 2026-12-18T02:07:23Z
+- **Changes**: Controls.tsx useCharityCycle (website CharityFooter): line starts hidden (opacity 0); 3 s after the about text is gone it fades in 6 s, stays 20 s, fades out 6 s, rests 40 s, then returns with the next of the four charities (starting from the per-visit pick). Reduced motion: 1.5 s fades. While hidden pointerEvents none and the link has no onPress; never aria-hidden, so screen readers always read it. globalThis.__charityScale speeds the timings for checks. index.tsx passes aboutOn={aboutN > 0} to Footer.
+- **Checked**: 390x844, 320x568 (scale 0.1): hidden while the about text shows, in after the delay, out, next charity on return, link taps auto only while shown; 1024x1366 reduced motion (scale 0.4): 0.6 s fade = 1.5 s, delay 1.2 s = 3 s. Line clear of the centred mark. iOS export OK.
+- **Files**: mobile/src/components/Controls.tsx, mobile/app/index.tsx

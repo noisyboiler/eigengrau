@@ -1757,3 +1757,9 @@ body[data-about="fade"] .stage .hud:is(.hud-modes, .hud-morning) > * { animation
   .stage .hud-bottom .modal-sheet .story-panel > * { display: block; width: auto; margin-bottom: 0.4rem; break-inside: avoid; }
   .stage .hud-bottom .modal-sheet .story-panel > .story-close { display: block; width: 100%; }
 }
+
+/* Round 352: the charity line drifts in and out slowly; hidden lines cannot be clicked but screen readers still read them */
+.stage .charity-foot .charity-footer { transition: opacity 6s ease-in-out; }
+.stage .charity-foot .charity-footer.cf-inline[data-shown="false"] { opacity: 0 !important; pointer-events: none; }
+.stage .charity-foot .charity-footer[data-shown="true"] { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .stage .charity-foot .charity-footer { transition: opacity 1.5s linear; } }

@@ -429,7 +429,7 @@ export default function Stage() {
           </View>
         </View>
         {/* Round 340/343/351: the charity line (left), and "options" + "notices" (right), small in the footer beside the mark */}
-        <Footer onLegal={() => setLegalOpen(true)} bottom={insets.bottom + 12} width={Math.max(40, (ui.w - markW) / 2 - 16)} bright={bright} tight={ui.w < 360}
+        <Footer aboutOn={aboutN > 0} onLegal={() => setLegalOpen(true)} bottom={insets.bottom + 12} width={Math.max(40, (ui.w - markW) / 2 - 16)} bright={bright} tight={ui.w < 360}
           options={<OptionsLink open={optsOpen} glow={nowSleep || !!awake.alarm} override={override} bright={bright} small={narrow} tight={ui.w < 360} onPress={() => setOptsOpen((o) => !o)} />} />
       </Scaled>
       {timeLine && (

@@ -93,4 +93,4 @@ On full-moon nights (from the sundial's own moon, when it is more than 97% lit),
 
 ## Footer
 
-One quiet line at the bottom of the screen: the charity spotlight on the left, the **eigengrau** mark in the centre, and **options** then **notices** in the bottom-right corner. Rolling over options (or tapping it on touch screens) opens the options panel just above that corner.
+One quiet line at the bottom of the screen: the charity spotlight on the left (hidden on arrival; about 3 seconds after the about text has gone it fades in over 6 seconds, stays about 20 seconds, fades out over 6 seconds, rests hidden about 40 seconds, then returns with the next charity; with reduced motion the fades are a soft 1.5 seconds; screen readers can always reach it), the **eigengrau** mark in the centre, and **options** then **notices** in the bottom-right corner. Rolling over options (or tapping it on touch screens) opens the options panel just above that corner.

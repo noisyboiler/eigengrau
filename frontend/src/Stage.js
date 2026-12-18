@@ -580,7 +580,7 @@ export const Stage = () => {
       {/* Round 337 / 350: notices (was legal & privacy), small and faint in the footer, always reachable */}
       <div className="legal-foot" data-testid="legal-foot"><LegalLink /></div>
       {/* Round 340: the charity spotlight, small and faint in the footer's left corner */}
-      <div className="charity-foot" data-testid="charity-foot"><CharityFooter inline /></div>
+      <div className="charity-foot" data-testid="charity-foot"><CharityFooter inline cycle /></div>
       <HomeScreenHint />
       {welcome && <div className="welcome-fade" data-testid="welcome-fade" aria-hidden="true" onAnimationEnd={() => setWelcome(false)} />}
     </main>

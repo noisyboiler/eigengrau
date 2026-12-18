@@ -1162,3 +1162,4 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 - Dec 2026 Round 350 (website): footer link "legal & privacy" renamed "notices" (button, panel title, dialog label, no-JS heading, README); the phone two-line wrap rule removed.
 - Round 350 follow-up: footer items (charity, eigengrau, options, notices) aligned on one line at all sizes.
 - Dec 2026 Round 351 (website): "options" moved to the bottom-right corner just left of "notices"; eigengrau mark centred again; options panel opens above that corner; short-landscape calendar/story panels use a 2-column flow anchored to the panel corner.
+- Dec 2026 Round 352 (website): footer charity line starts hidden, then cycles: fade in 6 s (3 s after the about text has gone) -> 20 s shown -> fade out 6 s -> 40 s hidden -> next charity (CharityFooter useCharityCycle, data-shown, CSS opacity transition; reduced motion 1.5 s). Not aria-hidden; not clickable while hidden.

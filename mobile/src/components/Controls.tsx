@@ -253,19 +253,47 @@ const spotReady = storage.getItem("eigengrau-charity-visit", 0).then((n) => {
 // line is small and faint in the footer's left corner (one line, cut short to stay clear of the eigengrau mark; screen
 // readers get it whole) and "notices" (was "legal & privacy") in the right corner, always reachable
 // Round 351 (website): "options" (the options slot) sits in the bottom-right corner, just left of "notices", on the same line
-export const Footer = ({ onLegal, bottom, width, bright, options, tight }: { onLegal: () => void; bottom: number; width: number; bright: boolean; options: ReactNode; tight?: boolean }) => {
+// Round 352 (website CharityFooter useCharityCycle): the charity line starts hidden; about 3 s after the about text has gone it
+// fades in (6 s), stays ~20 s, fades out (6 s), rests ~40 s hidden, then returns with the next charity. Reduced motion: 1.5 s fades.
+// Screen readers can always read it; while hidden its link takes no taps. globalThis.__charityScale speeds it up for checks.
+const FADE = 6000, SHOWN = 20000, HIDDEN = 40000, FIRST_DELAY = 3000;
+const useCharityCycle = (aboutOn: boolean) => {
+  const [i, setI] = useState(-1);
+  const [shown, setShown] = useState(false);
+  const op = useRef(new Animated.Value(0)).current;
+  const still = useRef(false);
+  const started = useRef(false);
+  const tRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  useEffect(() => () => clearTimeout(tRef.current), []);
+  useEffect(() => { AccessibilityInfo.isReduceMotionEnabled().then((v) => { still.current = v; }).catch(() => {}); }, []);
+  useEffect(() => { spotReady.then((s) => setI((v) => (v < 0 ? CHARITIES.indexOf(s) : v))); }, []);
+  useEffect(() => {
+    if (aboutOn || started.current) return;
+    const k = () => (globalThis as any).__charityScale || 1;
+    const fade = (to: number) => Animated.timing(op, { toValue: to, duration: (still.current ? 1500 : FADE) * k(), easing: Easing.inOut(Easing.quad), useNativeDriver: Platform.OS !== "web" }).start();
+    const show = () => { setShown(true); fade(1); tRef.current = setTimeout(hide, (FADE + SHOWN) * k()); };
+    const hide = () => { setShown(false); fade(0); tRef.current = setTimeout(next, (FADE + HIDDEN) * k()); };
+    const next = () => { setI((v) => (Math.max(0, v) + 1) % CHARITIES.length); show(); };
+    // waits until the about text has gone (a first-open about text cancels this before it fires)
+    const first = setTimeout(() => { started.current = true; show(); }, FIRST_DELAY * k());
+    return () => clearTimeout(first);
+  }, [aboutOn, op]);
+  return { i: Math.max(0, i), shown, op };
+};
+
+export const Footer = ({ onLegal, bottom, width, bright, options, tight, aboutOn }: { onLegal: () => void; bottom: number; width: number; bright: boolean; options: ReactNode; tight?: boolean; aboutOn: boolean }) => {
   const st = useStyles();
-  const [[name, href, id], setSpot] = useState(spot);
-  useEffect(() => { spotReady.then(setSpot); }, []);
+  const { i, shown, op } = useCharityCycle(aboutOn);
+  const [name, href, id] = CHARITIES[i];
   return (
     <>
-      <View style={[st.cfFoot, { bottom, width }]} pointerEvents="box-none" testID="charity-foot">
+      <Animated.View style={[st.cfFoot, { bottom, width, opacity: op }]} pointerEvents={shown ? "box-none" : "none"} testID="charity-foot">
         <Text style={[st.cfFootText, bright && st.footBright]} numberOfLines={1} testID="charity-spotlight-line"
           accessibilityLabel={`${name} ${CHARITY_LINES[id]}`}>
-          <Text style={[st.cfName, bright && st.footBright]} onPress={() => Linking.openURL(href)} testID={id} accessibilityRole="link" suppressHighlighting>{name}</Text>
+          <Text style={[st.cfName, bright && st.footBright]} onPress={shown ? () => Linking.openURL(href) : undefined} testID={id} accessibilityRole="link" suppressHighlighting>{name}</Text>
           {` ${CHARITY_LINES[id]}`}
         </Text>
-      </View>
+      </Animated.View>
       <View style={[st.legalFoot, { bottom }]} pointerEvents="box-none" testID="corner-links">
         {options}
         <Press onPress={onLegal} testID="legal-link" label="notices, with the privacy policy and support" style={[st.legalPress, tight && st.legalTight]}>
