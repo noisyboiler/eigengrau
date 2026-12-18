@@ -5,7 +5,12 @@
 # Round 322: + the website's quiet AFX / braindance-style rumble (gain 0.06): saw + square (8-14 cents lower) an octave below the
 #   bar's root, 120 Hz low-pass (Q 1.5) wobbling +-55 Hz at 0.9-1.8 Hz, 12-cent drift at 0.23 Hz, 0.4 s rise / 0.5 s fade per bar,
 #   28% chance of a 1/32 stutter down to 15-40% on each of the bar's other sixteenths. RUMBLE=0 renders without it.
-#   ONLY=rumble|bass renders just that voice (for measuring levels; never written to the app)
+# Round 338/343: + the website's low swarming beat (SWARM 0.05 total peak): four quiet voices (sine x1, triangle x1, sine x2,
+#   sine x1.5 at half level) around the bar's root, each detuned +-18 cents and drifting, each pulsing on its own random
+#   off-beat sixteenths (30% each, never the kick's 1, 8 and 11), low-passed at 150 Hz (Q 0.9), 0.3 s rise / fade per bar.
+#   The website also pans each voice slowly; the app's loop is mono, so the pans are left out (they only move it left/right).
+#   SWARM=0 renders without it.
+#   ONLY=rumble|bass|swarm renders just that voice (for measuring levels; never written to the app)
 #   loop: 36 bars (a whole number of the 4-bar A-F-C-G progression, so the seam keeps the chord order)
 # usage: python3 tools/sound/beat.py [bpm] [low] [bars] [out.m4a]
 # needs: playwright + chromium, and an ffmpeg (imageio-ffmpeg's bundled binary works: FFMPEG=/path/to/ffmpeg)
@@ -23,10 +28,11 @@ SR = 32000
 BPM = BARS * 240 * SR / (round(BARS * 240 / BPM * SR / 1024) * 1024)
 GAIN = float(os.environ.get("BEAT_GAIN", "1"))
 RUMBLE = float(os.environ.get("RUMBLE", "0.06"))
+SWARM = float(os.environ.get("SWARM", "0.05"))
 ONLY = os.environ.get("ONLY", "")  # level match to the old file (see the report in commit_log.md)
 
 JS = r"""
-async ([BPM, LOW, BARS, SR, RUMBLE, ONLY]) => {
+async ([BPM, LOW, BARS, SR, RUMBLE, ONLY, SWARM]) => {
   const on = (v) => !ONLY || ONLY === v;
   const loop = BARS * 4 * 60 / BPM, TAIL = 3;
   const ctx = new OfflineAudioContext(1, Math.ceil((loop + TAIL) * SR), SR);
@@ -90,6 +96,30 @@ async ([BPM, LOW, BARS, SR, RUMBLE, ONLY]) => {
     o.connect(lp); o2.connect(lp); lp.connect(g).connect(gate).connect(music);
     [o, o2, wob, drift].forEach((n) => { n.start(t); n.stop(t + len + 0.3); });
   };
+  const swarm = (t, f, len, step) => {
+    const lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 150; lp.Q.value = 0.9;
+    const sg = ctx.createGain();
+    sg.gain.setValueAtTime(0.0001, t); sg.gain.linearRampToValueAtTime(1, t + 0.3);
+    sg.gain.setValueAtTime(1, t + len - 0.3); sg.gain.linearRampToValueAtTime(0.0001, t + len + 0.2);
+    lp.connect(sg).connect(music);
+    const voices = [[1, "sine"], [1, "triangle"], [2, "sine"], [1.5, "sine"]];
+    voices.forEach(([m, type], vi) => {
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = type; o.frequency.value = f * m;
+      o.detune.setValueAtTime(rand(-18, 18), t); o.detune.linearRampToValueAtTime(rand(-18, 18), t + len);
+      const peak = (SWARM / voices.length) * 1.6 * (vi === 3 ? 0.5 : 1);
+      g.gain.setValueAtTime(0.0001, t);
+      for (let i = 0; i < 16; i++) {
+        if (i === 0 || i === 7 || i === 10) continue;
+        if (Math.random() < 0.3) {
+          const at = t + i * step + rand(0, step * 0.15);
+          g.gain.setTargetAtTime(peak * rand(0.5, 1), at, 0.02);
+          g.gain.setTargetAtTime(0.0001, at + step * rand(0.6, 1.6), 0.07);
+        }
+      }
+      o.connect(g).connect(lp); o.start(t); o.stop(t + len + 0.4);
+    });
+  };
   const beat = 60 / BPM, step = beat / 4;
   for (let n = 0; n < BARS * 16; n++) {
     const t = n * step, i = n % 16, bar = Math.floor(n / 16), swing = i % 2 ? step * 0.12 : 0;
@@ -101,6 +131,7 @@ async ([BPM, LOW, BARS, SR, RUMBLE, ONLY]) => {
       if (on("bass")) bass(t, ROOTS[bar % 4], beat * 2.5);
       if (on("")) pad(t, ROOTS[bar % 4], beat * 4);
       if (on("rumble") && RUMBLE > 0) rumble(t, ROOTS[bar % 4], beat * 4, step);
+      if (on("swarm") && SWARM > 0) swarm(t, ROOTS[bar % 4], beat * 4, step);
     }
     if (i === 11 && on("bass")) bass(t, ROOTS[bar % 4] * (bar % 2 ? 1.5 : 1.19), beat * 1);
   }
@@ -116,7 +147,7 @@ async def render():
         b = await p.chromium.launch()
         pg = await b.new_page()
         await pg.goto("about:blank")
-        data, loop = await pg.evaluate(JS, [BPM, LOW, BARS, SR, RUMBLE, ONLY])
+        data, loop = await pg.evaluate(JS, [BPM, LOW, BARS, SR, RUMBLE, ONLY, SWARM])
         await b.close()
     return np.frombuffer(base64.b64decode(data), dtype="<f4").astype(np.float64), loop
 

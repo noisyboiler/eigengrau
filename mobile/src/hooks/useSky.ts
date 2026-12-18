@@ -105,6 +105,15 @@ const sunTimes = (day: number, lat: number, lng: number): number[] | null => {
   return [transit - w, transit + w].map((j) => (j - 2440587.5) * DAY);
 };
 
+// Round 339/343 (website SunCalendar nextSunPair): the next sunset and the sunrise after it, from the sundial's own place;
+// polar day comes back as a made-up 24 hour span, which has no real sunset or sunrise
+export const nextSunPair = (now = Date.now()) => {
+  const days = [-1, 0, 1, 2, 3].map((d) => sunTimes(now + d * DAY, LAT, LNG)).filter((d) => d && Math.round(d[1] - d[0]) !== DAY) as number[][];
+  const set = days.map((d) => d[1]).filter((s) => s > now).sort((a, b) => a - b)[0];
+  const rise = set && days.map((d) => d[0]).filter((r) => r > set).sort((a, b) => a - b)[0];
+  return set && rise ? { set, rise } : null;
+};
+
 export const sunState = (now = Date.now()) => {
   const days = [-1, 0, 1, 2].map((d) => sunTimes(now + d * DAY, LAT, LNG)).filter(Boolean) as number[][];
   const day = days.some(([r, s]) => now >= r && now < s);

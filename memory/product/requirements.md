@@ -2010,3 +2010,12 @@ User's words: "move legal and terms info to the footer, not in the middle of the
 ## Round 341: remove the comma
 User's words: "remove the coma after peacful"
 About text becomes: "Eigengrau is a peaceful atmospheric experience for those who cannot sleep" (no comma, no full stop). Keep the line break after "peaceful". Website first; the iPhone app is mirrored afterwards.
+
+## Round 342: moon events and search page wording
+User's words: "Moon Phase Events: Add the next full and new moon to the calendar file, matching the sundial's moon" and "Search Page Wording: Make the plain search pages use the same comma-free sentence as the site"
+- The "add sunset & sunrise to calendar" option also offers the next full moon and the next new moon, computed the same way as the sundial's moon phase. Same privacy: no sign-in, nothing sent.
+- The page shown without JavaScript and the 18 mode pages use "Eigengrau is a peaceful atmospheric experience for those who cannot sleep" (no comma). Edit the generator script, not the generated pages.
+
+## Round 343 (iPhone app): app catch-up
+User's words: "App Catch Up: Give the iPhone app the new wording, clean footer, calendar option and swarming beat"
+Mirror website Rounds 338–341 into the Expo app: the low swarming beat under beats, the sunset & sunrise calendar option, the charity line and legal & privacy moved out of the middle into the footer, and the about text "Eigengrau is a peaceful" / "atmospheric experience for those who cannot sleep" with no comma or full stop.

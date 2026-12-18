@@ -15,6 +15,12 @@ export const moonPhase = (now = Date.now()) => {
     : lit < 0.4 ? NAMES[waxing ? 1 : 7] : NAMES[waxing ? 3 : 5];
   return { age, lit, name };
 };
+// Round 342: the next full and new moon from the same cycle the sundial's moon uses
+export const nextMoonEvents = (now = Date.now()) => {
+  const { age } = moonPhase(now);
+  const half = SYNODIC / 2;
+  return { full: now + ((age < half ? half : SYNODIC + half) - age) * 86400000, new: now + (SYNODIC - age) * 86400000 };
+};
 
 // Round 261: moon sync is always on
 export const useMoonSync = () => {

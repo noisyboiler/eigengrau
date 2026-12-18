@@ -829,11 +829,15 @@ html:has(.stage.is-black), html:has(.stage.is-black) body, html:has(.stage.is-bl
   background: rgba(14,10,16,0.92); border: 1px solid rgba(232,137,74,0.3); backdrop-filter: blur(14px); display: flex; flex-direction: column; gap: 0.55rem; animation: made-it-fade 0.25s ease-out; }
 @keyframes made-it-fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 .story-book { position: static; display: flex; justify-content: center; pointer-events: auto; }
-.stage .hud-bottom .modal-sheet .story-panel { position: absolute; right: auto; bottom: auto; left: 50%; top: 50%; translate: -50% -50%; width: min(250px, calc(100vw - 40px)); display: flex; flex-direction: column; gap: 0.45rem; text-align: left; z-index: 100; background: rgba(14,10,16,0.97); box-shadow: 0 10px 40px rgba(0,0,0,0.6); }
+.stage .hud-bottom .modal-sheet .story-panel { position: absolute; right: auto; bottom: auto; left: 50%; top: 50%; translate: -50% -50%; width: min(250px, calc(100vw - 40px)); display: flex; flex-direction: column; gap: 0.45rem; text-align: left; z-index: 100; background: rgba(14,10,16,0.97); box-shadow: 0 10px 40px rgba(0,0,0,0.6); max-height: calc(100dvh - 24px); overflow-y: auto; }
 .story-a { color: rgba(255,236,214,0.95); font-size: 0.9rem; text-decoration: underline; text-underline-offset: 3px; pointer-events: auto; transition: color 0.2s ease; }
 .story-a:hover, .story-a:focus-visible { color: #fde68a; }
 .story-note { display: inline-block; width: 100%; font-size: 0.7rem; color: rgba(229,231,235,0.6); }
 .story-vol-label { margin-top: 0.3rem; }
+@media (max-height: 500px) and (min-width: 560px) {
+  .stage .hud-bottom .modal-sheet .story-panel { width: min(560px, calc(100vw - 40px)); height: 196px; flex-wrap: wrap; align-content: flex-start; column-gap: 1.2rem; gap: 0.35rem 1.2rem; }
+  .stage .hud-bottom .modal-sheet .story-panel > * { width: calc(50% - 0.6rem); }
+}
 .sun-cal-time { text-decoration: none; }
 .sun-cal-get { align-self: stretch; color: #fde68a; border-color: rgba(253,230,138,0.5); }
 .dmix { position: relative; pointer-events: auto; }

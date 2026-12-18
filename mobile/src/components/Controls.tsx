@@ -1,10 +1,10 @@
 import { type ReactNode, useEffect, useRef, useState } from "react";
-import { AccessibilityInfo, Animated, Easing, Platform, ScrollView, Text, View, useWindowDimensions } from "react-native";
+import { AccessibilityInfo, Animated, Easing, Linking, Platform, ScrollView, Text, View, useWindowDimensions } from "react-native";
 import { CHARITIES, CHARITY_LINES, GUIDE, fmtLeft, nameOf } from "@/src/data";
 import { TZ_CITY, askMyLocation, onPlace, resetToTimezone, sunState, usingLocation } from "@/src/hooks/useSky";
 import { storage } from "@/src/utils/storage";
 import { fonts, makeStyles } from "@/src/theme";
-import { LinkText, ModeItem, P, Press, Range, Sheet } from "./ui";
+import { ModeItem, P, Press, Range, Sheet } from "./ui";
 
 // SleepFade.js SleepPanel: the SLEEP countdown; tap the time for its length and start / wake up
 export const SleepPanel = ({ sleep, live, mins, setMins, leftMs, onToggle }: { sleep: boolean; live: boolean; mins: number; setMins: (v: number) => void; leftMs: number; onToggle: () => void }) => {
@@ -99,7 +99,7 @@ export const OptionsLink = ({ open, glow, bright, onPress, override }: { open: b
   const halo = { opacity: g.interpolate({ inputRange: [0, 1], outputRange: [0, 0.55] }) };
   return (
     <Press onPress={onPress} style={st.optLink} testID="modal-options-link"
-      label={open ? "options: hide the options" : `options: create a sleep countdown, pause effects and noise, cycle through zones, full screen, set a gentle wakeup alarm, secrets${glow ? ". a countdown or alarm is set" : ""}${override ? ". secrets is on" : ""}`}>
+      label={open ? "options: hide the options" : `options: create a sleep countdown, pause effects and noise, cycle through zones, full screen, set a gentle wakeup alarm, add sunset & sunrise to calendar, story book, secrets${glow ? ". a countdown or alarm is set" : ""}${override ? ". secrets is on" : ""}`}>
       <Animated.View pointerEvents="none" style={[st.optHalo, halo]} testID={on ? "modal-options-glow" : undefined} />
       <Text style={[st.optText, (open || on) && st.optTextOn, bright && st.optTextBright]}>options</Text>
     </Press>
@@ -241,23 +241,36 @@ export const GuideStatus = ({ step, onEnd }: { step: number; onEnd: () => void }
   );
 };
 
-// one charity per visit, the visitor count and legal & privacy
+// one charity per visit (a visit count kept on the phone)
 let spot: [string, string, string] = CHARITIES[0];
-storage.getItem("eigengrau-charity-visit", 0).then((n) => {
+const spotReady = storage.getItem("eigengrau-charity-visit", 0).then((n) => {
   const v = (Number(n) || 0) + 1;
   storage.setItem("eigengrau-charity-visit", v);
   spot = CHARITIES[v % CHARITIES.length];
+  return spot;
 });
-// Round 264: the charity spotlight and legal & privacy, small and quiet under the about text
-export const AboutLinks = ({ onLegal }: { onLegal: () => void }) => {
+// Round 340/343 (website charity-foot + legal-foot): nothing legal or charity sits under the about text any more. The charity
+// line is small and faint in the footer's left corner (one line, cut short to stay clear of the eigengrau mark; screen
+// readers get it whole) and "legal & privacy" in the right corner, always reachable
+export const Footer = ({ onLegal, bottom, width, bright }: { onLegal: () => void; bottom: number; width: number; bright: boolean }) => {
   const st = useStyles();
-  const [name, href, id] = spot;
+  const [[name, href, id], setSpot] = useState(spot);
+  useEffect(() => { spotReady.then(setSpot); }, []);
   return (
-    <View style={st.aboutLinks} testID="about-links">
-      <LinkText label={name} url={href} testID={id} />
-      <Text style={[st.cfLine, st.tc]} testID="charity-spotlight-line">{CHARITY_LINES[id]}</Text>
-      <Text style={st.legal} onPress={onLegal} testID="legal-link">legal &amp; privacy</Text>
-    </View>
+    <>
+      <View style={[st.cfFoot, { bottom, width }]} pointerEvents="box-none" testID="charity-foot">
+        <Text style={[st.cfFootText, bright && st.footBright]} numberOfLines={1} testID="charity-spotlight-line"
+          accessibilityLabel={`${name} ${CHARITY_LINES[id]}`}>
+          <Text style={[st.cfName, bright && st.footBright]} onPress={() => Linking.openURL(href)} testID={id} accessibilityRole="link" suppressHighlighting>{name}</Text>
+          {` ${CHARITY_LINES[id]}`}
+        </Text>
+      </View>
+      <View style={[st.legalFoot, { bottom }]} pointerEvents="box-none">
+        <Press onPress={onLegal} testID="legal-link" label="legal & privacy, with the privacy policy and support" style={st.legalPress}>
+          <Text style={[st.legalText, bright && st.footBright]}>legal &amp; privacy</Text>
+        </Press>
+      </View>
+    </>
   );
 };
 
@@ -282,8 +295,13 @@ const useStyles = makeStyles((c) => ({
   paceOn: { backgroundColor: "rgba(240,178,122,0.9)", borderColor: "rgba(240,178,122,0.9)" },
   paceText: { fontFamily: fonts.sans, fontSize: 14, color: c.pearl },
   paceTextOn: { color: "#1a0f08" },
-  aboutLinks: { alignItems: "center", gap: 2, marginTop: 14, paddingVertical: 8, paddingHorizontal: 14, borderRadius: 14, backgroundColor: "rgba(12,10,26,0.82)" },
-  tc: { textAlign: "center" },
+  cfFoot: { position: "absolute", left: 10, minHeight: 36, justifyContent: "center" },
+  cfFootText: { fontFamily: fonts.sans, fontStyle: "italic", fontSize: 10, letterSpacing: 0.3, color: "rgba(229,231,235,0.42)" },
+  cfName: { fontStyle: "normal", color: "rgba(229,231,235,0.55)", textDecorationLine: "underline" },
+  legalFoot: { position: "absolute", right: 6 },
+  legalPress: { minHeight: 36, justifyContent: "center", paddingHorizontal: 6 },
+  legalText: { fontFamily: fonts.sans, fontSize: 10, letterSpacing: 0.8, color: "rgba(229,231,235,0.45)" },
+  footBright: { color: "rgba(40,24,12,0.55)" },
   spn: { gap: 4, alignSelf: "stretch" },
   spnLabel: { fontFamily: fonts.sans, fontSize: 10, letterSpacing: 3, textTransform: "uppercase", color: c.mist },
   spnTime: { fontFamily: fonts.sans, fontSize: 38, color: "rgba(244,239,255,0.55)", letterSpacing: -0.5, fontVariant: ["tabular-nums"] },
@@ -326,10 +344,8 @@ const useStyles = makeStyles((c) => ({
   foot: { gap: 4, alignItems: "flex-start", marginTop: 10 },
   footRight: { alignItems: "flex-end" },
   tr: { textAlign: "right" },
-  cfLine: { fontFamily: fonts.sans, fontStyle: "italic", fontSize: 11, lineHeight: 16, color: c.faint },
   vc: { flexDirection: "row", alignItems: "center", gap: 7, marginTop: 2 },
   vcDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: c.gold, shadowColor: c.gold, shadowOpacity: 0.7, shadowRadius: 5 },
   vcText: { fontFamily: fonts.sans, fontSize: 11.5, color: c.muted },
   vcNum: { fontFamily: fonts.sansBold, color: c.gold },
-  legal: { fontFamily: fonts.sans, fontSize: 11, color: c.faint, textDecorationLine: "underline", paddingVertical: 6 },
 }));

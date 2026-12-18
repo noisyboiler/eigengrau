@@ -16,9 +16,10 @@ import { useStored } from "@/src/hooks/useStored";
 import { Scaled, useUiScale } from "@/src/hooks/useUiScale";
 import { NhsLink, NightSide, SecretRow, WakeSide } from "@/src/components/Sides";
 import { StoryBook } from "@/src/components/Distraction";
-import { AboutLinks, AwakeCorner, OptionsLink, OptionsPanel, RotateCorner, SleepCorner, SleepPanel, SunPlace } from "@/src/components/Controls";
+import { AwakeCorner, Footer, OptionsLink, OptionsPanel, RotateCorner, SleepCorner, SleepPanel, SunPlace } from "@/src/components/Controls";
 import { AboutText, AlarmDim, type Box, JourneyEnd, KindLine, Lift, MoonVeil, PaintingName, TimeLine } from "@/src/components/Overlays";
-import { LegalPanel, PolicyLinks } from "@/src/components/Panels";
+import { LegalPanel } from "@/src/components/Panels";
+import { SunCalendar } from "@/src/components/SunCalendar";
 import { ModeItem, Press } from "@/src/components/ui";
 import { SideLinks, type Side } from "@/src/components/SideSwitch";
 import { SkyArc } from "@/src/components/SkyArc";
@@ -325,7 +326,6 @@ export default function Stage() {
     <AboutText n={aboutN} instant={aboutFirst} onDone={() => { setAboutN(0); setAboutFirst(false); }} onSpot={(p) => { aboutSpot.current = p; }} beside={showNight ? { left: 12 + colWidth + 14, top: insets.top + 96, small: ui.w < 480 }
       // Round 301: with the wakened list open (Eigengrau by day), the text sits to its left
       : showWake ? { left: 16, right: 12 + colWidth + 14, top: insets.top + 96, small: ui.w < 480 } : undefined}>
-      <AboutLinks onLegal={() => setLegalOpen(true)} />
     </AboutText>
   );
   return (
@@ -392,6 +392,8 @@ export default function Stage() {
             <ModeItem label="full screen" active={full} big={panelBig} color="#c2510f" beat testID="keep-button"
               a11y={full ? "full screen is on. tap again to return." : "full screen: fill the whole screen. tap again to return."} onPress={() => setFull((f) => !f)} />
             <AwakeCorner big={panelBig} awake={awake} />
+            {/* Round 339/343: sunset & sunrise to the calendar, near the wakeup alarm */}
+            <SunCalendar big={panelBig} />
             {/* Round 333: story book, between the wakeup alarm and secrets */}
             <StoryBook big={panelBig} />
             {/* Round 313/314/325 ("activate everything" -> "activate secrets" -> "secrets", now last): for this visit, 5 minutes at a time;
@@ -400,11 +402,6 @@ export default function Stage() {
               a11y={override ? "secrets is on: the secret modes show above the options link and every mode is open. tap to let the sky decide again." : "secrets: show the secret modes above the options link and open every mode on both sides, day or night, for 5 minutes."} />
             {/* Round 305: how the sundial is placed, with "reset to timezone" / "use my location" */}
             <SunPlace />
-            {/* Round 336: legal & privacy, the privacy policy and support are always reachable here too */}
-            <View style={st.optLegal}>
-              <Text style={st.optLegalLink} onPress={() => setLegalOpen(true)} testID="options-legal-link" accessibilityRole="button" suppressHighlighting>legal &amp; privacy</Text>
-              <PolicyLinks where="options" center />
-            </View>
           </OptionsPanel>
         )}
         {rowShown && <SecretRow key={revealAt} dimSecs={override || secretPeek ? 300 * ((globalThis as any).__secretScale || 1) : 0} activeId={id} acid={acid} onSelect={pick} bottom={insets.bottom + 94} small={narrow} leaving={secretsGoing && !skyHour} />}
@@ -424,6 +421,8 @@ export default function Stage() {
             <Text style={[st.markText, aboutN > 0 && st.markOn]}>eigengrau</Text>
           </Press>
         </View>
+        {/* Round 340/343: the charity line (left) and legal & privacy (right), small and faint in the footer, beside the mark */}
+        <Footer onLegal={() => setLegalOpen(true)} bottom={insets.bottom + 12} width={ui.w / 2 - 78} bright={bright} />
       </Scaled>
       {timeLine && (
         <Scaled pointerEvents="none"><TimeLine at={timeLine} avoid={avoid} width={ui.w} floor={lineFloor - 8} bright={bright} onDone={() => setTimeLine(null)} /></Scaled>
@@ -438,8 +437,6 @@ export default function Stage() {
 
 const useStyles = makeStyles((c) => ({
   root: { flex: 1, backgroundColor: c.surface, overflow: "hidden" },
-  optLegal: { alignItems: "center", marginTop: -4 },
-  optLegalLink: { fontFamily: fonts.sans, fontSize: 13, color: "rgba(255,255,255,0.7)", textDecorationLine: "underline", paddingVertical: 8 },
   black: { backgroundColor: c.black },
   col: { position: "absolute" },
   colInner: { paddingBottom: 12 },

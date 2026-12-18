@@ -42,7 +42,7 @@ export const LegalPanel = ({ open, onClose }: { open: boolean; onClose: () => vo
       <P>• <Text style={st.b}>Paintings</Text>: some modes load their paintings from eigengrau.life. As with any web request, your phone&apos;s IP address reaches the site&apos;s hosting; it is not used to identify you.</P>
       <P>The app uses no analytics, tracking or cookies of its own. There are no accounts or sign-in, no payments, no advertising, and your data is never sold. You can ask to see, correct or delete your data, or object to its use, by emailing {mail}. If you are unhappy with how your data is handled, you can complain to the Information Commissioner&apos;s Office at <LinkText label="ico.org.uk" url="https://ico.org.uk" testID="legal-ico-link" style={st.a} />.</P>
       <H3>Content</H3>
-      <P>The visuals and music are made for Eigengrau, apart from a few free (CC0) sound recordings. Links to other sites, such as the NHS and the charities shown under the about text, and the story book&apos;s Audible and Nosy Crow, are provided for information and open in your browser; we are not responsible for their content.</P>
+      <P>The visuals and music are made for Eigengrau, apart from a few free (CC0) sound recordings. Links to other sites, such as the NHS and the charities shown under the about text, and the story book&apos;s Audible and Nosy Crow, are provided for information and open in your browser; we are not responsible for their content. The sunset &amp; sunrise calendar file is made on your phone and goes only where you send it.</P>
       <P style={st.soft}>Last updated December 2026.</P>
     </Sheet>
   );

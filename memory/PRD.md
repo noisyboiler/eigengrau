@@ -1151,3 +1151,4 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 
 - Dec 2026 Round 340 (website): about text has no full stop; the charity spotlight moved out of the about card into a faint fixed bottom-left footer line (.charity-foot, ellipsis on narrow screens, full text in its title), opposite legal & privacy.
 - Dec 2026 Round 341 (website): removed the comma after "peaceful" in the about text.
+- Dec 2026 Round 342 (website): the calendar option also offers the next full and new moon (moon.js nextMoonEvents, same mean synodic cycle as the sundial); .ics now eigengrau-sun-and-moon.ics with 4 events; short-landscape panels lay out in two columns. The no-JS page and 18 mode pages use the comma-free sentence (generator edited).
