@@ -2048,3 +2048,11 @@ User's words: "put a full stop after "sleep" and make the options even smaller" 
 - Options panel even smaller again (default: about another 20% smaller), still readable and tappable on phones.
 - The "options" link moves from above the eigengrau mark to sit to the right of the eigengrau mark, on the same line, staying clear of the charity line, legal & privacy, the secrets row and the cycle timer at all sizes.
 - Website first, then the iPhone app mirrors it.
+
+## Round 350: "notices"
+User's words: "replace "legals and privacy" with "notices""
+The footer link "legal & privacy" (and its panel title and screen-reader label) becomes "notices", on the website and the iPhone app. The privacy and support pages themselves keep their names.
+
+## Round 351: options beside notices
+User's words: "move "options" next to "notices""
+"options" moves from beside the eigengrau mark to the bottom-right corner, just to the left of "notices", on the same line. The eigengrau mark goes back to the centre. The panel still opens from "options" (rollover on desktop, tap on touch) and must stay on screen. Keep clear of the charity line, the secrets row and the cycle timer at all sizes. Website, then the iPhone app.

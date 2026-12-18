@@ -285,7 +285,7 @@ export default function Stage() {
   const rowShown = secretsShown && !optsOpen;
   // Round 349: the secrets row now sits just above the eigengrau line, under the lists' usual end
   const colBottom = 98;
-  const [pairW, setPairW] = useState(230);
+  const [markW, setMarkW] = useState(120);
   // Round 345 (website): option text about 25% smaller (24 -> 18 on iPad, 22 -> 16 or less on phones)
   // Round 349: about 20% smaller again (iPad 18 -> 14, phones 16 -> 13, never under 11)
   const panelBig = Math.max(11, Math.round(0.6 * (narrow ? Math.min(22, Math.floor(ui.w / 18)) : 24)));
@@ -419,19 +419,18 @@ export default function Stage() {
             the arc's ends reaches the sun or moon */}
         <SkyArc moon={moon} left={Math.max(24, arcEnds.l)} right={Math.max(24, arcEnds.r)} base={insets.top + 40} bright={bright}
           secret={secretPeek || override} renew={override} onSecret={toggleSecret} />
-        {/* Round 349 (website): "options" sits on the eigengrau line, just to the right of the mark; the pair is centred and,
-            on phones, a little smaller so the charity line and legal & privacy keep clear of it */}
+        {/* Round 351 (website): the eigengrau mark is centred again; "options" moved to the bottom-right corner beside "notices" */}
         <View style={[st.markWrap, { bottom: insets.bottom + 10 }]} pointerEvents="box-none">
-          <View style={st.markRow} onLayout={(e) => { const w = Math.round(e.nativeEvent.layout.width); if (w !== pairW) setPairW(w); }} testID="eigengrau-line">
+          <View onLayout={(e) => { const w = Math.round(e.nativeEvent.layout.width); if (w !== markW) setMarkW(w); }}>
             <Press style={[st.mark, narrow && st.markNarrow, bright ? st.markBright : null]} onPress={showAbout} onLongPress={() => engine.toggleBeat()}
               testID="eigengrau-mark" label="eigengrau: show the about text">
               <Text style={[st.markText, narrow && st.markTextNarrow, aboutN > 0 && st.markOn]}>eigengrau</Text>
             </Press>
-            <OptionsLink open={optsOpen} glow={nowSleep || !!awake.alarm} override={override} bright={bright} small={narrow} onPress={() => setOptsOpen((o) => !o)} />
           </View>
         </View>
-        {/* Round 340/343: the charity line (left) and legal & privacy (right), small and faint in the footer, beside that line */}
-        <Footer onLegal={() => setLegalOpen(true)} bottom={insets.bottom + 12} width={Math.max(40, (ui.w - pairW) / 2 - 16)} bright={bright} stack={ui.w < 400} />
+        {/* Round 340/343/351: the charity line (left), and "options" + "notices" (right), small in the footer beside the mark */}
+        <Footer onLegal={() => setLegalOpen(true)} bottom={insets.bottom + 12} width={Math.max(40, (ui.w - markW) / 2 - 16)} bright={bright} tight={ui.w < 360}
+          options={<OptionsLink open={optsOpen} glow={nowSleep || !!awake.alarm} override={override} bright={bright} small={narrow} tight={ui.w < 360} onPress={() => setOptsOpen((o) => !o)} />} />
       </Scaled>
       {timeLine && (
         <Scaled pointerEvents="none"><TimeLine at={timeLine} avoid={avoid} width={ui.w} floor={lineFloor - 8} bright={bright} onDone={() => setTimeLine(null)} /></Scaled>
@@ -458,7 +457,6 @@ const useStyles = makeStyles((c) => ({
   row: { position: "absolute", left: 0, right: 0, alignItems: "center" },
   rowInner: { flexDirection: "row", gap: 0, alignItems: "flex-start" },
   markWrap: { position: "absolute", left: 0, right: 0, alignItems: "center" },
-  markRow: { flexDirection: "row", alignItems: "center" },
   markNarrow: { paddingHorizontal: 6 },
   markTextNarrow: { fontSize: 11, letterSpacing: 2.6 },
   mark: { paddingVertical: 10, paddingHorizontal: 16, borderRadius: 999, minHeight: 40, justifyContent: "center" },

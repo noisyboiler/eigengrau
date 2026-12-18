@@ -577,7 +577,7 @@ export const Stage = () => {
               onClick={() => tapSide("morning")} onPointerEnter={hoverSide("morning")} onPointerLeave={hoverOff} aria-label="sunrise: show the sunrise modes" data-testid="morning-switch-button"><span className="ml-label">sunrise</span></button>}
       </div>
       <AboutMark />
-      {/* Round 337: legal & privacy, small and faint in the footer, always reachable */}
+      {/* Round 337 / 350: notices (was legal & privacy), small and faint in the footer, always reachable */}
       <div className="legal-foot" data-testid="legal-foot"><LegalLink /></div>
       {/* Round 340: the charity spotlight, small and faint in the footer's left corner */}
       <div className="charity-foot" data-testid="charity-foot"><CharityFooter inline /></div>

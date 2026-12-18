@@ -1159,3 +1159,6 @@ React only (no backend). Canvas 2D effects in `src/effects.js`, render loop hook
 - Round 347 follow-up: on short landscape screens the mix panel is a centred two-column grid so all 6 sliders, the fade switch and close fit.
 - Dec 2026 Round 348 (website): comma after "peaceful" restored: "Eigengrau is a peaceful," / "and atmospheric experience for those who cannot sleep"; no-JS page and 18 mode pages via generator.
 - Dec 2026 Round 349 (website): about line 2 ends with a full stop; options panel ~20% smaller again (items 14.4->11.5px desktop, 12.8->10.9px phones; sub-panels zoom 0.7/0.78); the options link sits on the eigengrau line to its right (phones: mark shifted left 34px, legal & privacy wraps to two lines under 420px, charity shortened).
+- Dec 2026 Round 350 (website): footer link "legal & privacy" renamed "notices" (button, panel title, dialog label, no-JS heading, README); the phone two-line wrap rule removed.
+- Round 350 follow-up: footer items (charity, eigengrau, options, notices) aligned on one line at all sizes.
+- Dec 2026 Round 351 (website): "options" moved to the bottom-right corner just left of "notices"; eigengrau mark centred again; options panel opens above that corner; short-landscape calendar/story panels use a 2-column flow anchored to the panel corner.

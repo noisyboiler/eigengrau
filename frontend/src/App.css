@@ -1710,8 +1710,6 @@ body[data-about="fade"] .stage .hud:is(.hud-modes, .hud-morning) > * { animation
   .stage .hud-bottom .modal-link:hover, .stage .hud-bottom .modal-link:focus-visible, .stage .hud-bottom .modal-link[aria-expanded="true"] { letter-spacing: 0.26em; }
 }
 @media (max-width: 420px) {
-  .stage .legal-foot { max-width: 52px; bottom: 6px; }
-  .stage .legal-foot .legal-link { display: inline-block; white-space: normal; line-height: 1.25; text-align: right; padding: 4px 2px; }
   .stage .charity-foot { max-width: calc(50vw - 98px); }
 }
 .stage .hud-bottom .modal-sheet .ns-sleep { font-size: 0.72rem !important; }
@@ -1728,3 +1726,34 @@ body[data-about="fade"] .stage .hud:is(.hud-modes, .hud-morning) > * { animation
 @media (max-width: 640px) { .stage .charity-foot { max-width: calc(50vw - 98px); } }
 @media (max-width: 640px), (max-height: 560px) { .stage .hud-bottom .modal-sheet .ml-item { padding: 0.3rem 0.45rem !important; } .stage .hud-bottom .modal-sheet { gap: 0.18rem 0.85rem; } }
 @media (max-height: 340px) { .stage .hud-bottom .modal-sheet { gap: 0.05rem 0.7rem; padding: 0.4rem 0.7rem 0.45rem; } .stage .hud-bottom .modal-sheet .ml-item { padding: 0.24rem 0.4rem !important; } }
+@media (max-width: 640px) { .stage .legal-foot { bottom: 14px; } .stage .charity-foot { bottom: 20px; } }
+@media (min-width: 641px) { .stage .charity-foot { bottom: 28px; } }
+
+/* Round 351: "options" sits in the bottom-right corner just left of "notices"; the mark is centred again; the panel opens above, near the corner */
+.stage .hud-bottom .modal-link { left: auto; right: 76px; bottom: 22px; transform: none; }
+.stage .hud-bottom .modal-sheet { left: auto; right: 18px; bottom: 56px; transform: none; max-width: calc(100vw - 36px); }
+@keyframes modal-sheet-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@media (max-width: 640px) {
+  .eigengrau-mark { left: 50%; }
+  .stage .hud-bottom .modal-link { left: auto; right: 58px; bottom: 14px; }
+  .stage .hud-bottom .modal-sheet { right: 10px; bottom: 42px; max-width: calc(100vw - 20px); }
+  .stage .charity-foot { max-width: calc(50vw - 80px); }
+}
+@media (max-height: 560px) { .stage .hud-bottom .modal-sheet { bottom: 50px; } }
+@media (max-height: 560px) and (min-width: 641px) { .stage .hud-bottom .modal-sheet { bottom: 58px; } }
+@media (max-width: 360px) { .stage .hud-bottom .modal-link { right: 50px; letter-spacing: 0.12em; } .stage .hud-bottom .modal-link:hover, .stage .hud-bottom .modal-link:focus-visible, .stage .hud-bottom .modal-link[aria-expanded="true"] { letter-spacing: 0.16em; } }
+@media (max-height: 560px) and (min-width: 560px) { .stage .hud-bottom .modal-sheet .story-panel { position: fixed; left: 50%; top: 50%; translate: -50% -50%; } }
+@media (max-height: 560px) and (min-width: 560px) {
+  .stage .hud-bottom .modal-sheet .story-panel { zoom: 1 !important; width: min(460px, calc(100vw - 40px)); height: auto; max-height: calc(100dvh - 24px); padding: 0.7rem 0.9rem; }
+  .stage .hud-bottom .modal-sheet .story-panel .story-a { font-size: 0.74rem; }
+  .stage .hud-bottom .modal-sheet .story-panel :is(.story-note, .awake-sub) { font-size: 0.6rem; }
+  .stage .hud-bottom .modal-sheet .story-panel .story-close { font-size: 0.62rem; padding: 0.15rem 0.6rem; }
+}
+@media (max-height: 560px) and (min-width: 560px) {
+  .stage .hud-bottom .modal-sheet .story-panel { position: absolute; left: auto; top: auto; right: 0; bottom: 0; translate: none; height: 186px; max-height: none; flex-wrap: wrap; align-content: flex-start; }
+}
+@media (max-height: 560px) and (min-width: 560px) {
+  .stage .hud-bottom .modal-sheet .story-panel { display: block; columns: 2; column-gap: 1.2rem; height: auto; max-height: calc(100dvh - 90px); overflow-y: auto; }
+  .stage .hud-bottom .modal-sheet .story-panel > * { display: block; width: auto; margin-bottom: 0.4rem; break-inside: avoid; }
+  .stage .hud-bottom .modal-sheet .story-panel > .story-close { display: block; width: 100%; }
+}

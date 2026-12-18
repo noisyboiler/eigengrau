@@ -767,3 +767,17 @@
 - **Changes**: data.ts about line 2 ends "sleep."; index.tsx panelBig = max(11, round(0.6 x base)) (iPad 14, 390 13, 375 12, 320 11), options panel now sits at bottom+58; mark + OptionsLink in one centred row at bottom+10 (testID eigengrau-line; narrow: mark 11/2.6 pad 6, options 9/1.8 pad 6, both 40 tall); secrets row moved to bottom+54 and lists always end at bottom+98; Footer charity width = (ui.w - pair width)/2 - 16 (onLayout), "legal &\nprivacy" stacked under 400 wide. Controls.tsx optInner gap 4, optPanel padding 10/14, awakeTimer 9.
 - **Checked**: 320x568, 375x667, 390x844, 430x932, 1024x1366, 1366x1024, night + day, with and without the secrets row: no overlaps between mark, options, charity, legal, secrets row, lists, NHS, statuses; all on screen; option rows 32 pt (45 on iPad); panel scrolls only at 320x568. iOS export OK.
 - **Files**: mobile/app/index.tsx, mobile/src/components/Controls.tsx, mobile/src/data.ts
+
+## Iteration — "legal & privacy" renamed "notices"
+- **Commit**: 566da2e474a2f4751d91b3595800f316b23df6ca (working copy on top)
+- **Date**: 2026-12-18T01:38:26Z
+- **Changes**: Controls.tsx Footer link text "notices" (one line at all sizes; the two-line stack and its prop are gone), screen-reader label "notices, with the privacy policy and support"; Panels.tsx sheet title "notices" (privacy policy / support links unchanged); comments in index.tsx / Panels.tsx. testIDs unchanged (legal-link, legal-panel).
+- **Checked**: 320x568, 390x844, 1024x1366, 1366x1024 (with and without the secrets row): "notices" on one line, no overlaps, on screen; the panel opens titled "notices". iOS export OK.
+- **Files**: mobile/src/components/Controls.tsx, mobile/src/components/Panels.tsx, mobile/app/index.tsx
+
+## Iteration — Round 351 (app): "options" in the bottom-right corner beside "notices"
+- **Commit**: 566da2e474a2f4751d91b3595800f316b23df6ca (working copy on top)
+- **Date**: 2026-12-18T01:45:32Z
+- **Changes**: index.tsx mark centred alone again (onLayout width -> markW; charity width (ui.w - markW)/2 - 16); OptionsLink passed into Footer's new options slot, rendered in the right-corner row before "notices" (testID corner-links); under 360 wide both corner links are tighter (padding 4, options letter-spacing 1.2). Controls.tsx optWrap now right-aligned (left/right 10, flex-end) so the panel opens above the corner.
+- **Checked**: 320x568, 375x667, 390x844, 1024x1366, 1366x1024: mark centred (0 offset), no overlaps between mark, options, notices, charity, secrets row, lists; panel fully on screen above the corner (scrolls only at 320x568). iOS export OK.
+- **Files**: mobile/app/index.tsx, mobile/src/components/Controls.tsx

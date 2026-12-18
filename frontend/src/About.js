@@ -75,7 +75,7 @@ export const AboutText = ({ muted, modeId }) => {
     window.__aboutOn = n > 0;
     window.dispatchEvent(new CustomEvent("about:state", { detail: n > 0 }));
     if (!n) return;
-    // stays while the legal & privacy panel is open
+    // stays while the notices panel is open
     const close = () => (window.__modals > 0 ? (t = setTimeout(close, 1000)) : setN(0));
     let t = setTimeout(close, SHOW_MS);
     return () => clearTimeout(t);
@@ -113,7 +113,7 @@ export const AboutText = ({ muted, modeId }) => {
         <span aria-hidden="true" className="about-line" data-testid="about-text-line-1">Eigengrau is a peaceful,</span>
         <span aria-hidden="true" className="about-line" data-testid="about-text-line-2">and atmospheric experience for those who cannot sleep.</span>
       </p>
-      {/* Round 340: the charity spotlight and legal & privacy live in the footer now */}
+      {/* Round 340: the charity spotlight and notices live in the footer now */}
       <AboutSoundLine muted={muted} />
     </div>,
     document.body,

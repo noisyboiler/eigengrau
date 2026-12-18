@@ -9,7 +9,7 @@ const H3 = ({ children }: { children: string }) => {
 };
 
 // Round 336: the full privacy policy and support pages on eigengrau.life, as their own links (each its own screen-reader
-// element), at the top of legal & privacy and again in the options panel
+// element), at the top of notices (was "legal & privacy")
 export const PolicyLinks = ({ where, center }: { where: string; center?: boolean }) => {
   // center: the quieter options-panel version
   const st = useStyles();
@@ -27,7 +27,7 @@ export const LegalPanel = ({ open, onClose }: { open: boolean; onClose: () => vo
   const st = useStyles();
   const mail = <Text style={st.a} onPress={() => Linking.openURL(`mailto:${OWNER_EMAIL}`)} testID="legal-email-link">{OWNER_EMAIL}</Text>;
   return (
-    <Sheet open={open} onClose={onClose} title="legal & privacy" testID="legal-panel">
+    <Sheet open={open} onClose={onClose} title="notices" testID="legal-panel">
       <P>The full policy, covering this app and the website, and help:</P>
       <PolicyLinks where="legal" />
       <H3>Who runs this app</H3>

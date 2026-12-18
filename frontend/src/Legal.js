@@ -42,12 +42,12 @@ export const LegalLink = () => {
   }, [open]);
   return (
     <>
-      <button type="button" className="legal-link" onClick={() => setOpen(true)} data-testid="legal-link">legal &amp; privacy</button>
+      <button type="button" className="legal-link" onClick={() => setOpen(true)} aria-label="notices: privacy, data and legal information" data-testid="legal-link">notices</button>
       {open && createPortal(
         <div className="legal-backdrop" onClick={() => setOpen(false)} data-testid="legal-backdrop">
-          <section className="legal-panel" role="dialog" aria-modal="true" aria-label="Legal and privacy" onClick={(e) => e.stopPropagation()} data-testid="legal-panel">
+          <section className="legal-panel" role="dialog" aria-modal="true" aria-label="Notices" onClick={(e) => e.stopPropagation()} data-testid="legal-panel">
             <button type="button" className="legal-close" onClick={() => setOpen(false)} aria-label="Close" data-testid="legal-close-button"><X size={16} /></button>
-            <h2>legal &amp; privacy</h2>
+            <h2>notices</h2>
             <Sections />
           </section>
         </div>,
