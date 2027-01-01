@@ -2074,3 +2074,13 @@ User's words: "Distraction Scenes: Let the rainy window turn to a shoreline or f
 User's words: "create an eigengrau logo and use it". From three options, the user picked: "circle with sun".
 Logo image (thin dotted elliptical orbit with a glowing pale-gold sun on it, on eigengrau dark grey): https://static.prod-images.emergentagent.com/jobs/6cd28061-31c8-433b-8032-7111da7ac44e/images/203c87c34b6e664fe789dc2eded909a2be134fb8ae16842ef3c0e28a3cbb1ee8.jpeg
 Use it (default, the user didn't specify placement) as: the browser tab icon/favicon and home-screen icons, the iPhone/iPad app icon and splash, and on the social share image (og-image). The footer "eigengrau" text mark stays as text. Crop or size it so the circle and sun read clearly at small sizes.
+
+## Round 355: run-locally instructions in the README
+User's words: "add to README file instructions to run locally / include detailed command line commands / include how to run the front end once the backend server is running / clearly state what type of javascript project the front end project is built with"
+Add a "Run locally" section to /app/README.md:
+- Prerequisites with versions (Python, Node, package manager, MongoDB).
+- Step-by-step command-line commands to set up and start the backend (FastAPI), including environment variables (names only, no values) and the local address it runs on.
+- How to start the website frontend once the backend is running, including pointing it at the local backend.
+- A clear statement of what type of JavaScript project the frontend is (the exact tooling it uses, e.g. Create React App / CRACO / Vite, and the React version), taken from the real project files.
+- Also briefly cover running the Expo iPhone app locally.
+All commands must be real and match the project's actual files and scripts, so check them rather than guess. Also rebuild eigengrau.zip.

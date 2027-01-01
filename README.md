@@ -98,3 +98,111 @@ One quiet line at the bottom of the screen: the charity spotlight on the left (h
 ## Logo
 
 The "circle with sun" logo (a thin tilted orbit with a glowing pale-gold sun on it, on eigengrau dark grey) is the browser tab icon, the home-screen icons and part of the share image. `scripts/make_icons.py` redraws it crisply for each size from the orbit fitted to the original: large icons keep the dotted back half of the orbit, and the 16, 32 and 48 px favicons use a solid, bolder orbit and a bigger sun so they still read. The original is kept at `frontend/public/eigengrau-logo.jpg` (with a clean 1024 px redraw at `eigengrau-logo-mark.png`) for the app. The footer "eigengrau" stays as text.
+
+## Run locally
+
+Eigengrau is three folders: `backend/` (a small FastAPI server), `frontend/` (the website) and `mobile/` (the Expo iPhone app). The website works on its own: its code makes no calls to the backend (it only loads its own sound and image files), so you can run just the frontend. The backend is there for the project's API (`/api/`, `/api/status`, `/api/presence/ping`, `/api/presence/count`).
+
+### What kind of JavaScript project the website is
+
+The website (`frontend/`) is a **Create React App project** (`react-scripts` 5.0.1, webpack) **customised with CRACO** (`@craco/craco` ^7.1.0, configured in `frontend/craco.config.js`, which also maps the `@/` import alias to `src/`). It uses **React ^19.0.0** and **React DOM ^19.0.0**, written in plain JavaScript with JSX (`.js` and `.jsx` files, no TypeScript), styled with **Tailwind CSS** ^3.4.17 through PostCSS. It is not Vite or Next.js. `yarn start` runs `craco start`, `yarn build` runs `craco build` and `yarn test` runs `craco test`.
+
+### Prerequisites
+
+| Tool | Version | Used for |
+| --- | --- | --- |
+| Python | 3.11 (tested with 3.11.18) | the backend |
+| Node.js | 18 or newer (tested with 24.19.0) | the website and the app |
+| Yarn | 1.22.22, classic (`packageManager` in both `package.json` files) | installing JavaScript packages; use Yarn, not npm |
+| MongoDB | 7.0 (tested with 7.0) | the backend's database |
+| Xcode (Mac only), or the Expo Go app on an iPhone | current | running the iPhone app |
+
+If you don't have Yarn 1, run `corepack enable` (Corepack is bundled with Node 18 to 24; on Node 25 or newer install it first with `npm install --global corepack`) and Yarn 1.22.22 is then used automatically from `packageManager`.
+
+### 1. Start the backend (FastAPI)
+
+```bash
+cd backend
+python3.11 -m venv .venv
+source .venv/bin/activate            # Windows: .venv\Scripts\activate
+pip install --extra-index-url https://d33sy5i8bnduwe.cloudfront.net/simple/ -r requirements.txt
+```
+
+The extra index is needed for one package in `requirements.txt` (`emergentintegrations`); everything else comes from PyPI.
+
+Create `backend/.env` (the server loads it with python-dotenv). Put one `NAME=value` per line, using your own values:
+
+| Variable | Needed | What it is |
+| --- | --- | --- |
+| `MONGO_URL` | yes | your MongoDB connection string (for a local MongoDB, the address of your `mongod`) |
+| `DB_NAME` | yes | the database name to use |
+| `CORS_ORIGINS` | no | comma-separated origins allowed to call the API; defaults to all |
+| `TIGRIS_ENDPOINT`, `TIGRIS_ACCESS_KEY_ID`, `TIGRIS_SECRET_ACCESS_KEY`, `TIGRIS_BUCKET` | no | S3-compatible object storage; only needed if you use storage |
+
+Make sure MongoDB is running (for example `mongod --dbpath ./data`, or your system's MongoDB service), then start the server from `backend/`:
+
+```bash
+uvicorn server:app --host 0.0.0.0 --port 8001 --reload
+```
+
+It runs at **http://localhost:8001**. Check it:
+
+```bash
+curl http://localhost:8001/api/                 # {"message":"Hello World"}
+curl http://localhost:8001/api/presence/count   # {"count":0}
+```
+
+Interactive API docs are at http://localhost:8001/docs.
+
+### 2. Start the website (once the backend is running)
+
+In a second terminal, from the project root:
+
+```bash
+cd frontend
+yarn install
+```
+
+Create `frontend/.env` (read by CRACO and Create React App):
+
+| Variable | Needed | What it is |
+| --- | --- | --- |
+| `REACT_APP_BACKEND_URL` | yes, by convention | the backend's address; for the local backend set it to `http://localhost:8001` (no trailing slash) |
+| `REACT_APP_GA_ID` | no | a Google Analytics measurement ID; leave it out locally so no analytics are sent |
+| `WDS_SOCKET_PORT` | no | only for hosted previews behind a proxy; leave it out locally |
+| `ENABLE_HEALTH_CHECK` | no | `true` turns on the dev-server health-check plugin; leave it out locally |
+
+Then start the dev server:
+
+```bash
+yarn start
+```
+
+It opens **http://localhost:3000** (to use another port: `PORT=3001 yarn start`). Changes to `frontend/src` reload straight away. Note that `REACT_APP_` variables are read when the dev server starts, so restart `yarn start` after editing `frontend/.env`.
+
+For a production build:
+
+```bash
+CI=false yarn build     # writes frontend/build/
+python3 -m http.server 3000 --directory build   # optional: preview the build at http://localhost:3000
+```
+
+`CI=false` stops the build from treating the project's one known React lint warning as an error.
+
+### 3. Run the iPhone app (Expo)
+
+The app is an **Expo** project (Expo SDK 58, `expo` 58.0.17, with Expo Router 58.0.25) built on **React Native 0.88.0** and **React 19.3.0**, written in TypeScript.
+
+```bash
+cd mobile
+yarn install
+yarn start              # runs "expo start"
+```
+
+Then press `i` to open the iOS Simulator (needs Xcode on a Mac), or scan the QR code with the Expo Go app on an iPhone on the same Wi-Fi. `yarn ios` starts straight into the simulator, and `yarn web` runs it in a browser.
+
+The app makes no API calls. It only loads the Eyelid Hallucinations paintings (`/eyelid/rel1.jpg` ... `rel50.jpg`) from a website. Optionally create `mobile/.env` with `EXPO_PUBLIC_BACKEND_URL` set to the address of the website to load them from (for example your local website at `http://<your computer's LAN address>:3000`, since the phone can't reach `localhost` on your computer). Without it, the app uses https://eigengrau.life.
+
+### Project scripts (from the repository, not in eigengrau.zip)
+
+`scripts/make_mode_pages.py` rebuilds the 18 plain mode pages, `scripts/make_info_pages.py` the privacy and support pages, `scripts/make_icons.py` the favicon and home-screen icons, and `scripts/make_share_card.py` the share image (it needs Playwright with Chromium and the website running on port 3000). Run each with `python3 scripts/<name>.py` from the project root.
