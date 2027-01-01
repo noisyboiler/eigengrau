@@ -89,6 +89,12 @@ class Engine {
   alarmFull = false;
   setVolume(v: number) { this.vol = Math.max(0, Math.min(1, v)); this.tick(); }
   private volNow() { return this.alarmFull ? 1 : this.vol * this.vol; }
+  // Round 357 (website audio.js setHushed): "mute" silences all Eigengrau sound at once, separate from pause (a slow fade),
+  // the volume above and the Distraction mix; turning it off brings back the same level. The gentle wakeup alarm still
+  // rings: its birdsong is never muted, and while the alarm rises (alarmFull) nothing is.
+  hushed = false;
+  setHushed(on: boolean) { this.hushed = on; this.tick(); }
+  private muteFor(name?: string) { return this.hushed && !this.alarmFull && !name?.startsWith("alarmbirds") ? 0 : 1; }
 
   // Round 334/335 (website distractionSounds.js): distraction's noises; each drifts to a new loudness (0.35-1) every
   // 20-40 s around the visitor's mix (0-100, 50 = the original level, 100 = twice, 0 = off; kept for the session).
@@ -326,7 +332,7 @@ class Engine {
       let p = players.find((x) => !x.playing);
       if (!p || players.length < 4) { p = createAudioPlayer(src, { keepAudioSessionActive: true }); players.push(p); } else p.replace(src);
       d.vol = c.volume;
-      p.volume = c.volume * rampAt(d.bus) * this.out() * this.hushAt() * this.volNow();
+      p.volume = c.volume * rampAt(d.bus) * this.out() * this.hushAt() * this.volNow() * this.muteFor();
       p.seekTo(0).catch(() => {});
       p.play();
       const wait = c.interval * (1 + (Math.random() * 2 - 1) * c.variation * 0.5);
@@ -356,7 +362,7 @@ class Engine {
     const v = this.out() * this.hushAt();
     if (!this.started || this.muted || v < 0.05 || AppState.currentState !== "active") return;
     if (!this.chimePlayer) this.chimePlayer = createAudioPlayer(CHIME, { keepAudioSessionActive: true });
-    this.chimePlayer.volume = Math.min(1, v) * this.volNow();
+    this.chimePlayer.volume = Math.min(1, v) * this.volNow() * this.muteFor();
     this.chimePlayer.seekTo(0).catch(() => {});
     this.chimePlayer.play();
     this.chimes += 1;
@@ -383,7 +389,7 @@ class Engine {
       if (l.name === "beat" && !l.kill) v = this.beatLevel();
       if (l === this.mode) v *= this.trim;
       v *= l.direct ? 1 : l.noise ? Math.min(out, fd) : out;
-      try { l.player.volume = Math.max(0, Math.min(1, v)) * hush * sv; } catch { /* released */ }
+      try { l.player.volume = Math.max(0, Math.min(1, v)) * hush * sv * this.muteFor(l.name); } catch { /* released */ }
       if (l.kill && l.level <= 0) {
         this.layers = this.layers.filter((x) => x !== l);
         try { l.player.pause(); l.player.remove(); } catch { /* released */ }

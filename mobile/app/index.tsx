@@ -244,7 +244,10 @@ export default function Stage() {
     return () => engine.stopDistraction();
   }, [distracting]);
   // Round 333: the wakeup alarm rises at full volume, whatever the story book's Eigengrau volume
-  useEffect(() => { engine.alarmFull = awake.on; }, [awake.on]);
+  useEffect(() => { engine.alarmFull = awake.on; engine.setHushed(engine.hushed); }, [awake.on]);
+  // Round 357: mute, for this session (separate from pause, the volume and the Distraction mix)
+  const [muted, setMuted] = useState(false);
+  useEffect(() => { engine.setHushed(muted); }, [muted]);
   // Round 267: when the sleep countdown ends the sound fades to silence, but the player keeps running silently,
   // so iOS keeps the app alive in the background and a wake alarm can still go off on a locked phone
   useEffect(() => { if (sleepMode.done) engine.rampOut(0, 20); }, [sleepMode.done]);
@@ -404,6 +407,9 @@ export default function Stage() {
               onPress={() => { awake.stop(); journey.stop(); setAboutN(0); if (nowSleep) leaveMilkyway(); else { if (awake.alarm) awake.setAlarm(""); if (morningSide) goSide("milkyway"); else setIndex(idx("milkyway")); } }} />
             <ModeItem label="pause effects and noise" active={wait} big={panelBig} color="#c2510f" glow testID="wait-button"
               a11y="pause effects and noise: silence all sound. tap again to bring it back." onPress={() => setWait((w) => !w)} />
+            {/* Round 357: mute silences Eigengrau's sound at once while the visuals keep moving; the wakeup alarm still rings */}
+            <ModeItem label={muted ? "unmute" : "mute"} active={muted} soft big={panelBig} color="#c2510f" testID="mute-button" onPress={() => setMuted((m) => !m)}
+              a11y={muted ? "unmute: Eigengrau is muted. Tap to bring the sound back." : "mute: silence Eigengrau's sound at once. The visuals keep moving and the wakeup alarm still rings."} />
             {/* Round 263: a slow journey through every mode; starting it switches the countdown and the alarm off */}
             <RotateCorner big={panelBig} on={journey.on} mins={rotateMins} setMins={setRotateMins}
               onPress={() => { if (!journey.on) { awake.stop(); awake.setAlarm(""); setJourneyEnded(false); } journey.toggle(); }} />

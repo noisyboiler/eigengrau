@@ -1763,3 +1763,9 @@ body[data-about="fade"] .stage .hud:is(.hud-modes, .hud-morning) > * { animation
 .stage .charity-foot .charity-footer.cf-inline[data-shown="false"] { opacity: 0 !important; pointer-events: none; }
 .stage .charity-foot .charity-footer[data-shown="true"] { opacity: 1; }
 @media (prefers-reduced-motion: reduce) { .stage .charity-foot .charity-footer { transition: opacity 1.5s linear; } }
+
+/* Round 357: mute reads "unmute" in a steady soft gold with a lit dot while it's on */
+.stage .mute-link .ns-sleep { transition: color 0.25s ease, text-shadow 0.25s ease; }
+.stage .mute-link[aria-pressed="true"] .ns-sleep { color: #fde68a; text-shadow: 0 0 8px rgba(253,230,138,0.45); }
+.stage .mute-link[aria-pressed="true"] .ml-dot { background: #fde68a; box-shadow: 0 0 6px rgba(253,230,138,0.7); opacity: 1; }
+.stage.is-morning .mute-link[aria-pressed="true"] .ns-sleep { color: #7a3d0c; text-shadow: none; }

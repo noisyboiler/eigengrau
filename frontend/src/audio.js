@@ -24,13 +24,16 @@ export const getAudio = () => {
     // Round 333: the story book volume slider, separate from pause effects and noise
     const vol = ctx.createGain();
     vol.gain.value = loadVolume() ** 2;
-    out.connect(limiter).connect(mute).connect(vol).connect(ctx.destination);
+    // Round 357: an instant mute at the very end, separate from pause (slow fade) and the volume slider
+    const hush = ctx.createGain();
+    hush.gain.value = window.__hushed ? 0 : 1;
+    out.connect(limiter).connect(mute).connect(vol).connect(hush).connect(ctx.destination);
     const rec = ctx.createMediaStreamDestination ? ctx.createMediaStreamDestination() : null;
     if (rec) out.connect(rec);
     const keepAlive = () => !audioStop.on && ctx.state === "suspended" && ctx.resume().catch(() => {});
     ctx.addEventListener("statechange", keepAlive);
     document.addEventListener("visibilitychange", keepAlive);
-    shared = { ctx, out, rec, post: limiter, mute, vol };
+    shared = { ctx, out, rec, post: limiter, mute, vol, hush };
   }
   if (!audioStop.on && shared.ctx.state === "suspended") shared.ctx.resume().catch(() => {});
   return shared;
@@ -87,4 +90,13 @@ export const setMuted = (on) => {
   mute.gain.setTargetAtTime(on ? 0 : 1, ctx.currentTime, 1.1);
   window.__muted = on;
   muteHooks.forEach((f) => f(on));
+};
+
+// Round 357: "mute" silences all Eigengrau sound at once (about 30 ms, so no click); the wakeup alarm has its own audio and keeps ringing
+export const setHushed = (on) => {
+  window.__hushed = on;
+  if (!shared) return;
+  const { ctx, hush } = shared;
+  hush.gain.cancelScheduledValues(ctx.currentTime);
+  hush.gain.setTargetAtTime(on ? 0 : 1, ctx.currentTime, 0.01);
 };

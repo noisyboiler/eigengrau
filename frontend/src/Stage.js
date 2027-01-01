@@ -40,7 +40,7 @@ import { useCanvasEffect } from "@/useCanvasEffect";
 import { pointer, rave } from "@/vessels";
 import { useHum } from "@/useHum";
 import { useFullMoonShimmer } from "@/fullMoonShimmer";
-import { getAudio, setMuted } from "@/audio";
+import { getAudio, setHushed, setMuted } from "@/audio";
 import { useBraindance } from "@/braindance";
 import { useAcidSquelch } from "@/acidSquelch";
 import { useAmbientBeat } from "@/ambientBeat";
@@ -237,6 +237,8 @@ export const Stage = () => {
     wasStopped.current = safety.stopped;
   }, [safety.stopped]);
   const [muted, setMutedState] = useState(false);
+  const [hushed, setHushedState] = useState(false);
+  useEffect(() => { setHushed(hushed); }, [hushed]);
   const [secretPeek, setSecretPeek] = useState(false);
   useEffect(() => () => stopBeat(0.5), []);
   // Round 315/317: home title by day; "sunrise in 3h 12m: eigengrau" in the open tab at night
@@ -499,7 +501,7 @@ export const Stage = () => {
         {/* Round 284: every bottom control sits under one "options" link */}
         <button type="button" className="modal-link" aria-expanded={modalOpen} onPointerEnter={hoverOpen} onPointerLeave={hoverLeave}
           onClick={() => setModalOpen((o) => (o && Date.now() - hover.current.at < 800 ? true : !o))}
-          aria-label={modalOpen ? "options: hide the options" : "options: create a sleep countdown, pause effects and noise, cycle through zones, full screen, set a gentle wakeup alarm, add sunset & sunrise to calendar, story book, secrets"}
+          aria-label={modalOpen ? "options: hide the options" : "options: create a sleep countdown, pause effects and noise, mute, cycle through zones, full screen, set a gentle wakeup alarm, add sunset & sunrise to calendar, story book, secrets"}
           data-testid="modal-options-link"><span className="ml-label">options</span></button>
         <CycleTimer journey={journey} hidden={modalOpen} />
         {secretsShown && !modalOpen && <SecretRow key={revealAt} activeId={effect.id} acid={acid} onSelect={pickMode} dimSecs={override || secretPeek ? 300 * (window.__secretScale || 1) : 0} />}
@@ -519,6 +521,11 @@ export const Stage = () => {
           <button type="button" className="ml-item now-sleep-link wait-link" aria-pressed={muted} onClick={() => setMutedState((m) => !m)}
             title="pause effects and noise: silence all sound. tap again to bring it back." aria-label={muted ? "pause effects and noise is on: sound is silenced. Tap to bring it back." : "pause effects and noise: silence all sound. Tap again to bring it back."}
             data-testid="wait-button"><span className="ml-dot" /><span className="ns-sleep wait-word">pause effects and noise</span></button>
+          {/* Round 357: mute silences the sound at once while the visuals keep moving; the alarm still rings */}
+          <button type="button" className="ml-item now-sleep-link mute-link" aria-pressed={hushed} onClick={() => setHushedState((h) => !h)}
+            title={hushed ? "unmute: bring Eigengrau's sound back" : "mute: silence Eigengrau's sound at once; the visuals keep moving and the wakeup alarm still rings"}
+            aria-label={hushed ? "unmute: Eigengrau is muted. Tap to bring the sound back." : "mute: silence Eigengrau's sound at once. The visuals keep moving and the wakeup alarm still rings."}
+            data-testid="mute-button"><span className="ml-dot" /><span className="ns-sleep mute-word">{hushed ? "unmute" : "mute"}</span></button>
           {/* Round 263: "rotate" drifts through every mode, from sleep to You Made It */}
           <span className="rotate-wrap">
           <button type="button" className="ml-item now-sleep-link rotate-link" aria-pressed={journey.on} onClick={() => { if (!journey.on) { awake.stop(); awake.setAlarm(""); setSleepOn(false); setJourneyEnded(false); } journey.toggle(); }}

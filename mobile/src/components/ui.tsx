@@ -11,13 +11,13 @@ type FeatherName = keyof typeof Feather.glyphMap;
 export const TITLE = { fontFamily: fonts.sans, fontSize: 10, fontWeight: "400" as const, fontStyle: "normal" as const, letterSpacing: 3, lineHeight: 14, textTransform: "uppercase" as const, color: colors.mist };
 
 // a soft press: everything shrinks a touch under the thumb
-export const Press = ({ children, style, onPress, testID, disabled, onLongPress, hitSlop = 6, label }:
-  { children: ReactNode; style?: StyleProp<ViewStyle>; onPress?: () => void; testID?: string; disabled?: boolean; onLongPress?: () => void; hitSlop?: number; label?: string }) => {
+export const Press = ({ children, style, onPress, testID, disabled, onLongPress, hitSlop = 6, label, selected }:
+  { children: ReactNode; style?: StyleProp<ViewStyle>; onPress?: () => void; testID?: string; disabled?: boolean; onLongPress?: () => void; hitSlop?: number; label?: string; selected?: boolean }) => {
   const s = useRef(new Animated.Value(1)).current;
   const to = (v: number) => Animated.spring(s, { toValue: v, useNativeDriver: Platform.OS !== "web", speed: 40, bounciness: 6 }).start();
   return (
     <Pressable onPress={onPress} onLongPress={onLongPress} delayLongPress={700} disabled={disabled} testID={testID} hitSlop={hitSlop} accessibilityRole="button" accessibilityLabel={label}
-      onPressIn={() => to(0.95)} onPressOut={() => to(1)}>
+      accessibilityState={selected === undefined ? undefined : { selected }} onPressIn={() => to(0.95)} onPressOut={() => to(1)}>
       <Animated.View style={[style, { transform: [{ scale: s }] }, disabled && { opacity: 0.35 }]}>{children}</Animated.View>
     </Pressable>
   );
@@ -65,13 +65,15 @@ export const Pill = ({ label, onPress, testID, icon, active }: { label: string; 
 
 // pace: ms per half breath (Round 313 activate secrets: 2500, one breath every 5 s)
 // secret (Round 324): a gold secret item; when active its pill keeps the dark, readable ink (website .ml-secret[data-active])
-export const ModeItem = ({ label, active, onPress, testID, big, color, a11y, glow, beat, pace, glowId, secret }: { label: string; active: boolean; onPress: () => void; testID: string; big?: number; color?: string; a11y?: string; glow?: boolean; beat?: boolean; pace?: number; glowId?: string; secret?: boolean }) => {
+// Round 357: soft = when on, no gold pill; the word turns a steady soft gold with a lit dot (website .mute-link)
+export const ModeItem = ({ label, active, onPress, testID, big, color, a11y, glow, beat, pace, glowId, secret, soft }: { label: string; active: boolean; onPress: () => void; testID: string; big?: number; color?: string; a11y?: string; glow?: boolean; beat?: boolean; pace?: number; glowId?: string; secret?: boolean; soft?: boolean }) => {
   const st = useStyles();
-  const text = <Text style={[st.itemText, big ? { fontSize: big, lineHeight: Math.round(big * 1.25) } : null, color ? { color } : null, active && st.itemTextOn, active && color && !secret ? { color: colors.sleepOrangeActive } : null]}>{label}</Text>;
+  const pill = active && !soft;
+  const text = <Text style={[st.itemText, big ? { fontSize: big, lineHeight: Math.round(big * 1.25) } : null, color ? { color } : null, pill && st.itemTextOn, pill && color && !secret ? { color: colors.sleepOrangeActive } : null, active && soft && st.softOn]}>{label}</Text>;
   return (
-    <Press style={[st.item, active && st.itemOn]} onPress={onPress} testID={testID} label={a11y ?? label}>
+    <Press style={[st.item, pill && st.itemOn]} onPress={onPress} testID={testID} label={a11y ?? label} selected={soft ? active : undefined}>
       {active && beat && <Heartbeat />}
-      <View style={[st.dot, active && st.dotOn]} />
+      <View style={[st.dot, pill && st.dotOn, active && soft && st.softDot]} testID={`${testID}-dot`} />
       {glow ? (
         <View>
           {text}
@@ -193,6 +195,8 @@ const useStyles = makeStyles((c) => ({
   // Round 226: one list style for both sides, so sleepless and morning modes read exactly alike
   itemText: { fontFamily: fonts.serifRegular, fontSize: 17, fontWeight: "400", fontStyle: "normal", letterSpacing: 0, lineHeight: 22, color: "rgba(244,239,255,0.7)", flexShrink: 1 },
   itemTextOn: { color: c.surface },
+  softOn: { color: "#fde68a", textShadowColor: "rgba(253,230,138,0.45)", textShadowRadius: 8, textShadowOffset: { width: 0, height: 0 } },
+  softDot: { backgroundColor: "#fde68a", borderColor: "#fde68a", shadowColor: "#fde68a", shadowOpacity: 0.7, shadowRadius: 6, shadowOffset: { width: 0, height: 0 } },
   btn: { alignSelf: "flex-start", paddingVertical: 10, paddingHorizontal: 18, borderRadius: 999, backgroundColor: c.amber, borderWidth: 1, borderColor: c.amber, minHeight: 40, justifyContent: "center" },
   btnSoft: { backgroundColor: "transparent", borderColor: "rgba(253,230,138,0.4)" },
   btnText: { fontFamily: fonts.sansBold, fontSize: 13, color: c.surface },

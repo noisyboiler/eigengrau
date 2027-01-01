@@ -2084,3 +2084,11 @@ Add a "Run locally" section to /app/README.md:
 - A clear statement of what type of JavaScript project the frontend is (the exact tooling it uses, e.g. Create React App / CRACO / Vite, and the React version), taken from the real project files.
 - Also briefly cover running the Expo iPhone app locally.
 All commands must be real and match the project's actual files and scripts, so check them rather than guess. Also rebuild eigengrau.zip.
+
+## Round 356: README badges
+User's words: "add github badges for different code used and infrastructure"
+At the top of /app/README.md, add GitHub-style badges (shields.io static badges) for the languages, frameworks and infrastructure actually used, taken from the real project files (e.g. React, CRACO/Create React App, Tailwind, JavaScript, TypeScript, Python, FastAPI, MongoDB, Expo, React Native, Web Audio, hosting/domain). Only include what the project really uses, with correct versions. There is no GitHub repository address yet, so use no repo-linked badges (stars, CI, etc.). Rebuild eigengrau.zip.
+
+## Round 357: mute
+User's words: "add a mute option to options"
+Add "mute" to the options panel. It silences all Eigengrau sound straight away while the visuals keep moving (unlike "pause effects and noise", which stops both). Tapping it again brings the sound back at its previous level. It should show clearly when it's on. Default: it doesn't silence the gentle wakeup alarm. Website, then the iPhone app.

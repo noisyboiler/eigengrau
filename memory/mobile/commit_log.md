@@ -804,3 +804,10 @@
 - **Changes**: tools/icons/make_app_icons.py (new; orbit geometry/colours from /app/scripts/make_icons.py) writes assets/images icon.png (1024 RGB opaque, 700 px framing, orbit 1/64 wide stamped smooth, dotted back half, sun 1.4x), adaptive-icon.png (orbit + glow inside the ~66% launcher safe zone), splash-image.png (logo centred, 760 framing), favicon.png (48). All on #16171B (22,23,27), the logo's grey. app.json: android adaptiveIcon and splash backgroundColor #232323 -> #16171B. eas.json untouched.
 - **Checked**: icon proofs at 180/120/80/58/40 px (orbit and sun read), iOS rounded-corner and Android circle masks, no alpha channel; expo config resolves; iOS export OK.
 - **Files**: mobile/app.json, mobile/assets/images/{icon,adaptive-icon,splash-image,favicon}.png, mobile/tools/icons/make_app_icons.py
+
+## Iteration — Round 357 (app): mute in options
+- **Commit**: 60b6dedc041fd1839497596ca9dfbdd84a36c3f1 (working copy on top; website Round 357 uncommitted in frontend/src/{Stage.js,audio.js,App.css})
+- **Date**: 2027-01-01T20:29:37Z
+- **Changes**: engine.ts hushed/setHushed + muteFor(name): instant 0 on every layer, drip and chime, on top of (separate from) wait's hush ramp, the Eigengrau volume and the Distraction mix; alarmbirds layers never muted and nothing muted while alarmFull (the alarm rising). index.tsx: session state muted, ModeItem "mute"/"unmute" (testID mute-button) right after "pause effects and noise". ui.tsx ModeItem soft prop (on = soft gold #fde68a word with glow + lit dot, no pill), Press selected -> accessibilityState; ModeItem dots get testID `${testID}-dot`. Controls.tsx options label lists "mute".
+- **Checked**: 390x844, 320x568, 1024x1366: mute -> "unmute" rgb(253,230,138), dot lit, eigengrau player volume 1.00 -> 0.00 at once, back to 1.00 on unmute; panel on screen (320 scrolls as before). iOS export OK.
+- **Files**: mobile/src/audio/engine.ts, mobile/app/index.tsx, mobile/src/components/ui.tsx, mobile/src/components/Controls.tsx

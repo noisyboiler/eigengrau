@@ -99,7 +99,7 @@ export const OptionsLink = ({ open, glow, bright, onPress, override, small, tigh
   const halo = { opacity: g.interpolate({ inputRange: [0, 1], outputRange: [0, 0.55] }) };
   return (
     <Press onPress={onPress} style={[st.optLink, small && st.optLinkSmall, tight && st.optLinkTight]} testID="modal-options-link"
-      label={open ? "options: hide the options" : `options: create a sleep countdown, pause effects and noise, cycle through zones, full screen, set a gentle wakeup alarm, add sunset & sunrise to calendar, story book, secrets${glow ? ". a countdown or alarm is set" : ""}${override ? ". secrets is on" : ""}`}>
+      label={open ? "options: hide the options" : `options: create a sleep countdown, pause effects and noise, mute, cycle through zones, full screen, set a gentle wakeup alarm, add sunset & sunrise to calendar, story book, secrets${glow ? ". a countdown or alarm is set" : ""}${override ? ". secrets is on" : ""}`}>
       <Animated.View pointerEvents="none" style={[st.optHalo, halo]} testID={on ? "modal-options-glow" : undefined} />
       <Text style={[st.optText, small && st.optTextSmall, tight && st.optTextTight, (open || on) && st.optTextOn, bright && st.optTextBright]}>options</Text>
     </Press>
